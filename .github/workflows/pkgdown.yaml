@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies with pak
         run: |
           pak::repo_add(ropensci = "https://ropensci.r-universe.dev")
-          pak::local_install_dev_deps(upgrade = FALSE, ask = FALSE, dependencies = FALSE)
+          pak::local_install_dev_deps(upgrade = FALSE, ask = FALSE)
           pak::pak("any::pkgdown", ask = FALSE)
           pak::local_install(upgrade = FALSE, ask = FALSE)
         shell: Rscript {0}

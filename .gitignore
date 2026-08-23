@@ -40,6 +40,6 @@ FINAL_TEST_LOG.txt
 R_CMD_BUILD.log
 R_CMD_CHECK_00check.log
 
-# Cheatsheets (will be in separate folder)
-cheatsheet/
-cheatsheets/
+# Cheatsheets are included in the repository
+# cheatsheet/
+# cheatsheets/

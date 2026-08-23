@@ -1,0 +1,68 @@
+name: R-CMD-check
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  R-CMD-check:
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: windows-latest, r: 'release', args: 'c("--no-manual", "--as-cran", "--no-build-vignettes")'}
+          - {os: macos-latest,   r: 'release', args: 'c("--no-manual", "--as-cran", "--no-build-vignettes")'}
+          - {os: ubuntu-latest,  r: 'devel',   args: 'c("--no-manual", "--as-cran", "--no-build-vignettes")'}
+          - {os: ubuntu-latest,  r: 'release', args: 'c("--no-manual", "--as-cran")'}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - name: Install pak
+        run: install.packages("pak", repos = "https://r-lib.github.io/p/pak/dev/")
+        shell: Rscript {0}
+
+      - name: Install dependencies with pak
+        run: |
+          pak::local_install_dev_deps(upgrade = FALSE, ask = FALSE)
+          pak::pak("any::rcmdcheck", ask = FALSE)
+        shell: Rscript {0}
+
+      - name: Install rOpenSci packages
+        run: |
+          pak::repo_add(ropensci = "https://ropensci.r-universe.dev")
+          pak::pkg_install("ruODK", ask = FALSE)
+        shell: Rscript {0}
+
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: ${{ matrix.config.args }}
+          upload-snapshots: true
+
+      - name: Show testthat output
+        if: always()
+        run: |
+          ## --------------------------------------------------------------------
+          find '${{ runner.temp }}/package' -name 'testthat.Rout*' -exec cat '{}' \; || true
+        shell: bash
+
+      - name: Upload check results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.config.os }}-r${{ matrix.config.r }}-results
+          path: check

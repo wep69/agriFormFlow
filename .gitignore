@@ -1,0 +1,45 @@
+# R specific
+.Rhistory
+.Rdata
+.RData
+.Ruserdata
+.Rproj.user
+
+# Package build artifacts
+*.tar.gz
+*.tgz
+*.zip
+doc/
+docs/
+Meta/
+inst/doc/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*_problems/
+testthat-problems.rds
+_*.R
+*.log
+
+# Validation artifacts
+validation/
+VIGNETTE_RENDER_LOG.txt
+VIGNETTE_VALIDATION.csv
+VIGNETTE_PEDAGOGICAL_AUDIT.csv
+FUNCTION_EXAMPLE_COUNTS.csv
+FUNCTION_EXAMPLES_MATRIX.md
+REFERENCE_METADATA_AUDIT.md
+FINAL_TEST_LOG.txt
+R_CMD_BUILD.log
+R_CMD_CHECK_00check.log
+
+# Cheatsheets (will be in separate folder)
+cheatsheet/
+cheatsheets/

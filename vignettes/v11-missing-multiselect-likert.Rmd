@@ -1,0 +1,676 @@
+---
+title: "Semantic Missingness, Multiple-Response Questions, Sparse Categories, and Likert Blocks"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Missingness multiple responses and Likert items}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", warning=FALSE, message=FALSE)
+library(agriFormFlow)
+```
+
+# 1. Why special questionnaire structures need special treatment
+
+Questionnaires contain structures that ordinary rectangular-data workflows can easily misinterpret. A blank may mean “not applicable,” a checkbox question allows one respondent to contribute several selections, an ordered response matrix preserves rank but not necessarily equal interval spacing, and a small category can be either a coding problem or a scientifically important rare practice.
+
+These distinctions affect denominators, independence assumptions, geometry, and interpretation. Multiple-response inference is especially important because several selections from one respondent are dependent. Methods implemented in the `MRCV` framework explicitly address this dependence rather than treating checkbox indicators as if they came from separate people [@bilderLoughin2004; @koziolBilder2014]. Missing-data reconstruction with MCA similarly requires a model and should not be confused with recoding structural non-applicability [@josse2016].
+
+# 2. Learning objectives
+
+After this vignette, the reader should be able to:
+
+1. preserve differences among refusal, don't-know, not-applicable, and accidental missingness;
+2. choose between metadata, passive-category, and ordinary missing strategies;
+3. recognize when MCA imputation is scientifically plausible and when it is not;
+4. reshape delimited and checkbox multiple-response questions;
+5. distinguish respondent percentages from selection percentages;
+6. inspect co-occurrence and Jaccard similarity descriptively;
+7. perform multiple-response inference using `form_multiselect_assoc()`;
+8. flag and, when justified, collapse sparse categories with an explicit mapping;
+9. summarize ordered Likert items and matrix blocks without pretending they are interval measurements;
+10. use `form_scale()` only for an a priori scale and interpret alpha as a consistency diagnostic rather than proof of validity.
+
+# 3. Semantic missingness begins with the questionnaire
+
+```{r missing-data}
+data(missing_questionnaire)
+str(missing_questionnaire)
+head(missing_questionnaire)
+```
+
+The teaching data use:
+
+- `DK` = don't know;
+- `NAP` = not applicable;
+- `REF` = refused.
+
+A fourth possibility—an ordinary `NA`—can represent an accidental omission or unknown data loss.
+
+These mechanisms should not be pooled automatically.
+
+# 4. Declare code semantics explicitly
+
+```{r rules}
+rules <- list(
+  soil_advice = list(
+    dont_know = "DK",
+    not_applicable = "NAP",
+    refused = "REF"
+  ),
+  irrigation_need = list(
+    dont_know = "DK",
+    not_applicable = "NAP"
+  ),
+  credit_access = list(
+    dont_know = "DK",
+    refused = "REF"
+  ),
+  climate_concern = list(
+    dont_know = "DK"
+  )
+)
+rules
+```
+
+The mapping comes from the instrument/codebook. It should not be guessed after looking at response frequencies.
+
+# 5. Metadata strategy
+
+Use the metadata strategy when the analysis should treat special codes as missing values while retaining the reason separately.
+
+```{r missing-metadata}
+f <- form_missing(
+  missing_questionnaire,
+  rules,
+  strategy = "metadata"
+)
+f
+form_audit(f)$semantic_missing
+```
+
+This makes the analytical table cleaner without erasing the difference between a refusal and a non-applicable item.
+
+# 6. Why “not applicable” deserves special care
+
+Suppose irrigation need is not applicable because a respondent does not cultivate irrigated crops. That response contains structural information about the farm. Replacing it with a predicted “moderate irrigation need” through imputation would manufacture a response to a question the farmer did not meaningfully receive.
+
+A defensible workflow may:
+
+- report `NAP` separately descriptively;
+- preserve it as passive information in MCA;
+- analyze only the applicable subpopulation for a focused question;
+- model skip logic explicitly in a specialized workflow.
+
+The correct choice depends on the instrument and estimand.
+
+# 7. Passive-category strategy for MCA
+
+```{r passive}
+f_passive <- form_missing(
+  missing_questionnaire,
+  rules,
+  strategy = "passive"
+)
+f_passive$passive_categories
+```
+
+These categories can be passed into specific MCA so they remain associated with respondents but do not define active distances [@lerouxRouanet2010].
+
+This is often preferable to deleting every respondent with at least one nonresponse code.
+
+# 8. Ordinary missing strategy
+
+When a special code should become an ordinary missing value without preserving passive geometry, use the corresponding strategy deliberately.
+
+```{r ordinary-missing}
+f_na <- form_missing(
+  missing_questionnaire,
+  rules,
+  strategy = "missing"
+)
+f_na
+```
+
+The choice between metadata and ordinary missingness concerns auditability and downstream handling. It does not establish a missing-data mechanism such as MCAR or MAR.
+
+# 9. MCA imputation: reconstruction, not data cleaning
+
+For incomplete substantive categorical variables, regularized MCA reconstruction can be useful when the missingness assumptions are scientifically defensible. `missMDA` implements methods for incomplete multivariate data using iterative factorial reconstruction [@josse2016].
+
+Create a small substantive example:
+
+```{r impute-data}
+d <- data.frame(
+  soil = factor(c(
+    "high", "medium", NA, "low",
+    "medium", "high", NA, "low",
+    "medium", "high", "low", "medium"
+  )),
+  irrigation = factor(c(
+    "drip", "rainfed", "rainfed", NA,
+    "drip", "drip", "rainfed", "rainfed",
+    "drip", "rainfed", "drip", "rainfed"
+  )),
+  extension = factor(c(
+    "public", "none", "public", "none",
+    NA, "private", "public", "none",
+    "private", "public", "private", "none"
+  ))
+)
+d
+```
+
+```{r imputation, eval=requireNamespace("missMDA", quietly=TRUE)}
+imp <- form_impute_mca(
+  d,
+  ncp = 1,
+  method = "Regularized"
+)
+imp$data
+imp$provenance$imputation
+```
+
+# 10. What imputation assumes conceptually
+
+The imputation uses the association structure among observed categorical variables to reconstruct missing entries. It is therefore most defensible when:
+
+- the variables belong to a coherent multivariate block;
+- missing entries are genuine missing values rather than structural skips;
+- the observed response patterns contain useful information about the missing item;
+- sensitivity to complete-case or alternative handling can be assessed.
+
+Imputation should not be used merely to maximize `n`.
+
+# 11. Number of MCA dimensions in imputation
+
+The argument `ncp` controls the number of dimensions retained in the reconstruction model.
+
+Too few dimensions can oversmooth the data; too many can reconstruct noise. In a full missing-data workflow, choose `ncp` through an appropriate validation procedure rather than an arbitrary default and document the choice [@josse2016].
+
+# 12. Multiple-response questions: one farmer can contribute several answers
+
+A common extension question is:
+
+> Which technical information sources do you use? Select all that apply.
+
+One respondent might select both public extension and a cooperative. Therefore the total number of selections can exceed the number of respondents.
+
+Create a delimited field:
+
+```{r multiselect-data}
+sources <- data.frame(
+  source = c(
+    "extension;cooperative",
+    "cooperative",
+    "internet;extension",
+    "private consultant;internet",
+    "extension;private consultant",
+    "cooperative;internet",
+    "extension"
+  )
+)
+sources
+```
+
+Parse it:
+
+```{r multiselect}
+ms <- form_multiselect(
+  sources,
+  variable = "source",
+  sep = ";"
+)
+ms
+ms$matrix
+```
+
+# 13. Respondent frequency and selection frequency have different denominators
+
+If 4 of 7 respondents select extension, the respondent percentage is `4/7`.
+
+If there are 12 total selections across all options and 4 are extension, the selection percentage is `4/12`.
+
+Both can be useful, but they answer different questions.
+
+A report should state explicitly whether percentages refer to respondents or selections.
+
+# 14. Co-occurrence matrix
+
+```{r cooccurrence}
+ms$cooccurrence
+```
+
+A co-occurrence count shows how often two options are selected by the same respondent. It is useful for exploratory interpretation, for example whether farmers frequently use extension and cooperatives together.
+
+The count naturally depends on marginal prevalence. A common option will tend to co-occur frequently with many others.
+
+# 15. Jaccard similarity
+
+```{r jaccard}
+round(ms$jaccard, 2)
+```
+
+Jaccard similarity scales overlap by the size of the union of respondents selecting the two options. It is a descriptive similarity coefficient, not a significance test.
+
+# 16. Pre-existing checkbox columns
+
+Many data exports already create one binary column per option.
+
+```{r checkbox}
+check <- data.frame(
+  extension = c(1,0,1,1,0,1),
+  cooperative = c(1,1,0,0,1,1),
+  internet = c(0,1,1,0,1,0),
+  consultant = c(0,0,0,1,0,1)
+)
+
+form_multiselect(
+  check,
+  columns = names(check)
+)
+```
+
+The binary columns still belong to the same respondents and remain dependent as a response battery.
+
+# 17. Why four ordinary chi-squared tests are not a full multiple-response analysis
+
+Suppose four checkbox options are compared across regions. Running four separate tests treats each option as a separate binary outcome and ignores the fact that one respondent can select several options. It also creates multiplicity and can miss dependence among selections.
+
+The multiple-response categorical-variable literature develops tests that retain within-respondent dependence [@bilderLoughin2004]. The `MRCV` package makes those methods available in R [@koziolBilder2014].
+
+# 18. Multiple-response inference by group
+
+Create an agronomic practice battery:
+
+```{r multiselect-inference-data}
+set.seed(72)
+practices <- data.frame(
+  region = factor(
+    sample(c("Coast", "Plateau", "Valley"), 120, TRUE)
+  ),
+  mulching = rbinom(120, 1, .55),
+  cover_crop = rbinom(120, 1, .38),
+  compost = rbinom(120, 1, .42),
+  minimum_tillage = rbinom(120, 1, .28)
+)
+head(practices)
+```
+
+Analyze the whole multiple-response block across regions:
+
+```{r multiselect-inference, eval=requireNamespace("MRCV", quietly=TRUE)}
+mi <- form_multiselect_assoc(
+  practices,
+  responses = c(
+    "mulching", "cover_crop",
+    "compost", "minimum_tillage"
+  ),
+  group = "region",
+  B = 99
+)
+mi
+cat(paste(interpret(mi), collapse = "\n"))
+```
+
+The workflow tests the multiple-response structure without pretending that the four options were observed on independent samples.
+
+# 19. Bootstrap option in multiple-response inference
+
+For settings where bootstrap inference is requested, the resampling unit remains the respondent rather than each checkbox independently.
+
+```{r multiselect-bootstrap, eval=requireNamespace("MRCV", quietly=TRUE)}
+form_multiselect_assoc(
+  practices,
+  responses = c(
+    "mulching", "cover_crop",
+    "compost", "minimum_tillage"
+  ),
+  group = "region",
+  type = "boot",
+  B = 99
+)
+```
+
+Use larger `B` for final analysis.
+
+# 20. Dependence between two multiple-response batteries
+
+A second use case compares two select-all blocks, for example conservation practices and information sources.
+
+```{r two-batteries, eval=FALSE}
+form_multiselect_assoc(
+  survey,
+  responses = c("mulching", "cover_crop", "compost"),
+  responses2 = c("extension", "cooperative", "internet"),
+  type = "all",
+  B = 1999
+)
+```
+
+This question is different from comparing one response block across a grouping variable. State the inferential target clearly.
+
+# 21. Sparse categories: flag before collapsing
+
+Create an irrigation example:
+
+```{r sparse-data}
+rare <- data.frame(
+  irrigation = factor(c(
+    rep("drip", 35),
+    rep("rainfed", 30),
+    rep("sprinkler", 14),
+    rep("other_pressurized", 1)
+  )),
+  region = factor(rep(c("North", "South"), length.out = 80))
+)
+```
+
+Flag rare levels:
+
+```{r sparse-categories}
+sp <- form_sparse_categories(
+  rare,
+  min_n = 5,
+  min_prop = .03,
+  action = "flag"
+)
+sp$flagged
+cat(paste(interpret(sp), collapse = "\n"))
+```
+
+Rarity is a diagnostic, not a deletion rule.
+
+# 22. Collapse only when the mapping is substantively defensible
+
+The synthetic level `other_pressurized` might, in a real questionnaire, represent a small collection of minor pressurized irrigation technologies. If the original codebook supports combining it with a broader “pressurized other” category, make that mapping explicit.
+
+For demonstration, create two related rare labels:
+
+```{r collapse-data}
+rare2 <- data.frame(
+  irrigation = factor(c(
+    rep("drip", 35),
+    rep("rainfed", 30),
+    rep("sprinkler", 10),
+    rep("micro_sprinkler", 3),
+    rep("other_pressurized", 2)
+  ))
+)
+```
+
+```{r sparse-collapse}
+sp2 <- form_sparse_categories(
+  rare2,
+  variables = "irrigation",
+  action = "collapse",
+  mapping = list(
+    irrigation = c(
+      micro_sprinkler = "other_pressurized",
+      other_pressurized = "other_pressurized"
+    )
+  ),
+  min_n = 5
+)
+
+table(sp2$data$data$irrigation)
+sp2$mapping
+```
+
+The package records the mapping so the semantic change can be audited.
+
+# 23. Likert items are ordered, not automatically interval-scaled
+
+Create a five-point attitude scale:
+
+```{r likert-data}
+set.seed(71)
+lev <- c(
+  "strongly disagree",
+  "disagree",
+  "neutral",
+  "agree",
+  "strongly agree"
+)
+
+att <- data.frame(
+  q1 = ordered(sample(lev, 80, TRUE), levels = lev),
+  q2 = ordered(sample(lev, 80, TRUE), levels = lev),
+  q3 = ordered(sample(lev, 80, TRUE), levels = lev)
+)
+str(att)
+```
+
+Summarize:
+
+```{r likert}
+lk <- form_likert(
+  att,
+  c("q1", "q2", "q3")
+)
+lk
+head(lk$distribution)
+```
+
+The default summary preserves category order and distribution. It does not assume that the psychological distance between `disagree` and `neutral` equals the distance between `agree` and `strongly agree`.
+
+# 24. Why ordered distributions should be shown
+
+A mean score can hide asymmetric or polarized distributions. Two groups can have the same average coded score while one is concentrated at “neutral” and the other is split between extremes.
+
+For reporting Likert items, category proportions often provide the clearest primary description.
+
+# 25. Matrix-style Likert blocks
+
+Many form systems present several related items in a matrix. `form_likert()` accepts a named list of blocks.
+
+```{r likert-matrix-data}
+att$water1 <- ordered(sample(lev, 80, TRUE), levels = lev)
+att$water2 <- ordered(sample(lev, 80, TRUE), levels = lev)
+```
+
+```{r likert-matrix}
+mat_lk <- form_likert(
+  att,
+  list(
+    Soil_management = c("q1", "q2", "q3"),
+    Water_management = c("water1", "water2")
+  )
+)
+
+mat_lk$block_summary
+head(mat_lk$block_distribution)
+```
+
+Block-level coded summaries are descriptive. They do not prove that the items form one latent construct.
+
+# 26. Reliability belongs to a planned scale
+
+If `q1`, `q2`, and `q3` were designed a priori as indicators of one construct, inspect internal consistency:
+
+```{r scale, eval=requireNamespace("psych", quietly=TRUE)}
+sc <- form_scale(
+  att,
+  c("q1", "q2", "q3")
+)
+sc
+```
+
+Coefficient alpha was introduced as a measure related to internal consistency [@cronbach1951]. It is frequently overinterpreted.
+
+# 27. What alpha does not prove
+
+A high alpha does not establish:
+
+- unidimensionality;
+- construct validity;
+- causal coherence;
+- test-retest reliability;
+- absence of redundant items;
+- equal interval spacing of Likert categories.
+
+A very high alpha can even reflect repetitive items rather than a better instrument.
+
+Use `form_scale()` only when the questionnaire design already provides a substantive rationale for combining the items.
+
+# 28. Do not maximize alpha by deleting items opportunistically
+
+A common poor workflow is to delete whichever item increases alpha until a target threshold is reached. This turns reliability analysis into outcome-driven scale construction.
+
+Item removal should be based on content validity, prespecified measurement theory, and ideally independent validation—not only on the coefficient in the current sample.
+
+# 29. Likert items and ordered MCA
+
+If several Likert-type variables are the active multivariate target, `mca_ordered()` may be preferable to ordinary nominal MCA when all items meet its validated assumptions.
+
+This is different from computing a scale score. Ordered MCA explores response-pattern geometry; a scale score attempts to summarize items as one construct.
+
+# 30. An integrated questionnaire-special-structures workflow
+
+```{r integrated, eval=FALSE}
+library(agriFormFlow)
+
+# A. Preserve semantic missing codes.
+data(missing_questionnaire)
+rules <- list(
+  soil_advice = list(dont_know = "DK", not_applicable = "NAP", refused = "REF"),
+  irrigation_need = list(dont_know = "DK", not_applicable = "NAP"),
+  credit_access = list(dont_know = "DK", refused = "REF"),
+  climate_concern = list(dont_know = "DK")
+)
+
+meta <- form_missing(missing_questionnaire, rules, strategy = "metadata")
+passive <- form_missing(missing_questionnaire, rules, strategy = "passive")
+
+# B. Audit sparse substantive categories.
+form_audit(meta)
+
+# C. Parse multiple-response fields if present.
+# ms <- form_multiselect(mydata, variable = "sources", sep = ";")
+
+# D. For inferential checkbox comparisons, use respondent-level MRCV methods.
+# form_multiselect_assoc(mydata, responses = checkbox_columns, group = "region")
+
+# E. Summarize ordered matrix items.
+# form_likert(mydata, list(Soil = soil_items, Water = water_items))
+
+# F. Evaluate reliability only for a prespecified scale.
+# form_scale(mydata, planned_scale_items)
+```
+
+# 31. Common mistakes
+
+## 31.1 Treating `NAP`, `DK`, and `REF` as the same blank
+
+They can represent different questionnaire processes.
+
+## 31.2 Imputing structural non-applicability
+
+A respondent cannot have a meaningful predicted answer to a question that did not apply.
+
+## 31.3 Reporting multiple-response selection percentages as percentages of farmers
+
+State the denominator explicitly.
+
+## 31.4 Running independent tests for every checkbox and ignoring within-person dependence
+
+Use multiple-response methods when the whole battery is the target.
+
+## 31.5 Collapsing rare categories automatically
+
+Rarity can be scientifically important. Flag first.
+
+## 31.6 Averaging Likert responses without showing category distributions
+
+Means can hide ordinal distributional structure.
+
+## 31.7 Treating alpha as proof of validity
+
+Internal consistency is only one measurement property.
+
+## 31.8 Deleting items solely to maximize alpha
+
+That is data-driven instrument redesign and needs independent validation.
+
+# 32. Reporting checklist
+
+For these special questionnaire structures, document:
+
+- [ ] every nonresponse code and its meaning;
+- [ ] whether codes were metadata, passive categories, or missing values;
+- [ ] whether imputation excluded structural non-applicability;
+- [ ] imputation method and retained dimensions when used;
+- [ ] multiple-response denominator (respondents or selections);
+- [ ] checkbox options included in inference;
+- [ ] multiple-response inferential method and bootstrap count if applicable;
+- [ ] sparse-category thresholds and any explicit collapse mapping;
+- [ ] ordered level sequence for Likert items;
+- [ ] whether block means are merely descriptive coded summaries;
+- [ ] scale items defined a priori;
+- [ ] reliability coefficient interpreted as consistency, not validity.
+
+# 33. Function-selection guide
+
+| Structure | Function | Main purpose |
+|---|---|---|
+| semantic nonresponse codes | `form_missing()` | preserve missingness meaning |
+| passive nonresponse for MCA | `form_missing(strategy="passive")` | exclude categories from active geometry |
+| incomplete substantive categorical block | `form_impute_mca()` | regularized MCA reconstruction |
+| delimited select-all response | `form_multiselect()` | respondent x option matrix and summaries |
+| checkbox columns | `form_multiselect()` | same multiple-response representation |
+| inferential checkbox comparison | `form_multiselect_assoc()` | MRCV-based dependent multiple-response inference |
+| rare categories | `form_sparse_categories()` | flag or explicit collapse |
+| ordered item summary | `form_likert()` | category distributions and block summaries |
+| planned multi-item scale | `form_scale()` | internal consistency diagnostic |
+| ordered multivariate response block | `mca_ordered()` | exploit genuine category order |
+
+# 34. Denominator exercise for multiple responses
+
+Suppose 100 farmers make 180 total selections in a sources-of-information question. Sixty select extension, 50 select cooperatives, 40 select internet, and 30 select consultants.
+
+Two correct statements are:
+
+- 60% of respondents selected extension (`60/100`);
+- 33.3% of all selections were extension (`60/180`).
+
+These percentages answer different questions. Reporting “extension = 33.3%” without the denominator would seriously understate the respondent prevalence.
+
+# 35. Multiple-response dependence exercise
+
+If extension and cooperative sources are frequently selected together, the checkbox indicators are positively dependent within respondents. Four separate ordinary tests by region can still be useful as item-specific exploratory summaries, but they are not equivalent to a joint multiple-response test. `form_multiselect_assoc()` addresses the battery structure through `MRCV` rather than pretending each checkbox came from an independent sample [@koziolBilder2014].
+
+# 36. Likert reporting exercise
+
+Imagine two groups both have a coded mean of 3 on a five-level scale. Group A is concentrated at `neutral`; Group B is split evenly between `strongly disagree` and `strongly agree`. The same mean hides very different response structures.
+
+For that reason, `form_likert()` emphasizes ordered category distributions. If a coded mean is reported, retain the distribution alongside it and avoid presenting the mean as if it were a directly measured continuous quantity.
+
+# 37. Missingness sensitivity exercise
+
+For a substantive categorical block with modest ordinary missingness, compare a complete-case MCA with an MCA after a defensible `missMDA` reconstruction. If the major dimensions and category interpretations differ substantially, missing-data handling is part of the substantive uncertainty and should be reported.
+
+Do not perform this comparison for structural `NAP` responses by imputing fictitious answers. Structural applicability is a different problem from missing substantive information.
+
+# 38. Questionnaire-design feedback loop
+
+Analysis can reveal instrument problems that should inform the next survey wave. If `DK` dominates a technical question, wording may be unclear or knowledge genuinely limited. If almost every respondent selects every checkbox option, the multiple-response item may lack discrimination. If a five-point Likert item uses only two categories, the response scale may be unnecessarily fine.
+
+These findings should not be “fixed” retrospectively in the current dataset. Instead, document them as evidence for instrument revision and use `form_schema_diff()` to track changes in the next wave.
+
+# 39. Reporting a multiple-response result
+
+A useful result distinguishes item prevalence from the joint test. For example: “Extension was selected by X% of respondents and cooperatives by Y%; because respondents could select more than one source, a multiple-response categorical test was used for the overall regional comparison.” This sentence makes both the denominator and dependence structure clear.
+
+# 34. Final perspective
+
+Special questionnaire structures become manageable once their semantics are made explicit.
+
+The recommended logic is:
+
+**identify questionnaire mechanism -> preserve semantic missingness -> impute only genuine missing values under a defensible model -> distinguish respondents from selections -> use dependence-aware multiple-response inference -> flag rare categories before recoding -> preserve Likert order -> assess reliability only for a planned scale.**
+
+The next vignette integrates these principles with association analysis, MCA, survey design, and mixed-data methods in a series of realistic agronomic case studies.

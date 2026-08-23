@@ -1,0 +1,932 @@
+---
+title: "agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{agriFormFlow overview}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  warning = FALSE,
+  message = FALSE
+)
+library(agriFormFlow)
+```
+
+# 1. Why this tutorial exists
+
+Agricultural questionnaires are often deceptively simple. A spreadsheet may contain one row per farmer and one column per question, but the statistical meaning of those columns can differ substantially. A variable called `adoption` may be nominal, a five-point management-frequency item may be ordinal, a checkbox question may create several dependent binary indicators, a blank cell may mean either true nonresponse or a legitimate skip, and an apparently ordinary survey may have weights, strata, and clusters that alter both point estimates and uncertainty.
+
+`agriFormFlow` is designed for this setting. It provides a guided workflow for questionnaires, farm surveys, extension studies, adoption assessments, structured field forms, and related categorical or mixed survey data in agricultural sciences. The package is deliberately not a general-purpose modeling framework. Its purpose is narrower: preserve questionnaire semantics, diagnose data structure, describe categorical evidence, perform defensible association analysis, use correspondence geometry when several categories must be studied jointly, respect complex sampling when it exists, and convert the result into auditable scientific output.
+
+That philosophy parallels the broader categorical-data principle that the sampling design and the scale of the variables determine what inferential procedures are defensible [@agresti2018]. For geometric methods, interpretation must follow the geometry actually fitted rather than a visual story imposed after the map is drawn [@greenacre2017; @lerouxRouanet2010]. For complex surveys, treating observations as if they arose from simple random sampling can invalidate standard errors and tests [@lumley2004; @raoScott1981].
+
+The central rule of this tutorial is therefore:
+
+> **Preserve the meaning of the questionnaire first. Describe the data second. Choose the inferential or geometric method third. Interpret only after checking the assumptions and the design.**
+
+The bundled datasets are synthetic teaching data. They are useful for demonstrating software behavior and analysis logic, but they are not empirical evidence about a real agricultural population.
+
+# 2. Learning objectives
+
+After completing this vignette, the reader should be able to:
+
+1. distinguish questionnaire semantics from spreadsheet storage type;
+2. build an explicit data dictionary and retain provenance information;
+3. recognize semantic missing values, multiple-response items, Likert blocks, survey weights, and mixed qualitative/quantitative structures;
+4. use `form_plan()` to organize an analysis without treating automation as a substitute for scientific judgment;
+5. perform a transparent two-way categorical analysis using tables, tests, residuals, effect sizes, and uncertainty;
+6. understand when ordinary chi-squared inference is inappropriate because of sparse counts, pairing, stratification, ordinality, multiple responses, or complex sampling;
+7. fit and diagnose CA and MCA while separating contribution from representation quality;
+8. recognize when ordered MCA, between-class MCA, FAMD/PCAmix, MFA, or exploratory typologies are natural extensions;
+9. create reproducible textual and graphical outputs; and
+10. identify which focused vignette should be read next for a specific research question.
+
+# 3. The package in one map
+
+The 55 exported functions are organized around a small number of scientific decisions rather than 55 unrelated commands.
+
+| Stage | Scientific question | Representative functions |
+|---|---|---|
+| Data semantics | What does each field mean? | `form_data()`, `form_dictionary()`, `form_import()`, `form_prepare()`, `form_missing()` |
+| Audit and planning | Is the form analysis-ready? | `form_audit()`, `form_plan()`, `form_schema_diff()`, `form_sparse_categories()` |
+| Descriptive summaries | What was observed before testing? | `form_summary()`, `form_multiselect()`, `form_likert()` |
+| Two-way categorical inference | Are two variables associated, and how? | `assoc_table()`, `assoc_test()`, `assoc_effect()`, `assoc_residuals()` |
+| Special categorical structures | Is the table ordinal, paired, stratified, or multiple-response? | `assoc_ordinal()`, `assoc_paired()`, `assoc_stratified()`, `form_multiselect_assoc()` |
+| Multiway structure | Is dependence more complex than a two-way table? | `assoc_loglinear()`, `assoc_matrix()`, `drill_down()` |
+| Complex survey design | Do weights, strata, PSUs, calibration, or domains matter? | `form_design()`, `form_survey_summary()`, `form_survey_calibrate()`, `form_weight_diagnostics()`, `form_domain()`, `form_replicate_design()` |
+| Correspondence analysis | How are rows and columns geometrically related? | `ca_fit()`, `ca_diagnostics()`, `ca_permute()`, `ca_stability()`, `subset_ca()` |
+| Multiple correspondence analysis | How do several categorical variables structure respondents? | `mca_fit()`, `mca_diagnostics()`, `mca_dimdesc()`, `mca_permute()`, `mca_stability()` |
+| Advanced MCA | Does order or a predefined group structure matter? | `mca_ordered()`, `mca_between()` |
+| Mixed data | Are qualitative and quantitative variables analyzed jointly? | `mixed_fit()`, `mfa_fit()` |
+| Typologies | Is exploratory grouping scientifically useful? | `form_typology()` |
+| Communication | How do I make the analysis auditable? | `interpret()`, `report_text()`, `form_report()`, `autoplot_form()`, `run_form_app()` |
+| Integrated workflow | Can the main steps be orchestrated reproducibly? | `form_analysis()` |
+
+This map is intentionally sequential. A user should not begin with MCA simply because the map is attractive, or with clustering simply because stakeholder segmentation is desirable. Dimensional methods and typologies become interpretable only after coding, nonresponse, rare categories, and the substantive question have been considered.
+
+# 4. Teaching datasets
+
+The package provides several frozen synthetic datasets that represent recurring agricultural-survey structures.
+
+```{r datasets}
+data(farmer_adoption)
+data(soil_practices)
+data(mixed_farm_survey)
+data(weighted_extension)
+data(missing_questionnaire)
+
+list(
+  farmer_adoption = dim(farmer_adoption),
+  soil_practices = dim(soil_practices),
+  mixed_farm_survey = dim(mixed_farm_survey),
+  weighted_extension = dim(weighted_extension),
+  missing_questionnaire = dim(missing_questionnaire)
+)
+```
+
+| Dataset | Teaching problem | Typical methods |
+|---|---|---|
+| `farmer_adoption` | Technology adoption, region, farm size, extension, soil testing and irrigation | association, MCA, typology, integrated workflow |
+| `soil_practices` | Management practices and fertilizer planning | contingency tables, effects, residuals |
+| `mixed_farm_survey` | Qualitative and quantitative farm descriptors | FAMD/PCAmix, MFA |
+| `weighted_extension` | Unequal weights, strata and PSUs | survey-aware summaries, Rao-Scott inference, calibration, domains |
+| `missing_questionnaire` | Semantic missingness and incomplete categorical blocks | missing-value handling, passive categories, MCA imputation |
+
+A useful teaching habit is to inspect both `str()` and a package summary before fitting anything.
+
+```{r inspect-data}
+str(farmer_adoption)
+form_summary(
+  farmer_adoption,
+  variables = c("region", "farm_size", "extension", "adoption", "area_ha")
+)
+```
+
+The first output describes storage classes. The second describes the observed distributions in the form expected by `agriFormFlow`. Neither, by itself, proves that the coding is scientifically correct. A numeric column containing codes `1`, `2`, and `3` might actually be nominal; a character column containing `Never`, `Sometimes`, and `Always` may be ordinal. The questionnaire or dictionary remains the authoritative source.
+
+# 5. Start with capabilities and a reproducible data object
+
+Optional engines are deliberately kept optional so that the package can remain lightweight while integrating established implementations.
+
+```{r capabilities}
+form_capabilities()
+```
+
+The output helps diagnose whether optional backends such as `survey`, `ca`, `FactoMineR`, `GDAtools`, `MRCV`, `MCAvariants`, or `missMDA` are available on the current computer.
+
+A metadata-aware object can be constructed explicitly:
+
+```{r form-data}
+questions <- c(
+  region = "Production region",
+  farm_size = "Farm-size category",
+  extension = "Received technical assistance",
+  adoption = "Technology-adoption category",
+  soil_test = "Uses soil testing",
+  irrigation = "Irrigation system"
+)
+
+fd <- form_data(
+  farmer_adoption,
+  dictionary = form_dictionary(farmer_adoption, questions = questions),
+  provenance = list(
+    source = "agriFormFlow synthetic teaching data",
+    purpose = "overview vignette"
+  )
+)
+fd
+```
+
+The value of this object is not mathematical sophistication. It is traceability. When labels, blocks, units, design information, or provenance are attached early, later output can be interpreted without reconstructing the questionnaire from memory.
+
+# 6. Audit before analysis
+
+A formal audit is useful because errors that look small in a spreadsheet can have large inferential consequences.
+
+```{r audit}
+aud <- form_audit(farmer_adoption)
+aud
+```
+
+The audit should be read as a list of questions, not as an automatic cleaning prescription:
+
+- Are categorical levels unexpectedly rare?
+- Is a variable unusually high-cardinality for a form item?
+- Are missing values concentrated in a particular field?
+- Are some levels probably coding artifacts?
+- Is a variable stored as text that should be declared ordered?
+- Could a rare category be scientifically meaningful rather than an error?
+
+Rare categories deserve special caution. Collapsing them may improve expected counts or geometric stability, but it also changes the estimand. `form_sparse_categories()` therefore defaults to flagging rather than silently combining levels.
+
+```{r sparse}
+form_sparse_categories(
+  farmer_adoption,
+  variables = c("region", "farm_size", "adoption"),
+  min_n = 10,
+  min_prop = 0.02,
+  action = "flag"
+)
+```
+
+A level should be collapsed only when a substantive mapping is defensible and documented.
+
+# 7. Let the scientific question determine the plan
+
+`form_plan()` is a planning assistant. It does not decide what the research means.
+
+```{r plan-association}
+plan_assoc <- form_plan(
+  farmer_adoption,
+  variables = c("extension", "adoption"),
+  outcome = "adoption",
+  goal = "association"
+)
+plan_assoc
+cat(paste(interpret(plan_assoc), collapse = "\n"))
+```
+
+For a dimensional question:
+
+```{r plan-dimension}
+vars_mca <- c(
+  "region", "farm_size", "extension",
+  "adoption", "soil_test", "irrigation"
+)
+
+form_plan(
+  farmer_adoption,
+  variables = vars_mca,
+  goal = "dimension"
+)
+```
+
+The two plans should differ because the questions differ. A pairwise association question asks whether two variables depart from independence and how large that departure is. A dimensional question asks whether many categories can be represented by a lower-dimensional geometric structure. One is not a more advanced version of the other.
+
+# 8. The minimum defensible two-way analysis
+
+A frequent mistake is to reduce a categorical analysis to one p-value. A useful analysis instead separates at least four pieces of evidence:
+
+1. the observed and expected table structure;
+2. the global test;
+3. the magnitude of association; and
+4. the cells that contribute most strongly to departure from independence.
+
+```{r association-core}
+tab <- assoc_table(farmer_adoption, "extension", "adoption")
+test <- assoc_test(tab)
+eff <- assoc_effect(tab, B = 199, seed = 101)
+res <- assoc_residuals(tab, p_adjust = "BH")
+
+tab
+test
+eff
+head(res)
+```
+
+The interpretation should proceed in that order. The global test asks whether independence is plausible under the selected test. The effect size asks whether the magnitude is trivial, moderate, or substantial on the chosen scale. Adjusted residuals identify cells that contribute to the pattern, with multiplicity control when many cells are inspected.
+
+```{r association-text}
+cat(report_text(test), "\n")
+cat(report_text(eff), "\n")
+```
+
+```{r residual-plot, eval=requireNamespace("ggplot2", quietly=TRUE)}
+autoplot_form(tab, type = "residual")
+```
+
+A statistically detectable result should not be translated into a causal statement. If extension contact and adoption are associated in a cross-sectional observational survey, the result does not establish that extension caused adoption. Farmers who seek extension may already differ in resources, education, farm type, market orientation, or previous technology use.
+
+# 9. Know when the ordinary table is not enough
+
+The package deliberately exposes special structures that are often hidden by a generic chi-squared workflow.
+
+## 9.1 Ordinal association
+
+If both variables have meaningful order, a nominal effect such as Cramer's V may discard information about direction.
+
+```{r ordinal-example}
+ord <- data.frame(
+  farm_size = ordered(
+    sample(c("Small", "Medium", "Large"), 120, replace = TRUE),
+    levels = c("Small", "Medium", "Large")
+  ),
+  adoption_frequency = ordered(
+    sample(c("Never", "Sometimes", "Often", "Always"), 120, replace = TRUE),
+    levels = c("Never", "Sometimes", "Often", "Always")
+  )
+)
+assoc_ordinal(ord, "farm_size", "adoption_frequency")
+```
+
+The ordinal vignette in `v03-contingency-tables.Rmd` explains gamma, Somers' D, tau-type measures, directionality, ties, and the distinction between ordinal association and an ordinal regression model.
+
+## 9.2 Paired responses
+
+Before/after or repeated responses from the same farmer are not independent samples.
+
+```{r paired-example}
+paired <- data.frame(
+  before = factor(c("No", "No", "Yes", "No", "Yes", "Yes", "No", "Yes")),
+  after  = factor(c("Yes", "No", "Yes", "Yes", "Yes", "No", "Yes", "Yes"))
+)
+assoc_paired(paired, before = "before", after = "after", method = "auto")
+```
+
+The appropriate test depends on the number of categories and occasions. McNemar, exact McNemar, Stuart-Maxwell, Bowker, and Cochran Q answer different paired-data questions.
+
+## 9.3 Stratified association
+
+A region, production system, or farm-size class can act as a stratification variable. A pooled table may then obscure heterogeneity.
+
+```{r stratified-example}
+assoc_stratified(
+  farmer_adoption,
+  x = "extension",
+  y = "adoption",
+  strata = "region"
+)
+```
+
+This is useful when the scientific question is explicitly conditional and a full regression model would be unnecessary for the intended descriptive/inferential scope.
+
+## 9.4 Multiple-response questions
+
+A “select all that apply” item does not create independent binary observations. One respondent may select several options, generating within-person dependence. Classical Pearson inference on a table of marginal checkbox totals can therefore be invalid. The `MRCV` methods integrated by `form_multiselect_assoc()` were developed specifically for such structures [@bilderLoughin2004; @koziolBilder2014].
+
+# 10. Complex survey design changes the inferential problem
+
+If the sample is stratified, clustered, or unequally weighted, ordinary formulas based on simple random sampling can misrepresent precision. Rao-Scott corrections and the `survey` framework address this design-based problem [@raoScott1981; @raoScott1984; @lumley2010].
+
+```{r survey-design, eval=requireNamespace("survey", quietly=TRUE)}
+data(weighted_extension)
+
+des <- form_design(
+  weighted_extension,
+  weights = "weight",
+  strata = "stratum",
+  cluster = "psu"
+)
+
+des
+form_weight_diagnostics(des)
+```
+
+Weighted summaries:
+
+```{r survey-summary, eval=requireNamespace("survey", quietly=TRUE)}
+form_survey_summary(
+  des,
+  variables = c("extension_contact", "soil_test", "adoption")
+)
+```
+
+Design-adjusted association:
+
+```{r survey-assoc, eval=requireNamespace("survey", quietly=TRUE)}
+assoc_test(
+  des,
+  x = "extension_contact",
+  y = "adoption",
+  method = "rao_scott"
+)
+```
+
+A weighted percentage and its confidence interval are inferential quantities defined by the survey design. Simply repeating rows according to weight, or using weights only in the numerator of a percentage while applying an ordinary chi-squared test, is not an adequate substitute.
+
+The complex-survey vignette develops calibration, raking, post-stratification, domains, replicate weights, effective sample size, design effect, and weight diagnostics in detail.
+
+# 11. Correspondence analysis: geometry for a two-way table
+
+Correspondence analysis (CA) represents row and column profiles in a common low-dimensional geometry based on chi-squared distance [@greenacre2017]. It is especially helpful when a contingency table has more than two levels per variable and the scientific question concerns the pattern of associations rather than one omnibus test.
+
+```{r ca-fit}
+ca_tab <- assoc_table(farmer_adoption, "region", "adoption")
+ca1 <- ca_fit(ca_tab, nd = 2, backend = "native")
+ca1
+ca_diagnostics(ca1, axes = 1:2)
+```
+
+```{r ca-plot, eval=requireNamespace("ggplot2", quietly=TRUE)}
+autoplot_form(ca1)
+```
+
+A CA map is not interpreted by Euclidean proximity alone. The analyst should inspect row and column masses, inertia, contributions, squared cosines, and the selected scaling. A visually extreme category with poor representation quality should not dominate the narrative.
+
+Permutation and bootstrap tools address two different questions:
+
+```{r ca-inference}
+ca_permute(ca1, B = 49, seed = 2026, nd = 2)
+ca_stability(ca1, B = 49, seed = 2026)
+```
+
+Permutation asks whether the observed structure exceeds what would be expected after destroying association under the chosen resampling scheme. Bootstrap stability asks how much the coordinates and geometric interpretation vary when the sample is perturbed.
+
+# 12. MCA: several categorical variables in one geometric space
+
+Multiple correspondence analysis (MCA) extends correspondence geometry to several categorical variables. The `ca` implementation and related geometric frameworks emphasize that raw inertia in MCA has properties different from PCA variance percentages [@nenadic2007; @lerouxRouanet2010].
+
+```{r mca-fit, eval=requireNamespace("ca", quietly=TRUE)}
+mca <- mca_fit(
+  farmer_adoption,
+  active = vars_mca,
+  method = "adjusted",
+  nd = 3
+)
+mca
+mca_diagnostics(mca, axes = 1:2)
+```
+
+```{r mca-dimdesc, eval=requireNamespace("ca", quietly=TRUE)}
+desc <- mca_dimdesc(mca, axes = 1:2, top = 6, engine = "native")
+desc$variables
+desc$categories
+cat(paste(interpret(desc), collapse = "\n"))
+```
+
+```{r mca-map, eval=requireNamespace("ca", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+autoplot_form(mca)
+```
+
+`mca_dimdesc()` is particularly useful because it reduces a common source of subjectivity. Instead of naming Dimension 1 from one visually striking label, it ranks variables and categories according to how strongly they structure the stored axis.
+
+The next questions concern stability and inferential strength:
+
+```{r mca-inference, eval=requireNamespace("ca", quietly=TRUE)}
+mca_permute(
+  farmer_adoption,
+  active = vars_mca,
+  method = "indicator",
+  B = 49,
+  seed = 2026,
+  nd = 2
+)
+
+mca_stability(
+  farmer_adoption,
+  active = vars_mca,
+  method = "indicator",
+  B = 29,
+  seed = 2026
+)
+```
+
+# 13. Advanced MCA solves specific scientific problems
+
+Advanced variants should be used because the scientific structure requires them, not because they are more sophisticated.
+
+- **Ordered MCA** is useful when the ranking of categories is itself substantive and the variables are genuinely ordered. `MCAvariants` implements ordered MCA through orthogonal-polynomial decompositions [@mcavariants2023; @behLombardo2014].
+- **Between-class MCA** asks how much of a categorical space is associated with a predefined grouping variable such as region or production system. `GDAtools` provides geometric tools for this structured-data perspective [@gdatools2025; @lerouxRouanet2005].
+- **Specific MCA** can remove selected categories from the active geometry while retaining the respondents, which is useful for semantic nonresponse or categories that should not define distance.
+- **Subset CA** asks a focused geometric question about selected rows or columns without pretending that the subset is the original table.
+
+These methods are developed in `v08-advanced-mca.Rmd`.
+
+# 14. Mixed qualitative and quantitative farm data
+
+Not every agricultural form is purely categorical. Farm area, labor units, yield indices, or gross-margin indices may appear beside production system, irrigation type, credit access, and market channel.
+
+For such data, arbitrarily coding categories as integers and running PCA changes the geometry. Factorial methods for mixed data are designed to balance quantitative and qualitative information. `FactoMineR` and `PCAmixdata` provide established implementations [@le2008; @chavent2022].
+
+```{r mixed-data, eval=requireNamespace("FactoMineR", quietly=TRUE)}
+data(mixed_farm_survey)
+
+mixed1 <- mixed_fit(
+  mixed_farm_survey,
+  variables = c(
+    "production_system", "area_ha", "labor_units", "irrigation",
+    "market", "credit", "yield_index", "gross_margin_index"
+  ),
+  nd = 3,
+  backend = "FactoMineR"
+)
+mixed1
+cat(paste(interpret(mixed1), collapse = "\n"))
+```
+
+The mixed-data vignette compares FAMD/PCAmix logic, supplementary information, thematic blocks, and MFA.
+
+# 15. Typologies are summaries, not natural laws
+
+A common extension objective is to identify farmer typologies. `form_typology()` clusters respondents in a retained factor space rather than applying a distance algorithm directly to arbitrary raw codes.
+
+```{r typology, eval=requireNamespace("ca", quietly=TRUE)}
+m_for_cluster <- mca_fit(
+  farmer_adoption,
+  active = vars_mca,
+  method = "indicator",
+  nd = 4
+)
+
+typ <- form_typology(
+  m_for_cluster,
+  dims = 1:3,
+  k = 3,
+  method = "ward",
+  seed = 2026
+)
+typ
+head(typ$profiles, 12)
+```
+
+Cluster solutions are algorithm- and tuning-dependent. They should be checked across plausible numbers of groups, retained dimensions, and clustering procedures. The classical cluster-analysis literature emphasizes that a clustering method creates a partition under a chosen dissimilarity and algorithm; it does not discover an unquestionable biological truth [@kaufmanRousseeuw1990].
+
+# 16. Missing values and questionnaire semantics
+
+Missingness in forms is often semantic. Consider three superficially blank responses:
+
+- a farmer was not asked irrigation-maintenance questions because the farm is rainfed;
+- a respondent refused to answer a credit question;
+- a data collector accidentally omitted a field.
+
+These mechanisms should not automatically become the same `NA`. `form_missing()` can use explicit rules to convert questionnaire codes into metadata-aware missing or passive categories. For incomplete multivariate categorical data, `form_impute_mca()` delegates to `missMDA`, whose methods use regularized iterative factorial reconstruction [@josse2016].
+
+Imputation is not always appropriate. If “not applicable” is substantively meaningful, treating it as a missing value to be predicted can invent information. The missing/multiselect/Likert vignette develops this distinction.
+
+# 17. Likert blocks and scale scores
+
+Ordered response items can be summarized as distributions without assuming that adjacent categories are equally spaced.
+
+```{r likert-synthetic}
+set.seed(2026)
+likert_demo <- data.frame(
+  soil_confidence = ordered(
+    sample(c("Very low", "Low", "Moderate", "High", "Very high"), 80, TRUE),
+    levels = c("Very low", "Low", "Moderate", "High", "Very high")
+  ),
+  fertilizer_confidence = ordered(
+    sample(c("Very low", "Low", "Moderate", "High", "Very high"), 80, TRUE),
+    levels = c("Very low", "Low", "Moderate", "High", "Very high")
+  )
+)
+
+form_likert(
+  likert_demo,
+  items = c("soil_confidence", "fertilizer_confidence")
+)
+```
+
+`form_scale()` can compute an internal-consistency summary when a set of items was designed to measure one construct. Coefficient alpha has a long methodological history [@cronbach1951], but a high alpha does not prove unidimensionality, validity, or biological relevance. Scale construction should be driven by instrument design and construct validation, not by maximizing alpha after inspecting the data.
+
+# 18. Integrated analysis object
+
+For a standard workflow, `form_analysis()` orchestrates the audit, plan, summaries, association results, effect sizes, and optional MCA into one object.
+
+```{r integrated}
+analysis <- form_analysis(
+  farmer_adoption,
+  outcome = "adoption",
+  mca_variables = vars_mca,
+  mca_method = "indicator",
+  effect_B = 49,
+  seed = 2026
+)
+analysis
+```
+
+```{r integrated-interpret}
+cat(paste(interpret(analysis), collapse = "\n"))
+```
+
+Automation is useful here because it standardizes repetitive steps. It is not intended to hide assumptions. If the focal comparison is paired, stratified, ordinal, multiple-response, or design-weighted, call the corresponding lower-level function explicitly so that the statistical structure remains visible.
+
+# 19. Reproducible reports and interactive exploration
+
+Deterministic textual interpretation can be useful when teaching or preparing a methods appendix:
+
+```{r report-text}
+cat(report_text(test, style = "article"), "\n")
+cat(report_text(eff, style = "article"), "\n")
+```
+
+A full report can be written from an existing analysis object or directly from data.
+
+```{r report-example, eval=FALSE}
+form_report(
+  analysis,
+  output_file = "agriFormFlow_overview_report.html",
+  format = "html",
+  title = "Agricultural questionnaire analysis",
+  plots = TRUE
+)
+```
+
+The Shiny interface provides interactive access to the same analysis grammar:
+
+```{r app-object, eval=requireNamespace("shiny", quietly=TRUE)}
+app <- run_form_app(farmer_adoption, launch = FALSE)
+class(app)
+```
+
+The application is a convenience layer, not a separate statistical implementation. Reproducible scripted analyses remain preferable for final scientific work because parameters, transformations, and seeds are easier to audit.
+
+# 20. A practical decision guide
+
+| Research question | Start with | Escalate when needed |
+|---|---|---|
+| What is in my questionnaire dataset? | `form_summary()` | `form_dictionary()`, `form_audit()` |
+| Are two nominal variables associated? | `assoc_table()` + `assoc_test()` | `assoc_effect()`, `assoc_residuals()` |
+| Are categories ordered? | `assoc_ordinal()` | ordered MCA for multivariate structure |
+| Are responses measured on the same farmer twice? | `assoc_paired()` | choose exact/multicategory/repeated method |
+| Do I need to control for a stratum? | `assoc_stratified()` | regression belongs outside this package's core scope |
+| Is a question “select all that apply”? | `form_multiselect()` | `form_multiselect_assoc()` |
+| Does the survey have weights/strata/PSUs? | `form_design()` | calibration, domains, replicate designs |
+| Do I need a map of a two-way table? | `ca_fit()` | permutation and stability |
+| Do I have several categorical variables? | `mca_fit()` | `mca_dimdesc()`, advanced MCA |
+| Do ordered categories define the geometry? | `mca_ordered()` | compare with nominal MCA as sensitivity analysis |
+| Do predefined groups structure the MCA space? | `mca_between()` | inspect group inertia and category interpretation |
+| Do I have categorical and numeric variables? | `mixed_fit()` | `mfa_fit()` for thematic groups |
+| Do I need exploratory farmer groups? | `form_typology()` | sensitivity to k, dimensions and algorithm |
+| Do I need a reproducible deliverable? | `form_report()` | add advanced results through `extras` |
+
+# 21. Common mistakes
+
+## 21.1 Converting all categories to numbers
+
+A code `1 = North`, `2 = South`, `3 = Coast` has no meaningful arithmetic distance. Numeric storage does not make a variable quantitative.
+
+## 21.2 Reporting only the p-value
+
+A p-value does not show which cells differ, how large the association is, or whether the result is practically important. Pair `assoc_test()` with `assoc_effect()` and, when appropriate, `assoc_residuals()`.
+
+## 21.3 Treating every checkbox as an independent Bernoulli sample
+
+Responses from one respondent are dependent. Use multiple-response methods when inference concerns a select-all question [@bilderLoughin2004].
+
+## 21.4 Ignoring survey design
+
+Weights and clusters are not decorations. Use `form_design()` and design-aware methods when the sample design requires them [@lumley2010].
+
+## 21.5 Naming MCA axes from visual intuition alone
+
+Use contribution, cos-squared quality, dimension description, and stability. A label should summarize the structure supported by several categories, not one attractive point.
+
+## 21.6 Treating clusters as validated classes
+
+Typologies are exploratory unless external validation, stability, and scientific reproducibility support stronger claims.
+
+## 21.7 Collapsing rare categories automatically
+
+A rare level may represent an important production system or emerging practice. `form_sparse_categories()` should flag first; collapsing requires a declared mapping and a scientific reason.
+
+## 21.8 Imputing structural nonresponse
+
+“Not applicable” is often information, not missing data. Preserve questionnaire logic before invoking imputation.
+
+# 22. Minimum reporting checklist
+
+Before a categorical questionnaire analysis leaves the notebook, thesis, report, or manuscript, document:
+
+- [ ] study population and sampling frame;
+- [ ] questionnaire source and coding rules;
+- [ ] unit of observation and whether repeated responses occur;
+- [ ] handling of missing, refused, unknown, and not-applicable responses;
+- [ ] survey weights, strata, clusters, FPCs, calibration or replicate weights when applicable;
+- [ ] variables treated as nominal versus ordered;
+- [ ] contingency-table test and why it was chosen;
+- [ ] expected-cell diagnostics or sparse-data strategy;
+- [ ] effect size and interval, not only significance;
+- [ ] multiplicity adjustment for post-hoc residuals when interpreted;
+- [ ] CA/MCA variant and retained dimensions;
+- [ ] contributions and representation quality used to interpret maps;
+- [ ] supplementary/passive categories and why they were not active;
+- [ ] bootstrap or permutation settings and seeds when used;
+- [ ] clustering dimensions, method, k, and sensitivity checks for typologies;
+- [ ] software/package versions and optional backends;
+- [ ] clear separation between association, prediction, and causality.
+
+# 23. Recommended reading paths
+
+**First applied analysis:** `v01-form-data.Rmd` -> `v02-data-audit.Rmd` -> `v03-contingency-tables.Rmd` -> `v04-effect-sizes.Rmd`.
+
+**Probability sample:** continue to `v05-complex-surveys.Rmd`.
+
+**Geometric categorical analysis:** continue to `v06-correspondence-analysis.Rmd`, `v07-mca.Rmd`, and `v08-advanced-mca.Rmd`.
+
+**Mixed qualitative/quantitative data and typologies:** read `v09-mixed-data.Rmd` and `v10-farmer-typologies.Rmd`.
+
+**Questionnaire special structures:** read `v11-missing-multiselect-likert.Rmd`.
+
+**Complete applied examples:** read `v12-agronomic-case-studies.Rmd`.
+
+**Communication and software assurance:** finish with `v13-reporting-interface.Rmd` and `v14-validation.Rmd`.
+
+# 24. A single starter script
+
+The following script is intentionally compact. It is a suitable first file for a new analysis after the questionnaire coding has been reviewed.
+
+```{r starter-script, eval=FALSE}
+library(agriFormFlow)
+
+# 1. Inspect optional capabilities.
+form_capabilities()
+
+# 2. Import or load data.
+data(farmer_adoption)
+d <- farmer_adoption
+
+# 3. Audit and plan.
+aud <- form_audit(d)
+plan <- form_plan(
+  d,
+  variables = c("extension", "adoption"),
+  outcome = "adoption",
+  goal = "association"
+)
+print(aud)
+print(plan)
+
+# 4. Describe before testing.
+form_summary(d, c("extension", "adoption"))
+
+# 5. Focal two-way analysis.
+tab <- assoc_table(d, "extension", "adoption")
+test <- assoc_test(tab)
+effect <- assoc_effect(tab, B = 999, seed = 260822)
+residuals <- assoc_residuals(tab, p_adjust = "BH")
+
+print(tab)
+print(test)
+print(effect)
+print(residuals)
+
+# 6. Optional multivariate categorical structure.
+vars <- c(
+  "region", "farm_size", "extension",
+  "adoption", "soil_test", "irrigation"
+)
+
+if (requireNamespace("ca", quietly = TRUE)) {
+  mca <- mca_fit(d, active = vars, method = "adjusted", nd = 3)
+  print(mca_diagnostics(mca, axes = 1:2))
+  print(mca_dimdesc(mca, axes = 1:2, top = 8))
+  print(autoplot_form(mca))
+}
+
+# 7. Integrated object and report.
+analysis <- form_analysis(
+  d,
+  outcome = "adoption",
+  mca_variables = vars,
+  effect_B = 199,
+  seed = 260822
+)
+
+form_report(
+  analysis,
+  output_file = "agriFormFlow_analysis.html",
+  format = "html",
+  plots = TRUE
+)
+```
+
+# 25. From questionnaire item to estimand
+
+A useful way to understand the package is to follow one scientific question from the instrument to the final statement. Suppose the questionnaire asks whether a farm receives technical assistance and whether it adopted a target practice. The raw columns are not yet the estimand. The analyst first defines what population is represented, whether the variables are binary or multicategory, how nonresponse is encoded, and whether the observations arise from a complex sampling design.
+
+For a simple random sample, the focal estimand might be a population association between assistance source and adoption status. For a stratified cluster sample with unequal probabilities of selection, the corresponding estimand becomes design-weighted. If adoption was recorded before and after an intervention on the same farms, the estimand changes again because responses are paired. If adoption is an ordered stage rather than yes/no, an ordinal association measure may carry information that a nominal coefficient discards.
+
+This is why `agriFormFlow` begins with `form_audit()` and `form_plan()` rather than a single “analyze questionnaire” button. The same labels can correspond to different statistical questions depending on design and measurement structure.
+
+A practical pre-analysis template is:
+
+```text
+Target population: __________________________
+Sampling design: ____________________________
+Experimental/observational unit: ____________
+Focal question: _____________________________
+Outcome scale: ______________________________
+Predictor/group scale: ______________________
+Repeated/paired? ____________________________
+Ordered? ___________________________________
+Weights/strata/clusters? ____________________
+Missing/non-applicable codes: _______________
+Primary estimand: ___________________________
+Sensitivity analysis: _______________________
+```
+
+Completing this template before running a test prevents many downstream ambiguities.
+
+# 26. Worked interpretation exercise: association is not mechanism
+
+Assume `extension=yes` farms show a higher adoption proportion than `extension=no` farms and the global test is statistically detectable. Three statements are possible:
+
+1. “Extension contact was associated with adoption in the surveyed farms.”
+2. “Extension contact increased adoption.”
+3. “Farmers who adopt technologies are more likely to seek extension services.”
+
+Only the first follows directly from an ordinary cross-sectional association analysis. The second imposes a causal direction from extension to adoption. The third imposes the reverse direction. Either causal statement could be scientifically plausible, but neither is established by the contingency table alone.
+
+The package therefore treats interpretation as an auditable layer, not as a mechanism generator. `interpret()` and `report_text()` summarize the statistical object; they do not infer the causal design that produced it.
+
+# 27. Worked interpretation exercise: a significant table with weak practical separation
+
+Large surveys can produce small p-values for modest departures from independence. Suppose two farm groups differ in adoption by only a few percentage points but the sample contains several thousand farms. A chi-squared test may strongly reject independence while Cramer's V remains small.
+
+A defensible report should state both facts. The global test describes evidence against exact independence; the effect size describes the magnitude of the pattern. The policy importance of a few percentage points then depends on the number of farms affected, intervention cost, and scientific context—not on the p-value alone.
+
+This three-layer interpretation is useful throughout the package:
+
+- **evidence:** is the observed pattern inconsistent with a null structure?
+- **magnitude:** how large is the association or geometric contrast?
+- **meaning:** is that magnitude scientifically or operationally important?
+
+# 28. Worked interpretation exercise: sparse categories
+
+Suppose only four farms select an uncommon irrigation technology. The category is real and scientifically important because it represents an emerging practice. The correct response is not automatically to collapse it into “other”. Instead:
+
+1. confirm that the category is not a coding error;
+2. keep it if the scientific distinction matters;
+3. inspect expected counts for ordinary table inference;
+4. use exact or Monte Carlo alternatives when appropriate;
+5. consider whether the rare level should be passive in a geometric analysis;
+6. report its limited sample support explicitly.
+
+`form_sparse_categories()` is deliberately conservative for this reason. It identifies sparse levels but does not silently redefine the questionnaire.
+
+# 29. Integrated survey-design example
+
+The `weighted_extension` dataset illustrates how design information propagates through the workflow.
+
+```{r overview-survey-integrated, eval=requireNamespace("survey", quietly=TRUE)}
+data(weighted_extension)
+
+des <- form_design(
+  weighted_extension,
+  weights = "weight",
+  strata = "stratum",
+  cluster = "psu"
+)
+
+form_weight_diagnostics(des)$summary
+form_survey_summary(des, c("extension_contact", "adoption", "area_ha"))
+
+survey_tab <- assoc_table(des, "extension_contact", "adoption")
+survey_test <- assoc_test(des, "extension_contact", "adoption")
+survey_eff <- assoc_effect(survey_tab, B = 49, seed = 260823)
+
+survey_test
+survey_eff
+```
+
+The key lesson is not that weighted results are always dramatically different from naive results. Sometimes they are similar. The design-aware analysis is required because it corresponds to the way the sample was selected and therefore to the intended variance estimation and population representation [@raoScott1981; @raoScott1984; @lumley2010].
+
+# 30. Integrated MCA interpretation exercise
+
+An MCA result should be read in layers. First inspect the method-specific inertia. Next identify which categories contribute to each dimension. Then verify which of those categories are adequately represented by the displayed axes. Only after those checks should the dimension receive a substantive label.
+
+For example, if `extension=public`, `soil_test=yes`, and `adoption=yes` contribute strongly to one side of Dimension 1 while `extension=none`, `soil_test=no`, and `adoption=no` contribute to the other, the dimension may reasonably be described as a technical-support and management-adoption contrast. Calling it “progressiveness” would add an unmeasured value judgment; calling it “effect of extension” would add causality.
+
+Bootstrap stability adds a final layer: are those positions reasonably persistent under resampling? A high-contribution category with unstable coordinates can still define the observed sample while requiring caution about fine geometric claims.
+
+# 31. Integrated mixed-data interpretation exercise
+
+Agronomic forms often contain both measured quantities and questionnaire categories. Consider `mixed_farm_survey`, where cultivated area, labor, yield index, and gross-margin index coexist with irrigation, credit, market channel, and production system.
+
+The important decision is not how to convert everything to numbers. It is whether the scientific goal is a single mixed factor space or a block-balanced analysis. `mixed_fit()` supports FAMD/PCAmix-style integration; `mfa_fit()` is appropriate when thematic groups themselves should receive balanced influence [@le2008; @chavent2022].
+
+If a factor dimension combines large cultivated area, high gross-margin index, irrigated production, and wholesale market access, report the joint configuration. Do not treat the factor axis as evidence that any one of those variables causes another.
+
+# 32. Integrated typology interpretation exercise
+
+A typology should be the end of an exploratory chain, not the beginning. First define the relevant questionnaire block. Then build a defensible factor space. Next compare candidate numbers of clusters and inspect profile stability. Finally, label groups from their observed variable profiles.
+
+A useful typology might identify a group characterized by regular soil testing, public extension contact, and adoption of several recommended practices. The label should reflect those observed features—for example, “high technical-support management profile”—rather than a value-laden term such as “advanced farmers”.
+
+The package encourages sensitivity checks because clustering solutions are conditional on retained dimensions and algorithm. Ward and k-means need not agree exactly; material disagreement is evidence that the segmentation is fragile [@kaufmanRousseeuw1990].
+
+# 33. Questionnaire structures that need special handling
+
+Three form structures deserve particular attention:
+
+**Semantic missingness.** `DK`, `NAP`, refusal, and accidental missingness may have different meanings. `form_missing()` keeps those distinctions explicit before imputation or specific MCA.
+
+**Select-all-that-apply.** Respondents can contribute multiple selections, so item indicators are dependent within respondent. `form_multiselect_assoc()` uses an MRCV framework for joint inference rather than pretending checkbox items come from separate samples [@bilderLoughin2004; @koziolBilder2014].
+
+**Likert blocks.** Ordered categories should be summarized as ordered distributions before a coded mean is treated as substantive. `form_scale()` is appropriate only when the items were designed as a common scale; internal consistency does not establish construct validity [@cronbach1951].
+
+# 34. A reviewer-oriented audit of an agriFormFlow analysis
+
+When reviewing an analysis produced with this package, ask:
+
+1. Is the target population stated?
+2. Are sampling weights/strata/clusters used when the design requires them?
+3. Are ordered variables declared as ordered rather than numeric codes?
+4. Are `DK`, refusal, and `NAP` handled transparently?
+5. Are sparse categories justified rather than automatically collapsed?
+6. Are p-values accompanied by effect magnitude and observed percentages?
+7. Are CA/MCA interpretations supported by contribution and cos2?
+8. Are typologies described as exploratory?
+9. Are bootstrap/permutation procedures seeded and sufficiently replicated?
+10. Can the reported tables and figures be regenerated from the saved analytical object?
+
+This list is also useful for thesis supervision and methods review because it focuses on the link between questionnaire design and statistical claim.
+
+# 35. What the package intentionally does not automate
+
+`agriFormFlow` does not decide whether a convenience sample represents a state or country. It does not infer a causal effect from a cross-sectional table. It does not decide that two rare categories mean the same thing. It does not validate a psychological or agronomic construct merely because alpha is high. It does not determine that an MCA axis is biologically meaningful because two labels are visually close. It does not convert an exploratory cluster into a natural farmer type.
+
+These are not missing features. They are scientific decisions that should remain visible to the researcher.
+
+# 36. Analysis-to-manuscript bridge
+
+A compact manuscript-ready sequence for a focal association is:
+
+```text
+Methods
+- questionnaire/sample design
+- variable definitions and missing-code handling
+- contingency method and sparse-table rule
+- effect size and uncertainty method
+- survey adjustment if applicable
+
+Results
+- observed conditional percentages
+- global test statistic and p-value
+- effect estimate with interval
+- key adjusted residuals only when useful
+
+Interpretation
+- substantive pattern
+- magnitude in agronomic context
+- explicit non-causal wording unless design supports causality
+```
+
+For MCA or typologies, replace the test/effect section with method variant, retained dimensions, contribution/cos2 diagnostics, stability procedure, and cluster sensitivity. This keeps the statistical object and manuscript claim aligned.
+
+# 37. A compact quality rubric for a complete analysis
+
+A high-quality `agriFormFlow` analysis can be graded against five questions. **Design:** does the analysis represent the sampling and measurement structure? **Transparency:** can every recode, exclusion, and special missing code be reconstructed? **Inference:** does the statistical procedure match nominal, ordinal, paired, stratified, multiple-response, or survey structure? **Interpretation:** are magnitude, uncertainty, and limitations discussed rather than only p-values? **Reproducibility:** can another analyst regenerate tables, maps, and reports from the archived script and package version?
+
+These five questions are useful for teaching because they shift attention from memorizing function names to evaluating scientific workflow quality. A student may execute the correct R command yet still produce a weak analysis if the questionnaire scale was misclassified or the sampling design ignored.
+
+# 38. Suggested practical exercise
+
+Choose one bundled dataset and prepare a two-page analytical note containing: the scientific question; variable definitions; one audit table; one primary analysis; one effect or geometric diagnostic; one figure; a five-sentence interpretation; two limitations; and the exact R commands required to reproduce the result. Then exchange the note with another analyst and ask whether the conclusion can be reconstructed without verbal explanation. The exercise tests whether the workflow is genuinely auditable.
+
+# 39. Closing exercise for the overview
+
+Before leaving this tutorial, select one workflow and explain it without referring to function names. Describe the population, measurement scales, design structure, estimand, uncertainty, interpretation limits, and reproducibility evidence. Then map those decisions back to package functions. If the scientific reasoning remains clear before the software syntax is introduced, the workflow is being used as intended. This is the central pedagogical objective of `agriFormFlow`: software should make defensible decisions easier to execute and audit, not replace those decisions.
+
+A defensible workflow remains scientifically interpretable after the software syntax is removed.
+
+# 25. Final perspective
+
+The package is most useful when it makes analytical decisions explicit rather than invisible. A questionnaire is not merely a matrix waiting for a statistical procedure. It is a measurement instrument with coding rules, skip logic, ordered and unordered responses, possible repeated answers, possible complex sampling, and scientific context.
+
+The recommended progression is therefore:
+
+**questionnaire semantics -> metadata -> audit -> descriptive structure -> appropriate categorical inference -> geometric analysis when needed -> uncertainty/stability -> interpretation -> reproducible reporting.**
+
+The advanced functions do not replace that sequence. They refine individual stages when the data structure demands it. Ordered MCA matters only when order is real. Calibration matters only when valid population information exists. Multiple-response inference matters only when respondents can select more than one option. Between-class MCA matters only when a predefined grouping is scientifically meaningful. Typologies matter only when exploratory segmentation helps answer the agricultural question.
+
+That is the analysis grammar of `agriFormFlow`: preserve the instrument, use the simplest method that respects the data-generating structure, and keep the path from raw form response to agronomic interpretation auditable.

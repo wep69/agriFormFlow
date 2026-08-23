@@ -1,0 +1,609 @@
+---
+title: "Data Audit, Semantic Missingness, Sparse Categories, and Analysis Planning"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Audit and analysis planning}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", warning=FALSE, message=FALSE)
+library(agriFormFlow)
+```
+
+# 1. Why audit before inference
+
+A questionnaire can be perfectly imported and still be analytically unsafe. Rare categories may create unstable expected counts, special nonresponse codes may be mixed with substantive answers, a field may contain dozens of accidental labels caused by inconsistent capitalization, a later survey wave may change a response scale, or the sampling design may make ordinary standard errors inappropriate.
+
+These are not cosmetic problems. They alter the population, estimand, geometry, or reference distribution used by the statistical procedure. In categorical analysis, the shape of the table and the scale of the variables determine what procedures are defensible [@agresti2018]. In CA/MCA, rare categories and coding choices can materially influence inertia and coordinates [@greenacre2017; @lerouxRouanet2010]. In probability surveys, the design rather than the raw row count defines inferential precision [@lumley2010].
+
+`form_audit()` and `form_plan()` are therefore positioned before inference. They do not automatically “fix” the dataset. They make potential problems visible and help the analyst decide which scientific question can be addressed with the available information.
+
+# 2. Learning objectives
+
+After this vignette, the reader should be able to:
+
+1. distinguish a data-quality flag from an instruction to delete data;
+2. diagnose rare categories, high-cardinality variables, missingness, and structural irregularities;
+3. preserve the difference among “don't know,” “refused,” “not applicable,” and ordinary missingness;
+4. use passive categories when nonresponse should remain visible but should not define MCA geometry;
+5. use `form_plan()` to connect a scientific goal with a plausible analysis path;
+6. understand why sparse expected counts concern the null table, not merely observed sample size;
+7. use `form_sparse_categories()` without automatic semantic loss;
+8. recognize when survey design changes the planned inferential method;
+9. compare questionnaire schemas across waves before pooling data;
+10. create a reproducible audit checkpoint for a report or project archive.
+
+# 3. The audit workflow in one map
+
+| Audit question | Function | What it should trigger |
+|---|---|---|
+| Are there rare or unusual levels? | `form_audit()` | inspect coding and expected counts |
+| Are categories too sparse for the intended method? | `form_sparse_categories()` | flag first; collapse only with a declared mapping |
+| Do special codes have different meanings? | `form_missing()` | preserve semantic reason or passive status |
+| Which analysis route matches the goal? | `form_plan()` | association, dimension reduction, typology, or exploration |
+| Does sampling design matter? | `form_design()` + `form_plan()` | design-aware summaries/tests |
+| Did the questionnaire change between waves? | `form_schema_diff()` | explicit harmonization decision |
+
+A successful audit does not mean that every warning disappears. It means that every consequential irregularity has been understood and either retained, transformed, or excluded for a documented reason.
+
+# 4. Audit a questionnaire with semantic nonresponse
+
+The `missing_questionnaire` dataset deliberately contains codes such as `DK`, `NAP`, and `REF`.
+
+```{r raw-structure}
+data(missing_questionnaire)
+str(missing_questionnaire)
+head(missing_questionnaire)
+```
+
+The five fields represent region and four questionnaire items. Their special codes mean different things conceptually:
+
+- `DK`: respondent does not know;
+- `NAP`: question is not applicable;
+- `REF`: respondent refused to answer.
+
+Run the audit before recoding them.
+
+```{r audit}
+raw_audit <- form_audit(
+  missing_questionnaire,
+  rare_threshold = 0.08
+)
+raw_audit
+```
+
+Inspect the variable-level summary:
+
+```{r audit-vars}
+raw_audit$variables
+```
+
+The output should be read diagnostically. A category appearing in fewer than 8% of records may be rare relative to the chosen threshold, but rarity is not evidence of error. In an agronomic survey, a rare irrigation technology, niche production system, or emerging conservation practice may be scientifically important precisely because it is uncommon.
+
+# 5. Semantic missingness: three blanks can mean three different things
+
+Suppose three farmers have no recorded value for “credit access”:
+
+1. the first farmer refused to answer;
+2. the second was never asked because the questionnaire branch did not apply;
+3. the third response was accidentally left blank.
+
+Treating all three as a single undifferentiated `NA` discards information about the instrument and data-collection process.
+
+Define the known code semantics explicitly:
+
+```{r semantic-rules}
+rules <- list(
+  soil_advice = list(
+    dont_know = "DK",
+    not_applicable = "NAP",
+    refused = "REF"
+  ),
+  irrigation_need = list(
+    dont_know = "DK",
+    not_applicable = "NAP"
+  ),
+  credit_access = list(
+    dont_know = "DK",
+    refused = "REF"
+  ),
+  climate_concern = list(
+    dont_know = "DK"
+  )
+)
+```
+
+Use the metadata strategy when the analytical values should become missing but the reason should be retained in metadata.
+
+```{r semantic-metadata}
+f_meta <- form_missing(
+  missing_questionnaire,
+  rules,
+  strategy = "metadata"
+)
+
+f_meta
+form_audit(f_meta)$semantic_missing
+```
+
+## 5.1 Interpretation
+
+The metadata strategy is appropriate when a statistical method should operate on observed substantive responses, while the project still needs to distinguish why values are absent.
+
+This does **not** imply that all missing mechanisms are ignorable. The package does not infer MCAR, MAR, or MNAR status from questionnaire codes. It preserves the recorded semantics so that the analyst can decide what missing-data assumptions are defensible.
+
+# 6. Passive categories: visible but not geometry-defining
+
+In MCA, a category such as “don't know” may be worth displaying because it describes respondents, yet it may be undesirable for that category to define the active geometry.
+
+```{r passive}
+f_passive <- form_missing(
+  missing_questionnaire,
+  list(
+    soil_advice = list(
+      dont_know = "DK",
+      not_applicable = "NAP"
+    )
+  ),
+  strategy = "passive"
+)
+
+f_passive$passive_categories
+```
+
+This strategy is closely related to the principle of specific MCA: selected categories can be excluded from the active distance calculation without deleting the respondents themselves [@lerouxRouanet2010]. The advanced MCA vignette develops the geometry in detail.
+
+## 6.1 When passive is preferable to deletion
+
+Use a passive treatment when:
+
+- the respondent should remain in the analysis;
+- the category is meaningful context;
+- the category should not determine inter-individual distance;
+- deleting all records with that code would change the analyzed population unnecessarily.
+
+Do not use passive coding merely to remove inconvenient categories from a map.
+
+# 7. Planning by scientific goal
+
+Now move to the `farmer_adoption` dataset.
+
+```{r adoption-data}
+data(farmer_adoption)
+form_summary(
+  farmer_adoption,
+  c("region", "farm_size", "extension", "soil_test", "adoption")
+)
+```
+
+A focal association question:
+
+```{r plan-association}
+p_assoc <- form_plan(
+  farmer_adoption,
+  variables = c("region", "extension", "soil_test", "adoption"),
+  outcome = "adoption",
+  goal = "association"
+)
+p_assoc
+```
+
+A multivariate dimensional question:
+
+```{r plan-dimension}
+p_dim <- form_plan(
+  farmer_adoption,
+  variables = c(
+    "region", "farm_size", "extension",
+    "soil_test", "adoption"
+  ),
+  goal = "dimension"
+)
+p_dim
+```
+
+A typology question:
+
+```{r plan-typology}
+p_typ <- form_plan(
+  farmer_adoption,
+  variables = c(
+    "region", "farm_size", "extension",
+    "soil_test", "adoption", "irrigation"
+  ),
+  goal = "typology"
+)
+p_typ
+```
+
+These plans should not be treated as competing algorithms. They correspond to different scientific questions.
+
+# 8. Mixed qualitative and quantitative variables require a different path
+
+The same dataset contains `area_ha` and `yield_t_ha`, which are quantitative.
+
+```{r mixed-plan}
+form_plan(
+  farmer_adoption,
+  variables = c("region", "farm_size", "area_ha", "yield_t_ha")
+)
+```
+
+If the research question genuinely concerns all these variables jointly, a mixed-data factorial method is more coherent than converting categories to numbers and forcing ordinary PCA. The mixed-data vignette discusses FAMD and PCAmix [@le2008; @chavent2022].
+
+# 9. Sparse-table diagnostics: distinguish observed rarity from expected counts
+
+For a chi-squared independence test, the relevant asymptotic approximation depends on expected counts under the null model. A rare observed category often creates small expected counts, but the concepts are not identical.
+
+Inspect the sparse checks produced by the plan:
+
+```{r sparse-plan}
+p_assoc$sparse_checks
+```
+
+A small expected frequency does not automatically imply one of the following:
+
+- delete the category;
+- delete the respondent;
+- combine unrelated categories;
+- abandon the scientific question.
+
+Instead, possible responses include:
+
+- Fisher's exact test for small 2 x 2 tables;
+- Monte Carlo inference for larger sparse tables;
+- a scientifically justified category aggregation;
+- reporting descriptive evidence without overclaiming asymptotic inference;
+- collecting more observations in a future survey.
+
+The contingency-table vignette demonstrates automatic and explicit method selection.
+
+# 10. Flag rare categories explicitly
+
+```{r sparse-flag}
+sparse1 <- form_sparse_categories(
+  farmer_adoption,
+  variables = c("region", "farm_size", "extension", "irrigation"),
+  min_n = 15,
+  min_prop = 0.05,
+  action = "flag"
+)
+sparse1
+```
+
+The default safe workflow is **flag -> inspect -> decide**.
+
+# 11. Collapse only with a declared mapping
+
+To demonstrate the mechanics without altering the package teaching data, create a small example with substantively related rare labels.
+
+```{r sparse-collapse}
+practice_demo <- data.frame(
+  residue_strategy = factor(c(
+    rep("retain", 35),
+    rep("remove", 28),
+    rep("burn_after_harvest", 3),
+    rep("burn_before_tillage", 2)
+  ))
+)
+
+form_sparse_categories(
+  practice_demo,
+  variables = "residue_strategy",
+  min_n = 5,
+  action = "flag"
+)
+```
+
+If the questionnaire and scientific purpose justify a single “burn” category, make the mapping explicit:
+
+```{r sparse-collapse-map}
+collapsed <- form_sparse_categories(
+  practice_demo,
+  variables = "residue_strategy",
+  min_n = 5,
+  action = "collapse",
+  mapping = list(
+    residue_strategy = c(
+      burn_after_harvest = "burn",
+      burn_before_tillage = "burn"
+    )
+  )
+)
+collapsed
+```
+
+The important property is that the recode is visible. A reviewer can decide whether “burn after harvest” and “burn before tillage” are scientifically similar enough to combine.
+
+# 12. High-cardinality fields need interpretation, not automatic deletion
+
+A high-cardinality field in a form may be:
+
+- a legitimate respondent or farm identifier;
+- a municipality or cultivar field with many valid levels;
+- a free-text response mistakenly included in a categorical workflow;
+- a coding problem in which capitalization or whitespace created duplicate labels.
+
+`form_audit()` flags the structure but does not infer which explanation is correct.
+
+A farm identifier should usually be excluded from CA/MCA because it defines one category per farm and contributes no useful shared structure. A cultivar field with many levels may be scientifically essential but may need a more focused analysis than a general questionnaire MCA.
+
+# 13. Complex survey planning changes the reference distribution
+
+The `weighted_extension` dataset includes strata, PSUs, and unequal weights.
+
+```{r survey-structure}
+data(weighted_extension)
+head(weighted_extension)
+```
+
+Define the design:
+
+```{r survey-design, eval=requireNamespace("survey", quietly=TRUE)}
+des <- form_design(
+  weighted_extension,
+  weights = "weight",
+  strata = "stratum",
+  cluster = "psu"
+)
+
+des
+```
+
+Ask for an association plan:
+
+```{r survey-plan, eval=requireNamespace("survey", quietly=TRUE)}
+form_plan(
+  weighted_extension,
+  variables = c("extension_contact", "soil_test", "adoption"),
+  outcome = "adoption",
+  design = des,
+  goal = "association"
+)
+```
+
+The plan changes because a simple Pearson chi-squared reference distribution is not generally appropriate for a weighted, stratified, clustered sample. Rao-Scott procedures adjust categorical tests for complex design [@raoScott1981; @raoScott1984].
+
+This is a key audit principle: **the same rectangular data can represent different inferential problems depending on how observations entered the sample.**
+
+# 14. Weight diagnostics belong to the audit stage
+
+Before interpreting precise weighted percentages, inspect how variable the weights are.
+
+```{r weight-diagnostics, eval=requireNamespace("survey", quietly=TRUE)}
+form_weight_diagnostics(des)
+```
+
+Extreme or highly dispersed weights can reduce effective sample size and increase variance. They can also reveal frame, nonresponse, or calibration issues that deserve investigation. Weight trimming is a sensitivity decision, not a default cleaning operation.
+
+# 15. Audit repeated survey waves before pooling
+
+Repeated extension or adoption surveys frequently evolve. A response option may be added, a label may change, a numeric field may be exported as text, or an entirely new question may appear.
+
+Create two simplified waves:
+
+```{r schema-data}
+wave1 <- data.frame(
+  irrigation = factor(c("drip", "rainfed", "drip")),
+  soil_test = factor(c("yes", "no", "yes")),
+  area_ha = c(4, 12, 7)
+)
+
+wave2 <- data.frame(
+  irrigation = factor(c("drip", "sprinkler", "rainfed")),
+  soil_test = factor(c("yes", "no", "yes")),
+  area_ha = as.character(c(5, 10, 8)),
+  digital_record = factor(c("yes", "no", "yes"))
+)
+```
+
+Compare schemas:
+
+```{r schema-diff}
+sd <- form_schema_diff(wave1, wave2)
+sd
+sd$type_changes
+sd$level_changes
+```
+
+The output identifies at least three analytically consequential changes:
+
+- `digital_record` was added;
+- `area_ha` changed type;
+- `sprinkler` appears as an irrigation category in the second wave.
+
+None of these should be silently harmonized.
+
+# 16. Metadata-aware schema comparison
+
+When `agri_form_data` objects contain questionnaire dictionaries, `form_schema_diff()` can also detect metadata changes such as question text, thematic block, or unit.
+
+This matters because two fields with identical R classes and category labels can still measure different constructs if the wording changed substantially.
+
+For repeated surveys, archive the schema comparison as part of the analysis record before row-binding waves.
+
+# 17. A decision tree for audit findings
+
+| Finding | First question | Typical safe action |
+|---|---|---|
+| Rare level | Is it real and scientifically meaningful? | retain and assess method; collapse only if justified |
+| Unexpected label | Is it a coding variant? | reconcile through explicit recode |
+| High cardinality | Identifier, free text, or real factor? | exclude from unsuitable methods or redesign question |
+| `DK`/`REF`/`NAP` | Do mechanisms differ? | preserve semantic metadata or passive status |
+| Small expected counts | Is asymptotic inference reliable? | exact/Monte Carlo/alternative strategy |
+| Extreme survey weight | Why is the unit heavily weighted? | inspect design; sensitivity, not automatic deletion |
+| New level in wave 2 | New reality or new coding? | document harmonization decision |
+| Type change | Storage artifact or construct change? | restore intended scale before pooling |
+| Missing block | Skip logic or accidental loss? | inspect instrument and collection process |
+
+# 18. Common mistakes
+
+## 18.1 Treating every audit flag as an error
+
+A flag means “inspect this.” It does not mean “delete this.”
+
+## 18.2 Choosing a rare-category threshold after seeing the desired p-value
+
+Thresholds should be analytical safeguards, not outcome-driven tuning parameters.
+
+## 18.3 Pooling waves first and auditing later
+
+Once incompatible categories are combined, it can become difficult to reconstruct which wave produced which coding.
+
+## 18.4 Converting `NAP` to an ordinary missing value without checking skip logic
+
+Not applicable can carry structural information. In MCA it may be better represented passively; in descriptive reporting it may deserve its own denominator logic.
+
+## 18.5 Ignoring the sampling design during planning
+
+A design-based question is not repaired by adding weights only at the final table.
+
+## 18.6 Using imputation to make warnings disappear
+
+Imputation should represent a defensible missing-data model. It is not a generic method for completing a tidy-looking dataset [@josse2016].
+
+# 19. Reporting an audit
+
+A concise scientific report should state enough information to reconstruct the analytical population and coding decisions. For example:
+
+> Questionnaire data were audited before inference for missingness, rare categories, high-cardinality fields, and inconsistent response structures. Special codes for “don't know,” refusal, and non-applicability were retained as distinct metadata categories rather than pooled mechanically. Sparse expected counts were evaluated before selecting contingency-table tests. For probability-sample analyses, survey weights, strata, and primary sampling units were incorporated before inferential planning. Repeated survey waves were compared for variable-type and category-level changes before harmonization.
+
+This paragraph communicates far more than “data were checked for quality.”
+
+# 20. Reproducible audit checkpoint
+
+A practical project can save an audit object and schema comparison alongside the prepared dataset.
+
+```{r audit-checkpoint, eval=FALSE}
+library(agriFormFlow)
+
+prepared <- readRDS("derived/prepared_form.rds")
+
+aud <- form_audit(prepared, rare_threshold = 0.05)
+saveRDS(aud, "derived/audit_before_analysis.rds")
+
+plan <- form_plan(
+  prepared,
+  variables = c("extension", "adoption"),
+  outcome = "adoption",
+  goal = "association"
+)
+saveRDS(plan, "derived/analysis_plan.rds")
+```
+
+The saved object is useful if the analysis is revised months later or if a reviewer asks how sparse categories were handled.
+
+# 21. Minimum audit checklist
+
+Before proceeding to inference, confirm:
+
+- [ ] raw export is preserved unchanged;
+- [ ] analytical variable types reflect the questionnaire, not only storage classes;
+- [ ] special missing/nonresponse codes are documented;
+- [ ] rare categories were inspected rather than automatically removed;
+- [ ] high-cardinality variables have an identified role;
+- [ ] repeated or paired responses are recognized;
+- [ ] multiple-response questions are identified;
+- [ ] expected-count concerns have been considered for focal tables;
+- [ ] survey design information has been attached before design-based analysis;
+- [ ] repeated waves have been compared with `form_schema_diff()`;
+- [ ] all consequential recodes and exclusions are reproducible;
+- [ ] the intended scientific goal is stated before method selection.
+
+# 22. Starter audit script
+
+```{r starter, eval=FALSE}
+library(agriFormFlow)
+
+# Prepared data from v01 workflow.
+d <- readRDS("derived/prepared_form.rds")
+
+# 1. General audit.
+aud <- form_audit(d, rare_threshold = 0.05)
+print(aud)
+
+# 2. Flag sparse categories in analytical variables.
+sparse <- form_sparse_categories(
+  d,
+  variables = c("region", "farm_size", "extension", "adoption"),
+  min_n = 10,
+  min_prop = 0.02,
+  action = "flag"
+)
+print(sparse)
+
+# 3. Declare the scientific goal.
+plan <- form_plan(
+  d,
+  variables = c("extension", "adoption"),
+  outcome = "adoption",
+  goal = "association"
+)
+print(plan)
+
+# 4. If this is a new survey wave, compare before pooling.
+# form_schema_diff(previous_wave, d)
+```
+
+# 23. Worked audit exercise: when a warning should remain unresolved
+
+Imagine a 600-farm survey with an irrigation variable containing `rainfed`, `sprinkler`, `drip`, and `subsurface_drip`. Only seven farms use subsurface drip. The audit flags that level as rare.
+
+There are at least three possible scientific interpretations:
+
+1. **Coding error:** the seven records are actually ordinary drip systems entered under a different label. In this case the categories should be reconciled using source documentation.
+2. **Real but analytically peripheral technology:** the systems are genuinely subsurface drip but the focal analysis concerns broad irrigated versus rainfed management. A prespecified aggregation may be defensible.
+3. **Real and scientifically important emerging technology:** the study explicitly investigates adoption of advanced irrigation. The rare category should remain separate even if asymptotic table inference becomes difficult.
+
+`form_audit()` cannot choose among these explanations. Its role is to force the question into the open. A high-quality audit report can therefore contain unresolved flags. The goal is not a warning-free dataset; the goal is a dataset whose remaining warnings are understood.
+
+# 24. Audit exercise for longitudinal questionnaires
+
+For repeated surveys, create the schema comparison **before** harmonization and preserve it. A useful review table contains:
+
+| Change | Potential consequence | Required decision |
+|---|---|---|
+| question wording changed | construct may have shifted | determine comparability |
+| new response category | distribution not directly comparable | harmonize or analyze separately |
+| ordered level removed | scale support changed | redefine longitudinal estimand |
+| numeric unit changed | apparent trend can be artificial | convert units explicitly |
+| skip logic changed | missingness pattern changed | compare denominators/eligibility |
+| weight definition changed | population estimator changed | document survey methodology |
+
+A longitudinal analysis is only as valid as its cross-wave measurement equivalence. `form_schema_diff()` detects structural clues; it cannot certify conceptual equivalence.
+
+# 25. Audit output as a peer-review artifact
+
+A useful supplement can include a compact audit table rather than every internal object. For each analytical variable, report its role, missing fraction, rare levels, and any recoding decision. For example:
+
+```text
+Variable       Role       Issue                    Decision
+soil_test      nominal    none                     retained
+farm_size      ordered    2% missing               complete-case for focal table
+irrigation     nominal    rare subsurface_drip     retained; exact/MC if needed
+credit         nominal    REF/DK codes              metadata missing categories
+```
+
+This makes data preparation reviewable without requiring a reviewer to reverse-engineer the R script.
+
+# 26. Audit decision log
+
+For a real project, keep a short decision log in addition to the automated audit. Each entry should record the date, variable, issue, evidence consulted, decision, and analyst. For example, a rare `subsurface_drip` category may be retained after checking field photographs and the questionnaire codebook; an unexpected `central ` level may be merged with `Central` after confirming that the difference is whitespace only.
+
+This log is especially useful when several analysts prepare the same survey or when a manuscript is revised months later. The audit object shows what the data looked like; the decision log explains **why** the team acted or deliberately did not act on each important flag.
+
+A reproducible workflow therefore separates three concepts: automated detection, scientific adjudication, and scripted transformation.
+
+# 23. Final perspective
+
+An audit is not a hurdle to clear before the “real statistics.” It is part of the statistical reasoning. The audit defines which records belong to the analytical population, which categories retain substantive meaning, whether the sampling design changes uncertainty, and whether two nominally similar survey waves are genuinely comparable.
+
+The safest progression is:
+
+**prepare -> audit -> preserve semantic missingness -> inspect sparsity -> declare the scientific goal -> attach survey design if required -> compare schemas across waves -> only then fit inferential or geometric models.**
+
+Continue to `v03-contingency-tables.Rmd` for two-way, ordinal, paired, stratified, and multiway categorical inference. The effect-size and residual diagnostics that complement those tests are developed in `v04-effect-sizes.Rmd`.

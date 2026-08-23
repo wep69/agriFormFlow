@@ -1,0 +1,148 @@
+url: https://wep69.github.io/agriFormFlow/
+
+template:
+  bootstrap: 5
+  bootswatch: cosmo
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, tutorials, news]
+    right: [search, github]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/wep69/agriFormFlow
+
+reference:
+  - title: "Data Import and Preparation"
+    desc: "Functions for importing, preparing, and auditing form data"
+    contents:
+      - form_data
+      - form_import
+      - form_import_connector
+      - form_dictionary
+      - form_prepare
+      - form_audit
+      - form_missing
+      - form_schema_diff
+      - form_sparse_categories
+
+  - title: "Analysis Planning"
+    desc: "Functions for planning and orchestrating analyses"
+    contents:
+      - form_plan
+      - form_analysis
+      - form_capabilities
+
+  - title: "Categorical Association"
+    desc: "Functions for contingency tables, tests, and effect sizes"
+    contents:
+      - assoc_table
+      - assoc_test
+      - assoc_effect
+      - assoc_residuals
+      - assoc_matrix
+      - assoc_mosaic
+      - assoc_ordinal
+      - assoc_paired
+      - assoc_stratified
+      - assoc_loglinear
+      - drill_down
+
+  - title: "Correspondence Analysis"
+    desc: "Functions for simple and multiple correspondence analysis"
+    contents:
+      - ca_fit
+      - ca_diagnostics
+      - ca_permute
+      - ca_stability
+      - mca_fit
+      - mca_diagnostics
+      - mca_dimdesc
+      - mca_permute
+      - mca_stability
+      - mca_ordered
+      - mca_between
+      - subset_ca
+
+  - title: "Mixed Data Methods"
+    desc: "Functions for mixed-data factor analysis and typologies"
+    contents:
+      - mixed_fit
+      - mfa_fit
+      - form_typology
+
+  - title: "Survey Design"
+    desc: "Functions for complex survey designs and calibration"
+    contents:
+      - form_design
+      - form_survey_summary
+      - form_survey_calibrate
+      - form_weight_diagnostics
+      - form_domain
+      - form_replicate_design
+
+  - title: "Multiple Response and Likert"
+    desc: "Functions for multiple-response items and Likert scales"
+    contents:
+      - form_multiselect
+      - form_multiselect_assoc
+      - form_likert
+      - form_scale
+      - form_impute_mca
+
+  - title: "Reporting and Interface"
+    desc: "Functions for reports and interactive applications"
+    contents:
+      - interpret
+      - report_text
+      - form_report
+      - run_form_app
+      - autoplot_form
+
+  - title: "Datasets"
+    desc: "Example datasets for teaching and validation"
+    contents:
+      - farmer_adoption
+      - soil_practices
+      - mixed_farm_survey
+      - weighted_extension
+      - missing_questionnaire
+
+articles:
+  - title: "Getting Started"
+    navbar: ~
+    contents:
+      - v00-overview
+
+  - title: "Data Management"
+    contents:
+      - v01-form-data
+      - v02-data-audit
+
+  - title: "Categorical Analysis"
+    contents:
+      - v03-contingency-tables
+      - v04-effect-sizes
+
+  - title: "Survey Methods"
+    contents:
+      - v05-complex-surveys
+
+  - title: "Correspondence Analysis"
+    contents:
+      - v06-correspondence-analysis
+      - v07-mca
+      - v08-advanced-mca
+
+  - title: "Advanced Methods"
+    contents:
+      - v09-mixed-data
+      - v10-farmer-typologies
+      - v11-missing-multiselect-likert
+
+  - title: "Applications"
+    contents:
+      - v12-agronomic-case-studies
+      - v13-reporting-interface
+      - v14-validation

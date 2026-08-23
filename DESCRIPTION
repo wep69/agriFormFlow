@@ -1,0 +1,48 @@
+Package: agriFormFlow
+Type: Package
+Title: Guided Analysis of Form and Categorical Survey Data for
+        Agricultural Sciences
+Version: 0.2.0
+Authors@R: c(
+    person("Walter Esfrain", "Pereira",
+           email = "walterufpb@yahoo.com.br",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0003-1085-0191")),
+    person("Magali Haidee", "Pereira Martinez",
+           role = "aut",
+           comment = c(ORCID = "0009-0009-5419-959X"))
+    )
+Description: Provides a guided, auditable, and interpretation-oriented workflow
+    for data obtained from questionnaires, forms, farm surveys, extension studies,
+    and structured field assessments in agricultural sciences. The package handles
+    metadata-aware preparation, semantic missing values, multiple-response items,
+    contingency tables, chi-squared and exact tests, post-hoc residuals, effect
+    sizes with uncertainty, complex survey designs, correspondence analysis,
+    paired, ordinal, stratified and multiple-response inference, complex survey
+    calibration and domain analysis, multiple and joint correspondence analysis,
+    specific, subset, ordered and between-class analyses, mixed-data factor
+    methods, bootstrap stability regions, questionnaire schema auditing, farmer
+    typologies, reproducible reporting, and an optional interactive application.
+    Established statistical engines are integrated rather than unnecessarily
+    reimplemented.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: stats, utils, graphics
+Suggests: ca, FactoMineR, GDAtools, vcd, vcdExtra, survey, srvyr,
+        missMDA, coin, DescTools, effectsize, PCAmixdata, cabootcrs,
+        MASS, cluster, ggplot2, ggrepel, plotly, shiny, DT, bslib,
+        readxl, haven, jsonlite, knitr, rmarkdown, quarto, testthat (>=
+        3.0.0), roxygen2, pkgdown, psych, googlesheets4, qualtRics,
+        REDCapR, MRCV, MCAvariants, robotoolbox, limonaid, ruODK, withr
+Additional_repositories: https://ropensci.r-universe.dev
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
+NeedsCompilation: no
+Packaged: 2026-08-23 12:22:43 UTC; wep69
+Author: Walter Esfrain Pereira [aut, cre, cph] (ORCID:
+    <https://orcid.org/0000-0003-1085-0191>),
+  Magali Haidee Pereira Martinez [aut] (ORCID:
+    <https://orcid.org/0009-0009-5419-959X>)
+Maintainer: Walter Esfrain Pereira <walterufpb@yahoo.com.br>

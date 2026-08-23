@@ -1,0 +1,177 @@
+#' Factor analysis for mixed questionnaire data
+#'
+#' @param data A data frame or `agri_form_data`.
+#' @param variables Variables to include.
+#' @param nd Number of dimensions.
+#' @param backend `FactoMineR` or `PCAmixdata`.
+#' @return An `agri_mixed` object preserving the backend result.
+#' @export
+#' @examples
+#' set.seed(1)
+#' d <- data.frame(area=rlnorm(40), yield=rnorm(40,4,1),
+#'   region=factor(sample(c("N","S"),40,TRUE)),
+#'   irrig=factor(sample(c("rain","drip"),40,TRUE)))
+#' if(requireNamespace("FactoMineR",quietly=TRUE)) mixed_fit(d,nd=2)
+#' if (requireNamespace("FactoMineR", quietly=TRUE))
+#'   mixed_fit(d, variables=c("area","yield","region"), nd=2)
+#' if(requireNamespace("PCAmixdata",quietly=TRUE)) mixed_fit(d,backend="PCAmixdata",nd=2)
+mixed_fit <- function(data, variables = NULL, nd = 5, backend = c("FactoMineR","PCAmixdata")) {
+  backend<-match.arg(backend); d<-.aff_data(data); vars<-intersect(variables %||% names(d),names(d)); z<-d[vars]
+  types<-vapply(z,.aff_var_type,character(1)); qn<-names(types)[types=="quantitative"]; ql<-names(types)[types!="quantitative"]
+  if(!length(qn)||!length(ql)) .aff_abort("mixed_fit() requires at least one quantitative and one categorical variable.")
+  for(j in ql) if(!is.factor(z[[j]])) z[[j]]<-factor(z[[j]])
+  if(backend=="FactoMineR") {
+    .aff_require("FactoMineR","FAMD"); fit<-FactoMineR::FAMD(z,ncp=nd,graph=FALSE)
+    ind<-fit$ind$coord; eig<-fit$eig
+    var_coord<-rbind(if(!is.null(fit$quanti.var$coord))fit$quanti.var$coord else NULL,if(!is.null(fit$quali.var$coord))fit$quali.var$coord else NULL)
+    engine<-"FactoMineR::FAMD"
+  } else {
+    .aff_require("PCAmixdata","PCAmix"); fit<-PCAmixdata::PCAmix(X.quanti=z[qn],X.quali=z[ql],ndim=nd,rename.level=TRUE,graph=FALSE)
+    ind<-fit$ind$coord; eig<-fit$eig
+    var_coord<-fit$sqload
+    engine<-"PCAmixdata::PCAmix"
+  }
+  out<-list(call=match.call(),backend=backend,engine=engine,variables=vars,quantitative=qn,categorical=ql,data=z,
+            individuals=as.matrix(ind),eigen=eig,variable_coordinates=var_coord,backend_fit=fit)
+  class(out)<-"agri_mixed";out
+}
+
+#' Multiple factor analysis for thematic questionnaire blocks
+#'
+#' @param data A data frame or `agri_form_data`.
+#' @param groups Named list of variable names, one element per thematic block.
+#' @param types Optional MFA group types. If omitted, each group is inferred as
+#'   `s` for quantitative, `n` for nominal, or `m` for mixed.
+#' @param nd Number of dimensions.
+#' @return An `agri_mfa` object.
+#' @export
+#' @examples
+#' set.seed(2)
+#' d <- data.frame(area=rnorm(50), yield=rnorm(50),
+#'   soil=factor(sample(c("low","high"),50,TRUE)),
+#'   irrig=factor(sample(c("rain","drip"),50,TRUE)))
+#' g<-list(production=c("area","yield"),management=c("soil","irrig"))
+#' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,nd=2)
+#' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(form_data(d),g,nd=2)
+#' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,types=c("s","n"),nd=2)
+mfa_fit <- function(data, groups, types = NULL, nd = 5) {
+  .aff_require("FactoMineR","multiple factor analysis"); d<-.aff_data(data)
+  if(is.null(groups)||!length(groups)) .aff_abort("`groups` must be a named list of variable names.")
+  vars<-unlist(groups,use.names=FALSE); if(any(!vars%in%names(d))) .aff_abort("Some group variables were not found.")
+  z<-d[vars]; sizes<-vapply(groups,length,integer(1))
+  if(is.null(types)) types<-vapply(groups,function(g){tt<-vapply(d[g],.aff_var_type,character(1));if(all(tt=="quantitative"))"s" else if(all(tt!="quantitative"))"n" else "m"},character(1))
+  # FactoMineR MFA does not accept mixed type 'm' as one group; split mixed groups safely.
+  if(any(types=="m")) .aff_abort("A thematic block mixes quantitative and categorical variables. Split it into homogeneous subgroups or use mixed_fit() for the joint analysis.")
+  for(j in names(z)) if(.aff_var_type(z[[j]])!="quantitative"&&!is.factor(z[[j]])) z[[j]]<-factor(z[[j]])
+  nd<-as.integer(nd)[1]; if(!is.finite(nd)||nd<1L) .aff_abort("`nd` must be a positive integer.")
+  # FactoMineR::MFA can fail internally for ncp = 1 when nominal groups are present.
+  # Fit at least two backend axes, then expose only the number requested by the user.
+  backend_nd<-max(2L,nd)
+  fit<-FactoMineR::MFA(z,group=sizes,type=types,name.group=names(groups),ncp=backend_nd,graph=FALSE)
+  ind<-as.matrix(fit$ind$coord); ind<-ind[,seq_len(min(nd,ncol(ind))),drop=FALSE]
+  out<-list(call=match.call(),groups=groups,types=types,data=z,eigen=fit$eig,individuals=ind,groups_result=fit$group,backend_fit=fit,engine="FactoMineR::MFA",requested_nd=nd,backend_nd=backend_nd)
+  class(out)<-"agri_mfa";out
+}
+
+#' Create exploratory farmer or farm typologies
+#'
+#' @param x An `agri_mca` or `agri_mixed` object, or raw form data.
+#' @param active Active categorical variables when raw data are supplied.
+#' @param dims Dimensions used for clustering.
+#' @param k Number of clusters. If `NULL`, candidate values are compared by mean silhouette.
+#' @param k_range Candidate cluster counts.
+#' @param method `ward` or `kmeans`.
+#' @param seed Random seed.
+#' @return An `agri_typology` object with clusters and selection diagnostics.
+#' @export
+#' @examples
+#' set.seed(3)
+#' d <- data.frame(a=factor(sample(letters[1:3],80,TRUE)),
+#'   b=factor(sample(c("yes","no"),80,TRUE)),
+#'   c=factor(sample(c("low","mid","high"),80,TRUE)))
+#' if(requireNamespace("ca",quietly=TRUE)) form_typology(d,k=3)
+#' if (requireNamespace("ca", quietly=TRUE)) {
+#'   m <- mca_fit(d, method="indicator")
+#'   form_typology(m, k=2, dims=1:2)
+#' }
+#' if (requireNamespace("ca", quietly=TRUE) &&
+#'     requireNamespace("cluster", quietly=TRUE))
+#'   form_typology(d, k=NULL, k_range=2:4)
+form_typology <- function(x, active = NULL, dims = 1:2, k = NULL, k_range = 2:6, method = c("ward","kmeans"), seed = 123) {
+  method<-match.arg(method)
+  if(inherits(x,"agri_mca")){fit<-x; scores<-fit$individuals$coord; raw<-fit$data}
+  else if(inherits(x,"agri_mixed")){fit<-x;scores<-fit$individuals;raw<-fit$data}
+  else {raw<-.aff_data(x);fit<-mca_fit(raw,active=active,method="indicator",nd=max(dims));scores<-fit$individuals$coord}
+  dims<-dims[dims<=ncol(scores)];if(!length(dims)).aff_abort("Requested typology dimensions are unavailable.");sc<-as.matrix(scores[,dims,drop=FALSE]);ok<-stats::complete.cases(sc);sc0<-sc[ok,,drop=FALSE]
+  if(nrow(sc0)<3) .aff_abort("Too few complete observations for typology.")
+  cluster_one<-function(kk){if(method=="ward"){hc<-stats::hclust(stats::dist(sc0),method="ward.D2");stats::cutree(hc,k=kk)}else{set.seed(seed+kk);stats::kmeans(sc0,centers=kk,nstart=25)$cluster}}
+  candidates<-sort(unique(k_range[k_range>=2 & k_range<nrow(sc0)])); diagnostics<-data.frame(k=candidates,silhouette=NA_real_)
+  if(requireNamespace("cluster",quietly=TRUE)&&length(candidates)) for(i in seq_along(candidates)){cl<-cluster_one(candidates[i]);diagnostics$silhouette[i]<-mean(cluster::silhouette(cl,stats::dist(sc0))[,3])}
+  if(is.null(k)){if(any(is.finite(diagnostics$silhouette)))k<-diagnostics$k[which.max(diagnostics$silhouette)] else k<-min(3,max(2,nrow(sc0)-1))}
+  cl0<-cluster_one(k);cl<-rep(NA_integer_,nrow(scores));cl[ok]<-cl0
+  prof<-NULL
+  if(is.data.frame(raw)&&nrow(raw)==length(cl)) {
+    cats<-names(raw)[vapply(raw,function(z).aff_var_type(z)!="quantitative",logical(1))]
+    prof<-do.call(rbind,lapply(cats,function(j){tt<-prop.table(table(cluster=cl,value=raw[[j]],useNA="no"),1);g<-as.data.frame(tt,stringsAsFactors=FALSE);names(g)<-c("cluster","variable_value","proportion");g$variable<-j;g}))
+  }
+  out<-list(source=fit,scores=sc,cluster=cl,k=k,method=method,dims=dims,diagnostics=diagnostics,profiles=prof,seed=seed)
+  class(out)<-"agri_typology";out
+}
+
+#' Design-aware summaries for complex agricultural surveys
+#'
+#' @param design An `agri_form_design` or `survey.design` object.
+#' @param variables Variables to summarize.
+#' @param conf_level Confidence level.
+#' @return An `agri_survey_summary` object with estimates and confidence intervals.
+#' @export
+#' @examples
+#' d <- data.frame(region=factor(rep(c("N","S"),each=10)),
+#'   adopt=factor(sample(c("yes","no"),20,TRUE)), area=1:20,
+#'   w=runif(20,.5,2))
+#' if (requireNamespace("survey", quietly=TRUE)) {
+#'   des <- form_design(d, weights="w")
+#'   form_survey_summary(des, c("adopt","area"))
+#' }
+#' if (requireNamespace("survey", quietly=TRUE)) {
+#'   des <- form_design(d, weights="w")
+#'   form_survey_summary(des, "adopt", conf_level=.90)
+#' }
+#' if (requireNamespace("survey", quietly=TRUE)) {
+#'   form_survey_summary(survey::svydesign(~1, data=d), "area")
+#' }
+form_survey_summary <- function(design, variables, conf_level=.95) {
+  .aff_require("survey","complex survey summaries");des<-if(inherits(design,"agri_form_design"))design$survey_design else design
+  if(is.null(des)||!inherits(des,c("survey.design","survey.design2","svyrep.design"))) .aff_abort("A valid survey design is required.")
+  rows<-list()
+  for(j in variables){v<-des$variables[[j]];if(is.null(v))next
+    if(.aff_var_type(v)=="quantitative") {z<-survey::svymean(stats::as.formula(paste0("~",j)),des,na.rm=TRUE);ci<-stats::confint(z,level=conf_level);rows[[j]]<-data.frame(variable=j,category=NA,estimate=unname(stats::coef(z)[1]),se=unname(survey::SE(z)[1]),conf_low=ci[1,1],conf_high=ci[1,2])}
+    else {z<-survey::svymean(stats::as.formula(paste0("~factor(",j,")")),des,na.rm=TRUE);ci<-stats::confint(z,level=conf_level);rows[[j]]<-data.frame(variable=j,category=sub(paste0("factor\\(",j,"\\)"),"",names(stats::coef(z))),estimate=unname(stats::coef(z)),se=unname(survey::SE(z)),conf_low=ci[,1],conf_high=ci[,2])}
+  }
+  out<-list(summary=if(length(rows))do.call(rbind,rows)else data.frame(),conf_level=conf_level,design=des);class(out)<-"agri_survey_summary";out
+}
+
+#' Mosaic plot using the vcd categorical-data engine
+#'
+#' @param x An `agri_assoc_table` or contingency table.
+#' @param shade Shade cells by residuals.
+#' @param ... Passed to `vcd::mosaic`.
+#' @return Invisibly returns the table.
+#' @export
+#' @examples
+#' z<-assoc_table(data.frame(a=c("x","x","y","y"),b=c("m","m","n","m")),"a","b")
+#' if(requireNamespace("vcd",quietly=TRUE)) assoc_mosaic(z)
+#' if(requireNamespace("vcd",quietly=TRUE)) assoc_mosaic(z,shade=FALSE)
+#' if(requireNamespace("vcd",quietly=TRUE)) assoc_mosaic(z,main="Agronomic association")
+assoc_mosaic <- function(x,shade=TRUE,...) {
+  .aff_require("vcd","mosaic plots");tab<-if(inherits(x,"agri_assoc_table"))x$table else as.table(x);vcd::mosaic(tab,shade=shade,...);invisible(tab)
+}
+
+#' @export
+print.agri_mixed <- function(x,...){cat("Mixed-data factor analysis\nEngine:",x$engine,"\nQuantitative:",paste(x$quantitative,collapse=", "),"\nCategorical:",paste(x$categorical,collapse=", "),"\n");invisible(x)}
+#' @export
+print.agri_mfa <- function(x,...){cat("Multiple factor analysis\nGroups:",paste(names(x$groups),collapse=", "),"\n");print(x$eigen);invisible(x)}
+#' @export
+print.agri_typology <- function(x,...){cat("Exploratory typology\nMethod:",x$method,"| k:",x$k,"| dimensions:",paste(x$dims,collapse=","),"\n");if(nrow(x$diagnostics))print(x$diagnostics,row.names=FALSE);invisible(x)}
+#' @export
+print.agri_survey_summary <- function(x,...){cat("Design-aware survey summary\n");print(x$summary,row.names=FALSE);invisible(x)}

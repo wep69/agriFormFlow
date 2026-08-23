@@ -1,0 +1,21 @@
+test_that("complex design invokes Rao-Scott and replicate-weight intervals", {
+  skip_if_not_installed("survey")
+  data("weighted_extension",package="agriFormFlow")
+  des <- form_design(weighted_extension,weights="weight",strata="stratum",cluster="psu")
+  z <- assoc_test(des,"extension_contact","adoption")
+  expect_equal(z$method,"rao_scott")
+  expect_true(is.finite(z$p_value))
+  e <- assoc_effect(assoc_table(des,"extension_contact","adoption"),B=19,seed=4)
+  expect_true(e$survey)
+  expect_equal(e$ci_method,"survey bootstrap replicate weights")
+  expect_true(all(is.finite(e$cramers_v_confint)))
+})
+
+test_that("design-aware summaries return weighted estimates", {
+  skip_if_not_installed("survey")
+  data("weighted_extension",package="agriFormFlow")
+  des <- form_design(weighted_extension,weights="weight")
+  z <- form_survey_summary(des,c("adoption","area_ha"))
+  expect_true(nrow(z$summary)>=3)
+  expect_true(all(c("estimate","se","conf_low","conf_high")%in%names(z$summary)))
+})

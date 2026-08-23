@@ -1,0 +1,639 @@
+---
+title: "Advanced MCA: JCA, Specific and Ordered MCA, Passive Categories, Subset CA, and Between-Class Geometry"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Advanced MCA and subset correspondence analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, warning=FALSE, message=FALSE)
+library(agriFormFlow)
+```
+
+# 1. Why advanced MCA variants exist
+
+Standard MCA is appropriate when several categorical variables are active and all their categories contribute to the geometry in the usual way. Agricultural questionnaires often violate that simple situation. Some categories represent “don't know” or “not applicable,” some response scales are truly ordered, some variables are contextual rather than active, and some scientific questions concern predefined groups such as regions rather than respondent clustering.
+
+Advanced correspondence methods solve these specific problems. They should not be selected because one map appears cleaner or because an advanced label sounds more rigorous. The methodological tradition of geometric data analysis emphasizes that the coding, active cloud, and structured comparisons define the question being answered [@lerouxRouanet2005; @lerouxRouanet2010].
+
+This vignette develops five distinct extensions:
+
+- Joint Correspondence Analysis (JCA);
+- specific MCA with passive categories;
+- subset CA;
+- ordered MCA;
+- between-class MCA.
+
+# 2. Learning objectives
+
+After this vignette, the reader should be able to:
+
+1. distinguish ordinary/adjusted MCA from JCA;
+2. preserve semantic nonresponse while preventing selected categories from defining active geometry;
+3. fit specific MCA using metadata-derived or explicitly named passive categories;
+4. understand why subset CA is not equivalent to deleting rows/columns and running ordinary CA;
+5. use ordered MCA only when category order is substantively defined;
+6. recognize the current conservative constraints of the `MCAvariants` adapter;
+7. distinguish between-class MCA from clustering;
+8. interpret a between-class inertia ratio descriptively rather than causally;
+9. use resampling and diagnostic checks to protect against unstable advanced solutions;
+10. select the MCA variant from the scientific question before inspecting the preferred map.
+
+# 3. Starting data and ordinary MCA baseline
+
+```{r baseline-data}
+data(farmer_adoption)
+
+vars <- c(
+  "region", "farm_size", "extension",
+  "adoption", "soil_test", "irrigation"
+)
+
+form_summary(farmer_adoption, vars)
+```
+
+Fit a standard adjusted MCA as a baseline:
+
+```{r baseline, eval=requireNamespace("ca", quietly=TRUE)}
+m0 <- mca_fit(
+  farmer_adoption,
+  active = vars,
+  method = "adjusted",
+  nd = 2
+)
+m0
+mca_diagnostics(m0, axes = 1:2)
+```
+
+Every advanced variant should be understood relative to the question answered by this baseline.
+
+# 4. Joint Correspondence Analysis
+
+JCA focuses on the off-diagonal pairwise association structure represented in the Burt matrix rather than treating the full diagonal structure in the same way as ordinary MCA. It is useful when the joint pairwise association representation is the intended target [@greenacre2017; @nenadic2007].
+
+```{r jca, eval=requireNamespace("ca", quietly=TRUE)}
+jca <- mca_fit(
+  farmer_adoption,
+  active = vars,
+  method = "JCA",
+  nd = 2
+)
+jca
+cat(paste(interpret(jca), collapse = "\n"))
+```
+
+# 5. Compare JCA with the baseline without choosing by appearance
+
+```{r jca-diagnostics, eval=requireNamespace("ca", quietly=TRUE)}
+mca_diagnostics(jca, axes = 1:2)
+```
+
+The baseline and JCA may have different inertia summaries and coordinates because they optimize different geometric representations.
+
+A defensible analysis decides whether JCA is conceptually appropriate **before** comparing figures. Choosing whichever result produces the most separated groups introduces outcome-driven method selection.
+
+# 6. Semantic nonresponse is not an ordinary category by default
+
+The `missing_questionnaire` dataset contains `DK`, `NAP`, and `REF`.
+
+```{r passive-data}
+data(missing_questionnaire)
+str(missing_questionnaire)
+```
+
+Define their meanings:
+
+```{r passive-rules}
+rules <- list(
+  soil_advice = list(
+    dont_know = "DK",
+    not_applicable = "NAP",
+    refused = "REF"
+  ),
+  irrigation_need = list(
+    dont_know = "DK",
+    not_applicable = "NAP"
+  ),
+  credit_access = list(
+    dont_know = "DK",
+    refused = "REF"
+  ),
+  climate_concern = list(
+    dont_know = "DK"
+  )
+)
+```
+
+Create passive metadata:
+
+```{r passive-form}
+passive_form <- form_missing(
+  missing_questionnaire,
+  rules,
+  strategy = "passive"
+)
+
+passive_form$passive_categories
+```
+
+# 7. Why passive categories can be preferable to deleting respondents
+
+Suppose a farmer answers `NAP` to irrigation need because the farm is strictly rainfed. Deleting that farmer from the entire MCA would also delete the person's valid credit, climate, and soil-advice responses.
+
+Specific MCA offers another option: retain the respondent but prevent selected categories from defining the active geometry [@lerouxRouanet2010].
+
+This is conceptually different from imputation. The passive category is not predicted or replaced; it remains part of the respondent's recorded questionnaire context.
+
+# 8. Specific MCA from semantic metadata
+
+```{r specific, eval=requireNamespace("GDAtools", quietly=TRUE)}
+sp <- mca_fit(
+  passive_form,
+  active = c(
+    "soil_advice",
+    "irrigation_need",
+    "credit_access",
+    "climate_concern"
+  ),
+  method = "specific",
+  nd = 2
+)
+sp
+mca_diagnostics(sp, axes = 1:2)
+```
+
+`GDAtools` provides geometric methods for specific MCA and structured categorical analysis [@gdatools2025; @lerouxRouanet2005].
+
+# 9. Explicit passive-category control
+
+Passive categories can also be declared directly.
+
+```{r explicit-data}
+d <- data.frame(
+  soil = factor(c(
+    "tested", "tested", "not", "DK",
+    "not", "tested", "DK", "not",
+    "tested", "not", "tested", "DK"
+  )),
+  extension = factor(c(
+    "public", "private", "none", "public",
+    "none", "private", "none", "public",
+    "private", "none", "public", "none"
+  )),
+  adoption = factor(c(
+    "yes", "yes", "no", "no",
+    "no", "yes", "no", "yes",
+    "yes", "no", "yes", "no"
+  ))
+)
+```
+
+```{r explicit-specific, eval=requireNamespace("GDAtools", quietly=TRUE)}
+sp2 <- mca_fit(
+  d,
+  method = "specific",
+  passive = "soil:DK",
+  nd = 2
+)
+sp2
+```
+
+The naming rule makes the excluded category auditable in the script.
+
+# 10. When specific MCA is defensible
+
+Specific MCA is particularly useful when categories are predefined as structurally different from substantive response levels, for example:
+
+- `Don't know`;
+- `Refused`;
+- `Not applicable`;
+- administrative coding categories;
+- transitional response options that should be displayed but not define distances.
+
+It should not be used to make undesirable categories disappear because they weaken a preferred pattern.
+
+# 11. Compare deletion with passive treatment conceptually
+
+Deleting every respondent with a nonresponse category changes the respondent cloud and potentially changes the masses of all other categories. Passive treatment preserves those respondents while changing which categories define the metric.
+
+These are different estimands. A sensitivity analysis may compare them, but the primary strategy should follow questionnaire semantics.
+
+# 12. Subset CA solves a different problem
+
+Subset CA focuses on declared rows and/or columns while preserving the original chi-squared metric structure through the `ca` subset machinery.
+
+Construct a small table:
+
+```{r subset-table}
+tab <- matrix(
+  c(
+    32, 14, 5,
+    18, 28, 7,
+     9, 11,16
+  ),
+  nrow = 3,
+  byrow = TRUE,
+  dimnames = list(
+    region = c("High adoption", "Low adoption", "Other"),
+    response = c("yes", "no", "DK")
+  )
+)
+tab
+```
+
+Focus on the two principal adoption groups and substantive yes/no responses:
+
+```{r subset, eval=requireNamespace("ca", quietly=TRUE)}
+sub <- subset_ca(
+  tab,
+  rows = c("High adoption", "Low adoption"),
+  cols = c("yes", "no"),
+  nd = 1
+)
+sub
+```
+
+# 13. Why subset CA is not “delete and refit ordinary CA”
+
+If rows/columns are physically removed first, the table margins are renormalized and the chi-squared metric is rebuilt from the reduced table.
+
+Subset CA instead asks a focused question within the geometry linked to the original table. Because that geometry differs, the usual full-table identity between total inertia and `chi-square / n` should not be reported as if nothing changed.
+
+# 14. When subset CA is useful
+
+Examples include:
+
+- focusing on substantive response categories while retaining the influence of the original margins;
+- comparing two production systems within a broader region-by-management table;
+- excluding an “Other” category from the displayed decomposition while maintaining original mass structure;
+- sensitivity analysis of a large table after the full CA has already been reported.
+
+Always state which rows and columns are in the subset and why.
+
+# 15. Ordered MCA: use order only when it is real
+
+Standard MCA treats categories as nominal. Many agricultural questionnaires include ordered items such as:
+
+- soil-testing frequency: `never < sometimes < often`;
+- scouting frequency: `never < monthly < weekly`;
+- adoption stage: `none < trial < partial < full`;
+- confidence: `very low < low < moderate < high < very high`.
+
+Ordered MCA can exploit that structure. `mca_ordered()` delegates to `MCAvariants`, which implements ordered MCA variants based on orthogonal-polynomial ideas [@mcavariants2023; @behLombardo2014].
+
+# 16. Build an ordered agronomic dataset
+
+```{r ordered-data}
+set.seed(84)
+lev <- c("never", "sometimes", "often")
+
+ord_data <- data.frame(
+  soil_testing = ordered(
+    sample(lev, 120, TRUE, prob = c(.35,.40,.25)),
+    levels = lev
+  ),
+  pest_monitoring = ordered(
+    sample(lev, 120, TRUE, prob = c(.30,.45,.25)),
+    levels = lev
+  ),
+  record_keeping = ordered(
+    sample(lev, 120, TRUE, prob = c(.40,.35,.25)),
+    levels = lev
+  )
+)
+str(ord_data)
+```
+
+Fit ordered MCA:
+
+```{r ordered-mca, eval=requireNamespace("MCAvariants", quietly=TRUE)}
+om <- mca_ordered(
+  ord_data,
+  nd = 2
+)
+om
+head(om$categories$coord)
+cat(paste(interpret(om), collapse = "\n"))
+```
+
+# 17. The factor order is part of the model
+
+If the level order is wrong, the ordered decomposition is wrong. Alphabetical order must not be accepted implicitly when the questionnaire scale has a different progression.
+
+Use explicit `ordered()` declarations before fitting.
+
+# 18. Conservative safeguards in `mca_ordered()`
+
+The validated `MCAvariants` backend has configurations in which mixed ordered/nominal or binary structures can behave inconsistently. `agriFormFlow` therefore uses a deliberately conservative adapter:
+
+- all active variables must be explicit ordered factors;
+- each active variable must have at least three observed levels under the currently validated path;
+- unsupported mixed ordered/nominal configurations are rejected;
+- the wrapper never silently substitutes ordinary MCA.
+
+This protects the scientific distinction between an ordered method and a nominal fallback.
+
+# 19. A safeguard demonstration
+
+The following is intentionally not evaluated as a successful analysis:
+
+```{r ordered-guard, eval=FALSE}
+bad_order <- data.frame(
+  soil_testing = factor(c("never", "sometimes", "often")),
+  monitoring = factor(c("never", "sometimes", "often"))
+)
+
+# Expected to fail because the variables are not declared ordered.
+mca_ordered(bad_order)
+```
+
+A clear failure is preferable to an unnoticed change of method.
+
+# 20. Compare ordered and nominal MCA as a sensitivity analysis
+
+A useful advanced workflow can compare the substantive interpretation of an ordered solution with an ordinary nominal MCA fitted to the same labels.
+
+```{r ordered-nominal-sensitivity, eval=requireNamespace("ca", quietly=TRUE)}
+nominal_copy <- data.frame(
+  lapply(ord_data, function(x) factor(as.character(x), levels = levels(x)))
+)
+
+m_nom <- mca_fit(
+  nominal_copy,
+  active = names(nominal_copy),
+  method = "indicator",
+  nd = 2
+)
+
+mca_diagnostics(m_nom, axes = 1:2)
+```
+
+The comparison should ask whether using the order materially changes the scientific story, not which map looks better.
+
+# 21. Between-class MCA answers a predefined-group question
+
+Clustering asks the data to create groups. Between-class MCA starts with groups that already exist and asks how much of the categorical space is structured between those groups.
+
+Examples of predefined groups include:
+
+- agroecological region;
+- production system;
+- extension-program membership;
+- sampling stratum;
+- irrigation regime defined independently of the active questionnaire variables.
+
+# 22. Between-class MCA by region
+
+Use region as a predefined grouping variable while management/adoption variables define the active space.
+
+```{r between-mca, eval=requireNamespace("GDAtools", quietly=TRUE)}
+bc <- mca_between(
+  farmer_adoption,
+  active = c(
+    "farm_size",
+    "extension",
+    "adoption",
+    "soil_test",
+    "irrigation"
+  ),
+  group = "region"
+)
+bc
+bc$group_coord
+bc$between_ratio
+cat(paste(interpret(bc), collapse = "\n"))
+```
+
+# 23. Interpret the between-class ratio carefully
+
+The between-class inertia ratio describes the fraction of the active categorical geometry associated with separation among group barycentres.
+
+It does **not** by itself prove:
+
+- that the groups are statistically different under a design-based test;
+- that region causes the management profiles;
+- that individual respondents can be classified accurately by region;
+- that within-region heterogeneity is negligible.
+
+It is a geometric descriptive summary.
+
+# 24. Group coordinates
+
+```{r group-coordinates, eval=requireNamespace("GDAtools", quietly=TRUE)}
+bc$group_coord
+```
+
+Group barycentres identify how predefined groups occupy the active MCA space. Interpret them in conjunction with active category contributions and the underlying respondent data.
+
+# 25. Plot the between-class result
+
+```{r between-plot, eval=requireNamespace("GDAtools", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+autoplot_form(bc)
+```
+
+Again, the figure is a communication layer. The between ratio and group coordinates are the numerical core.
+
+# 26. Between-class MCA versus typology
+
+These methods answer different questions:
+
+| Method | Group source | Main question |
+|---|---|---|
+| `mca_between()` | predefined external label | how much geometry lies between known groups? |
+| `form_typology()` | algorithmic clustering | can respondents be summarized into exploratory groups? |
+
+Do not use between-class MCA to validate clusters created on the same data without acknowledging the circularity.
+
+# 27. Stability remains relevant in advanced MCA
+
+Advanced variants do not remove sampling variability. Rare categories, small groups, or sparse response combinations can still produce unstable geometry.
+
+For an ordinary indicator representation of the same active information, a bootstrap stability check can provide a useful sensitivity reference:
+
+```{r stability, eval=requireNamespace("ca", quietly=TRUE)}
+set.seed(42)
+d2 <- data.frame(
+  region = factor(sample(c("North", "South", "Central"), 120, TRUE)),
+  extension = factor(sample(c("none", "public", "private"), 120, TRUE)),
+  soil = factor(sample(c("tested", "not"), 120, TRUE)),
+  adoption = factor(sample(c("yes", "no"), 120, TRUE))
+)
+
+st <- mca_stability(
+  d2,
+  active = names(d2),
+  method = "indicator",
+  B = 29,
+  seed = 42
+)
+st
+```
+
+Where a specific advanced backend lacks a directly comparable resampling procedure, report that limitation rather than treating ordinary-MCA stability as a formal confidence statement for another geometry.
+
+# 28. Decision guide
+
+| Scientific structure | Preferred starting method | Why |
+|---|---|---|
+| all categories substantive | indicator/adjusted MCA | ordinary joint categorical geometry |
+| pairwise off-diagonal association structure is target | JCA | focus on joint pairwise associations |
+| selected categories should not define distances | specific MCA | passive/excluded category geometry |
+| focused rows/columns within original table metric | subset CA | preserve original chi-squared metric context |
+| all active variables truly ordered | ordered MCA | exploit declared ordinal structure |
+| predefined external groups are central | between-class MCA | decompose geometry between group barycentres |
+| groups should be discovered exploratorily | typology after factor space | separate clustering problem |
+
+# 29. An integrated advanced workflow
+
+```{r integrated-advanced, eval=FALSE}
+library(agriFormFlow)
+
+# A. Semantic nonresponse -> specific MCA.
+data(missing_questionnaire)
+rules <- list(
+  soil_advice = list(dont_know = "DK", not_applicable = "NAP", refused = "REF"),
+  irrigation_need = list(dont_know = "DK", not_applicable = "NAP"),
+  credit_access = list(dont_know = "DK", refused = "REF"),
+  climate_concern = list(dont_know = "DK")
+)
+
+p <- form_missing(missing_questionnaire, rules, strategy = "passive")
+sp <- mca_fit(
+  p,
+  active = c("soil_advice", "irrigation_need", "credit_access", "climate_concern"),
+  method = "specific",
+  nd = 2
+)
+print(mca_diagnostics(sp))
+
+# B. Ordered block -> ordered MCA.
+# Ensure every active field is explicitly ordered before fitting.
+# om <- mca_ordered(ordered_items, nd = 2)
+
+# C. Predefined groups -> between-class MCA.
+data(farmer_adoption)
+bc <- mca_between(
+  farmer_adoption,
+  active = c("farm_size", "extension", "adoption", "soil_test", "irrigation"),
+  group = "region"
+)
+print(bc$between_ratio)
+```
+
+# 30. Common mistakes
+
+## 30.1 Selecting the MCA variant after comparing plots
+
+Method choice should follow the scientific structure, not visual attractiveness.
+
+## 30.2 Treating `DK` as just another substantive attitude
+
+Nonresponse semantics can alter active geometry. Preserve them explicitly.
+
+## 30.3 Deleting every respondent with a passive category
+
+This changes the respondent cloud and may waste valid information from other questions.
+
+## 30.4 Calling subset CA ordinary CA on a smaller table
+
+Its metric is tied to the original table structure.
+
+## 30.5 Running ordered MCA on nominal categories that merely have numeric codes
+
+Order must be scientifically meaningful and declared.
+
+## 30.6 Silently falling back to nominal MCA when ordered MCA is unsupported
+
+`agriFormFlow` deliberately rejects unsupported configurations.
+
+## 30.7 Treating between-class inertia as a causal or classification statistic
+
+It is a descriptive geometric decomposition.
+
+## 30.8 Using cluster labels as predefined groups without acknowledging reuse of the same data
+
+That can create circular validation.
+
+# 31. Reporting checklist
+
+For advanced MCA, report:
+
+- [ ] scientific reason for selecting the variant;
+- [ ] active variables and levels;
+- [ ] passive/supplementary categories and rationale;
+- [ ] semantic treatment of `DK`, `REF`, and `NAP`;
+- [ ] JCA/specific/ordered/between-class backend;
+- [ ] ordered level sequence for every ordered variable;
+- [ ] any unsupported configurations explicitly excluded;
+- [ ] subset rows/columns and original-table context;
+- [ ] between-class grouping variable and why it was predefined;
+- [ ] between-class inertia ratio as descriptive, not causal;
+- [ ] relevant diagnostic or stability limitations;
+- [ ] sensitivity comparison with a simpler geometry when informative.
+
+# 32. Method-selection exercise
+
+For each questionnaire problem, choose the geometry before seeing a plot:
+
+- A standard technology-adoption questionnaire with all substantive nominal categories: ordinary or adjusted MCA.
+- A block containing `DK` and `NAP` that should remain visible but not define distances: specific MCA with passive categories.
+- Three management-frequency items with explicit `never < sometimes < often` ordering: ordered MCA.
+- A question about whether predefined agroecological regions structure a management profile: between-class MCA.
+- A large contingency table where the scientific target is a declared subset but original margins should define the metric: subset CA.
+- A question centered on joint pairwise associations represented in the Burt matrix: JCA.
+
+This exercise reinforces that advanced variants are **different models of the geometry**, not interchangeable display styles.
+
+# 33. Sensitivity matrix for advanced MCA
+
+A useful methods supplement can summarize sensitivity explicitly:
+
+| Primary method | Sensitivity comparison | Main question |
+|---|---|---|
+| specific MCA | ordinary MCA including passive levels | do excluded levels dominate the story? |
+| ordered MCA | nominal indicator MCA | does using rank materially change structure? |
+| between-class MCA | ordinary active MCA | how much structure is specifically between groups? |
+| subset CA | full CA | is the focused pattern consistent with full-table context? |
+| JCA | adjusted MCA | is interpretation dependent on association representation? |
+
+The objective is not to demand identical solutions. It is to identify which conclusions depend on the chosen geometry.
+
+# 34. Predefined-group discipline
+
+Before using `mca_between()`, write one sentence explaining why the grouping variable existed independently of the active analysis. “Region was recorded by sampling location” is defensible. “Groups were created from the same MCA coordinates because they looked separated” is circular.
+
+If the groups were obtained by clustering the same factor space, a between-class follow-up may be descriptive visualization, but it should not be presented as independent validation.
+
+# 35. Ordered-factor discipline
+
+For ordered MCA, preserve the original category sequence in the data dictionary. If one survey wave used `never / rarely / sometimes / often / always` and another collapsed to `never / sometimes / always`, an ordered longitudinal analysis requires an explicit harmonization decision. The fact that both are ordered does not make the scales automatically equivalent.
+
+# 36. Advanced-method reporting language
+
+Use wording that reflects the changed geometry. For specific MCA, say that declared passive categories were excluded from defining active distances while respondents were retained. For ordered MCA, state the exact category order and that an order-sensitive decomposition was used. For between-class MCA, state that predefined group barycentres were analyzed and report the between-inertia ratio as a geometric summary.
+
+Avoid generic wording such as “an advanced MCA was performed.” The variant is part of the method and determines what the result means.
+
+# 37. Failure as a scientific safeguard
+
+An error such as “active variables must be ordered factors” can be scientifically valuable. It forces the analyst to declare order explicitly instead of allowing an implementation to infer it from alphabetical labels or integer codes. In statistical software, a transparent failure can protect the estimand better than a permissive automatic coercion.
+
+# 32. Final perspective
+
+Advanced MCA is not a ladder of increasingly sophisticated techniques. Each variant changes the question.
+
+- JCA changes the association representation.
+- Specific MCA changes which categories define the active geometry.
+- Subset CA changes the focused portion of the table while preserving original metric context.
+- Ordered MCA changes how category order is used.
+- Between-class MCA changes the target from overall respondent geometry to predefined group separation.
+
+The safest rule is:
+
+> **Choose the geometry from the questionnaire structure and scientific question before looking at the map.**
+
+The next vignette turns from purely categorical data to mixed questionnaires containing both qualitative and quantitative farm variables, using FAMD/PCAmix and MFA rather than forcing all fields into one inappropriate scale.

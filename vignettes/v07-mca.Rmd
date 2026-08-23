@@ -1,0 +1,592 @@
+---
+title: "Multiple Correspondence Analysis for Agricultural Questionnaires: From Indicator Coding to Stable Axis Interpretation"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Multiple correspondence analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", fig.width=7, fig.height=5, warning=FALSE, message=FALSE)
+library(agriFormFlow)
+```
+
+# 1. Why MCA is useful for agricultural forms
+
+Agricultural questionnaires frequently contain several categorical variables that describe different parts of the same production system: region, farm-size class, extension access, irrigation, soil testing, credit, market channel, adoption, and management practices. Pairwise contingency tables can study these relationships one at a time, but they cannot easily summarize the joint categorical structure of all respondents.
+
+Multiple correspondence analysis (MCA) creates a low-dimensional geometric representation of a set of categorical variables. It can be understood as correspondence analysis applied to indicator-coded categorical information, with important qualifications about inertia and coding [@lerouxRouanet2010; @nenadic2007]. `FactoMineR` and other geometric-data-analysis systems provide complementary implementations [@le2008].
+
+The goal of MCA is not to find “the significant variables” or to maximize a predictive score. It is exploratory: identify major contrasts among response profiles, determine which categories define those contrasts, evaluate how well points are represented, and assess whether the geometry is stable enough to support a substantive interpretation.
+
+# 2. Learning objectives
+
+After this vignette, the reader should be able to:
+
+1. explain how complete disjunctive coding underlies indicator MCA;
+2. distinguish indicator MCA from adjusted MCA;
+3. interpret eigenvalues and inertia without copying PCA language mechanically;
+4. separate category contribution from cos2 representation quality;
+5. use `mca_dimdesc()` to make axis labels auditable;
+6. project supplementary variables without allowing them to define the active solution;
+7. interpret an MCA map cautiously using diagnostics rather than visual proximity alone;
+8. use permutation to assess global/dimensional structure;
+9. use bootstrap stability and regions to evaluate coordinate robustness;
+10. report an MCA workflow transparently in an agronomic study.
+
+# 3. Teaching problem: technology-adoption profiles
+
+```{r data}
+data(farmer_adoption)
+
+vars <- c(
+  "region",
+  "farm_size",
+  "extension",
+  "adoption",
+  "soil_test",
+  "irrigation"
+)
+
+form_summary(farmer_adoption, vars)
+```
+
+The scientific question is broader than a single association:
+
+> **Which combinations of farm context, extension access, management, and adoption categories define the main differences among respondents?**
+
+The variables are categorical and can therefore define an MCA space. `farm_size` is ordered in the dataset, but ordinary indicator MCA treats its levels as categories rather than imposing an ordered metric. `v08-advanced-mca.Rmd` discusses when ordered MCA is preferable.
+
+# 4. Plan before fitting
+
+```{r plan}
+form_plan(
+  farmer_adoption,
+  variables = vars,
+  goal = "dimension"
+)
+```
+
+Before accepting the recommendation, verify:
+
+- all selected variables belong to the scientific question;
+- category labels have been audited;
+- semantic missing values are handled appropriately;
+- rare categories are not accidental coding fragments;
+- respondent identifiers and free-text fields are excluded.
+
+# 5. Indicator MCA
+
+```{r indicator, eval=requireNamespace("ca", quietly=TRUE)}
+m_ind <- mca_fit(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  nd = 3
+)
+m_ind
+```
+
+Indicator MCA is based on the complete disjunctive representation: each category becomes an indicator column, and each respondent has one active category per variable.
+
+This coding makes the geometry interpretable in terms of category profiles but also produces an inertia structure with well-known properties. Raw MCA inertia percentages should not automatically be interpreted like PCA variance percentages [@lerouxRouanet2010].
+
+# 6. Inspect the indicator solution before plotting
+
+```{r indicator-diagnostics, eval=requireNamespace("ca", quietly=TRUE)}
+diag_ind <- mca_diagnostics(
+  m_ind,
+  axes = 1:2
+)
+diag_ind
+```
+
+The diagnostic object provides eigen information, category contributions, and representation quality.
+
+# 7. Adjusted MCA
+
+Adjusted MCA attempts to reduce the inflation in raw inertia caused by disjunctive coding. `agriFormFlow` delegates this variant to the established `ca` machinery.
+
+```{r adjusted, eval=requireNamespace("ca", quietly=TRUE)}
+m_adj <- mca_fit(
+  farmer_adoption,
+  active = vars,
+  method = "adjusted",
+  nd = 3
+)
+m_adj
+```
+
+```{r adjusted-diagnostics, eval=requireNamespace("ca", quietly=TRUE)}
+diag_adj <- mca_diagnostics(
+  m_adj,
+  axes = 1:2
+)
+diag_adj
+```
+
+# 8. Indicator and adjusted MCA answer the same substantive question with different inertia conventions
+
+Compare the retained dimension summaries:
+
+```{r compare-methods, eval=requireNamespace("ca", quietly=TRUE)}
+diag_ind$eigen
+diag_adj$eigen
+```
+
+The coordinates and inertia summaries are not expected to be identical under every MCA variant. Report the method explicitly rather than writing simply “an MCA was performed.”
+
+# 9. Contribution: which categories define the axis?
+
+```{r contributions, eval=requireNamespace("ca", quietly=TRUE)}
+diag_adj$category_contrib
+```
+
+A high contribution means that a category has substantial influence on the orientation of that axis.
+
+When naming Dimension 1, look for a coherent set of high-contribution categories. If the main positive side contains `extension=public`, `soil_test=yes`, and `adoption=yes`, while the negative side contains `extension=none` and `soil_test=no`, an “access to technical support and management adoption” interpretation may be plausible **if** those categories are also well represented and stable.
+
+Do not label the axis from one category alone.
+
+# 10. Cos2: is the category represented well enough to interpret?
+
+```{r cos2, eval=requireNamespace("ca", quietly=TRUE)}
+diag_adj$category_cos2
+```
+
+Cos2 measures representation quality. A category can lie far from the origin on a plot yet have low cos2 on the displayed plane, meaning that much of its geometry lies in dimensions not shown.
+
+A disciplined interpretation uses both:
+
+- **contribution** to identify axis-defining categories;
+- **cos2** to determine whether displayed coordinates are trustworthy summaries of those categories.
+
+# 11. Filter diagnostics when teaching or reporting
+
+```{r filtered-diagnostics, eval=requireNamespace("ca", quietly=TRUE)}
+mca_diagnostics(
+  m_adj,
+  axes = 1:2,
+  min_contribution = 0.05,
+  min_cos2 = 0.20
+)
+```
+
+Thresholds are descriptive filters, not universal significance cutoffs. They can help focus a table or figure but should not be tuned merely to support a preferred narrative.
+
+# 12. Make axis labeling auditable with `mca_dimdesc()`
+
+Subjective axis naming is a common weakness in MCA reporting. `mca_dimdesc()` uses the stored respondent coordinates to rank variables and categories associated with each axis.
+
+```{r dimdesc, eval=requireNamespace("ca", quietly=TRUE)}
+desc <- mca_dimdesc(
+  m_ind,
+  axes = 1:2,
+  top = 8,
+  engine = "native"
+)
+
+desc$variables
+desc$categories
+cat(paste(interpret(desc), collapse = "\n"))
+```
+
+The native routine describes the existing MCA rather than silently fitting a different model solely to obtain axis labels.
+
+# 13. What the dimension description means
+
+At variable level, the workflow asks how strongly category membership differentiates respondent coordinates along the axis. At category level, standardized deviations identify categories located characteristically on positive or negative portions of the dimension.
+
+This does not make the dimension “causal.” It provides a reproducible description of which questionnaire variables are structurally aligned with the axis.
+
+# 14. Optional GDAtools engine
+
+`GDAtools` provides dimension-description tools rooted in geometric data analysis [@lerouxRouanet2005; @gdatools2025]. When available, it can serve as a backend or cross-check.
+
+```{r dimdesc-gda, eval=FALSE}
+mca_dimdesc(
+  m_ind,
+  axes = 1:2,
+  top = 8,
+  engine = "GDAtools"
+)
+```
+
+The backend used should be reported because implementation details can differ.
+
+# 15. Plot the category map only after diagnostics
+
+```{r category-map, eval=requireNamespace("ca", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+autoplot_form(m_adj)
+```
+
+The map is a visual summary, not an independent source of evidence.
+
+# 16. How to interpret category positions
+
+Useful statements concern contrasts supported by contributions and coordinates. Less defensible statements include:
+
+- “these two categories are close, therefore one causes the other”;
+- “the farthest point is the most important”;
+- “all points shown on the first two dimensions are well represented”;
+- “the first two axes explain only 40%, therefore MCA failed.”
+
+MCA inertia behaves differently from PCA variance, and the substantive value of a map depends on the coherence of its category contrasts [@lerouxRouanet2010].
+
+# 17. Supplementary variables preserve contextual information without defining the axes
+
+Suppose region is useful context but the scientific target is management behavior. Fit management variables actively and project region supplementarily.
+
+```{r supplementary, eval=requireNamespace("ca", quietly=TRUE)}
+m_sup <- mca_fit(
+  farmer_adoption,
+  active = c(
+    "farm_size", "extension", "adoption",
+    "soil_test", "irrigation"
+  ),
+  supplementary = "region",
+  method = "adjusted",
+  nd = 2
+)
+m_sup
+```
+
+Region can now help describe the established active geometry without determining the dimensions.
+
+# 18. Active versus supplementary is a scientific choice
+
+A variable should be supplementary when it is contextual, explanatory for interpretation, or otherwise not intended to define respondent distance.
+
+Do not reclassify a variable as supplementary after seeing an inconvenient active result unless the scientific rationale is stated independently.
+
+# 19. Row weights in MCA
+
+When row weights are scientifically justified, `mca_fit()` accepts them. Weighted MCA changes the respondent masses and therefore the geometry.
+
+```{r row-weights, eval=FALSE}
+m_weighted <- mca_fit(
+  survey_data,
+  active = vars,
+  method = "indicator",
+  row_weights = survey_data$analysis_weight,
+  nd = 3
+)
+```
+
+A generic row-weighted MCA should not automatically be interpreted as full complex-survey inference. Clustering, stratification, and uncertainty require additional design-specific methods. Weighting a geometry and performing design-based inference are different problems.
+
+# 20. Permutation inference
+
+```{r permutation, eval=requireNamespace("ca", quietly=TRUE)}
+pm <- mca_permute(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 99,
+  seed = 81,
+  nd = 2
+)
+pm
+```
+
+The implemented permutation scheme disrupts the joint association structure under its null while preserving relevant marginal information. The result asks whether observed dimensional structure is stronger than expected under that randomization.
+
+For final inferential work, increase `B` to obtain adequate Monte Carlo resolution.
+
+# 21. What permutation does not validate
+
+A significant first dimension does not prove that every plotted category is stable or well represented. The permutation result concerns the dimension structure globally.
+
+Coordinate robustness requires bootstrap analysis.
+
+# 22. Bootstrap stability
+
+```{r bootstrap, eval=requireNamespace("ca", quietly=TRUE)}
+st <- mca_stability(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 49,
+  seed = 81,
+  backend = "native"
+)
+st
+head(st$summary)
+```
+
+A category with a large bootstrap spread deserves cautious interpretation, especially when its observed frequency is small.
+
+# 23. Two-dimensional bootstrap regions
+
+```{r regions, eval=requireNamespace("ca", quietly=TRUE)}
+head(st$regions)
+```
+
+The native backend reports parameters describing the bootstrap cloud in two dimensions, including center, ellipse semi-axes, and angle when estimable.
+
+These regions summarize coordinate uncertainty. They are not automatically formal pairwise category-comparison tests.
+
+# 24. Optional stability backends
+
+The package can integrate established bootstrap geometry where available:
+
+```{r stability-backends, eval=FALSE}
+mca_stability(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 999,
+  seed = 81,
+  backend = "GDAtools"
+)
+
+mca_stability(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 999,
+  seed = 81,
+  backend = "cabootcrs"
+)
+```
+
+Report the backend and resampling count.
+
+# 25. A practical axis-interpretation sequence
+
+For each retained dimension:
+
+1. report the MCA variant;
+2. report the corresponding inertia/eigen summary;
+3. list the strongest variable/category contributors;
+4. retain only categories with adequate representation quality for the displayed plane;
+5. inspect `mca_dimdesc()` rankings;
+6. connect positive and negative category configurations to questionnaire meaning;
+7. verify that the interpretation persists under bootstrap resampling;
+8. avoid a causal or predictive interpretation unless another design/model supports it.
+
+# 26. Example of a defensible narrative
+
+A results paragraph might take this structure:
+
+> The first MCA dimension was primarily defined by categories related to extension access, soil testing, and adoption, whereas the opposing side was characterized by absence of technical assistance and lower management adoption. The categories used to interpret the axis had above-average contributions and adequate cos2 on the displayed plane. Dimension-description statistics identified the same variables among the strongest differentiators of respondent scores. Bootstrap resampling indicated that the principal category positions were reasonably stable, while rarer categories showed greater coordinate uncertainty.
+
+The exact categories must be taken from the fitted output. This is a reporting template, not a substitute for reading the results.
+
+# 27. Sensitivity to variable selection
+
+MCA geometry depends on the active variable set. Adding many redundant questions from one thematic block can cause that block to dominate the solution.
+
+Compare a focused set with the broader set:
+
+```{r variable-sensitivity, eval=requireNamespace("ca", quietly=TRUE)}
+focused_vars <- c(
+  "extension", "adoption", "soil_test", "irrigation"
+)
+
+m_focused <- mca_fit(
+  farmer_adoption,
+  active = focused_vars,
+  method = "indicator",
+  nd = 2
+)
+
+mca_diagnostics(m_focused, axes = 1:2)
+```
+
+If the substantive story changes radically when one reasonable variable is removed, the original axis interpretation may be fragile.
+
+# 28. Rare categories can dominate visually
+
+A rare category has low mass. If its profile is unusual, it may lie far from the origin and attract attention on the map.
+
+Before interpreting it:
+
+- inspect its frequency;
+- inspect contribution;
+- inspect cos2;
+- inspect bootstrap stability;
+- verify that the category is not a coding artifact.
+
+Do not automatically collapse it. A rare irrigation technology may be substantively important even if its coordinates are unstable.
+
+# 29. MCA and typology are separate analytical steps
+
+MCA creates a factor space. `form_typology()` can subsequently cluster respondents in selected dimensions. That does not mean that MCA necessarily implies discrete farmer types.
+
+Clustering adds new decisions: number of dimensions, number of clusters, algorithm, and stability. These are developed in `v10-farmer-typologies.Rmd`.
+
+# 30. Complete MCA workflow
+
+```{r full-workflow, eval=FALSE}
+library(agriFormFlow)
+data(farmer_adoption)
+
+vars <- c(
+  "region", "farm_size", "extension",
+  "adoption", "soil_test", "irrigation"
+)
+
+# 1. Audit and plan.
+form_audit(farmer_adoption)
+form_plan(farmer_adoption, variables = vars, goal = "dimension")
+
+# 2. Fit adjusted MCA.
+m <- mca_fit(
+  farmer_adoption,
+  active = vars,
+  method = "adjusted",
+  nd = 3
+)
+
+# 3. Diagnose dimensions and categories.
+diag <- mca_diagnostics(m, axes = 1:2)
+desc <- mca_dimdesc(m, axes = 1:2, top = 8)
+
+# 4. Plot only after diagnostics.
+print(diag)
+print(desc)
+print(autoplot_form(m))
+
+# 5. Assess structure and stability.
+perm <- mca_permute(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 999,
+  seed = 260822
+)
+
+stab <- mca_stability(
+  farmer_adoption,
+  active = vars,
+  method = "indicator",
+  B = 999,
+  seed = 260822
+)
+
+print(perm)
+print(stab)
+```
+
+# 31. Common mistakes
+
+## 31.1 Treating MCA as PCA on category codes
+
+MCA uses indicator/categorical geometry. Arbitrary integer coding is not equivalent.
+
+## 31.2 Calling raw inertia “variance explained” without qualification
+
+MCA coding changes the inertia baseline. State the variant and method-specific summary.
+
+## 31.3 Naming dimensions from one visually striking category
+
+Use contributions, cos2, and `mca_dimdesc()`.
+
+## 31.4 Interpreting all category proximity as direct association
+
+Map scaling and geometric relationships matter.
+
+## 31.5 Ignoring rare-category instability
+
+Check frequency and bootstrap results.
+
+## 31.6 Making a contextual variable active simply because it is available
+
+Active variables define respondent distances. Variable selection is part of the scientific model.
+
+## 31.7 Treating a significant permutation result as validation of every coordinate
+
+Global dimension evidence and local stability are separate.
+
+## 31.8 Using a typology as if MCA automatically revealed natural classes
+
+Clustering is a distinct modeling step.
+
+# 32. Reporting checklist
+
+For a reproducible MCA report, document:
+
+- [ ] active variables and category coding;
+- [ ] ordered variables and whether ordinary or ordered MCA was used;
+- [ ] missing/passive category strategy;
+- [ ] supplementary variables;
+- [ ] MCA variant (`indicator`, `adjusted`, etc.);
+- [ ] backend;
+- [ ] number of dimensions retained;
+- [ ] method-specific inertia/eigen summaries;
+- [ ] strongest contributors to interpreted axes;
+- [ ] cos2/representation criteria;
+- [ ] dimension-description procedure;
+- [ ] permutation count and seed, if used;
+- [ ] bootstrap count, seed, and backend, if used;
+- [ ] caveats for rare categories;
+- [ ] no causal language from geometric position alone.
+
+# 33. Function-selection guide
+
+| Need | Function | Role |
+|---|---|---|
+| fit standard MCA | `mca_fit()` | indicator/adjusted/Burt/JCA/specific variants |
+| diagnose categories | `mca_diagnostics()` | contribution and cos2 |
+| describe dimensions | `mca_dimdesc()` | auditable variable/category axis description |
+| plot categories | `autoplot_form()` | map |
+| project context | `mca_fit(..., supplementary=)` | supplementary variables |
+| test dimension structure | `mca_permute()` | permutation evidence |
+| assess coordinate stability | `mca_stability()` | bootstrap summary/regions |
+| honor category order | `mca_ordered()` | ordered MCA |
+| assess predefined groups | `mca_between()` | between-class MCA |
+| build exploratory groups | `form_typology()` | clustering after factor-space construction |
+
+# 34. Axis-labeling exercise
+
+Suppose Dimension 1 has strong positive contributions from `soil_test=yes`, `extension=public`, and `adoption=yes`, and strong negative contributions from `soil_test=no`, `extension=none`, and `adoption=no`. Three candidate labels are proposed:
+
+1. “Modern farmers”;
+2. “Technical-support and management-adoption gradient”;
+3. “Extension causes adoption.”
+
+The second is the most defensible because it describes the observed response configuration without adding an unmeasured value judgment or a causal mechanism. The first introduces a broad normative concept that was not measured. The third confuses geometric association with causality.
+
+A good MCA axis label is therefore **descriptive, compact, and traceable to several high-contribution categories**.
+
+# 35. Contribution baseline exercise
+
+If an MCA contains 20 active categories, an equal-contribution benchmark is roughly `1/20 = 0.05` on an axis. A category contributing 0.12 is above that simple benchmark. This does not create a significance test, but it helps readers understand why some categories are emphasized in interpretation.
+
+The number of categories matters: a fixed contribution threshold cannot be transported mechanically from one MCA to another with very different category counts.
+
+# 36. Supplementary-variable interpretation exercise
+
+If region is supplementary and the Coastal barycentre lies near the positive side of a management axis, it is appropriate to say that Coastal respondents are **projected toward** that response profile. It is not appropriate to claim that region defined the dimension, because supplementary variables did not contribute to the active geometry.
+
+This wording distinction should appear in manuscripts: active variables define the factor space; supplementary variables help describe it.
+
+# 37. Stability decision exercise
+
+Imagine a category has high contribution and high cos2 but a wide bootstrap region. The category is important in the observed sample, but its exact position is unstable under resampling. A cautious report can retain the category as axis-defining while avoiding fine claims about its exact proximity to other categories.
+
+Conversely, a category with narrow bootstrap spread but low contribution may be stably located without being central to the axis interpretation. Contribution, representation quality, and stability answer different questions and should not be collapsed into one “importance” label.
+
+# 38. Variable-block imbalance exercise
+
+Imagine an adoption questionnaire with eight nearly redundant extension-access items but only one irrigation item and one market item. Ordinary MCA gives every active variable a role in defining respondent distance. The large extension block can therefore dominate the geometry even if the scientific question intended balanced thematic representation.
+
+Possible responses include selecting a nonredundant subset, treating some variables as supplementary, or using a block-oriented method such as MFA when mixed or grouped structures justify it. The solution is not to reinterpret a dominated MCA after the fact.
+
+# 39. Reporting dimension retention
+
+There is no universal rule that the first two MCA dimensions are sufficient merely because they can be plotted. Retain dimensions according to eigen/inertia structure, interpretability, stability, and the downstream purpose. If a typology uses dimensions 1:4 while a figure displays only 1:2, say so explicitly.
+
+# 34. Final perspective
+
+MCA is most informative when it is treated as a structured workflow rather than a map-making procedure. The active variables define the geometry; the chosen MCA variant defines the inertia convention; contributions identify axis-defining categories; cos2 determines whether those categories are adequately represented; dimension description makes labels auditable; and resampling evaluates whether the story is stable.
+
+The recommended sequence is:
+
+**audit variables -> choose active/supplementary roles -> fit MCA -> inspect inertia -> contribution -> cos2 -> dimension description -> map -> permutation -> bootstrap stability -> substantive interpretation.**
+
+Continue to `v08-advanced-mca.Rmd` for JCA, specific MCA, passive categories, subset CA, ordered MCA, and between-class MCA—methods that solve specific questionnaire structures rather than merely adding complexity.

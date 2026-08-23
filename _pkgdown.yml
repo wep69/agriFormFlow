@@ -97,8 +97,10 @@ reference:
       - interpret
       - report_text
       - form_report
+      - form_summary
       - run_form_app
       - autoplot_form
+      - print.agri_form_analysis
 
   - title: "Datasets"
     desc: "Example datasets for teaching and validation"

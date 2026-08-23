@@ -26,6 +26,9 @@ Description: Provides a guided, auditable, and interpretation-oriented workflow
     Established statistical engines are integrated rather than unnecessarily
     reimplemented.
 License: MIT + file LICENSE
+URL: https://wep69.github.io/agriFormFlow/,
+    https://github.com/wep69/agriFormFlow
+BugReports: https://github.com/wep69/agriFormFlow/issues
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
 Imports: stats, utils, graphics

@@ -25,10 +25,16 @@ jobs:
 
       - uses: r-lib/actions/setup-pandoc@v2
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: any::pkgdown, local::.
-          needs: website
+      - name: Install pak
+        run: install.packages("pak", repos = "https://r-lib.github.io/p/pak/dev/")
+        shell: Rscript {0}
+
+      - name: Install dependencies with pak
+        run: |
+          pak::repo_add(ropensci = "https://ropensci.r-universe.dev")
+          pak::local_install_dev_deps(upgrade = FALSE, ask = FALSE)
+          pak::pak("any::pkgdown", ask = FALSE)
+        shell: Rscript {0}
 
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)

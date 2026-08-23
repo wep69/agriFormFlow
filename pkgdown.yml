@@ -1,0 +1,23 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  v00-overview: v00-overview.html
+  v01-form-data: v01-form-data.html
+  v02-data-audit: v02-data-audit.html
+  v03-contingency-tables: v03-contingency-tables.html
+  v04-effect-sizes: v04-effect-sizes.html
+  v05-complex-surveys: v05-complex-surveys.html
+  v06-correspondence-analysis: v06-correspondence-analysis.html
+  v07-mca: v07-mca.html
+  v08-advanced-mca: v08-advanced-mca.html
+  v09-mixed-data: v09-mixed-data.html
+  v10-farmer-typologies: v10-farmer-typologies.html
+  v11-missing-multiselect-likert: v11-missing-multiselect-likert.html
+  v12-agronomic-case-studies: v12-agronomic-case-studies.html
+  v13-reporting-interface: v13-reporting-interface.html
+  v14-validation: v14-validation.html
+last_built: 2026-08-23T14:53Z
+urls:
+  reference: https://wep69.github.io/agriFormFlow/reference
+  article: https://wep69.github.io/agriFormFlow/articles

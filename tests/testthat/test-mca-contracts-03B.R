@@ -1,0 +1,88 @@
+.mca03b_data <- function() {
+  set.seed(331)
+  data.frame(a=factor(sample(letters[1:3],150,TRUE)),
+             b=factor(sample(LETTERS[1:3],150,TRUE)),
+             c=factor(sample(c("low","high"),150,TRUE)))
+}
+test_that("MCA rejects invalid inputs rather than silently changing the analysis", {
+  d <- .mca03b_data()
+  expect_error(mca_fit(d,nd=0),"positive integer")
+  expect_error(mca_fit(d,active=c("a","unknown")),"unknown")
+  expect_error(mca_fit(d,active=c("a","a")),"Invalid")
+  expect_error(mca_fit(d,active=c("a","b"),supplementary="b"),"disjoint")
+  expect_error(mca_fit(d,passive="a:unknown"),"Unknown")
+  expect_error(mca_fit(d,row_weights=rep(1,nrow(d))),"only for")
+  expect_error(mca_fit(d,method="specific",row_weights=c(0,rep(1,nrow(d)-1))),"strictly positive")
+  d$a[1] <- NA
+  expect_error(mca_fit(d),"Missing MCA")
+})
+test_that("unused levels and unsupported combinations are explicit", {
+  d <- .mca03b_data()
+  d$a <- factor(d$a,levels=c(levels(d$a),"unused"))
+  expect_error(mca_fit(d),"Unused levels")
+  d$a <- droplevels(d$a)
+  expect_error(mca_fit(d,method="specific",supplementary="c"),"Supplementary variables")
+  expect_error(mca_fit(d,method="JCA",supplementary="c"),"JCA with supplementary")
+  expect_error(mca_fit(d,method="adjusted",passive="a:a"),"Passive subsets")
+})
+test_that("indicator spectrum and contributions agree with FactoMineR", {
+  skip_if_not_installed("ca"); skip_if_not_installed("FactoMineR")
+  d <- .mca03b_data()
+  z <- mca_fit(d,method="indicator",nd=2)
+  ref <- FactoMineR::MCA(d,ncp=2,graph=FALSE)
+  expect_equal(z$eigen[1:2],unname(ref$eig[1:2,1]),tolerance=1e-8)
+  expect_equal(unname(colSums(z$categories$contrib)),rep(1,2),tolerance=1e-8)
+  expect_equal(unname(colSums(z$individuals$contrib)),rep(1,2),tolerance=1e-8)
+  expect_equal(z$total_inertia,(sum(vapply(d,nlevels,integer(1)))-ncol(d))/ncol(d),tolerance=1e-8)
+  expect_error(mca_diagnostics(z,axes=3),"unavailable")
+})
+test_that("Burt spectrum squares the indicator spectrum", {
+  skip_if_not_installed("ca"); d <- .mca03b_data()
+  a <- mca_fit(d,method="indicator"); b <- mca_fit(d,method="Burt")
+  expect_equal(b$eigen,a$eigen^2,tolerance=1e-10)
+})
+test_that("supplementary variable does not contribute to active axes", {
+  skip_if_not_installed("ca"); d <- .mca03b_data()
+  z <- mca_fit(d,method="indicator",supplementary="c",nd=2)
+  a <- mca_fit(d,active=c("a","b"),method="indicator",nd=2)
+  expect_equal(z$eigen,a$eigen,tolerance=1e-10)
+  expect_true(all(is.na(z$categories$contrib[z$category_map$role=="supplementary",,drop=FALSE])))
+  p <- mca_permute(z,B=3,nd=1)
+  expect_identical(p$reference$supplementary,"c")
+  expect_equal(ncol(p$simulated),1L)
+})
+test_that("specific MCA uses the exact supplied weights and passive indices", {
+  skip_if_not_installed("GDAtools"); d <- .mca03b_data(); w <- seq_len(nrow(d))
+  z <- mca_fit(d,method="specific",passive="a:a",row_weights=w,nd=2)
+  ref <- GDAtools::speMCA(d,excl=1,ncp=2,row.w=w)
+  expect_equal(z$row_weights,as.numeric(w))
+  expect_equal(z$eigen,as.numeric(ref$eig$eigen),tolerance=1e-10)
+  expect_equal(abs(z$categories$coord),abs(ref$var$coord),tolerance=1e-10)
+  expect_error(mca_stability(z,B=3),"not yet validated")
+})
+test_that("JCA does not fabricate per-axis contributions or percentages", {
+  skip_if_not_installed("ca"); d <- .mca03b_data()
+  z <- mca_fit(d,method="JCA",nd=2)
+  expect_true(all(is.na(z$percent)))
+  expect_true(all(is.na(z$categories$contrib)))
+  expect_equal(z$geometry$global_explained_fraction,as.numeric(z$backend_fit$inertia.et))
+})
+test_that("ordered MCA and between-class adapters validate before engine calls", {
+  d <- .mca03b_data()
+  expect_error(mca_ordered(d,nd=0),"positive integer")
+  expect_error(mca_between(d,c("a","unknown"),"c"),"unknown")
+  expect_error(mca_between(d,c("a","b"),"c",row_weights=0),"strictly positive")
+})
+test_that("rank and requested dimensions are recorded without fabricated axes", {
+  skip_if_not_installed("ca"); d <- .mca03b_data()
+  d$b <- d$a; d$c <- d$a
+  z <- suppressWarnings(mca_fit(d,method="indicator",nd=9))
+  expect_equal(z$geometry$indicator_rank,2L)
+  expect_equal(ncol(z$categories$coord),2L)
+  expect_equal(z$geometry$retained_nd,2L)
+})
+test_that("design metadata cannot be silently ignored", {
+  d <- .mca03b_data()
+  x <- form_data(d,design=list(weights="w"))
+  expect_error(mca_fit(x),"design metadata")
+})

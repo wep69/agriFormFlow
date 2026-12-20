@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Multiple Correspondence Analysis for Agricultural Questionnaires, From Indicator Coding to Stable Axis Interpretation</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Multiple Correspondence Analysis for Agricultural
+Questionnaires, From Indicator Coding to Stable Axis Interpretation</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-mca-is-useful-for-agricultural-forms"
+id="toc-why-mca-is-useful-for-agricultural-forms">1. Why MCA is useful
+for agricultural forms</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#teaching-problem-technology-adoption-profiles"
+id="toc-teaching-problem-technology-adoption-profiles">3. Teaching
+problem: technology-adoption profiles</a></li>
+<li><a href="#plan-before-fitting" id="toc-plan-before-fitting">4. Plan
+before fitting</a></li>
+<li><a href="#indicator-mca" id="toc-indicator-mca">5. Indicator
+MCA</a></li>
+<li><a href="#inspect-the-indicator-solution-before-plotting"
+id="toc-inspect-the-indicator-solution-before-plotting">6. Inspect the
+indicator solution before plotting</a></li>
+<li><a href="#adjusted-mca" id="toc-adjusted-mca">7. Adjusted
+MCA</a></li>
+<li><a
+href="#indicator-and-adjusted-mca-answer-the-same-substantive-question-with-different-inertia-conventions"
+id="toc-indicator-and-adjusted-mca-answer-the-same-substantive-question-with-different-inertia-conventions">8.
+Indicator and adjusted MCA answer the same substantive question with
+different inertia conventions</a></li>
+<li><a href="#contribution-which-categories-define-the-axis"
+id="toc-contribution-which-categories-define-the-axis">9. Contribution:
+which categories define the axis?</a></li>
+<li><a href="#cos2-is-the-category-represented-well-enough-to-interpret"
+id="toc-cos2-is-the-category-represented-well-enough-to-interpret">10.
+Cos2: is the category represented well enough to interpret?</a></li>
+<li><a href="#filter-diagnostics-when-teaching-or-reporting"
+id="toc-filter-diagnostics-when-teaching-or-reporting">11. Filter
+diagnostics when teaching or reporting</a></li>
+<li><a href="#make-axis-labeling-auditable-with-mca_dimdesc"
+id="toc-make-axis-labeling-auditable-with-mca_dimdesc">12. Make axis
+labeling auditable with <code>mca_dimdesc()</code></a></li>
+<li><a href="#what-the-dimension-description-means"
+id="toc-what-the-dimension-description-means">13. What the dimension
+description means</a></li>
+<li><a href="#optional-gdatools-engine"
+id="toc-optional-gdatools-engine">14. Optional GDAtools engine</a></li>
+<li><a href="#plot-the-category-map-only-after-diagnostics"
+id="toc-plot-the-category-map-only-after-diagnostics">15. Plot the
+category map only after diagnostics</a></li>
+<li><a href="#how-to-interpret-category-positions"
+id="toc-how-to-interpret-category-positions">16. How to interpret
+category positions</a></li>
+<li><a
+href="#supplementary-variables-preserve-contextual-information-without-defining-the-axes"
+id="toc-supplementary-variables-preserve-contextual-information-without-defining-the-axes">17.
+Supplementary variables preserve contextual information without defining
+the axes</a></li>
+<li><a href="#active-versus-supplementary-is-a-scientific-choice"
+id="toc-active-versus-supplementary-is-a-scientific-choice">18. Active
+versus supplementary is a scientific choice</a></li>
+<li><a href="#row-weights-in-mca" id="toc-row-weights-in-mca">19. Row
+weights in MCA</a></li>
+<li><a href="#permutation-inference" id="toc-permutation-inference">20.
+Permutation inference</a></li>
+<li><a href="#what-permutation-does-not-validate"
+id="toc-what-permutation-does-not-validate">21. What permutation does
+not validate</a></li>
+<li><a href="#bootstrap-stability" id="toc-bootstrap-stability">22.
+Bootstrap stability</a></li>
+<li><a href="#two-dimensional-bootstrap-regions"
+id="toc-two-dimensional-bootstrap-regions">23. Two-dimensional bootstrap
+regions</a></li>
+<li><a href="#optional-stability-backends"
+id="toc-optional-stability-backends">24. Optional stability
+backends</a></li>
+<li><a href="#a-practical-axis-interpretation-sequence"
+id="toc-a-practical-axis-interpretation-sequence">25. A practical
+axis-interpretation sequence</a></li>
+<li><a href="#example-of-a-defensible-narrative"
+id="toc-example-of-a-defensible-narrative">26. Example of a defensible
+narrative</a></li>
+<li><a href="#sensitivity-to-variable-selection"
+id="toc-sensitivity-to-variable-selection">27. Sensitivity to variable
+selection</a></li>
+<li><a href="#rare-categories-can-dominate-visually"
+id="toc-rare-categories-can-dominate-visually">28. Rare categories can
+dominate visually</a></li>
+<li><a href="#mca-and-typology-are-separate-analytical-steps"
+id="toc-mca-and-typology-are-separate-analytical-steps">29. MCA and
+typology are separate analytical steps</a></li>
+<li><a href="#complete-mca-workflow" id="toc-complete-mca-workflow">30.
+Complete MCA workflow</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">31. Common
+mistakes</a>
+<ul>
+<li><a href="#treating-mca-as-pca-on-category-codes"
+id="toc-treating-mca-as-pca-on-category-codes">31.1 Treating MCA as PCA
+on category codes</a></li>
+<li><a
+href="#calling-raw-inertia-variance-explained-without-qualification"
+id="toc-calling-raw-inertia-variance-explained-without-qualification">31.2
+Calling raw inertia “variance explained” without qualification</a></li>
+<li><a href="#naming-dimensions-from-one-visually-striking-category"
+id="toc-naming-dimensions-from-one-visually-striking-category">31.3
+Naming dimensions from one visually striking category</a></li>
+<li><a href="#interpreting-all-category-proximity-as-direct-association"
+id="toc-interpreting-all-category-proximity-as-direct-association">31.4
+Interpreting all category proximity as direct association</a></li>
+<li><a href="#ignoring-rare-category-instability"
+id="toc-ignoring-rare-category-instability">31.5 Ignoring rare-category
+instability</a></li>
+<li><a
+href="#making-a-contextual-variable-active-simply-because-it-is-available"
+id="toc-making-a-contextual-variable-active-simply-because-it-is-available">31.6
+Making a contextual variable active simply because it is
+available</a></li>
+<li><a
+href="#treating-a-significant-permutation-result-as-validation-of-every-coordinate"
+id="toc-treating-a-significant-permutation-result-as-validation-of-every-coordinate">31.7
+Treating a significant permutation result as validation of every
+coordinate</a></li>
+<li><a
+href="#using-a-typology-as-if-mca-automatically-revealed-natural-classes"
+id="toc-using-a-typology-as-if-mca-automatically-revealed-natural-classes">31.8
+Using a typology as if MCA automatically revealed natural
+classes</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">32.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">33. Function-selection guide</a></li>
+<li><a href="#axis-labeling-exercise"
+id="toc-axis-labeling-exercise">34. Axis-labeling exercise</a></li>
+<li><a href="#contribution-baseline-exercise"
+id="toc-contribution-baseline-exercise">35. Contribution baseline
+exercise</a></li>
+<li><a href="#supplementary-variable-interpretation-exercise"
+id="toc-supplementary-variable-interpretation-exercise">36.
+Supplementary-variable interpretation exercise</a></li>
+<li><a href="#stability-decision-exercise"
+id="toc-stability-decision-exercise">37. Stability decision
+exercise</a></li>
+<li><a href="#variable-block-imbalance-exercise"
+id="toc-variable-block-imbalance-exercise">38. Variable-block imbalance
+exercise</a></li>
+<li><a href="#reporting-dimension-retention"
+id="toc-reporting-dimension-retention">39. Reporting dimension
+retention</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">40. Final
+perspective</a>
+<ul>
+<li><a href="#metric-uncertainty-and-declared-resampling-units"
+id="toc-metric-uncertainty-and-declared-resampling-units">Metric
+uncertainty and declared resampling units</a></li>
+<li><a href="#publication-graphics-in-english-and-portuguese"
+id="toc-publication-graphics-in-english-and-portuguese">Publication
+graphics in English and Portuguese</a></li>
+<li><a href="#full-spectrum-memory-control"
+id="toc-full-spectrum-memory-control">Full spectrum memory
+control</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-mca-is-useful-for-agricultural-forms">1. Why MCA is useful
+for agricultural forms</h1>
+<p>Agricultural questionnaires frequently contain several categorical
+variables that describe different parts of the same production system:
+region, farm-size class, extension access, irrigation, soil testing,
+credit, market channel, adoption, and management practices. Pairwise
+contingency tables can study these relationships one at a time, but they
+cannot easily summarize the joint categorical structure of all
+respondents.</p>
+<p>Multiple correspondence analysis (MCA) creates a low-dimensional
+geometric representation of a set of categorical variables. It can be
+understood as correspondence analysis applied to indicator-coded
+categorical information, with important qualifications about inertia and
+coding <span class="citation"
+data-cites="lerouxRouanet2010 nenadic2007">(<a
+href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux and Rouanet
+2010</a>; <a href="#ref-nenadic2007" role="doc-biblioref">Nenadić and
+Greenacre 2007</a>)</span>. <code>FactoMineR</code> and other
+geometric-data-analysis systems provide complementary implementations
+<span class="citation" data-cites="le2008">(<a href="#ref-le2008"
+role="doc-biblioref">Lê, Josse, and Husson 2008</a>)</span>.</p>
+<p>The goal of MCA is not to find “the significant variables” or to
+maximize a predictive score. It is exploratory: identify major contrasts
+among response profiles, determine which categories define those
+contrasts, evaluate how well points are represented, and assess whether
+the geometry is stable enough to support a substantive
+interpretation.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>explain how complete disjunctive coding underlies indicator
+MCA;</li>
+<li>distinguish indicator MCA from adjusted MCA;</li>
+<li>interpret eigenvalues and inertia without copying PCA language
+mechanically;</li>
+<li>separate category contribution from cos2 representation
+quality;</li>
+<li>use <code>mca_dimdesc()</code> to make axis labels auditable;</li>
+<li>project supplementary variables without allowing them to define the
+active solution;</li>
+<li>interpret an MCA map cautiously using diagnostics rather than visual
+proximity alone;</li>
+<li>use permutation to assess global/dimensional structure;</li>
+<li>use bootstrap stability and regions to evaluate coordinate
+robustness;</li>
+<li>report an MCA workflow transparently in an agronomic study.</li>
+</ol>
+<h1 id="teaching-problem-technology-adoption-profiles">3. Teaching
+problem: technology-adoption profiles</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;farm_size&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(farmer_adoption, vars)</span></code></pre></div>
+<p>The scientific question is broader than a single association:</p>
+<blockquote>
+<p><strong>Which combinations of farm context, extension access,
+management, and adoption categories define the main differences among
+respondents?</strong></p>
+</blockquote>
+<p>The variables are categorical and can therefore define an MCA space.
+<code>farm_size</code> is ordered in the dataset, but ordinary indicator
+MCA treats its levels as categories rather than imposing an ordered
+metric. <code>v08-advanced-mca.Rmd</code> discusses when ordered MCA is
+preferable.</p>
+<h1 id="plan-before-fitting">4. Plan before fitting</h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;dimension&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Before accepting the recommendation, verify:</p>
+<ul>
+<li>all selected variables belong to the scientific question;</li>
+<li>category labels have been audited;</li>
+<li>semantic missing values are handled appropriately;</li>
+<li>rare categories are not accidental coding fragments;</li>
+<li>respondent identifiers and free-text fields are excluded.</li>
+</ul>
+<h1 id="indicator-mca">5. Indicator MCA</h1>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m_ind <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>m_ind</span></code></pre></div>
+<p>Indicator MCA is based on the complete disjunctive representation:
+each category becomes an indicator column, and each respondent has one
+active category per variable.</p>
+<p>This coding makes the geometry interpretable in terms of category
+profiles but also produces an inertia structure with well-known
+properties. Raw MCA inertia percentages should not automatically be
+interpreted like PCA variance percentages <span class="citation"
+data-cites="lerouxRouanet2010">(<a href="#ref-lerouxRouanet2010"
+role="doc-biblioref">Le Roux and Rouanet 2010</a>)</span>.</p>
+<h1 id="inspect-the-indicator-solution-before-plotting">6. Inspect the
+indicator solution before plotting</h1>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>diag_ind <span class="ot">&lt;-</span> <span class="fu">mca_diagnostics</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  m_ind,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>diag_ind<span class="sc">$</span>inertia</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(diag_ind<span class="sc">$</span>categories)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>diag_ind<span class="sc">$</span>rankings<span class="sc">$</span>variables</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(diag_ind<span class="sc">$</span>rankings<span class="sc">$</span>individuals)</span></code></pre></div>
+<p>The diagnostic object separates category, variable and respondent
+contributions, quality of representation and descriptive association
+with scores. Contributions are fractions; a variable contribution sums
+its active category shares. The reference averages are 1 divided by the
+number of active categories, active variables or individuals,
+respectively, not significance thresholds.</p>
+<p>The weighted correlation ratio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
+is between-category score variance divided by total score variance; it
+includes every observed level of a variable even when some are passive.
+Supplementary categories have no active contributions. Equal weights
+permit descriptive standardized mean contrasts (v-tests); these are not
+calibrated significance tests for dimensions selected on the same data.
+Unequal weights suppress them. Sparse categories and unusually distant
+respondents are flagged, never deleted. Rankings can omit sparse
+categories without refitting. For adjusted MCA, the engine-specific
+quality may differ from ordinary cos2; accumulated adjusted category
+quality is not reported. Individual shares for Burt/adjusted describe
+the projected score cloud, not corrected inertia.</p>
+<h1 id="adjusted-mca">7. Adjusted MCA</h1>
+<p>Adjusted MCA attempts to reduce the inflation in raw inertia caused
+by disjunctive coding. <code>agriFormFlow</code> delegates this variant
+to the established <code>ca</code> machinery.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>m_adj <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>m_adj</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>diag_adj <span class="ot">&lt;-</span> <span class="fu">mca_diagnostics</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  m_adj,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>diag_adj</span></code></pre></div>
+<h1
+id="indicator-and-adjusted-mca-answer-the-same-substantive-question-with-different-inertia-conventions">8.
+Indicator and adjusted MCA answer the same substantive question with
+different inertia conventions</h1>
+<p>Compare the retained dimension summaries:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>diag_ind<span class="sc">$</span>inertia</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>diag_adj<span class="sc">$</span>inertia</span></code></pre></div>
+<p>The coordinates and inertia summaries are not expected to be
+identical under every MCA variant. Report the method explicitly rather
+than writing simply “an MCA was performed.”</p>
+<h1 id="contribution-which-categories-define-the-axis">9. Contribution:
+which categories define the axis?</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>diag_adj<span class="sc">$</span>category_contrib</span></code></pre></div>
+<p>A high contribution means that a category has substantial influence
+on the orientation of that axis.</p>
+<p>When naming Dimension 1, look for a coherent set of high-contribution
+categories. If the main positive side contains
+<code>extension=public</code>, <code>soil_test=yes</code>, and
+<code>adoption=yes</code>, while the negative side contains
+<code>extension=none</code> and <code>soil_test=no</code>, an “access to
+technical support and management adoption” interpretation may be
+plausible <strong>if</strong> those categories are also well represented
+and stable.</p>
+<p>Do not label the axis from one category alone.</p>
+<h1 id="cos2-is-the-category-represented-well-enough-to-interpret">10.
+Cos2: is the category represented well enough to interpret?</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>diag_adj<span class="sc">$</span>category_cos2</span></code></pre></div>
+<p>Cos2 measures representation quality. A category can lie far from the
+origin on a plot yet have low cos2 on the displayed plane, meaning that
+much of its geometry lies in dimensions not shown.</p>
+<p>A disciplined interpretation uses both:</p>
+<ul>
+<li><strong>contribution</strong> to identify axis-defining
+categories;</li>
+<li><strong>cos2</strong> to determine whether displayed coordinates are
+trustworthy summaries of those categories.</li>
+</ul>
+<h1 id="filter-diagnostics-when-teaching-or-reporting">11. Filter
+diagnostics when teaching or reporting</h1>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  m_adj,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_contribution =</span> <span class="fl">0.05</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_cos2 =</span> <span class="fl">0.20</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Thresholds are descriptive filters, not universal significance
+cutoffs. They can help focus a table or figure but should not be tuned
+merely to support a preferred narrative.</p>
+<h1 id="make-axis-labeling-auditable-with-mca_dimdesc">12. Make axis
+labeling auditable with <code>mca_dimdesc()</code></h1>
+<p>Subjective axis naming is a common weakness in MCA reporting.
+<code>mca_dimdesc()</code> uses the stored respondent coordinates to
+rank variables and categories associated with each axis.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">mca_dimdesc</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  m_ind,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">top =</span> <span class="dv">8</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">engine =</span> <span class="st">&quot;native&quot;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>desc<span class="sc">$</span>variables</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>desc<span class="sc">$</span>categories</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(desc), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>The native routine describes the existing MCA rather than silently
+fitting a different model solely to obtain axis labels.</p>
+<h1 id="what-the-dimension-description-means">13. What the dimension
+description means</h1>
+<p>At variable level, the workflow asks how strongly category membership
+differentiates respondent coordinates along the axis. At category level,
+standardized deviations identify categories located characteristically
+on positive or negative portions of the dimension.</p>
+<p>This does not make the dimension “causal.” It provides a reproducible
+description of which questionnaire variables are structurally aligned
+with the axis.</p>
+<h1 id="optional-gdatools-engine">14. Optional GDAtools engine</h1>
+<p><code>GDAtools</code> provides dimension-description tools rooted in
+geometric data analysis <span class="citation"
+data-cites="lerouxRouanet2005 gdatools2025">(<a
+href="#ref-lerouxRouanet2005" role="doc-biblioref">Le Roux and Rouanet
+2005</a>; <a href="#ref-gdatools2025" role="doc-biblioref">Robette
+2026</a>)</span>. When available, it can serve as a backend or
+cross-check.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_dimdesc</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  m_ind,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">top =</span> <span class="dv">8</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">engine =</span> <span class="st">&quot;GDAtools&quot;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The backend used should be reported because implementation details
+can differ.</p>
+<h1 id="plot-the-category-map-only-after-diagnostics">15. Plot the
+category map only after diagnostics</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(m_adj)</span></code></pre></div>
+<p>The map is a visual summary, not an independent source of
+evidence.</p>
+<h1 id="how-to-interpret-category-positions">16. How to interpret
+category positions</h1>
+<p>Useful statements concern contrasts supported by contributions and
+coordinates. Less defensible statements include:</p>
+<ul>
+<li>“these two categories are close, therefore one causes the
+other”;</li>
+<li>“the farthest point is the most important”;</li>
+<li>“all points shown on the first two dimensions are well
+represented”;</li>
+<li>“the first two axes explain only 40%, therefore MCA failed.”</li>
+</ul>
+<p>MCA inertia behaves differently from PCA variance, and the
+substantive value of a map depends on the coherence of its category
+contrasts <span class="citation" data-cites="lerouxRouanet2010">(<a
+href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux and Rouanet
+2010</a>)</span>.</p>
+<h1
+id="supplementary-variables-preserve-contextual-information-without-defining-the-axes">17.
+Supplementary variables preserve contextual information without defining
+the axes</h1>
+<p>Suppose region is useful context but the scientific target is
+management behavior. Fit management variables actively and project
+region supplementarily.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>m_sup <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">c</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">supplementary =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>m_sup</span></code></pre></div>
+<p>Region can now help describe the established active geometry without
+determining the dimensions.</p>
+<h1 id="active-versus-supplementary-is-a-scientific-choice">18. Active
+versus supplementary is a scientific choice</h1>
+<p>A variable should be supplementary when it is contextual, explanatory
+for interpretation, or otherwise not intended to define respondent
+distance.</p>
+<p>Do not reclassify a variable as supplementary after seeing an
+inconvenient active result unless the scientific rationale is stated
+independently.</p>
+<h1 id="row-weights-in-mca">19. Row weights in MCA</h1>
+<p>When row weights are scientifically justified,
+<code>mca_fit(method = "specific")</code> accepts strictly positive
+finite row weights. Other variants reject explicit weights. Weighted MCA
+changes the respondent masses and therefore the geometry.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>m_weighted <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  survey_data,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">row_weights =</span> survey_data<span class="sc">$</span>analysis_weight,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A generic row-weighted MCA should not automatically be interpreted as
+full complex-survey inference. Clustering, stratification, and
+uncertainty require additional design-specific methods. Weighting a
+geometry and performing design-based inference are different
+problems.</p>
+<h1 id="permutation-inference">20. Permutation inference</h1>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pm <span class="ot">&lt;-</span> <span class="fu">mca_permute</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">99</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">81</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>pm</span></code></pre></div>
+<p>The implemented permutation scheme disrupts the joint association
+structure under its null while preserving relevant marginal information.
+The result asks whether observed dimensional structure is stronger than
+expected under that randomization.</p>
+<p>For final inferential work, increase <code>B</code> to obtain
+adequate Monte Carlo resolution.</p>
+<h1 id="what-permutation-does-not-validate">21. What permutation does
+not validate</h1>
+<p>A significant first dimension does not prove that every plotted
+category is stable or well represented. The permutation result concerns
+the dimension structure globally.</p>
+<p>Coordinate robustness requires bootstrap analysis.</p>
+<h1 id="bootstrap-stability">22. Bootstrap stability</h1>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">mca_stability</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">49</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">81</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;native&quot;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>st</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(st<span class="sc">$</span>summary)</span></code></pre></div>
+<p>A category with a large bootstrap spread deserves cautious
+interpretation, especially when its observed frequency is small.</p>
+<h1 id="two-dimensional-bootstrap-regions">23. Two-dimensional bootstrap
+regions</h1>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(st<span class="sc">$</span>regions)</span></code></pre></div>
+<p>The native backend reports parameters describing the bootstrap cloud
+in two dimensions, including center, ellipse semi-axes, and angle when
+estimable.</p>
+<p>These regions summarize coordinate uncertainty. They are not
+automatically formal pairwise category-comparison tests.</p>
+<h1 id="optional-stability-backends">24. Optional stability
+backends</h1>
+<p>The package can integrate established bootstrap geometry where
+available:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_stability</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">81</span>,</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;GDAtools&quot;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_stability</span>(</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;Burt&quot;</span>,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">81</span>,</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;cabootcrs&quot;</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Report the backend and resampling count. GDAtools requires a
+compatible specific MCA fit with two axes and returns raw coordinates,
+not native regions. The cabootcrs adapter explicitly selects Burt or
+adjusted MCA; its experimental indicator procedure is not exposed.
+Weighted and complex-design resampling remain blocked. Native total
+bootstrap preserves the fitted variant and the passive or supplementary
+category map, where supported by the original fit.</p>
+<p>For native bootstrap, <code>nd</code> defaults to the fitted retained
+dimensions. <code>type = "total"</code> refits the geometry, whereas
+<code>type = "partial"</code> for indicator MCA estimates category
+centroids on fixed reference axes. The latter excludes uncertainty in
+the estimation of axes. <code>alignment = "procrustes"</code> for total
+bootstrap aligns the retained map using active reference masses; it does
+not preserve the eigenaxis interpretation of each draw. Inspect
+<code>replicate_log</code>, <code>successful</code>, and
+<code>adequate</code>; rare categories that disappear cause a recorded
+failed draw, not a change in the model. Intervals are conditional on
+success and ellipses are approximate first-plane dispersion regions.
+<code>min_success</code> defaults to 0.80. Permutation uses the ordered
+eigenvalues under global independence with Holm adjustment, not
+sequential axis tests. P-values are withheld when any permutation
+fails.</p>
+<h1 id="a-practical-axis-interpretation-sequence">25. A practical
+axis-interpretation sequence</h1>
+<p>For each retained dimension:</p>
+<ol type="1">
+<li>report the MCA variant;</li>
+<li>report the corresponding inertia/eigen summary;</li>
+<li>list the strongest variable/category contributors;</li>
+<li>retain only categories with adequate representation quality for the
+displayed plane;</li>
+<li>inspect <code>mca_dimdesc()</code> rankings;</li>
+<li>connect positive and negative category configurations to
+questionnaire meaning;</li>
+<li>verify that the interpretation persists under bootstrap
+resampling;</li>
+<li>avoid a causal or predictive interpretation unless another
+design/model supports it.</li>
+</ol>
+<h1 id="example-of-a-defensible-narrative">26. Example of a defensible
+narrative</h1>
+<p>A results paragraph might take this structure:</p>
+<blockquote>
+<p>The first MCA dimension was primarily defined by categories related
+to extension access, soil testing, and adoption, whereas the opposing
+side was characterized by absence of technical assistance and lower
+management adoption. The categories used to interpret the axis had
+above-average contributions and adequate cos2 on the displayed plane.
+Dimension-description statistics identified the same variables among the
+strongest differentiators of respondent scores. Bootstrap resampling
+indicated that the principal category positions were reasonably stable,
+while rarer categories showed greater coordinate uncertainty.</p>
+</blockquote>
+<p>The exact categories must be taken from the fitted output. This is a
+reporting template, not a substitute for reading the results.</p>
+<h1 id="sensitivity-to-variable-selection">27. Sensitivity to variable
+selection</h1>
+<p>MCA geometry depends on the active variable set. Adding many
+redundant questions from one thematic block can cause that block to
+dominate the solution.</p>
+<p>Compare a focused set with the broader set:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>focused_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>m_focused <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> focused_vars,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(m_focused, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p>If the substantive story changes radically when one reasonable
+variable is removed, the original axis interpretation may be
+fragile.</p>
+<h1 id="rare-categories-can-dominate-visually">28. Rare categories can
+dominate visually</h1>
+<p>A rare category has low mass. If its profile is unusual, it may lie
+far from the origin and attract attention on the map.</p>
+<p>Before interpreting it:</p>
+<ul>
+<li>inspect its frequency;</li>
+<li>inspect contribution;</li>
+<li>inspect cos2;</li>
+<li>inspect bootstrap stability;</li>
+<li>verify that the category is not a coding artifact.</li>
+</ul>
+<p>Do not automatically collapse it. A rare irrigation technology may be
+substantively important even if its coordinates are unstable.</p>
+<h1 id="mca-and-typology-are-separate-analytical-steps">29. MCA and
+typology are separate analytical steps</h1>
+<p>MCA creates a factor space. <code>form_typology()</code> can
+subsequently cluster respondents in selected dimensions. That does not
+mean that MCA necessarily implies discrete farmer types.</p>
+<p>Clustering adds new decisions: number of dimensions, number of
+clusters, algorithm, and stability. These are developed in
+<code>v10-farmer-typologies.Rmd</code>.</p>
+<h1 id="complete-mca-workflow">30. Complete MCA workflow</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Audit and plan.</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_audit</span>(farmer_adoption)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(farmer_adoption, <span class="at">variables =</span> vars, <span class="at">goal =</span> <span class="st">&quot;dimension&quot;</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Fit adjusted MCA.</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Diagnose dimensions and categories.</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">mca_diagnostics</span>(m, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">mca_dimdesc</span>(m, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">top =</span> <span class="dv">8</span>)</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Plot only after diagnostics.</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(diag)</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(desc)</span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">autoplot_form</span>(m))</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Assess structure and stability.</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">mca_permute</span>(</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>stab <span class="ot">&lt;-</span> <span class="fu">mca_stability</span>(</span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(perm)</span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(stab)</span></code></pre></div>
+<h1 id="common-mistakes">31. Common mistakes</h1>
+<h2 id="treating-mca-as-pca-on-category-codes">31.1 Treating MCA as PCA
+on category codes</h2>
+<p>MCA uses indicator/categorical geometry. Arbitrary integer coding is
+not equivalent.</p>
+<h2
+id="calling-raw-inertia-variance-explained-without-qualification">31.2
+Calling raw inertia “variance explained” without qualification</h2>
+<p>MCA coding changes the inertia baseline. State the variant and
+method-specific summary.</p>
+<h2 id="naming-dimensions-from-one-visually-striking-category">31.3
+Naming dimensions from one visually striking category</h2>
+<p>Use contributions, cos2, and <code>mca_dimdesc()</code>.</p>
+<h2 id="interpreting-all-category-proximity-as-direct-association">31.4
+Interpreting all category proximity as direct association</h2>
+<p>Map scaling and geometric relationships matter.</p>
+<h2 id="ignoring-rare-category-instability">31.5 Ignoring rare-category
+instability</h2>
+<p>Check frequency and bootstrap results.</p>
+<h2
+id="making-a-contextual-variable-active-simply-because-it-is-available">31.6
+Making a contextual variable active simply because it is available</h2>
+<p>Active variables define respondent distances. Variable selection is
+part of the scientific model.</p>
+<h2
+id="treating-a-significant-permutation-result-as-validation-of-every-coordinate">31.7
+Treating a significant permutation result as validation of every
+coordinate</h2>
+<p>Global dimension evidence and local stability are separate.</p>
+<h2
+id="using-a-typology-as-if-mca-automatically-revealed-natural-classes">31.8
+Using a typology as if MCA automatically revealed natural classes</h2>
+<p>Clustering is a distinct modeling step.</p>
+<h1 id="reporting-checklist">32. Reporting checklist</h1>
+<p>For a reproducible MCA report, document:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />active variables and category
+coding;</label></li>
+<li><label><input type="checkbox" />ordered variables and whether
+ordinary or ordered MCA was used;</label></li>
+<li><label><input type="checkbox" />missing/passive category
+strategy;</label></li>
+<li><label><input type="checkbox" />supplementary
+variables;</label></li>
+<li><label><input type="checkbox" />MCA variant (<code>indicator</code>,
+<code>adjusted</code>, etc.);</label></li>
+<li><label><input type="checkbox" />backend;</label></li>
+<li><label><input type="checkbox" />number of dimensions
+retained;</label></li>
+<li><label><input type="checkbox" />method-specific inertia/eigen
+summaries;</label></li>
+<li><label><input type="checkbox" />strongest contributors to
+interpreted axes;</label></li>
+<li><label><input type="checkbox" />cos2/representation
+criteria;</label></li>
+<li><label><input type="checkbox" />dimension-description
+procedure;</label></li>
+<li><label><input type="checkbox" />permutation count and seed, if
+used;</label></li>
+<li><label><input type="checkbox" />bootstrap count, seed, and backend,
+if used;</label></li>
+<li><label><input type="checkbox" />caveats for rare
+categories;</label></li>
+<li><label><input type="checkbox" />no causal language from geometric
+position alone.</label></li>
+</ul>
+<h1 id="function-selection-guide">33. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Need</th>
+<th>Function</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fit standard MCA</td>
+<td><code>mca_fit()</code></td>
+<td>indicator/adjusted/Burt/JCA/specific variants</td>
+</tr>
+<tr class="even">
+<td>diagnose categories</td>
+<td><code>mca_diagnostics()</code></td>
+<td>contribution and cos2</td>
+</tr>
+<tr class="odd">
+<td>describe dimensions</td>
+<td><code>mca_dimdesc()</code></td>
+<td>auditable variable/category axis description</td>
+</tr>
+<tr class="even">
+<td>plot categories</td>
+<td><code>autoplot_form()</code></td>
+<td>map</td>
+</tr>
+<tr class="odd">
+<td>project context</td>
+<td><code>mca_fit(..., supplementary=)</code></td>
+<td>supplementary variables</td>
+</tr>
+<tr class="even">
+<td>test dimension structure</td>
+<td><code>mca_permute()</code></td>
+<td>permutation evidence</td>
+</tr>
+<tr class="odd">
+<td>assess coordinate stability</td>
+<td><code>mca_stability()</code></td>
+<td>bootstrap summary/regions</td>
+</tr>
+<tr class="even">
+<td>honor category order</td>
+<td><code>mca_ordered()</code></td>
+<td>ordered MCA</td>
+</tr>
+<tr class="odd">
+<td>assess predefined groups</td>
+<td><code>mca_between()</code></td>
+<td>between-class MCA</td>
+</tr>
+<tr class="even">
+<td>build exploratory groups</td>
+<td><code>form_typology()</code></td>
+<td>clustering after factor-space construction</td>
+</tr>
+</tbody>
+</table>
+<h1 id="axis-labeling-exercise">34. Axis-labeling exercise</h1>
+<p>Suppose Dimension 1 has strong positive contributions from
+<code>soil_test=yes</code>, <code>extension=public</code>, and
+<code>adoption=yes</code>, and strong negative contributions from
+<code>soil_test=no</code>, <code>extension=none</code>, and
+<code>adoption=no</code>. Three candidate labels are proposed:</p>
+<ol type="1">
+<li>“Modern farmers”;</li>
+<li>“Technical-support and management-adoption gradient”;</li>
+<li>“Extension causes adoption.”</li>
+</ol>
+<p>The second is the most defensible because it describes the observed
+response configuration without adding an unmeasured value judgment or a
+causal mechanism. The first introduces a broad normative concept that
+was not measured. The third confuses geometric association with
+causality.</p>
+<p>A good MCA axis label is therefore <strong>descriptive, compact, and
+traceable to several high-contribution categories</strong>.</p>
+<h1 id="contribution-baseline-exercise">35. Contribution baseline
+exercise</h1>
+<p>If an MCA contains 20 active categories, an equal-contribution
+benchmark is roughly <code>1/20 = 0.05</code> on an axis. A category
+contributing 0.12 is above that simple benchmark. This does not create a
+significance test, but it helps readers understand why some categories
+are emphasized in interpretation.</p>
+<p>The number of categories matters: a fixed contribution threshold
+cannot be transported mechanically from one MCA to another with very
+different category counts.</p>
+<h1 id="supplementary-variable-interpretation-exercise">36.
+Supplementary-variable interpretation exercise</h1>
+<p>If region is supplementary and the Coastal barycentre lies near the
+positive side of a management axis, it is appropriate to say that
+Coastal respondents are <strong>projected toward</strong> that response
+profile. It is not appropriate to claim that region defined the
+dimension, because supplementary variables did not contribute to the
+active geometry.</p>
+<p>This wording distinction should appear in manuscripts: active
+variables define the factor space; supplementary variables help describe
+it.</p>
+<h1 id="stability-decision-exercise">37. Stability decision
+exercise</h1>
+<p>Imagine a category has high contribution and high cos2 but a wide
+bootstrap region. The category is important in the observed sample, but
+its exact position is unstable under resampling. A cautious report can
+retain the category as axis-defining while avoiding fine claims about
+its exact proximity to other categories.</p>
+<p>Conversely, a category with narrow bootstrap spread but low
+contribution may be stably located without being central to the axis
+interpretation. Contribution, representation quality, and stability
+answer different questions and should not be collapsed into one
+“importance” label.</p>
+<h1 id="variable-block-imbalance-exercise">38. Variable-block imbalance
+exercise</h1>
+<p>Imagine an adoption questionnaire with eight nearly redundant
+extension-access items but only one irrigation item and one market item.
+Ordinary MCA gives every active variable a role in defining respondent
+distance. The large extension block can therefore dominate the geometry
+even if the scientific question intended balanced thematic
+representation.</p>
+<p>Possible responses include selecting a nonredundant subset, treating
+some variables as supplementary, or using a block-oriented method such
+as MFA when mixed or grouped structures justify it. The solution is not
+to reinterpret a dominated MCA after the fact.</p>
+<h1 id="reporting-dimension-retention">39. Reporting dimension
+retention</h1>
+<p>There is no universal rule that the first two MCA dimensions are
+sufficient merely because they can be plotted. Retain dimensions
+according to eigen/inertia structure, interpretability, stability, and
+the downstream purpose. If a typology uses dimensions 1:4 while a figure
+displays only 1:2, say so explicitly.</p>
+<h1 id="final-perspective">40. Final perspective</h1>
+<p>MCA is most informative when it is treated as a structured workflow
+rather than a map-making procedure. The active variables define the
+geometry; the chosen MCA variant defines the inertia convention;
+contributions identify axis-defining categories; cos2 determines whether
+those categories are adequately represented; dimension description makes
+labels auditable; and resampling evaluates whether the story is
+stable.</p>
+<p>The recommended sequence is:</p>
+<p><strong>audit variables -&gt; choose active/supplementary roles -&gt;
+fit MCA -&gt; inspect inertia -&gt; contribution -&gt; cos2 -&gt;
+dimension description -&gt; map -&gt; permutation -&gt; bootstrap
+stability -&gt; substantive interpretation.</strong></p>
+<p>Continue to <code>v08-advanced-mca.Rmd</code> for JCA, specific MCA,
+passive categories, subset CA, ordered MCA, and between-class MCA,
+methods that solve specific questionnaire structures rather than merely
+adding complexity.</p>
+<h2 id="metric-uncertainty-and-declared-resampling-units">Metric
+uncertainty and declared resampling units</h2>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a=</span><span class="fu">factor</span>(<span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>],<span class="dv">200</span>,<span class="cn">TRUE</span>)),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">b=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;m&quot;</span>,<span class="st">&quot;n&quot;</span>),<span class="dv">200</span>,<span class="cn">TRUE</span>)),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">c=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;p&quot;</span>,<span class="st">&quot;q&quot;</span>,<span class="st">&quot;r&quot;</span>),<span class="dv">200</span>,<span class="cn">TRUE</span>)))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(d,<span class="at">method=</span><span class="st">&quot;indicator&quot;</span>,<span class="at">nd=</span><span class="dv">2</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">form_boot_metrics</span>(f,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">42</span>,<span class="at">top_n=</span><span class="dv">5</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(b<span class="sc">$</span>summary,metric <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;contribution&quot;</span>,<span class="st">&quot;eta2&quot;</span>,<span class="st">&quot;v_test&quot;</span>))</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(b<span class="sc">$</span>summary,cloud<span class="sc">==</span><span class="st">&quot;spectrum&quot;</span>)</span></code></pre></div>
+<p>For equal-weight independent clusters, pass <code>strata</code> and
+<code>psu</code> vectors in exactly the stored fitted respondent order.
+The algorithm draws the same number of units within each stratum, with
+replacement, preserving complete clusters. This is not replicate-weight
+inference for a complex survey. Weighted and attached survey designs are
+rejected. Use an installed package and <code>workers=2</code> for
+optional PSOCK processing; each replicate has its own RNG stream.
+Near-tied axes and low axis alignment suppress signed v-test summaries,
+not ordered eigenvalue summaries. Individual respondent identities are
+not ranked across row resamples.</p>
+<p><strong>Em português.</strong> O bootstrap por conglomerados sem
+pesos pressupõe unidades independentes e reamostragem com reposição. Não
+substitui a inferência com pesos replicados, correção para população
+finita ou probabilidades desiguais. Consulte a proporção de réplicas
+válidas por métrica, inclusive para os valores-teste.</p>
+<h2 id="publication-graphics-in-english-and-portuguese">Publication
+graphics in English and Portuguese</h2>
+<p>The <code>form_plot_mca()</code> interface uses stored MCA
+diagnostics and distinguishes category coordinates, respondent scores
+and eta-squared associations. The scree panel can show the full
+indicator and Burt spectra alongside the Benzécri and Greenacre
+adjustments when the ordinary unweighted geometry is available. The
+adjusted percentages do not change the coordinates and Greenacre’s
+cumulative percentage is not forced to reach 100%. Use pair panels to
+inspect more than two axes without projecting the geometry onto a
+perspective display. Rare categories are identified rather than
+removed.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">721</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">manejo=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>),<span class="dv">240</span>,<span class="cn">TRUE</span>)),</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">irrigacao=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Sim&quot;</span>,<span class="st">&quot;Nao&quot;</span>),<span class="dv">240</span>,<span class="cn">TRUE</span>)),</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">assistencia=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Alta&quot;</span>,<span class="st">&quot;Media&quot;</span>,<span class="st">&quot;Baixa&quot;</span>),<span class="dv">240</span>,<span class="cn">TRUE</span>)))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(d,<span class="at">method=</span><span class="st">&quot;indicator&quot;</span>,<span class="at">nd=</span><span class="dv">3</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_mca</span>(f,<span class="st">&quot;scree&quot;</span>,<span class="at">inertia=</span><span class="st">&quot;all&quot;</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_mca</span>(f,<span class="st">&quot;variables&quot;</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">form_plot_mca</span>(f,<span class="st">&quot;pairs&quot;</span>,<span class="at">axes=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="at">top_n=</span><span class="dv">6</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(p,<span class="st">&quot;form_3d_assessment&quot;</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_figure</span>(p,<span class="st">&quot;mca_pairs.svg&quot;</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">form_boot_metrics</span>(f,<span class="at">B=</span><span class="dv">999</span>,<span class="at">nd=</span><span class="dv">2</span>,<span class="at">seed=</span><span class="dv">27</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_mca</span>(b,<span class="st">&quot;uncertainty&quot;</span>,<span class="at">metric=</span><span class="st">&quot;contribution&quot;</span>,<span class="at">top_n=</span><span class="dv">10</span>)</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_mca</span>(b,<span class="st">&quot;ranking&quot;</span>,<span class="at">top_n=</span><span class="dv">10</span>)</span></code></pre></div>
+<p>Respondent labels are disabled by default, and group ellipses
+summarize covariance dispersion rather than confidence in group means.
+Bootstrap intervals condition on valid draws and refer to ordered
+eigenaxes; the coordinate regions from <code>mca_stability()</code> use
+its stored alignment instead. These graphics are not evidence of
+calibrated coverage or causal effects. The visual examples are pending
+local execution and inspection.</p>
+<p><strong>Em português.</strong> Os painéis de pares conservam escalas
+físicas iguais. A razão de correlação não deve ser interpretada como
+coordenada fatorial. O gráfico de frequência Top N utiliza o limite
+definido na reamostragem, não um novo limite inferencial. As elipses de
+grupos descrevem dispersão, não intervalos de confiança. A exportação
+reutiliza <code>form_export_figure()</code>.</p>
+<h2 id="full-spectrum-memory-control">Full spectrum memory control</h2>
+<p>For ordinary unweighted MCA,
+<code>mca_inertia(fit, storage = "sparse", max_mb = 512)</code> uses
+Matrix indicators and the smaller row or column Gram matrix to obtain
+the full spectrum. The Gram matrix is dense; this is not an
+unlimited-memory or truncated eigensolver.
+<code>storage = "dense"</code> retains the direct SVD route and
+<code>storage = "auto"</code> selects the sparse route for large
+matrices when available. The budget is an allocation estimate, not
+measured peak memory. The original MCA fitting backend remains
+unchanged.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-lerouxRouanet2005" class="csl-entry" role="listitem">
+Le Roux, Brigitte, and Henry Rouanet. 2005. <em>Geometric Data Analysis:
+From Correspondence Analysis to Structured Data Analysis</em>.
+Dordrecht: Springer. <a
+href="https://doi.org/10.1007/1-4020-2236-0">https://doi.org/10.1007/1-4020-2236-0</a>.
+</div>
+<div id="ref-lerouxRouanet2010" class="csl-entry" role="listitem">
+———. 2010. <em>Multiple Correspondence Analysis</em>. Vol. 163.
+Quantitative Applications in the Social Sciences. SAGE Publications. <a
+href="https://doi.org/10.4135/9781412993906">https://doi.org/10.4135/9781412993906</a>.
+</div>
+<div id="ref-le2008" class="csl-entry" role="listitem">
+Lê, Sébastien, Julie Josse, and François Husson. 2008.
+<span>“FactoMineR: An r Package for Multivariate Analysis.”</span>
+<em>Journal of Statistical Software</em> 25 (1): 1–18. <a
+href="https://doi.org/10.18637/jss.v025.i01">https://doi.org/10.18637/jss.v025.i01</a>.
+</div>
+<div id="ref-nenadic2007" class="csl-entry" role="listitem">
+Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
+Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
+Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
+<a
+href="https://doi.org/10.18637/jss.v020.i03">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
+<div id="ref-gdatools2025" class="csl-entry" role="listitem">
+Robette, Nicolas. 2026. <em>GDAtools: Geometric Data Analysis</em>. <a
+href="https://doi.org/10.32614/CRAN.package.GDAtools">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+</div>
+</div>
+</body>
+</html>

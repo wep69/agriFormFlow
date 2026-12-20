@@ -1,0 +1,33 @@
+subphase,scope,risk_ids,candidate_engines,priority,relative_effort,prerequisites,acceptance_gate
+03A,CA domain and geometry,"A03,A04,A12",native; ca; FactoMineR,high,high,01B,"positive margins, fractional counts, rank, truncated axes; independent SVD and backend parity"
+03B,MCA geometry and engine contracts,"A05,A14",ca; FactoMineR; GDAtools; MCAvariants,high,high,03A,"same active set, weights honored or rejected; no silent substitution"
+03B0,Protect structural missingness,A11,missMDA; existing metadata,high,medium,01B,"never fill structural skips; preserve metadata, explicit unsupported cases"
+03C,CA contributions and cos2,"A03,A04",ca; FactoMineR,high,medium,03A,"full-distance cos2, mass and contribution identities, supplementary points"
+03D,MCA category and variable metrics,A14,FactoMineR; GDAtools,high,high,03B,"contribution normalization, eta2, v-test null and weighted cases"
+03E,Adjusted inertia and ordinal scaling,A14,ca; Gifi; MCAvariants,high,high,"03B,03D","full spectrum, raw versus adjusted denominators, undefined cases"
+04A,Interpretation bilingual,,existing interpret,high,medium,"03C,03D,03E","rare categories, geometry versus inference, reproducible strings"
+05A,CA resampling correctness,"A07,A09,A10,A13",native; cabootcrs,high,high,03A,"preserve target, alignment, fail counts, reproducible seed"
+05B,MCA resampling correctness,"A06,A08,A10,A13",native; GDAtools; cabootcrs,high,high,03B,"preserve target, weights and active sets; reject unsupported design"
+05C,Metric uncertainty and design-aware resampling,A10,survey; existing engines,high,high,"05A,05B,03D","coverage, ranking uncertainty, total versus partial bootstrap, PSU/strata"
+06A,Publication tables,,existing reporting; optional export engines,high,medium,"04A,05C","machine-readable values, metadata and formats; no rounding internal values"
+07A,Static graphics,,ggplot2; factoextra; CAbiplot comparator,high,high,06A,"correct scaling, alt text, accessible palette, export and visual tests"
+08A,Interactive graphics and Shiny,,plotly; shiny,medium,high,07A,offline fallback; no unsupported interaction or missing data changes
+09A,Many variables and modern CA/MCA,,Gifi; FactoMineR; soc.ca; CAvariants,high,high,"03E,05C","explicit block semantics, multiplicity, time/memory, compare methods"
+09B,Response quality,,native; careless candidate,high,medium,01B,flags only; sensitivity and semantic consistency; no automatic deletion
+09C,Likert reliability,,psych; semTools,high,medium,09B,"ordinal versus observed reliability, uncertainty, reverse coding"
+09D,Ordinal factor analysis and invariance,,psych; lavaan; semTools,high,high,09C,"identification, thresholds, dimensionality, convergence"
+09E,IRT and Rasch,,mirt; mokken,medium-high,high,09D,"local independence, item fit, DIF and sample adequacy"
+09F,Latent class typologies,,poLCA; glca candidate,high,high,09B,"multiple starts, label matching, uncertainty, class stability"
+09G,Response regression,,ordinal; brglm2; survey; sibling packages,high,high,09B,"separation, proportional odds, dependence, predictive probabilities"
+09H,Multiple imputation,A11,mice; missMDA,high,high,09B,"03B0,09B"
+09I,Small samples,,exact tests; brglm2; hierarchical candidates,high,high,"09B,09G","simulation, bias, coverage, separation, effective N; no universal cutoff"
+09J,Nonprobability surveys,,survey; nonprobsvy; nonprobsampling,high,high,09I,"reference information, positivity, target and uncertainty"
+09K,Open text,,quanteda; stm candidates,medium,medium,09B,"privacy, reproducible preprocessing, human validation"
+09L,Networks,,mgm; bootnet; EGAnet candidates,medium,high,09D,"network stability, no causal claims"
+09M,Preferences and choices,,gmnl; support.BWS candidates,medium,high,09B,require designed choice tasks and repeated-choice unit
+09N,Longitudinal surveys,,ordinal; LMest; mixedFlowR candidates,medium,high,"09G,09F","respondent ID, time, attrition, dependent resampling"
+09O,Prediction,,glmnet; ranger candidates,medium,high,09G,"group-aware nested validation, calibration, no leakage"
+09P,Simulation and numerical parity,,reference engines,high,high,09A-09O,"predefined tolerances, error reporting, simulation Monte Carlo uncertainty"
+10A,Agricultural examples,,existing data plus labeled simulation,high,medium,09P,runnable examples; no fictitious empirical results
+11A,Documentation and API harmonization,,roxygen2; pkgdown,high,high,10A,"bilingual vignettes, backward compatibility, dependency checks"
+11B,Local release gate,,R CMD check; testthat,high,high,11A,real logs and local approval; no release claims before execution

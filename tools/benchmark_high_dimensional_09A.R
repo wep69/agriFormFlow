@@ -1,0 +1,18 @@
+# Run from installed agriFormFlow in a local R session.
+library(agriFormFlow)
+if (!requireNamespace("Matrix", quietly=TRUE)) stop("Install Matrix compatible with your R version.")
+set.seed(2026)
+scenarios <- data.frame(n=c(500L,2000L,5000L),Q=c(30L,60L,100L),levels=c(5L,8L,10L))
+res <- lapply(seq_len(nrow(scenarios)),function(i) {
+  s <- scenarios[i,]; d <- as.data.frame(replicate(s$Q,factor(sample(seq_len(s$levels),s$n,TRUE)),simplify=FALSE))
+  names(d) <- paste0("q",seq_len(s$Q))
+  t1 <- system.time(a <- form_indicator(d,storage="dense",max_mb=1024))
+  t2 <- system.time(b <- form_indicator(d,storage="sparse",max_mb=1024))
+  stopifnot(isTRUE(all.equal(a$matrix,as.matrix(b$matrix))))
+  t3 <- system.time(e <- agriFormFlow:::.aff_indicator_spectrum(d,"dense",1024))
+  t4 <- system.time(f <- agriFormFlow:::.aff_indicator_spectrum(d,"sparse",1024))
+  stopifnot(isTRUE(all.equal(e$eigen,f$eigen,tolerance=1e-8)))
+  data.frame(s,dense_bytes=a$object_bytes,sparse_bytes=b$object_bytes,dense_build_sec=t1[["elapsed"]],sparse_build_sec=t2[["elapsed"]],dense_spectrum_sec=t3[["elapsed"]],sparse_spectrum_sec=t4[["elapsed"]])
+})
+utils::write.csv(do.call(rbind,res),"benchmark_09A_local.csv",row.names=FALSE)
+writeLines(capture.output(sessionInfo()),"benchmark_09A_session.txt")

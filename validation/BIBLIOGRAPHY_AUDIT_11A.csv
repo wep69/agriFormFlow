@@ -1,0 +1,39 @@
+key,doi,scope,source_url,verification_date
+agresti2018,,legacy record preserved; external metadata recheck pending,,
+greenacre2017,,legacy record preserved; external metadata recheck pending,,
+nenadic2007,10.18637/jss.v020.i03,legacy record preserved; external metadata recheck pending,,
+le2008,10.18637/jss.v025.i01,legacy record preserved; external metadata recheck pending,,
+josse2016,10.18637/jss.v070.i01,legacy record preserved; external metadata recheck pending,,
+lumley2004,10.18637/jss.v009.i08,legacy record preserved; external metadata recheck pending,,
+lumley2010,10.1002/9780470580066,legacy record preserved; external metadata recheck pending,,
+raoScott1981,10.1080/01621459.1981.10477633,legacy record preserved; external metadata recheck pending,,
+raoScott1984,10.1214/aos/1176346391,legacy record preserved; external metadata recheck pending,,
+bilderLoughin2004,10.1111/j.0006-341X.2004.00147.x,legacy record preserved; external metadata recheck pending,,
+koziolBilder2014,10.32614/RJ-2014-014,legacy record preserved; external metadata recheck pending,,
+lerouxRouanet2010,10.4135/9781412993906,legacy record preserved; external metadata recheck pending,,
+lerouxRouanet2005,10.1007/1-4020-2236-0,legacy record preserved; external metadata recheck pending,,
+behLombardo2014,10.1002/9781118762875,legacy record preserved; external metadata recheck pending,,
+chavent2022,10.1285/i20705948v15n3p606,core metadata checked against external record,https://ese-journals.unisalento.it/index.php/ejasa/article/view/25114,2026-12-17
+kaufmanRousseeuw1990,10.1002/9780470316801,legacy record preserved; external metadata recheck pending,,
+cronbach1951,10.1007/BF02310555,legacy record preserved; external metadata recheck pending,,
+survey2026,10.32614/CRAN.package.survey,core metadata checked against external record,https://stat.ethz.ch/CRAN/web/packages/survey/citation.html,2026-12-17
+gdatools2025,10.32614/CRAN.package.GDAtools,core metadata checked against external record,https://cran.r-project.org/web/packages/GDAtools/index.html,2026-12-17
+mcavariants2023,10.32614/CRAN.package.MCAvariants,core metadata checked against external record,https://cran.r-project.org/web/packages/MCAvariants/index.html,2026-12-17
+pcamixdata2017,10.32614/CRAN.package.PCAmixdata,core metadata checked against external record,https://cran.r-project.org/web/packages/PCAmixdata/,2026-12-17
+vanbuuren2011,10.18637/jss.v045.i03,core metadata checked against external record,https://www.jstatsoft.org/article/view/v045i03,2026-12-17
+roberts2019,10.18637/jss.v091.i02,core metadata checked against external record,https://www.jstatsoft.org/article/view/v091i02,2026-12-17
+epskamp2018,10.3758/s13428-017-0862-1,core metadata checked against external record,https://link.springer.com/article/10.3758/s13428-017-0862-1,2026-12-17
+golino2017,10.1371/journal.pone.0174035,core metadata checked against external record,https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174035,2026-12-17
+sarrias2017,10.18637/jss.v079.i02,core metadata checked against external record,https://www.jstatsoft.org/article/view/v079i02,2026-12-17
+turner2020,10.1007/s00180-020-00959-3,core metadata checked against external record,https://link.springer.com/article/10.1007/s00180-020-00959-3,2026-12-17
+halekoh2006,10.18637/jss.v015.i02,core metadata checked against external record,https://pure.au.dk/portal/en/publications/the-package-geepack-for-generalized-estimating-equations/,2026-12-17
+varma2006,10.1186/1471-2105-7-91,core metadata checked against external record,https://pubmed.ncbi.nlm.nih.gov/16504092/,2026-12-17
+morris2019,10.1002/sim.8086,core metadata checked against external record,https://pubmed.ncbi.nlm.nih.gov/30652356/,2026-12-17
+chrostowski2026,10.18637/jss.v117.i02,core metadata checked against external record,https://www.jstatsoft.org/article/view/v117i02,2026-12-17
+ward2023,10.1146/annurev-psych-040422-045007,core metadata checked against external record,https://pubmed.ncbi.nlm.nih.gov/35973734/,2026-12-17
+chen2020,10.1080/01621459.2019.1677241,core metadata checked against external record,https://www.tandfonline.com/doi/full/10.1080/01621459.2019.1677241,2026-12-17
+linzer2011,10.18637/jss.v042.i10,core metadata checked against external record,https://www.jstatsoft.org/article/view/v042i10,2026-12-17
+weller2020,10.1177/0095798420930932,core metadata checked against external record,https://journals.sagepub.com/doi/10.1177/0095798420930932,2026-12-17
+chalmers2012,10.18637/jss.v048.i06,core metadata checked against external record,https://www.jstatsoft.org/article/view/v048i06,2026-12-17
+firth1993,10.1093/biomet/80.1.27,core metadata checked against external record,https://academic.oup.com/biomet/article-abstract/80/1/27/228364,2026-12-17
+rosseel2012,10.18637/jss.v048.i02,core metadata checked against external record,https://www.jstatsoft.org/article/view/v048i02,2026-12-17

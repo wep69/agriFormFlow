@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Advanced MCA and JCA, Specific and Ordered MCA, Passive Categories, Subset CA, and Between-Class Geometry</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Advanced MCA and JCA, Specific and Ordered MCA,
+Passive Categories, Subset CA, and Between-Class Geometry</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-advanced-mca-variants-exist"
+id="toc-why-advanced-mca-variants-exist">1. Why advanced MCA variants
+exist</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#starting-data-and-ordinary-mca-baseline"
+id="toc-starting-data-and-ordinary-mca-baseline">3. Starting data and
+ordinary MCA baseline</a></li>
+<li><a href="#joint-correspondence-analysis"
+id="toc-joint-correspondence-analysis">4. Joint Correspondence
+Analysis</a></li>
+<li><a
+href="#compare-jca-with-the-baseline-without-choosing-by-appearance"
+id="toc-compare-jca-with-the-baseline-without-choosing-by-appearance">5.
+Compare JCA with the baseline without choosing by appearance</a></li>
+<li><a
+href="#semantic-nonresponse-is-not-an-ordinary-category-by-default"
+id="toc-semantic-nonresponse-is-not-an-ordinary-category-by-default">6.
+Semantic nonresponse is not an ordinary category by default</a></li>
+<li><a
+href="#why-passive-categories-can-be-preferable-to-deleting-respondents"
+id="toc-why-passive-categories-can-be-preferable-to-deleting-respondents">7.
+Why passive categories can be preferable to deleting
+respondents</a></li>
+<li><a href="#specific-mca-from-semantic-metadata"
+id="toc-specific-mca-from-semantic-metadata">8. Specific MCA from
+semantic metadata</a></li>
+<li><a href="#explicit-passive-category-control"
+id="toc-explicit-passive-category-control">9. Explicit passive-category
+control</a></li>
+<li><a href="#when-specific-mca-is-defensible"
+id="toc-when-specific-mca-is-defensible">10. When specific MCA is
+defensible</a></li>
+<li><a href="#compare-deletion-with-passive-treatment-conceptually"
+id="toc-compare-deletion-with-passive-treatment-conceptually">11.
+Compare deletion with passive treatment conceptually</a></li>
+<li><a href="#subset-ca-solves-a-different-problem"
+id="toc-subset-ca-solves-a-different-problem">12. Subset CA solves a
+different problem</a></li>
+<li><a href="#why-subset-ca-is-not-delete-and-refit-ordinary-ca"
+id="toc-why-subset-ca-is-not-delete-and-refit-ordinary-ca">13. Why
+subset CA is not “delete and refit ordinary CA”</a></li>
+<li><a href="#when-subset-ca-is-useful"
+id="toc-when-subset-ca-is-useful">14. When subset CA is useful</a></li>
+<li><a href="#ordered-mca-use-order-only-when-it-is-real"
+id="toc-ordered-mca-use-order-only-when-it-is-real">15. Ordered MCA: use
+order only when it is real</a></li>
+<li><a href="#build-an-ordered-agronomic-dataset"
+id="toc-build-an-ordered-agronomic-dataset">16. Build an ordered
+agronomic dataset</a></li>
+<li><a href="#the-factor-order-is-part-of-the-model"
+id="toc-the-factor-order-is-part-of-the-model">17. The factor order is
+part of the model</a></li>
+<li><a href="#conservative-safeguards-in-mca_ordered"
+id="toc-conservative-safeguards-in-mca_ordered">18. Conservative
+safeguards in <code>mca_ordered()</code></a></li>
+<li><a href="#a-safeguard-demonstration"
+id="toc-a-safeguard-demonstration">19. A safeguard
+demonstration</a></li>
+<li><a href="#compare-ordered-and-nominal-mca-as-a-sensitivity-analysis"
+id="toc-compare-ordered-and-nominal-mca-as-a-sensitivity-analysis">20.
+Compare ordered and nominal MCA as a sensitivity analysis</a></li>
+<li><a href="#between-class-mca-answers-a-predefined-group-question"
+id="toc-between-class-mca-answers-a-predefined-group-question">21.
+Between-class MCA answers a predefined-group question</a></li>
+<li><a href="#between-class-mca-by-region"
+id="toc-between-class-mca-by-region">22. Between-class MCA by
+region</a></li>
+<li><a href="#interpret-the-between-class-ratio-carefully"
+id="toc-interpret-the-between-class-ratio-carefully">23. Interpret the
+between-class ratio carefully</a></li>
+<li><a href="#group-coordinates" id="toc-group-coordinates">24. Group
+coordinates</a></li>
+<li><a href="#plot-the-between-class-result"
+id="toc-plot-the-between-class-result">25. Plot the between-class
+result</a></li>
+<li><a href="#between-class-mca-versus-typology"
+id="toc-between-class-mca-versus-typology">26. Between-class MCA versus
+typology</a></li>
+<li><a href="#stability-remains-relevant-in-advanced-mca"
+id="toc-stability-remains-relevant-in-advanced-mca">27. Stability
+remains relevant in advanced MCA</a></li>
+<li><a href="#decision-guide" id="toc-decision-guide">28. Decision
+guide</a></li>
+<li><a href="#an-integrated-advanced-workflow"
+id="toc-an-integrated-advanced-workflow">29. An integrated advanced
+workflow</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">30. Common
+mistakes</a>
+<ul>
+<li><a href="#selecting-the-mca-variant-after-comparing-plots"
+id="toc-selecting-the-mca-variant-after-comparing-plots">30.1 Selecting
+the MCA variant after comparing plots</a></li>
+<li><a href="#treating-dk-as-just-another-substantive-attitude"
+id="toc-treating-dk-as-just-another-substantive-attitude">30.2 Treating
+<code>DK</code> as just another substantive attitude</a></li>
+<li><a href="#deleting-every-respondent-with-a-passive-category"
+id="toc-deleting-every-respondent-with-a-passive-category">30.3 Deleting
+every respondent with a passive category</a></li>
+<li><a href="#calling-subset-ca-ordinary-ca-on-a-smaller-table"
+id="toc-calling-subset-ca-ordinary-ca-on-a-smaller-table">30.4 Calling
+subset CA ordinary CA on a smaller table</a></li>
+<li><a
+href="#running-ordered-mca-on-nominal-categories-that-merely-have-numeric-codes"
+id="toc-running-ordered-mca-on-nominal-categories-that-merely-have-numeric-codes">30.5
+Running ordered MCA on nominal categories that merely have numeric
+codes</a></li>
+<li><a
+href="#silently-falling-back-to-nominal-mca-when-ordered-mca-is-unsupported"
+id="toc-silently-falling-back-to-nominal-mca-when-ordered-mca-is-unsupported">30.6
+Silently falling back to nominal MCA when ordered MCA is
+unsupported</a></li>
+<li><a
+href="#treating-between-class-inertia-as-a-causal-or-classification-statistic"
+id="toc-treating-between-class-inertia-as-a-causal-or-classification-statistic">30.7
+Treating between-class inertia as a causal or classification
+statistic</a></li>
+<li><a
+href="#using-cluster-labels-as-predefined-groups-without-acknowledging-reuse-of-the-same-data"
+id="toc-using-cluster-labels-as-predefined-groups-without-acknowledging-reuse-of-the-same-data">30.8
+Using cluster labels as predefined groups without acknowledging reuse of
+the same data</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">31.
+Reporting checklist</a></li>
+<li><a href="#method-selection-exercise"
+id="toc-method-selection-exercise">32. Method-selection
+exercise</a></li>
+<li><a href="#sensitivity-matrix-for-advanced-mca"
+id="toc-sensitivity-matrix-for-advanced-mca">33. Sensitivity matrix for
+advanced MCA</a></li>
+<li><a href="#predefined-group-discipline"
+id="toc-predefined-group-discipline">34. Predefined-group
+discipline</a></li>
+<li><a href="#ordered-factor-discipline"
+id="toc-ordered-factor-discipline">35. Ordered-factor
+discipline</a></li>
+<li><a href="#advanced-method-reporting-language"
+id="toc-advanced-method-reporting-language">36. Advanced-method
+reporting language</a></li>
+<li><a href="#failure-as-a-scientific-safeguard"
+id="toc-failure-as-a-scientific-safeguard">37. Failure as a scientific
+safeguard</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">38. Final
+perspective</a></li>
+<li><a href="#full-spectrum-and-adjusted-inertia"
+id="toc-full-spectrum-and-adjusted-inertia">Full spectrum and adjusted
+inertia</a></li>
+<li><a href="#curvature-and-optimal-scaling"
+id="toc-curvature-and-optimal-scaling">Curvature and optimal scaling</a>
+<ul>
+<li><a href="#síntese-em-português"
+id="toc-síntese-em-português">Síntese em português</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-advanced-mca-variants-exist">1. Why advanced MCA variants
+exist</h1>
+<p>Standard MCA is appropriate when several categorical variables are
+active and all their categories contribute to the geometry in the usual
+way. Agricultural questionnaires often violate that simple situation.
+Some categories represent “don’t know” or “not applicable,” some
+response scales are truly ordered, some variables are contextual rather
+than active, and some scientific questions concern predefined groups
+such as regions rather than respondent clustering.</p>
+<p>Advanced correspondence methods solve these specific problems. They
+should not be selected because one map appears cleaner or because an
+advanced label sounds more rigorous. The methodological tradition of
+geometric data analysis emphasizes that the coding, active cloud, and
+structured comparisons define the question being answered <span
+class="citation" data-cites="lerouxRouanet2005 lerouxRouanet2010">(<a
+href="#ref-lerouxRouanet2005" role="doc-biblioref">Le Roux and Rouanet
+2005</a>, <a href="#ref-lerouxRouanet2010"
+role="doc-biblioref">2010</a>)</span>.</p>
+<p>This vignette develops five distinct extensions:</p>
+<ul>
+<li>Joint Correspondence Analysis (JCA);</li>
+<li>specific MCA with passive categories;</li>
+<li>subset CA;</li>
+<li>ordered MCA;</li>
+<li>between-class MCA.</li>
+</ul>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish ordinary/adjusted MCA from JCA;</li>
+<li>preserve semantic nonresponse while preventing selected categories
+from defining active geometry;</li>
+<li>fit specific MCA using metadata-derived or explicitly named passive
+categories;</li>
+<li>understand why subset CA is not equivalent to deleting rows/columns
+and running ordinary CA;</li>
+<li>use ordered MCA only when category order is substantively
+defined;</li>
+<li>recognize the current conservative constraints of the
+<code>MCAvariants</code> adapter;</li>
+<li>distinguish between-class MCA from clustering;</li>
+<li>interpret a between-class inertia ratio descriptively rather than
+causally;</li>
+<li>use resampling and diagnostic checks to protect against unstable
+advanced solutions;</li>
+<li>select the MCA variant from the scientific question before
+inspecting the preferred map.</li>
+</ol>
+<h1 id="starting-data-and-ordinary-mca-baseline">3. Starting data and
+ordinary MCA baseline</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(farmer_adoption, vars)</span></code></pre></div>
+<p>Fit a standard adjusted MCA as a baseline:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>m0</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(m0, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p>Every advanced variant should be understood relative to the question
+answered by this baseline.</p>
+<h1 id="joint-correspondence-analysis">4. Joint Correspondence
+Analysis</h1>
+<p>JCA focuses on the off-diagonal pairwise association structure
+represented in the Burt matrix rather than treating the full diagonal
+structure in the same way as ordinary MCA. It is useful when the joint
+pairwise association representation is the intended target <span
+class="citation" data-cites="greenacre2017 nenadic2007">(<a
+href="#ref-greenacre2017" role="doc-biblioref">Greenacre 2017</a>; <a
+href="#ref-nenadic2007" role="doc-biblioref">Nenadić and Greenacre
+2007</a>)</span>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jca <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;JCA&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>jca</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(jca), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<h1 id="compare-jca-with-the-baseline-without-choosing-by-appearance">5.
+Compare JCA with the baseline without choosing by appearance</h1>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(jca, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p>The baseline and JCA may have different inertia summaries and
+coordinates because they optimize different geometric
+representations.</p>
+<p>A defensible analysis decides whether JCA is conceptually appropriate
+<strong>before</strong> comparing figures. Choosing whichever result
+produces the most separated groups introduces outcome-driven method
+selection.</p>
+<h1 id="semantic-nonresponse-is-not-an-ordinary-category-by-default">6.
+Semantic nonresponse is not an ordinary category by default</h1>
+<p>The <code>missing_questionnaire</code> dataset contains
+<code>DK</code>, <code>NAP</code>, and <code>REF</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(missing_questionnaire)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(missing_questionnaire)</span></code></pre></div>
+<p>Define their meanings:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_advice =</span> <span class="fu">list</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation_need =</span> <span class="fu">list</span>(</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">credit_access =</span> <span class="fu">list</span>(</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">climate_concern =</span> <span class="fu">list</span>(</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Create passive metadata:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>passive_form <span class="ot">&lt;-</span> <span class="fu">form_missing</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  missing_questionnaire,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  rules,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strategy =</span> <span class="st">&quot;passive&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>passive_form<span class="sc">$</span>passive_categories</span></code></pre></div>
+<h1
+id="why-passive-categories-can-be-preferable-to-deleting-respondents">7.
+Why passive categories can be preferable to deleting respondents</h1>
+<p>Suppose a farmer answers <code>NAP</code> to irrigation need because
+the farm is strictly rainfed. Deleting that farmer from the entire MCA
+would also delete the person’s valid credit, climate, and soil-advice
+responses.</p>
+<p>Specific MCA offers another option: retain the respondent but prevent
+selected categories from defining the active geometry <span
+class="citation" data-cites="lerouxRouanet2010">(<a
+href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux and Rouanet
+2010</a>)</span>.</p>
+<p>This is conceptually different from imputation. The passive category
+is not predicted or replaced; it remains part of the respondent’s
+recorded questionnaire context.</p>
+<h1 id="specific-mca-from-semantic-metadata">8. Specific MCA from
+semantic metadata</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  passive_form,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">c</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_advice&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation_need&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;credit_access&quot;</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;climate_concern&quot;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>sp</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(sp, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p><code>GDAtools</code> provides geometric methods for specific MCA and
+structured categorical analysis <span class="citation"
+data-cites="gdatools2025 lerouxRouanet2005">(<a href="#ref-gdatools2025"
+role="doc-biblioref">Robette 2026</a>; <a href="#ref-lerouxRouanet2005"
+role="doc-biblioref">Le Roux and Rouanet 2005</a>)</span>.</p>
+<h1 id="explicit-passive-category-control">9. Explicit passive-category
+control</h1>
+<p>Passive categories can also be declared directly.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil =</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;tested&quot;</span>, <span class="st">&quot;tested&quot;</span>, <span class="st">&quot;not&quot;</span>, <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;not&quot;</span>, <span class="st">&quot;tested&quot;</span>, <span class="st">&quot;DK&quot;</span>, <span class="st">&quot;not&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;tested&quot;</span>, <span class="st">&quot;not&quot;</span>, <span class="st">&quot;tested&quot;</span>, <span class="st">&quot;DK&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  )),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">extension =</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;public&quot;</span>, <span class="st">&quot;private&quot;</span>, <span class="st">&quot;none&quot;</span>, <span class="st">&quot;public&quot;</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;none&quot;</span>, <span class="st">&quot;private&quot;</span>, <span class="st">&quot;none&quot;</span>, <span class="st">&quot;public&quot;</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;private&quot;</span>, <span class="st">&quot;none&quot;</span>, <span class="st">&quot;public&quot;</span>, <span class="st">&quot;none&quot;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  )),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;no&quot;</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sp2 <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">passive =</span> <span class="st">&quot;soil:DK&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>sp2</span></code></pre></div>
+<p>The naming rule makes the excluded category auditable in the script.
+The <code>category_map</code> records the original labels and roles.
+Passive categories are currently supported only through specific MCA,
+and combining passive and supplementary variables is not validated.</p>
+<h1 id="when-specific-mca-is-defensible">10. When specific MCA is
+defensible</h1>
+<p>Specific MCA is particularly useful when categories are predefined as
+structurally different from substantive response levels, for
+example:</p>
+<ul>
+<li><code>Don't know</code>;</li>
+<li><code>Refused</code>;</li>
+<li><code>Not applicable</code>;</li>
+<li>administrative coding categories;</li>
+<li>transitional response options that should be displayed but not
+define distances.</li>
+</ul>
+<p>It should not be used to make undesirable categories disappear
+because they weaken a preferred pattern.</p>
+<h1 id="compare-deletion-with-passive-treatment-conceptually">11.
+Compare deletion with passive treatment conceptually</h1>
+<p>Deleting every respondent with a nonresponse category changes the
+respondent cloud and potentially changes the masses of all other
+categories. Passive treatment preserves those respondents while changing
+which categories define the metric.</p>
+<p>These are different estimands. A sensitivity analysis may compare
+them, but the primary strategy should follow questionnaire
+semantics.</p>
+<h1 id="subset-ca-solves-a-different-problem">12. Subset CA solves a
+different problem</h1>
+<p>Subset CA focuses on declared rows and/or columns while preserving
+the original chi-squared metric structure through the <code>ca</code>
+subset machinery.</p>
+<p>Construct a small table:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">32</span>, <span class="dv">14</span>, <span class="dv">5</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">18</span>, <span class="dv">28</span>, <span class="dv">7</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>     <span class="dv">9</span>, <span class="dv">11</span>,<span class="dv">16</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">3</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="fu">c</span>(<span class="st">&quot;High adoption&quot;</span>, <span class="st">&quot;Low adoption&quot;</span>, <span class="st">&quot;Other&quot;</span>),</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">response =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;DK&quot;</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<p>Focus on the two principal adoption groups and substantive yes/no
+responses:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sub <span class="ot">&lt;-</span> <span class="fu">subset_ca</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="st">&quot;High adoption&quot;</span>, <span class="st">&quot;Low adoption&quot;</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cols =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">1</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>sub</span></code></pre></div>
+<h1 id="why-subset-ca-is-not-delete-and-refit-ordinary-ca">13. Why
+subset CA is not “delete and refit ordinary CA”</h1>
+<p>If rows/columns are physically removed first, the table margins are
+renormalized and the chi-squared metric is rebuilt from the reduced
+table.</p>
+<p>Subset CA instead asks a focused question within the geometry linked
+to the original table. Because that geometry differs, the usual
+full-table identity between total inertia and
+<code>chi-square / n</code> should not be reported as if nothing
+changed.</p>
+<h1 id="when-subset-ca-is-useful">14. When subset CA is useful</h1>
+<p>Examples include:</p>
+<ul>
+<li>focusing on substantive response categories while retaining the
+influence of the original margins;</li>
+<li>comparing two production systems within a broader
+region-by-management table;</li>
+<li>excluding an “Other” category from the displayed decomposition while
+maintaining original mass structure;</li>
+<li>sensitivity analysis of a large table after the full CA has already
+been reported.</li>
+</ul>
+<p>Always state which rows and columns are in the subset and why.</p>
+<h1 id="ordered-mca-use-order-only-when-it-is-real">15. Ordered MCA: use
+order only when it is real</h1>
+<p>Standard MCA treats categories as nominal. Many agricultural
+questionnaires include ordered items such as:</p>
+<ul>
+<li>soil-testing frequency:
+<code>never &lt; sometimes &lt; often</code>;</li>
+<li>scouting frequency:
+<code>never &lt; monthly &lt; weekly</code>;</li>
+<li>adoption stage:
+<code>none &lt; trial &lt; partial &lt; full</code>;</li>
+<li>confidence:
+<code>very low &lt; low &lt; moderate &lt; high &lt; very high</code>.</li>
+</ul>
+<p>Ordered MCA can exploit that structure. <code>mca_ordered()</code>
+delegates to <code>MCAvariants</code>, which implements ordered MCA
+variants based on orthogonal-polynomial ideas <span class="citation"
+data-cites="mcavariants2023 behLombardo2014">(<a
+href="#ref-mcavariants2023" role="doc-biblioref">Lombardo and Beh
+2023</a>; <a href="#ref-behLombardo2014" role="doc-biblioref">Beh and
+Lombardo 2014</a>)</span>.</p>
+<h1 id="build-an-ordered-agronomic-dataset">16. Build an ordered
+agronomic dataset</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">84</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>lev <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;never&quot;</span>, <span class="st">&quot;sometimes&quot;</span>, <span class="st">&quot;often&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>ord_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_testing =</span> <span class="fu">ordered</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(lev, <span class="dv">120</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">35</span>,.<span class="dv">40</span>,.<span class="dv">25</span>)),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> lev</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">pest_monitoring =</span> <span class="fu">ordered</span>(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(lev, <span class="dv">120</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">30</span>,.<span class="dv">45</span>,.<span class="dv">25</span>)),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> lev</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">record_keeping =</span> <span class="fu">ordered</span>(</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(lev, <span class="dv">120</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">40</span>,.<span class="dv">35</span>,.<span class="dv">25</span>)),</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> lev</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(ord_data)</span></code></pre></div>
+<p>Fit ordered MCA:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>om <span class="ot">&lt;-</span> <span class="fu">mca_ordered</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  ord_data,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>om</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(om<span class="sc">$</span>categories<span class="sc">$</span>coord)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(om), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<h1 id="the-factor-order-is-part-of-the-model">17. The factor order is
+part of the model</h1>
+<p>If the level order is wrong, the ordered decomposition is wrong.
+Alphabetical order must not be accepted implicitly when the
+questionnaire scale has a different progression.</p>
+<p>Use explicit <code>ordered()</code> declarations before fitting.</p>
+<h1 id="conservative-safeguards-in-mca_ordered">18. Conservative
+safeguards in <code>mca_ordered()</code></h1>
+<p>The validated <code>MCAvariants</code> backend has configurations in
+which mixed ordered/nominal or binary structures can behave
+inconsistently. <code>agriFormFlow</code> therefore uses a deliberately
+conservative adapter:</p>
+<ul>
+<li>all active variables must be explicit ordered factors;</li>
+<li>each active variable must have at least three observed levels under
+the currently validated path;</li>
+<li>unsupported mixed ordered/nominal configurations are rejected;</li>
+<li>the wrapper never silently substitutes ordinary MCA.</li>
+</ul>
+<p>This protects the scientific distinction between an ordered method
+and a nominal fallback.</p>
+<h1 id="a-safeguard-demonstration">19. A safeguard demonstration</h1>
+<p>The following is intentionally not evaluated as a successful
+analysis:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>bad_order <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_testing =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;never&quot;</span>, <span class="st">&quot;sometimes&quot;</span>, <span class="st">&quot;often&quot;</span>)),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">monitoring =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;never&quot;</span>, <span class="st">&quot;sometimes&quot;</span>, <span class="st">&quot;often&quot;</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Expected to fail because the variables are not declared ordered.</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_ordered</span>(bad_order)</span></code></pre></div>
+<p>A clear failure is preferable to an unnoticed change of method.</p>
+<h1 id="compare-ordered-and-nominal-mca-as-a-sensitivity-analysis">20.
+Compare ordered and nominal MCA as a sensitivity analysis</h1>
+<p>A useful advanced workflow can compare the substantive interpretation
+of an ordered solution with an ordinary nominal MCA fitted to the same
+labels.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>nominal_copy <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(ord_data, <span class="cf">function</span>(x) <span class="fu">factor</span>(<span class="fu">as.character</span>(x), <span class="at">levels =</span> <span class="fu">levels</span>(x)))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>m_nom <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  nominal_copy,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">names</span>(nominal_copy),</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(m_nom, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p>The comparison should ask whether using the order materially changes
+the scientific story, not which map looks better.</p>
+<h1 id="between-class-mca-answers-a-predefined-group-question">21.
+Between-class MCA answers a predefined-group question</h1>
+<p>Clustering asks the data to create groups. Between-class MCA starts
+with groups that already exist and asks how much of the categorical
+space is structured between those groups.</p>
+<p>Examples of predefined groups include:</p>
+<ul>
+<li>agroecological region;</li>
+<li>production system;</li>
+<li>extension-program membership;</li>
+<li>sampling stratum;</li>
+<li>irrigation regime defined independently of the active questionnaire
+variables.</li>
+</ul>
+<h1 id="between-class-mca-by-region">22. Between-class MCA by
+region</h1>
+<p>Use region as a predefined grouping variable while
+management/adoption variables define the active space.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>bc <span class="ot">&lt;-</span> <span class="fu">mca_between</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">c</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;farm_size&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="st">&quot;region&quot;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>bc</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>bc<span class="sc">$</span>group_coord</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>bc<span class="sc">$</span>between_ratio</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(bc), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<h1 id="interpret-the-between-class-ratio-carefully">23. Interpret the
+between-class ratio carefully</h1>
+<p>The between-class inertia ratio describes the fraction of the active
+categorical geometry associated with separation among group
+barycentres.</p>
+<p>It does <strong>not</strong> by itself prove:</p>
+<ul>
+<li>that the groups are statistically different under a design-based
+test;</li>
+<li>that region causes the management profiles;</li>
+<li>that individual respondents can be classified accurately by
+region;</li>
+<li>that within-region heterogeneity is negligible.</li>
+</ul>
+<p>It is a geometric descriptive summary.</p>
+<h1 id="group-coordinates">24. Group coordinates</h1>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>bc<span class="sc">$</span>group_coord</span></code></pre></div>
+<p>Group barycentres identify how predefined groups occupy the active
+MCA space. Interpret them in conjunction with active category
+contributions and the underlying respondent data.</p>
+<h1 id="plot-the-between-class-result">25. Plot the between-class
+result</h1>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(bc)</span></code></pre></div>
+<p>Again, the figure is a communication layer. The between ratio and
+group coordinates are the numerical core.</p>
+<h1 id="between-class-mca-versus-typology">26. Between-class MCA versus
+typology</h1>
+<p>These methods answer different questions:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Group source</th>
+<th>Main question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mca_between()</code></td>
+<td>predefined external label</td>
+<td>how much geometry lies between known groups?</td>
+</tr>
+<tr class="even">
+<td><code>form_typology()</code></td>
+<td>algorithmic clustering</td>
+<td>can respondents be summarized into exploratory groups?</td>
+</tr>
+</tbody>
+</table>
+<p>Do not use between-class MCA to validate clusters created on the same
+data without acknowledging the circularity.</p>
+<h1 id="stability-remains-relevant-in-advanced-mca">27. Stability
+remains relevant in advanced MCA</h1>
+<p>Advanced variants do not remove sampling variability. Rare
+categories, small groups, or sparse response combinations can still
+produce unstable geometry.</p>
+<p>For an ordinary indicator representation of the same active
+information, a bootstrap stability check can provide a useful
+sensitivity reference:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;Central&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">extension =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;none&quot;</span>, <span class="st">&quot;public&quot;</span>, <span class="st">&quot;private&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;tested&quot;</span>, <span class="st">&quot;not&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">mca_stability</span>(</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  d2,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">names</span>(d2),</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">29</span>,</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">42</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>st</span></code></pre></div>
+<p>Where a specific advanced backend lacks a directly comparable
+resampling procedure, report that limitation rather than treating
+ordinary-MCA stability as a formal confidence statement for another
+geometry.</p>
+<h1 id="decision-guide">28. Decision guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scientific structure</th>
+<th>Preferred starting method</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>all categories substantive</td>
+<td>indicator/adjusted MCA</td>
+<td>ordinary joint categorical geometry</td>
+</tr>
+<tr class="even">
+<td>pairwise off-diagonal association structure is target</td>
+<td>JCA</td>
+<td>focus on joint pairwise associations</td>
+</tr>
+<tr class="odd">
+<td>selected categories should not define distances</td>
+<td>specific MCA</td>
+<td>passive/excluded category geometry</td>
+</tr>
+<tr class="even">
+<td>focused rows/columns within original table metric</td>
+<td>subset CA</td>
+<td>preserve original chi-squared metric context</td>
+</tr>
+<tr class="odd">
+<td>all active variables truly ordered</td>
+<td>ordered MCA</td>
+<td>exploit declared ordinal structure</td>
+</tr>
+<tr class="even">
+<td>predefined external groups are central</td>
+<td>between-class MCA</td>
+<td>decompose geometry between group barycentres</td>
+</tr>
+<tr class="odd">
+<td>groups should be discovered exploratorily</td>
+<td>typology after factor space</td>
+<td>separate clustering problem</td>
+</tr>
+</tbody>
+</table>
+<h1 id="an-integrated-advanced-workflow">29. An integrated advanced
+workflow</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A. Semantic nonresponse -&gt; specific MCA.</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(missing_questionnaire)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_advice =</span> <span class="fu">list</span>(<span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>, <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span>, <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span>),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation_need =</span> <span class="fu">list</span>(<span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>, <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span>),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">credit_access =</span> <span class="fu">list</span>(<span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>, <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">climate_concern =</span> <span class="fu">list</span>(<span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">form_missing</span>(missing_questionnaire, rules, <span class="at">strategy =</span> <span class="st">&quot;passive&quot;</span>)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>  p,</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">c</span>(<span class="st">&quot;soil_advice&quot;</span>, <span class="st">&quot;irrigation_need&quot;</span>, <span class="st">&quot;credit_access&quot;</span>, <span class="st">&quot;climate_concern&quot;</span>),</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">mca_diagnostics</span>(sp))</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="co"># B. Ordered block -&gt; ordered MCA.</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Ensure every active field is explicitly ordered before fitting.</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a><span class="co"># om &lt;- mca_ordered(ordered_items, nd = 2)</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="co"># C. Predefined groups -&gt; between-class MCA.</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>bc <span class="ot">&lt;-</span> <span class="fu">mca_between</span>(</span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> <span class="fu">c</span>(<span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span>),</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="st">&quot;region&quot;</span></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(bc<span class="sc">$</span>between_ratio)</span></code></pre></div>
+<h1 id="common-mistakes">30. Common mistakes</h1>
+<h2 id="selecting-the-mca-variant-after-comparing-plots">30.1 Selecting
+the MCA variant after comparing plots</h2>
+<p>Method choice should follow the scientific structure, not visual
+attractiveness.</p>
+<h2 id="treating-dk-as-just-another-substantive-attitude">30.2 Treating
+<code>DK</code> as just another substantive attitude</h2>
+<p>Nonresponse semantics can alter active geometry. Preserve them
+explicitly.</p>
+<h2 id="deleting-every-respondent-with-a-passive-category">30.3 Deleting
+every respondent with a passive category</h2>
+<p>This changes the respondent cloud and may waste valid information
+from other questions.</p>
+<h2 id="calling-subset-ca-ordinary-ca-on-a-smaller-table">30.4 Calling
+subset CA ordinary CA on a smaller table</h2>
+<p>Its metric is tied to the original table structure.</p>
+<h2
+id="running-ordered-mca-on-nominal-categories-that-merely-have-numeric-codes">30.5
+Running ordered MCA on nominal categories that merely have numeric
+codes</h2>
+<p>Order must be scientifically meaningful and declared.</p>
+<h2
+id="silently-falling-back-to-nominal-mca-when-ordered-mca-is-unsupported">30.6
+Silently falling back to nominal MCA when ordered MCA is
+unsupported</h2>
+<p><code>agriFormFlow</code> deliberately rejects unsupported
+configurations.</p>
+<h2
+id="treating-between-class-inertia-as-a-causal-or-classification-statistic">30.7
+Treating between-class inertia as a causal or classification
+statistic</h2>
+<p>It is a descriptive geometric decomposition.</p>
+<h2
+id="using-cluster-labels-as-predefined-groups-without-acknowledging-reuse-of-the-same-data">30.8
+Using cluster labels as predefined groups without acknowledging reuse of
+the same data</h2>
+<p>That can create circular validation.</p>
+<h1 id="reporting-checklist">31. Reporting checklist</h1>
+<p>For advanced MCA, report:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />scientific reason for selecting the
+variant;</label></li>
+<li><label><input type="checkbox" />active variables and
+levels;</label></li>
+<li><label><input type="checkbox" />passive/supplementary categories and
+rationale;</label></li>
+<li><label><input type="checkbox" />semantic treatment of
+<code>DK</code>, <code>REF</code>, and <code>NAP</code>;</label></li>
+<li><label><input type="checkbox" />JCA/specific/ordered/between-class
+backend;</label></li>
+<li><label><input type="checkbox" />ordered level sequence for every
+ordered variable;</label></li>
+<li><label><input type="checkbox" />any unsupported configurations
+explicitly excluded;</label></li>
+<li><label><input type="checkbox" />subset rows/columns and
+original-table context;</label></li>
+<li><label><input type="checkbox" />between-class grouping variable and
+why it was predefined;</label></li>
+<li><label><input type="checkbox" />between-class inertia ratio as
+descriptive, not causal;</label></li>
+<li><label><input type="checkbox" />relevant diagnostic or stability
+limitations;</label></li>
+<li><label><input type="checkbox" />sensitivity comparison with a
+simpler geometry when informative.</label></li>
+</ul>
+<h1 id="method-selection-exercise">32. Method-selection exercise</h1>
+<p>For each questionnaire problem, choose the geometry before seeing a
+plot:</p>
+<ul>
+<li>A standard technology-adoption questionnaire with all substantive
+nominal categories: ordinary or adjusted MCA.</li>
+<li>A block containing <code>DK</code> and <code>NAP</code> that should
+remain visible but not define distances: specific MCA with passive
+categories.</li>
+<li>Three management-frequency items with explicit
+<code>never &lt; sometimes &lt; often</code> ordering: ordered MCA.</li>
+<li>A question about whether predefined agroecological regions structure
+a management profile: between-class MCA.</li>
+<li>A large contingency table where the scientific target is a declared
+subset but original margins should define the metric: subset CA.</li>
+<li>A question centered on joint pairwise associations represented in
+the Burt matrix: JCA.</li>
+</ul>
+<p>This exercise reinforces that advanced variants are <strong>different
+models of the geometry</strong>, not interchangeable display styles.</p>
+<h1 id="sensitivity-matrix-for-advanced-mca">33. Sensitivity matrix for
+advanced MCA</h1>
+<p>A useful methods supplement can summarize sensitivity explicitly:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Primary method</th>
+<th>Sensitivity comparison</th>
+<th>Main question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>specific MCA</td>
+<td>ordinary MCA including passive levels</td>
+<td>do excluded levels dominate the story?</td>
+</tr>
+<tr class="even">
+<td>ordered MCA</td>
+<td>nominal indicator MCA</td>
+<td>does using rank materially change structure?</td>
+</tr>
+<tr class="odd">
+<td>between-class MCA</td>
+<td>ordinary active MCA</td>
+<td>how much structure is specifically between groups?</td>
+</tr>
+<tr class="even">
+<td>subset CA</td>
+<td>full CA</td>
+<td>is the focused pattern consistent with full-table context?</td>
+</tr>
+<tr class="odd">
+<td>JCA</td>
+<td>adjusted MCA</td>
+<td>is interpretation dependent on association representation?</td>
+</tr>
+</tbody>
+</table>
+<p>The objective is not to demand identical solutions. It is to identify
+which conclusions depend on the chosen geometry.</p>
+<h1 id="predefined-group-discipline">34. Predefined-group
+discipline</h1>
+<p>Before using <code>mca_between()</code>, write one sentence
+explaining why the grouping variable existed independently of the active
+analysis. “Region was recorded by sampling location” is defensible.
+“Groups were created from the same MCA coordinates because they looked
+separated” is circular.</p>
+<p>If the groups were obtained by clustering the same factor space, a
+between-class follow-up may be descriptive visualization, but it should
+not be presented as independent validation.</p>
+<h1 id="ordered-factor-discipline">35. Ordered-factor discipline</h1>
+<p>For ordered MCA, preserve the original category sequence in the data
+dictionary. If one survey wave used
+<code>never / rarely / sometimes / often / always</code> and another
+collapsed to <code>never / sometimes / always</code>, an ordered
+longitudinal analysis requires an explicit harmonization decision. The
+fact that both are ordered does not make the scales automatically
+equivalent.</p>
+<h1 id="advanced-method-reporting-language">36. Advanced-method
+reporting language</h1>
+<p>Use wording that reflects the changed geometry. For specific MCA, say
+that declared passive categories were excluded from defining active
+distances while respondents were retained. For ordered MCA, state the
+exact category order and that an order-sensitive decomposition was used.
+For between-class MCA, state that predefined group barycentres were
+analyzed and report the between-inertia ratio as a geometric
+summary.</p>
+<p>Avoid generic wording such as “an advanced MCA was performed.” The
+variant is part of the method and determines what the result means.</p>
+<h1 id="failure-as-a-scientific-safeguard">37. Failure as a scientific
+safeguard</h1>
+<p>An error such as “active variables must be ordered factors” can be
+scientifically valuable. It forces the analyst to declare order
+explicitly instead of allowing an implementation to infer it from
+alphabetical labels or integer codes. In statistical software, a
+transparent failure can protect the estimand better than a permissive
+automatic coercion.</p>
+<h1 id="final-perspective">38. Final perspective</h1>
+<p>Advanced MCA is not a ladder of increasingly sophisticated
+techniques. Each variant changes the question.</p>
+<ul>
+<li>JCA changes the association representation.</li>
+<li>Specific MCA changes which categories define the active
+geometry.</li>
+<li>Subset CA changes the focused portion of the table while preserving
+original metric context.</li>
+<li>Ordered MCA changes how category order is used.</li>
+<li>Between-class MCA changes the target from overall respondent
+geometry to predefined group separation.</li>
+</ul>
+<p>The safest rule is:</p>
+<blockquote>
+<p><strong>Choose the geometry from the questionnaire structure and
+scientific question before looking at the map.</strong></p>
+</blockquote>
+<p>The next vignette turns from purely categorical data to mixed
+questionnaires containing both qualitative and quantitative farm
+variables, using FAMD/PCAmix and MFA rather than forcing all fields into
+one inappropriate scale.</p>
+<h1 id="full-spectrum-and-adjusted-inertia">Full spectrum and adjusted
+inertia</h1>
+<p><code>mca_inertia()</code> distinguishes ordinary indicator inertia
+from the squared Burt spectrum and the two adjusted percentage
+conventions. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+active variables,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+active categories and ordinary indicator eigenvalues
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\lambda_s</annotation></semantics></math>,
+the corrected inertia is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>s</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mi>Q</mi><mrow><mi>Q</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>s</mi></msub><mo>−</mo><mn>1</mn><mi>/</mi><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msup><mn>𝟏</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>λ</mi><mi>s</mi></msub><mo>&gt;</mo><mn>1</mn><mi>/</mi><mi>Q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">a_s=\left[\frac{Q}{Q-1}(\lambda_s-1/Q)\right]^2\mathbf{1}(\lambda_s&gt;1/Q).</annotation></semantics></math></p>
+<p>Benzécri percentages divide by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>s</mi></msub><msub><mi>a</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\sum_s a_s</annotation></semantics></math>.
+Greenacre percentages divide by the average off-diagonal Burt
+inertia,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mfrac><mi>Q</mi><mrow><mi>Q</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>s</mi></munder><msubsup><mi>λ</mi><mi>s</mi><mn>2</mn></msubsup><mo>−</mo><mfrac><mrow><mi>J</mi><mo>−</mo><mi>Q</mi></mrow><msup><mi>Q</mi><mn>2</mn></msup></mfrac><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">G=\frac{Q}{Q-1}\left[\sum_s\lambda_s^2-\frac{J-Q}{Q^2}\right].</annotation></semantics></math></p>
+<p>These are distinct descriptive summaries, not competing significance
+tests. The denominator includes the complete spectrum, even when the
+original fit retains only two axes. Greenacre percentages do not
+necessarily sum to 100%. Neither correction changes the coordinates.
+Undefined percentages are marked <code>NA</code>.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">mca_inertia</span>(m0, <span class="at">target=</span><span class="dv">80</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>info<span class="sc">$</span>spectrum</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>info<span class="sc">$</span>denominators</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>info<span class="sc">$</span>criteria</span></code></pre></div>
+<p>A target of 80% is illustrative only. A target may be unattainable
+under Greenacre’s convention. Inspect permutation results, uncertainty,
+category sparsity and substantive interpretation before selecting a
+dimension count.</p>
+<h1 id="curvature-and-optimal-scaling">Curvature and optimal
+scaling</h1>
+<p>A curved correspondence map can reflect an underlying ordered
+gradient. <code>form_arch()</code> compares weighted linear and
+quadratic descriptions, without significance tests or automatic
+detrending. This does not establish unidimensionality or prove a second
+dimension is irrelevant.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(<span class="fu">unique</span>(<span class="fu">signif</span>(m0<span class="sc">$</span>categories<span class="sc">$</span>coord[,<span class="dv">1</span>],<span class="dv">10</span>))) <span class="sc">&gt;=</span> <span class="dv">5</span><span class="dt">L</span>) {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  arch <span class="ot">&lt;-</span> <span class="fu">form_arch</span>(m0, <span class="at">cloud=</span><span class="st">&quot;categories&quot;</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  arch[<span class="fu">c</span>(<span class="st">&quot;linear_r2&quot;</span>,<span class="st">&quot;quadratic_r2&quot;</span>,<span class="st">&quot;delta_r2&quot;</span>)]</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Optimal scaling via <code>form_catpca()</code> is a separate method,
+not a replacement for ordered MCA. Use ordered factors only when the
+order is substantively defensible. Nominal variables remain nominal. The
+optional <code>Gifi::princals</code> engine supplies scores and
+quantifications; its eigenvalues are not ordinary MCA inertias.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">317</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>lev <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;never&quot;</span>,<span class="st">&quot;sometimes&quot;</span>,<span class="st">&quot;often&quot;</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>dord <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">monitoring=</span><span class="fu">ordered</span>(<span class="fu">sample</span>(lev,<span class="dv">90</span>,<span class="cn">TRUE</span>),lev),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">extension=</span><span class="fu">ordered</span>(<span class="fu">sample</span>(lev,<span class="dv">90</span>,<span class="cn">TRUE</span>),lev),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">irrigation=</span><span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;drip&quot;</span>,<span class="st">&quot;rainfed&quot;</span>),<span class="dv">90</span>,<span class="cn">TRUE</span>)))</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>cp <span class="ot">&lt;-</span> <span class="fu">form_catpca</span>(dord, <span class="at">nd=</span><span class="dv">2</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>cp<span class="sc">$</span>scales</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>cp<span class="sc">$</span>iterations</span></code></pre></div>
+<h2 id="síntese-em-português">Síntese em português</h2>
+<p>As correções de Benzécri e Greenacre usam o mesmo numerador, mas
+denominadores diferentes. A tabela completa não depende do número de
+eixos retidos. O efeito de ferradura é um sinal descritivo, não uma
+prova de dimensionalidade única. A PCA categórica com escalonamento
+ótimo é uma alternativa metodológica à MCA ordenada, com outra função
+objetivo. Nenhuma das técnicas autoriza excluir categorias, alterar a
+ordem das respostas ou ignorar o delineamento amostral
+automaticamente.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-behLombardo2014" class="csl-entry" role="listitem">
+Beh, Eric J., and Rosaria Lombardo, eds. 2014. <em>Correspondence
+Analysis: Theory, Practice and New Strategies</em>. John Wiley &amp;
+Sons. <a
+href="https://doi.org/10.1002/9781118762875">https://doi.org/10.1002/9781118762875</a>.
+</div>
+<div id="ref-greenacre2017" class="csl-entry" role="listitem">
+Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
+3rd ed. Chapman &amp; Hall/CRC Interdisciplinary Statistics. CRC Press.
+</div>
+<div id="ref-lerouxRouanet2005" class="csl-entry" role="listitem">
+Le Roux, Brigitte, and Henry Rouanet. 2005. <em>Geometric Data Analysis:
+From Correspondence Analysis to Structured Data Analysis</em>.
+Dordrecht: Springer. <a
+href="https://doi.org/10.1007/1-4020-2236-0">https://doi.org/10.1007/1-4020-2236-0</a>.
+</div>
+<div id="ref-lerouxRouanet2010" class="csl-entry" role="listitem">
+———. 2010. <em>Multiple Correspondence Analysis</em>. Vol. 163.
+Quantitative Applications in the Social Sciences. SAGE Publications. <a
+href="https://doi.org/10.4135/9781412993906">https://doi.org/10.4135/9781412993906</a>.
+</div>
+<div id="ref-mcavariants2023" class="csl-entry" role="listitem">
+Lombardo, Rosaria, and Eric J. Beh. 2023. <em>MCAvariants: Multiple
+Correspondence Analysis Variants</em>. <a
+href="https://doi.org/10.32614/CRAN.package.MCAvariants">https://doi.org/10.32614/CRAN.package.MCAvariants</a>.
+</div>
+<div id="ref-nenadic2007" class="csl-entry" role="listitem">
+Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
+Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
+Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
+<a
+href="https://doi.org/10.18637/jss.v020.i03">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
+<div id="ref-gdatools2025" class="csl-entry" role="listitem">
+Robette, Nicolas. 2026. <em>GDAtools: Geometric Data Analysis</em>. <a
+href="https://doi.org/10.32614/CRAN.package.GDAtools">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+</div>
+</div>
+</body>
+</html>

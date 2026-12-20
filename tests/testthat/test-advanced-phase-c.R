@@ -2,7 +2,7 @@ test_that("assoc_effect adds ordinal and directional measures without changing c
   skip_if_not_installed("DescTools")
   lev<-c("low","medium","high");d<-data.frame(a=ordered(rep(lev,each=20),levels=lev),b=ordered(rep(c("low","medium","high","medium","high","high"),each=10),levels=lev))
   tb<-assoc_table(d,"a","b"); z<-assoc_effect(tb,B=0)
-  expect_true(!is.null(z$ordinal_measures));expect_true("Goodman Kruskal Gamma"%in%rownames(z$ordinal_measures));expect_true(!is.null(z$directional_measures));expect_equal(z$cramers_v,.aff_cramerv(tb$table),tolerance=1e-12)
+  expect_true(!is.null(z$ordinal_measures));expect_true("Goodman Kruskal Gamma"%in%rownames(z$ordinal_measures));expect_true(!is.null(z$directional_measures));expect_equal(z$cramers_v,agriFormFlow:::.aff_cramerv(tb$table),tolerance=1e-12)
 })
 
 test_that("native CA and MCA stability include bootstrap regions", {

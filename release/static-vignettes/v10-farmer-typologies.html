@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Farmer and Farm Typologies, Clustering in a Factor Space with Sensitivity Checks</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Farmer and Farm Typologies, Clustering in a Factor
+Space with Sensitivity Checks</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-typologies-are-useful-and-easy-to-overstate"
+id="toc-why-typologies-are-useful-and-easy-to-overstate">1. Why
+typologies are useful, and easy to overstate</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#why-cluster-in-a-factor-space"
+id="toc-why-cluster-in-a-factor-space">3. Why cluster in a factor
+space</a></li>
+<li><a href="#teaching-data-adoption-and-management-profiles"
+id="toc-teaching-data-adoption-and-management-profiles">4. Teaching
+data: adoption and management profiles</a></li>
+<li><a href="#build-the-factor-space-first"
+id="toc-build-the-factor-space-first">5. Build the factor space
+first</a></li>
+<li><a
+href="#why-the-displayed-2d-map-is-not-automatically-the-clustering-space"
+id="toc-why-the-displayed-2d-map-is-not-automatically-the-clustering-space">6.
+Why the displayed 2D map is not automatically the clustering
+space</a></li>
+<li><a href="#fit-a-fixed-three-group-ward-typology"
+id="toc-fit-a-fixed-three-group-ward-typology">7. Fit a fixed
+three-group Ward typology</a></li>
+<li><a href="#interpret-clusters-through-original-variables"
+id="toc-interpret-clusters-through-original-variables">8. Interpret
+clusters through original variables</a></li>
+<li><a href="#keep-cluster-labels-neutral-until-profiles-are-inspected"
+id="toc-keep-cluster-labels-neutral-until-profiles-are-inspected">9.
+Keep cluster labels neutral until profiles are inspected</a></li>
+<li><a href="#compare-candidate-numbers-of-clusters"
+id="toc-compare-candidate-numbers-of-clusters">10. Compare candidate
+numbers of clusters</a></li>
+<li><a
+href="#no-single-cluster-validity-index-should-decide-the-science"
+id="toc-no-single-cluster-validity-index-should-decide-the-science">11.
+No single cluster-validity index should decide the science</a></li>
+<li><a href="#sensitivity-to-the-number-of-retained-mca-dimensions"
+id="toc-sensitivity-to-the-number-of-retained-mca-dimensions">12.
+Sensitivity to the number of retained MCA dimensions</a></li>
+<li><a href="#compare-respondent-assignments"
+id="toc-compare-respondent-assignments">13. Compare respondent
+assignments</a></li>
+<li><a href="#ward-clustering-what-it-does"
+id="toc-ward-clustering-what-it-does">14. Ward clustering: what it
+does</a></li>
+<li><a href="#k-means-as-a-sensitivity-check"
+id="toc-k-means-as-a-sensitivity-check">15. k-means as a sensitivity
+check</a></li>
+<li><a href="#compare-ward-and-k-means-structurally"
+id="toc-compare-ward-and-k-means-structurally">16. Compare Ward and
+k-means structurally</a></li>
+<li><a href="#cluster-size-matters" id="toc-cluster-size-matters">17.
+Cluster size matters</a></li>
+<li><a href="#rare-categories-can-drive-small-clusters"
+id="toc-rare-categories-can-drive-small-clusters">18. Rare categories
+can drive small clusters</a></li>
+<li><a href="#typology-from-mixed-quantitative-and-qualitative-data"
+id="toc-typology-from-mixed-quantitative-and-qualitative-data">19.
+Typology from mixed quantitative and qualitative data</a></li>
+<li><a href="#typology-is-not-latent-class-analysis"
+id="toc-typology-is-not-latent-class-analysis">20. Typology is not
+latent class analysis</a></li>
+<li><a href="#typology-is-not-supervised-classification"
+id="toc-typology-is-not-supervised-classification">21. Typology is not
+supervised classification</a></li>
+<li><a href="#external-interpretation-can-be-useful-when-available"
+id="toc-external-interpretation-can-be-useful-when-available">22.
+External interpretation can be useful when available</a></li>
+<li><a
+href="#avoid-clustering-only-because-stakeholders-asked-for-segments"
+id="toc-avoid-clustering-only-because-stakeholders-asked-for-segments">23.
+Avoid clustering only because stakeholders asked for “segments”</a></li>
+<li><a href="#a-complete-typology-workflow"
+id="toc-a-complete-typology-workflow">24. A complete typology
+workflow</a></li>
+<li><a href="#how-to-write-a-typology-result"
+id="toc-how-to-write-a-typology-result">25. How to write a typology
+result</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">26. Common
+mistakes</a>
+<ul>
+<li><a href="#clustering-raw-factor-codes"
+id="toc-clustering-raw-factor-codes">26.1 Clustering raw factor
+codes</a></li>
+<li><a href="#choosing-k-only-because-one-index-is-maximal"
+id="toc-choosing-k-only-because-one-index-is-maximal">26.2 Choosing k
+only because one index is maximal</a></li>
+<li><a href="#naming-clusters-before-inspecting-profiles"
+id="toc-naming-clusters-before-inspecting-profiles">26.3 Naming clusters
+before inspecting profiles</a></li>
+<li><a href="#ignoring-retained-dimension-sensitivity"
+id="toc-ignoring-retained-dimension-sensitivity">26.4 Ignoring
+retained-dimension sensitivity</a></li>
+<li><a href="#treating-algorithm-disagreement-as-a-nuisance-to-hide"
+id="toc-treating-algorithm-disagreement-as-a-nuisance-to-hide">26.5
+Treating algorithm disagreement as a nuisance to hide</a></li>
+<li><a
+href="#calling-clusters-types-as-if-they-were-immutable-biological-classes"
+id="toc-calling-clusters-types-as-if-they-were-immutable-biological-classes">26.6
+Calling clusters “types” as if they were immutable biological
+classes</a></li>
+<li><a
+href="#validating-clusters-with-the-same-variables-used-to-create-them"
+id="toc-validating-clusters-with-the-same-variables-used-to-create-them">26.7
+Validating clusters with the same variables used to create them</a></li>
+<li><a href="#forcing-clusters-when-the-factor-space-is-continuous"
+id="toc-forcing-clusters-when-the-factor-space-is-continuous">26.8
+Forcing clusters when the factor space is continuous</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">27.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">28. Function-selection guide</a></li>
+<li><a href="#cluster-labeling-exercise"
+id="toc-cluster-labeling-exercise">29. Cluster-labeling
+exercise</a></li>
+<li><a href="#stability-without-a-formal-cluster-bootstrap-function"
+id="toc-stability-without-a-formal-cluster-bootstrap-function">30.
+Stability without a formal cluster-bootstrap function</a></li>
+<li><a href="#extension-program-use-case"
+id="toc-extension-program-use-case">31. Extension-program use
+case</a></li>
+<li><a href="#reproducibility-table-for-typologies"
+id="toc-reproducibility-table-for-typologies">32. Reproducibility table
+for typologies</a></li>
+<li><a href="#choosing-not-to-cluster"
+id="toc-choosing-not-to-cluster">33. Choosing not to cluster</a></li>
+<li><a href="#external-validation-design"
+id="toc-external-validation-design">34. External validation
+design</a></li>
+<li><a href="#profile-uncertainty" id="toc-profile-uncertainty">35.
+Profile uncertainty</a></li>
+<li><a
+href="#typology-assignment-is-conditional-on-the-fitted-factor-space"
+id="toc-typology-assignment-is-conditional-on-the-fitted-factor-space">36.
+Typology assignment is conditional on the fitted factor space</a></li>
+<li><a href="#reporting-transitions-between-typologies"
+id="toc-reporting-transitions-between-typologies">37. Reporting
+transitions between typologies</a></li>
+<li><a href="#decision-rule-for-operational-use"
+id="toc-decision-rule-for-operational-use">38. Decision rule for
+operational use</a></li>
+<li><a href="#communicating-uncertainty-to-stakeholders"
+id="toc-communicating-uncertainty-to-stakeholders">39. Communicating
+uncertainty to stakeholders</a></li>
+<li><a href="#archiving-a-reusable-typology"
+id="toc-archiving-a-reusable-typology">40. Archiving a reusable
+typology</a></li>
+<li><a href="#final-typology-reminder"
+id="toc-final-typology-reminder">41. Final typology reminder</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">42. Final
+perspective</a></li>
+<li><a href="#probabilistic-farmer-typologies-with-latent-classes-09f"
+id="toc-probabilistic-farmer-typologies-with-latent-classes-09f">Probabilistic
+farmer typologies with latent classes (09F)</a>
+<ul>
+<li><a href="#síntese-em-português"
+id="toc-síntese-em-português">Síntese em português</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-typologies-are-useful-and-easy-to-overstate">1. Why
+typologies are useful, and easy to overstate</h1>
+<p>Agricultural research frequently seeks practical groups such as
+“resource-constrained rainfed farms,” “market-oriented irrigated farms,”
+or “diversified medium-scale farms.” Such typologies can be useful for
+extension planning, sampling, communication, or hypothesis generation.
+They can also be misleading when the groups are treated as natural
+entities that existed independently of the variables, distance metric,
+dimensionality reduction, clustering algorithm, and selected number of
+clusters.</p>
+<p>Cluster analysis creates a partition under declared choices. It does
+not prove that the population contains a unique set of true classes
+<span class="citation" data-cites="kaufmanRousseeuw1990">(<a
+href="#ref-kaufmanRousseeuw1990" role="doc-biblioref">Kaufman and
+Rousseeuw 1990</a>)</span>. <code>agriFormFlow</code> therefore treats
+<code>form_typology()</code> as an exploratory summary built on an
+interpretable factor space, not as a classifier with guaranteed external
+validity.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>explain why clustering raw mixed questionnaire codes is usually
+inappropriate;</li>
+<li>build a factor space before clustering categorical or mixed farm
+data;</li>
+<li>fit a fixed number of Ward or k-means clusters with
+<code>form_typology()</code>;</li>
+<li>compare candidate values of <code>k</code> without selecting one
+solely from a single index;</li>
+<li>describe clusters using original questionnaire variables rather than
+abstract centroids alone;</li>
+<li>test sensitivity to retained dimensions;</li>
+<li>compare Ward and k-means solutions as a robustness exercise;</li>
+<li>distinguish exploratory typology from supervised classification or
+latent-class modeling;</li>
+<li>report algorithmic choices and uncertainty honestly;</li>
+<li>decide when a typology is not scientifically useful.</li>
+</ol>
+<h1 id="why-cluster-in-a-factor-space">3. Why cluster in a factor
+space</h1>
+<p>Questionnaire variables can be nominal, ordered, and quantitative.
+Direct Euclidean distance on raw integer codes can impose meaningless
+scale assumptions. A common and defensible workflow is therefore:</p>
+<p><strong>questionnaire variables -&gt; MCA/FAMD factor space -&gt;
+selected dimensions -&gt; clustering -&gt; original-variable
+profiles.</strong></p>
+<p>The factor space regularizes and summarizes the multivariate
+structure before clustering.</p>
+<h1 id="teaching-data-adoption-and-management-profiles">4. Teaching
+data: adoption and management profiles</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(farmer_adoption, vars)</span></code></pre></div>
+<p>The question is exploratory:</p>
+<blockquote>
+<p><strong>Can the joint categorical response structure be summarized by
+a small number of farmer profiles that are useful for
+interpretation?</strong></p>
+</blockquote>
+<p>This is different from predicting adoption or estimating a causal
+effect of extension.</p>
+<h1 id="build-the-factor-space-first">5. Build the factor space
+first</h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">5</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(m, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span></code></pre></div>
+<p>The number of available dimensions is intentionally larger than the
+number that may ultimately be used for clustering. This lets the
+sensitivity analysis compare plausible factor subspaces.</p>
+<h1
+id="why-the-displayed-2d-map-is-not-automatically-the-clustering-space">6.
+Why the displayed 2D map is not automatically the clustering space</h1>
+<p>A publication figure usually shows two dimensions because paper is
+two-dimensional. Clustering does not have to be restricted to those two
+axes.</p>
+<p>If important structure lies on Dimension 3 or 4, clustering only the
+displayed plane can discard information. Conversely, including many weak
+dimensions can inject noise.</p>
+<p>The number of retained dimensions is therefore one of the typology’s
+tuning decisions and should be reported.</p>
+<h1 id="fit-a-fixed-three-group-ward-typology">7. Fit a fixed
+three-group Ward typology</h1>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>typ3 <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>typ3</span></code></pre></div>
+<p>Inspect cluster sizes and profiles:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>typ3<span class="sc">$</span>cluster_sizes</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(typ3<span class="sc">$</span>profiles, <span class="dv">20</span>)</span></code></pre></div>
+<h1 id="interpret-clusters-through-original-variables">8. Interpret
+clusters through original variables</h1>
+<p>A cluster label should summarize a pattern visible in the original
+questionnaire variables. Good labels are descriptive, for example:</p>
+<ul>
+<li>“high technical-support / soil-testing profile”;</li>
+<li>“rainfed / low-adoption profile”;</li>
+<li>“mixed management profile.”</li>
+</ul>
+<p>Poor labels imply unmeasured mechanisms, for example:</p>
+<ul>
+<li>“innovative farmers” if innovation was not directly measured;</li>
+<li>“successful farms” if success was not defined and validated;</li>
+<li>“traditional mindset” inferred only from one management
+category.</li>
+</ul>
+<p>The cluster profiles are the empirical basis for naming.</p>
+<h1 id="keep-cluster-labels-neutral-until-profiles-are-inspected">9.
+Keep cluster labels neutral until profiles are inspected</h1>
+<p>A safe workflow is to retain labels such as <code>Cluster 1</code>,
+<code>Cluster 2</code>, and <code>Cluster 3</code> during model
+development. Add substantive labels only in the reporting layer after
+confirming that the pattern is coherent across several original
+variables.</p>
+<p>This avoids turning an early subjective label into a self-reinforcing
+interpretation.</p>
+<h1 id="compare-candidate-numbers-of-clusters">10. Compare candidate
+numbers of clusters</h1>
+<p>When <code>k</code> is not predeclared, <code>form_typology()</code>
+can inspect a candidate range.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>typ_auto <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="cn">NULL</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">k_range =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>typ_auto</span></code></pre></div>
+<p>Inspect candidate diagnostics stored in the result:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>typ_auto<span class="sc">$</span>k_diagnostics</span></code></pre></div>
+<h1 id="no-single-cluster-validity-index-should-decide-the-science">11.
+No single cluster-validity index should decide the science</h1>
+<p>Indices can help identify compact or separated partitions, but a
+useful agronomic typology also needs:</p>
+<ul>
+<li>adequate cluster size;</li>
+<li>interpretable original-variable profiles;</li>
+<li>stability to reasonable choices;</li>
+<li>relevance to the extension/research question;</li>
+<li>no obvious dependence on one rare category;</li>
+<li>practical usefulness without pretending the groups are
+immutable.</li>
+</ul>
+<p>A numerically optimal four-cluster solution can be less useful than a
+stable three-cluster solution if two of the four groups differ only
+trivially.</p>
+<h1 id="sensitivity-to-the-number-of-retained-mca-dimensions">12.
+Sensitivity to the number of retained MCA dimensions</h1>
+<p>Fit the same number of clusters using two versus four dimensions.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>typ2d <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>typ4d <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>typ2d<span class="sc">$</span>cluster_sizes</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>typ4d<span class="sc">$</span>cluster_sizes</span></code></pre></div>
+<p>If membership changes substantially, the cluster interpretation
+depends on the chosen factor subspace. That dependency should be
+reported rather than hidden.</p>
+<h1 id="compare-respondent-assignments">13. Compare respondent
+assignments</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">two_dimensions =</span> typ2d<span class="sc">$</span>cluster,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">four_dimensions =</span> typ4d<span class="sc">$</span>cluster</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Because cluster labels are arbitrary, label switching can occur.
+Interpret the cross-tabulation with cluster profiles rather than
+assuming Cluster 1 in one solution corresponds automatically to Cluster
+1 in another.</p>
+<h1 id="ward-clustering-what-it-does">14. Ward clustering: what it
+does</h1>
+<p>Ward’s hierarchical method merges clusters to control increases in
+within-cluster dispersion. It produces a hierarchy before a final number
+of groups is selected.</p>
+<p>Advantages in this workflow include:</p>
+<ul>
+<li>deterministic result for a fixed factor space and distance
+implementation;</li>
+<li>useful hierarchy for inspecting alternative cuts;</li>
+<li>no need to initialize random centers.</li>
+</ul>
+<p>Limitations include sensitivity to the factor-space metric and
+possible preference for relatively compact groups.</p>
+<h1 id="k-means-as-a-sensitivity-check">15. k-means as a sensitivity
+check</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>typ_km <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;kmeans&quot;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>typ_km</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(typ_km<span class="sc">$</span>profiles, <span class="dv">20</span>)</span></code></pre></div>
+<p>k-means optimizes within-cluster squared Euclidean dispersion in the
+selected factor space. Unlike Ward’s hierarchy, it depends on
+initialization, so the seed is part of reproducibility.</p>
+<h1 id="compare-ward-and-k-means-structurally">16. Compare Ward and
+k-means structurally</h1>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">ward =</span> typ3<span class="sc">$</span>cluster,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">kmeans =</span> typ_km<span class="sc">$</span>cluster</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Substantial agreement supports a broad profile interpretation.
+Disagreement indicates algorithm sensitivity and argues against
+presenting the clusters as fixed natural classes.</p>
+<h1 id="cluster-size-matters">17. Cluster size matters</h1>
+<p>A cluster containing very few farms may be:</p>
+<ul>
+<li>a real rare production profile;</li>
+<li>an outlier group;</li>
+<li>an artifact of a rare category;</li>
+<li>a consequence of an overly large <code>k</code>;</li>
+<li>an unstable partition.</li>
+</ul>
+<p>Do not automatically merge a small cluster, but inspect its
+original-variable profile and sensitivity carefully.</p>
+<h1 id="rare-categories-can-drive-small-clusters">18. Rare categories
+can drive small clusters</h1>
+<p>Before clustering, inspect sparse categories:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">10</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.03</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A rare but scientifically important irrigation system can
+legitimately define a distinct profile. The question is whether the
+cluster is stable and useful, not whether every cluster has equal
+size.</p>
+<h1 id="typology-from-mixed-quantitative-and-qualitative-data">19.
+Typology from mixed quantitative and qualitative data</h1>
+<p>The same logic can use a FAMD/PCAmix factor space.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>mf <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;area_ha&quot;</span>, <span class="st">&quot;labor_units&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation&quot;</span>, <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;yield_index&quot;</span>, <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">5</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>mf</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>typ_mixed <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  mf,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">701</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>typ_mixed</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(typ_mixed<span class="sc">$</span>profiles, <span class="dv">20</span>)</span></code></pre></div>
+<p>This approach avoids computing Euclidean distances directly across
+hectares, factor codes, and performance indices on incompatible raw
+scales.</p>
+<h1 id="typology-is-not-latent-class-analysis">20. Typology is not
+latent class analysis</h1>
+<p>A clustering solution in MCA/FAMD space is algorithmic. A latent
+class model is a probabilistic model for categorical response patterns
+with explicit class-membership probabilities and assumptions.</p>
+<p><code>agriFormFlow</code> intentionally does not implement general
+latent class analysis because that would expand the package beyond its
+current focused purpose.</p>
+<p>If the scientific question requires formal latent classes, use a
+dedicated package and report the model assumptions separately.</p>
+<h1 id="typology-is-not-supervised-classification">21. Typology is not
+supervised classification</h1>
+<p>After clusters are constructed, it is tempting to fit a classifier
+that predicts them and report high accuracy as validation. If the
+classifier uses the same variables that created the clusters, this can
+be circular.</p>
+<p>External validation should use genuinely independent outcomes, new
+data, or variables not used to define the partition.</p>
+<h1 id="external-interpretation-can-be-useful-when-available">22.
+External interpretation can be useful when available</h1>
+<p>Suppose a subsequent independent measure records participation in a
+conservation program but was not used to construct clusters. Comparing
+cluster profiles on that external variable can help assess practical
+relevance.</p>
+<p>Such comparisons should be labeled external descriptive validation,
+not proof that the clustering found biological truth.</p>
+<h1
+id="avoid-clustering-only-because-stakeholders-asked-for-segments">23.
+Avoid clustering only because stakeholders asked for “segments”</h1>
+<p>Sometimes a continuous factor gradient is more faithful than discrete
+groups. If farms vary gradually from low to high management intensity
+without natural gaps, forcing three classes can hide the continuum.</p>
+<p>Inspect the factor coordinates before assuming discreteness.</p>
+<p>A typology is useful when the grouping simplifies communication or
+decision-making without materially distorting the multivariate
+structure.</p>
+<h1 id="a-complete-typology-workflow">24. A complete typology
+workflow</h1>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Audit categorical support.</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">10</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.02</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Build factor space.</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">5</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Inspect candidate k values.</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>candidate <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="cn">NULL</span>,</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">k_range =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(candidate<span class="sc">$</span>k_diagnostics)</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Fit chosen interpretable solution.</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>typ <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Inspect original-variable profiles.</span></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(typ<span class="sc">$</span>cluster_sizes)</span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(typ<span class="sc">$</span>profiles)</span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Sensitivity to algorithm.</span></span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>typ_km <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;kmeans&quot;</span>,</span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">table</span>(typ<span class="sc">$</span>cluster, typ_km<span class="sc">$</span>cluster))</span></code></pre></div>
+<h1 id="how-to-write-a-typology-result">25. How to write a typology
+result</h1>
+<p>A transparent reporting paragraph might follow this structure:</p>
+<blockquote>
+<p>Respondents were represented in the first three dimensions of an
+indicator MCA constructed from region, farm size, extension access,
+adoption, soil testing, and irrigation. Ward clustering of the retained
+factor scores was used to obtain a three-group exploratory typology. The
+groups were described using the original questionnaire variables rather
+than factor coordinates alone. Sensitivity analyses compared alternative
+numbers of retained dimensions and a k-means solution. The clusters were
+interpreted as descriptive profiles and not as externally validated
+latent classes.</p>
+</blockquote>
+<p>Add the actual cluster sizes and defining variables from the fitted
+object.</p>
+<h1 id="common-mistakes">26. Common mistakes</h1>
+<h2 id="clustering-raw-factor-codes">26.1 Clustering raw factor
+codes</h2>
+<p>This creates arbitrary numeric distances.</p>
+<h2 id="choosing-k-only-because-one-index-is-maximal">26.2 Choosing k
+only because one index is maximal</h2>
+<p>Interpretability, size, stability, and scientific utility also
+matter.</p>
+<h2 id="naming-clusters-before-inspecting-profiles">26.3 Naming clusters
+before inspecting profiles</h2>
+<p>Names can bias later interpretation.</p>
+<h2 id="ignoring-retained-dimension-sensitivity">26.4 Ignoring
+retained-dimension sensitivity</h2>
+<p>The clustering is conditional on the factor space.</p>
+<h2 id="treating-algorithm-disagreement-as-a-nuisance-to-hide">26.5
+Treating algorithm disagreement as a nuisance to hide</h2>
+<p>It is information about instability.</p>
+<h2
+id="calling-clusters-types-as-if-they-were-immutable-biological-classes">26.6
+Calling clusters “types” as if they were immutable biological
+classes</h2>
+<p>The partition is exploratory unless independently validated.</p>
+<h2
+id="validating-clusters-with-the-same-variables-used-to-create-them">26.7
+Validating clusters with the same variables used to create them</h2>
+<p>This is circular.</p>
+<h2 id="forcing-clusters-when-the-factor-space-is-continuous">26.8
+Forcing clusters when the factor space is continuous</h2>
+<p>A gradient may be scientifically more faithful.</p>
+<h1 id="reporting-checklist">27. Reporting checklist</h1>
+<p>For an exploratory farmer/farm typology, document:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />variables used to construct the
+factor space;</label></li>
+<li><label><input type="checkbox" />factor method and
+variant;</label></li>
+<li><label><input type="checkbox" />number of retained
+dimensions;</label></li>
+<li><label><input type="checkbox" />clustering algorithm;</label></li>
+<li><label><input type="checkbox" />random seed where
+applicable;</label></li>
+<li><label><input type="checkbox" />candidate range for
+<code>k</code>;</label></li>
+<li><label><input type="checkbox" />criteria used to choose the final
+<code>k</code>;</label></li>
+<li><label><input type="checkbox" />cluster sizes;</label></li>
+<li><label><input type="checkbox" />defining original-variable
+profiles;</label></li>
+<li><label><input type="checkbox" />rare-category review;</label></li>
+<li><label><input type="checkbox" />sensitivity to retained
+dimensions;</label></li>
+<li><label><input type="checkbox" />sensitivity to clustering
+algorithm;</label></li>
+<li><label><input type="checkbox" />any external validation
+variable;</label></li>
+<li><label><input type="checkbox" />explicit statement that the typology
+is exploratory unless stronger validation exists.</label></li>
+</ul>
+<h1 id="function-selection-guide">28. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Goal</th>
+<th>Function</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>build categorical factor space</td>
+<td><code>mca_fit()</code></td>
+<td>respondent coordinates from categories</td>
+</tr>
+<tr class="even">
+<td>build mixed-data factor space</td>
+<td><code>mixed_fit()</code></td>
+<td>respondent coordinates from mixed variables</td>
+</tr>
+<tr class="odd">
+<td>inspect dimensional quality</td>
+<td><code>mca_diagnostics()</code></td>
+<td>support dimension choice</td>
+</tr>
+<tr class="even">
+<td>cluster factor scores</td>
+<td><code>form_typology()</code></td>
+<td>Ward or k-means partition</td>
+</tr>
+<tr class="odd">
+<td>compare candidate k</td>
+<td><code>form_typology(k=NULL, k_range=...)</code></td>
+<td>candidate diagnostics</td>
+</tr>
+<tr class="even">
+<td>inspect original-variable meaning</td>
+<td><code>typology$profiles</code></td>
+<td>interpret clusters</td>
+</tr>
+<tr class="odd">
+<td>check sparse input categories</td>
+<td><code>form_sparse_categories()</code></td>
+<td>identify potential instability sources</td>
+</tr>
+</tbody>
+</table>
+<h1 id="cluster-labeling-exercise">29. Cluster-labeling exercise</h1>
+<p>Suppose the profile table for Cluster 2 shows high frequencies of
+public extension, soil testing, and adoption, but farm size is mixed and
+irrigation varies. Compare three possible labels:</p>
+<ul>
+<li>“Large commercial farms”; unsupported because farm size is
+mixed;</li>
+<li>“High-support management profile”; descriptive and aligned with
+observed variables;</li>
+<li>“Progressive farmers”; value-laden and not directly measured.</li>
+</ul>
+<p>Prefer labels that can be reconstructed from the profile table. If a
+label requires a concept absent from the questionnaire, it is probably
+overinterpretation.</p>
+<h1 id="stability-without-a-formal-cluster-bootstrap-function">30.
+Stability without a formal cluster-bootstrap function</h1>
+<p>Even when a dedicated bootstrap clustering routine is not part of the
+package, useful sensitivity evidence can be obtained by varying
+defensible analytical choices:</p>
+<ol type="1">
+<li>retain 2 versus 3 versus 4 factor dimensions;</li>
+<li>compare Ward with k-means;</li>
+<li>compare plausible <code>k</code> values;</li>
+<li>inspect whether defining original-variable profiles remain
+coherent;</li>
+<li>check whether tiny clusters are driven by rare categories.</li>
+</ol>
+<p>A cluster solution that changes completely under every reasonable
+alternative should be reported as fragile or abandoned.</p>
+<h1 id="extension-program-use-case">31. Extension-program use case</h1>
+<p>A typology can be operationally useful without being a biological
+taxonomy. For example, an extension service may tailor communication to
+three broad respondent profiles. The value of the typology then depends
+on whether the groups are interpretable, sufficiently common, and
+associated with actionable needs, not on whether they represent
+immutable latent classes.</p>
+<p>This distinction should be made explicit when a typology is
+translated into intervention planning.</p>
+<h1 id="reproducibility-table-for-typologies">32. Reproducibility table
+for typologies</h1>
+<p>A useful supplement records:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>factor method</td>
+<td>indicator MCA</td>
+</tr>
+<tr class="even">
+<td>active variables</td>
+<td>listed explicitly</td>
+</tr>
+<tr class="odd">
+<td>retained dimensions</td>
+<td>1:3</td>
+</tr>
+<tr class="even">
+<td>clustering method</td>
+<td>Ward</td>
+</tr>
+<tr class="odd">
+<td>final k</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>candidate k</td>
+<td>2:6</td>
+</tr>
+<tr class="odd">
+<td>sensitivity method</td>
+<td>k-means</td>
+</tr>
+<tr class="even">
+<td>random seed</td>
+<td>reported</td>
+</tr>
+</tbody>
+</table>
+<p>This simple table makes the clustering reproducible and reveals that
+the final groups depend on declared choices.</p>
+<h1 id="choosing-not-to-cluster">33. Choosing not to cluster</h1>
+<p>A legitimate outcome of the typology workflow is <strong>no
+typology</strong>. If the factor space forms a smooth continuum,
+candidate cluster solutions are unstable, small groups depend on rare
+categories, and Ward/k-means assignments disagree strongly, forcing
+discrete types can be more misleading than reporting the continuous
+factor gradients.</p>
+<p>This decision should be viewed as scientific restraint rather than
+analytical failure.</p>
+<h1 id="external-validation-design">34. External validation design</h1>
+<p>A stronger typology study can prespecify an external variable not
+used to construct the groups, for example, subsequent participation in
+an extension program, independently measured profitability, or adoption
+measured in a later survey wave. If those outcomes differ meaningfully
+across profiles, the typology gains practical evidence beyond internal
+compactness.</p>
+<p>The external variable must remain genuinely external. Using the same
+adoption variable both to construct clusters and to “validate” them
+creates circular evidence.</p>
+<h1 id="profile-uncertainty">35. Profile uncertainty</h1>
+<p>Cluster profiles are sample summaries. A percentage such as “72% of
+Cluster 2 uses soil testing” has sampling uncertainty even when
+membership is treated as fixed. For formal population claims, additional
+uncertainty methods may be required beyond the exploratory scope of
+<code>form_typology()</code>. The package intentionally does not present
+cluster-profile percentages as error-free population parameters.</p>
+<h1
+id="typology-assignment-is-conditional-on-the-fitted-factor-space">36.
+Typology assignment is conditional on the fitted factor space</h1>
+<p>Cluster membership is not a permanent attribute of a farm. It is
+conditional on the variables included, their coding, the retained factor
+dimensions, the clustering method, and the sample used to define the
+solution. If a new survey wave changes the questionnaire materially, the
+original typology should not be reapplied without checking
+comparability.</p>
+<h1 id="reporting-transitions-between-typologies">37. Reporting
+transitions between typologies</h1>
+<p>If repeated surveys are available and a stable scoring procedure has
+been prespecified, transitions between profiles can become
+scientifically interesting. However, apparent movement may reflect
+questionnaire changes, sampling changes, or refitting of the factor
+space. Longitudinal typology analysis therefore requires stronger
+measurement invariance than a one-wave exploratory segmentation.</p>
+<h1 id="decision-rule-for-operational-use">38. Decision rule for
+operational use</h1>
+<p>Before using a typology to allocate extension resources, ask whether
+each group is large enough to act on, interpretable from observed
+variables, stable to reasonable analytical choices, and connected to a
+practical intervention. A cluster that is statistically distinct but
+operationally meaningless should remain a descriptive finding rather
+than a program category.</p>
+<h1 id="communicating-uncertainty-to-stakeholders">39. Communicating
+uncertainty to stakeholders</h1>
+<p>Operational audiences often prefer a small set of memorable profiles,
+but the analyst should still communicate that group boundaries are
+analytical approximations. A farm near the boundary between two clusters
+may be assigned to only one group even though its response profile is
+intermediate. Avoid presenting cluster labels as rigid identities.</p>
+<p>For extension planning, combine the typology with the
+original-variable profile table so that stakeholders can see which
+observed characteristics actually define each group. This makes
+intervention decisions less dependent on an abstract cluster number and
+easier to revise when a later survey changes the evidence base.</p>
+<h1 id="archiving-a-reusable-typology">40. Archiving a reusable
+typology</h1>
+<p>If a typology will be reused, archive the factor-model specification,
+active variables, category levels, retained dimensions, clustering
+centers or dendrogram information, seed, and package version. Reusing
+only the verbal labels without the fitted analytical definition is not
+reproducible.</p>
+<h1 id="final-typology-reminder">41. Final typology reminder</h1>
+<p>A useful typology is interpretable, stable enough for its purpose,
+reproducible, and linked to observed characteristics. A visually
+separated cluster alone is not sufficient evidence for an enduring
+farmer class or a causal mechanism.</p>
+<p>Documenting these dependencies protects users from treating
+exploratory assignments as permanent farm identities.</p>
+<h1 id="final-perspective">42. Final perspective</h1>
+<p>A farmer typology is useful when it compresses a complex
+questionnaire into a small number of interpretable profiles without
+pretending that the population is naturally partitioned with
+certainty.</p>
+<p>The recommended sequence is:</p>
+<p><strong>audit variables -&gt; construct an appropriate factor space
+-&gt; choose retained dimensions -&gt; inspect candidate k -&gt; fit
+clustering -&gt; describe original-variable profiles -&gt; test
+dimension and algorithm sensitivity -&gt; report as exploratory
+structure.</strong></p>
+<p>The next vignette returns to questionnaire measurement itself and
+addresses semantic missingness, MCA imputation, select-all-that-apply
+questions, rare-category handling, Likert matrices, and scale
+reliability.</p>
+<h1
+id="probabilistic-farmer-typologies-with-latent-classes-09f">Probabilistic
+farmer typologies with latent classes (09F)</h1>
+<p>Latent class analysis uses categorical response profiles rather than
+Euclidean distances on factor scores. Class membership is probabilistic
+and the labels have no intrinsic ordering. The following simulated
+example is not field evidence. Select the number of classes after
+comparing information criteria, repeated maxima, class sizes,
+conditional probabilities and residual dependence. The same complete
+respondents are used in every candidate model.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">449</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>latent <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">setNames</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cf">function</span>(j)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">factor</span>(<span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">ifelse</span>(latent <span class="sc">==</span> <span class="dv">1</span>, <span class="fl">0.87</span>, <span class="fl">0.13</span>)), <span class="at">levels=</span><span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>)),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&#39;soil_test&#39;</span>,<span class="st">&#39;irrigation&#39;</span>,<span class="st">&#39;cover_crop&#39;</span>,<span class="st">&#39;technical_support&#39;</span>,<span class="st">&#39;recordkeeping&#39;</span>)))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">names</span>(d)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">form_lca_compare</span>(d, items, <span class="at">k_range=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">nrep=</span><span class="dv">30</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>models<span class="sc">$</span>criteria</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>models<span class="sc">$</span>model_log</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co"># k=2 is an illustrative analyst decision, not an automatic BIC choice.</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> models<span class="sc">$</span>fits[[<span class="st">&#39;2&#39;</span>]]</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(fit)) {</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">form_lca_diagnostics</span>(fit)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">form_plot_lca</span>(fit, <span class="st">&#39;profiles&#39;</span>, <span class="at">language=</span><span class="st">&#39;pt-BR&#39;</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">form_export_table</span>(<span class="fu">form_table</span>(fit), <span class="st">&#39;lca.xlsx&#39;</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  boot <span class="ot">&lt;-</span> <span class="fu">form_lca_boot</span>(fit, <span class="at">B=</span><span class="dv">199</span>, <span class="at">nrep=</span><span class="dv">10</span>)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">form_plot_lca</span>(boot, <span class="st">&#39;uncertainty&#39;</span>)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(d, <span class="at">active=</span>items, <span class="at">method=</span><span class="st">&#39;indicator&#39;</span>, <span class="at">nd=</span><span class="dv">2</span>)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  w <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(m, <span class="at">k=</span><span class="dv">2</span>, <span class="at">method=</span><span class="st">&#39;ward&#39;</span>)</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  km <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(m, <span class="at">k=</span><span class="dv">2</span>, <span class="at">method=</span><span class="st">&#39;kmeans&#39;</span>)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">form_lca_typology</span>(fit, <span class="fu">list</span>(<span class="at">Ward=</span>w<span class="sc">$</span>cluster, <span class="at">Kmeans=</span>km<span class="sc">$</span>cluster))</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The bootstrap holds the class count fixed, aligns profiles before
+constructing percentile intervals, and logs failures. Adjusted Rand
+agreement on the reference sample is not external validation. With
+incomplete data, <code>missing="complete"</code> is an explicit choice;
+the target is then the complete-case sample. Covariate models can
+describe associations with membership, not causal effects.
+Survey-weighted models, latent transitions, local-dependence tests with
+calibrated p-values and coverage studies are outside the current
+implementation.</p>
+<h3 id="síntese-em-português">Síntese em português</h3>
+<p>A análise de classes latentes permite estimar a probabilidade de
+pertencimento de cada agricultor a perfis definidos pelas respostas
+categóricas. AIC, BIC e SABIC auxiliam na comparação entre soluções; a
+entropia avalia a separação das classes e não constitui medida de ajuste
+da verossimilhança. A classificação modal não deve ser tratada como
+variável observada sem erro. As probabilidades individuais são excluídas
+das tabelas por padrão. A estabilidade por bootstrap depende da
+qualidade dos reajustes e da correspondência entre os perfis. A
+validação externa exige novos respondentes ou procedimento específico de
+validação.</p>
+<p>Referências metodológicas: <span class="citation"
+data-cites="linzer2011 weller2020">(<a href="#ref-linzer2011"
+role="doc-biblioref">Linzer and Lewis 2011</a>; <a
+href="#ref-weller2020" role="doc-biblioref">Weller, Bowen, and Faubert
+2020</a>)</span>.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-kaufmanRousseeuw1990" class="csl-entry" role="listitem">
+Kaufman, Leonard, and Peter J. Rousseeuw. 1990. <em>Finding Groups in
+Data: An Introduction to Cluster Analysis</em>. John Wiley &amp; Sons.
+<a
+href="https://doi.org/10.1002/9780470316801">https://doi.org/10.1002/9780470316801</a>.
+</div>
+<div id="ref-linzer2011" class="csl-entry" role="listitem">
+Linzer, Drew A., and Jeffrey B. Lewis. 2011. <span>“<span
+class="nocase">poLCA: An R Package for Polytomous Variable Latent Class
+Analysis</span>.”</span> <em>Journal of Statistical Software</em>. <a
+href="https://doi.org/10.18637/jss.v042.i10">https://doi.org/10.18637/jss.v042.i10</a>.
+</div>
+<div id="ref-weller2020" class="csl-entry" role="listitem">
+Weller, Bridget E., Natasha K. Bowen, and Sarah J. Faubert. 2020.
+<span>“<span class="nocase">Latent Class Analysis: A Guide to Best
+Practice</span>.”</span> <em>Journal of Black Psychology</em>. <a
+href="https://doi.org/10.1177/0095798420930932">https://doi.org/10.1177/0095798420930932</a>.
+</div>
+</div>
+</body>
+</html>

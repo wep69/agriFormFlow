@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Complex Agricultural Surveys, Weights, Calibration,
+Domains, and Replicate Designs</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-the-sampling-design-belongs-inside-the-analysis"
+id="toc-why-the-sampling-design-belongs-inside-the-analysis">1. Why the
+sampling design belongs inside the analysis</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#teaching-dataset-and-sampling-structure"
+id="toc-teaching-dataset-and-sampling-structure">3. Teaching dataset and
+sampling structure</a></li>
+<li><a href="#what-a-survey-weight-means"
+id="toc-what-a-survey-weight-means">4. What a survey weight
+means</a></li>
+<li><a href="#define-the-design-once" id="toc-define-the-design-once">5.
+Define the design once</a></li>
+<li><a href="#inspect-the-design-before-using-it"
+id="toc-inspect-the-design-before-using-it">6. Inspect the design before
+using it</a></li>
+<li><a href="#weighted-summaries-and-uncertainty"
+id="toc-weighted-summaries-and-uncertainty">7. Weighted summaries and
+uncertainty</a></li>
+<li><a
+href="#raw-sample-summaries-are-still-useful-but-answer-a-different-question"
+id="toc-raw-sample-summaries-are-still-useful-but-answer-a-different-question">8.
+Raw sample summaries are still useful, but answer a different
+question</a></li>
+<li><a href="#weighted-contingency-tables"
+id="toc-weighted-contingency-tables">9. Weighted contingency
+tables</a></li>
+<li><a href="#rao-scott-categorical-inference"
+id="toc-rao-scott-categorical-inference">10. Rao-Scott categorical
+inference</a></li>
+<li><a href="#teaching-comparison-naive-versus-design-based"
+id="toc-teaching-comparison-naive-versus-design-based">11. Teaching
+comparison: naive versus design-based</a></li>
+<li><a href="#design-aware-effect-size-uncertainty"
+id="toc-design-aware-effect-size-uncertainty">12. Design-aware
+effect-size uncertainty</a></li>
+<li><a href="#questionnaire-wide-association-mapping-under-the-design"
+id="toc-questionnaire-wide-association-mapping-under-the-design">13.
+Questionnaire-wide association mapping under the design</a></li>
+<li><a href="#why-calibration-may-be-needed-after-base-weighting"
+id="toc-why-calibration-may-be-needed-after-base-weighting">14. Why
+calibration may be needed after base weighting</a></li>
+<li><a href="#post-stratification-to-known-regional-totals"
+id="toc-post-stratification-to-known-regional-totals">15.
+Post-stratification to known regional totals</a></li>
+<li><a href="#raking-and-general-calibration"
+id="toc-raking-and-general-calibration">16. Raking and general
+calibration</a></li>
+<li><a href="#compare-weight-distributions-before-and-after-calibration"
+id="toc-compare-weight-distributions-before-and-after-calibration">17.
+Compare weight distributions before and after calibration</a></li>
+<li><a href="#weight-diagnostics" id="toc-weight-diagnostics">18. Weight
+diagnostics</a></li>
+<li><a
+href="#kish-effective-sample-size-is-a-diagnostic-not-a-replacement-n"
+id="toc-kish-effective-sample-size-is-a-diagnostic-not-a-replacement-n">19.
+Kish effective sample size is a diagnostic, not a replacement N</a></li>
+<li><a
+href="#trimming-is-a-sensitivity-analysis-unless-explicitly-applied"
+id="toc-trimming-is-a-sensitivity-analysis-unless-explicitly-applied">20.
+Trimming is a sensitivity analysis unless explicitly applied</a></li>
+<li><a
+href="#domain-analysis-subpopulations-are-not-ordinary-filtered-samples"
+id="toc-domain-analysis-subpopulations-are-not-ordinary-filtered-samples">21.
+Domain analysis: subpopulations are not ordinary filtered
+samples</a></li>
+<li><a href="#domain-association-example"
+id="toc-domain-association-example">22. Domain association
+example</a></li>
+<li><a href="#replicate-weight-designs"
+id="toc-replicate-weight-designs">23. Replicate-weight designs</a></li>
+<li><a href="#when-to-use-replicate-weights"
+id="toc-when-to-use-replicate-weights">24. When to use replicate
+weights</a></li>
+<li><a
+href="#brr-jackknife-bootstrap-and-fay-are-not-interchangeable-labels"
+id="toc-brr-jackknife-bootstrap-and-fay-are-not-interchangeable-labels">25.
+BRR, jackknife, bootstrap, and Fay are not interchangeable
+labels</a></li>
+<li><a href="#calibration-and-replicate-weights-order-matters"
+id="toc-calibration-and-replicate-weights-order-matters">26. Calibration
+and replicate weights: order matters</a></li>
+<li><a href="#a-complete-design-aware-workflow"
+id="toc-a-complete-design-aware-workflow">27. A complete design-aware
+workflow</a></li>
+<li><a href="#how-to-report-a-complex-survey-categorical-analysis"
+id="toc-how-to-report-a-complex-survey-categorical-analysis">28. How to
+report a complex-survey categorical analysis</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">29. Common
+mistakes</a>
+<ul>
+<li><a href="#adding-weights-to-an-ordinary-chi-squared-table"
+id="toc-adding-weights-to-an-ordinary-chi-squared-table">29.1 Adding
+weights to an ordinary chi-squared table</a></li>
+<li><a
+href="#calling-a-convenience-sample-weighted-and-treating-it-as-representative"
+id="toc-calling-a-convenience-sample-weighted-and-treating-it-as-representative">29.2
+Calling a convenience sample “weighted” and treating it as
+representative</a></li>
+<li><a href="#calibrating-to-sample-margins"
+id="toc-calibrating-to-sample-margins">29.3 Calibrating to sample
+margins</a></li>
+<li><a href="#automatically-trimming-high-weights"
+id="toc-automatically-trimming-high-weights">29.4 Automatically trimming
+high weights</a></li>
+<li><a href="#filtering-a-domain-and-rebuilding-the-design"
+id="toc-filtering-a-domain-and-rebuilding-the-design">29.5 Filtering a
+domain and rebuilding the design</a></li>
+<li><a
+href="#treating-kish-ess-as-the-exact-information-content-of-every-estimate"
+id="toc-treating-kish-ess-as-the-exact-information-content-of-every-estimate">29.6
+Treating Kish ESS as the exact information content of every
+estimate</a></li>
+<li><a
+href="#generating-replicate-weights-without-checking-design-compatibility"
+id="toc-generating-replicate-weights-without-checking-design-compatibility">29.7
+Generating replicate weights without checking design
+compatibility</a></li>
+<li><a
+href="#comparing-naive-and-survey-p-values-to-choose-the-preferred-conclusion"
+id="toc-comparing-naive-and-survey-p-values-to-choose-the-preferred-conclusion">29.8
+Comparing naive and survey p-values to choose the preferred
+conclusion</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">30.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">31. Function-selection guide</a></li>
+<li><a href="#design-reconstruction-exercise"
+id="toc-design-reconstruction-exercise">32. Design reconstruction
+exercise</a></li>
+<li><a href="#calibration-source-quality-checklist"
+id="toc-calibration-source-quality-checklist">33. Calibration
+source-quality checklist</a></li>
+<li><a href="#design-based-reporting-exercise"
+id="toc-design-based-reporting-exercise">34. Design-based reporting
+exercise</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">35. Final
+perspective</a></li>
+<li><a href="#voluntary-samples-and-external-reference-information"
+id="toc-voluntary-samples-and-external-reference-information">36.
+Voluntary samples and external reference information</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-the-sampling-design-belongs-inside-the-analysis">1. Why the
+sampling design belongs inside the analysis</h1>
+<p>Agricultural surveys are rarely literal simple random samples. A
+study may stratify farms by size, oversample a rare production system,
+select municipalities before farms, use unequal inclusion probabilities,
+adjust for nonresponse, or calibrate weights to known census margins.
+Those decisions affect both what each sampled unit represents and how
+uncertain an estimate should be.</p>
+<p>The <code>survey</code> framework separates this design-based problem
+from ordinary IID analysis <span class="citation"
+data-cites="lumley2004 lumley2010">(<a href="#ref-lumley2004"
+role="doc-biblioref">Lumley 2004</a>, <a href="#ref-lumley2010"
+role="doc-biblioref">2010</a>)</span>. Rao-Scott procedures adapt
+categorical chi-squared inference to estimated population tables from
+complex samples <span class="citation"
+data-cites="raoScott1981 raoScott1984">(<a href="#ref-raoScott1981"
+role="doc-biblioref">Rao and Scott 1981</a>, <a href="#ref-raoScott1984"
+role="doc-biblioref">1984</a>)</span>. <code>agriFormFlow</code> wraps
+this machinery so that questionnaire semantics and the survey design
+remain visible in the same workflow.</p>
+<p>The central principle is:</p>
+<blockquote>
+<p><strong>Define the design before estimation. Do not fit an ordinary
+analysis and add weights afterward merely as a cosmetic
+correction.</strong></p>
+</blockquote>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish sampling weights from arbitrary analytical weights;</li>
+<li>create a design object with weights, strata, clusters, and optional
+FPC information;</li>
+<li>produce weighted categorical and quantitative summaries with
+uncertainty;</li>
+<li>conduct Rao-Scott association inference;</li>
+<li>compare naive and design-based results for teaching without
+selecting by p-value;</li>
+<li>understand how calibration, post-stratification, and raking modify
+weights;</li>
+<li>inspect weight dispersion and Kish effective sample size as
+diagnostics;</li>
+<li>define survey domains without rebuilding the design from a filtered
+data frame;</li>
+<li>convert a design to replicate-weight form when required;</li>
+<li>understand why design-aware effect-size intervals differ from an IID
+bootstrap;</li>
+<li>report enough design information for a survey result to be
+reproducible.</li>
+</ol>
+<h1 id="teaching-dataset-and-sampling-structure">3. Teaching dataset and
+sampling structure</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(weighted_extension)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(weighted_extension)</span></code></pre></div>
+<p>The synthetic dataset contains 360 sampled farms with:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>stratum</code></td>
+<td>sampling stratum (<code>smallholder</code>, <code>medium</code>,
+<code>commercial</code>)</td>
+</tr>
+<tr class="even">
+<td><code>psu</code></td>
+<td>primary sampling unit</td>
+</tr>
+<tr class="odd">
+<td><code>weight</code></td>
+<td>survey weight</td>
+</tr>
+<tr class="even">
+<td><code>region</code></td>
+<td>geographic characteristic</td>
+</tr>
+<tr class="odd">
+<td><code>extension_contact</code></td>
+<td>categorical survey response</td>
+</tr>
+<tr class="even">
+<td><code>soil_test</code></td>
+<td>categorical survey response</td>
+</tr>
+<tr class="odd">
+<td><code>adoption</code></td>
+<td>categorical survey response</td>
+</tr>
+<tr class="even">
+<td><code>area_ha</code></td>
+<td>quantitative farm characteristic</td>
+</tr>
+</tbody>
+</table>
+<p>The weights range across sampled units rather than being constant.
+That means a raw sample percentage and a population-weighted percentage
+need not be identical.</p>
+<h1 id="what-a-survey-weight-means">4. What a survey weight means</h1>
+<p>In a probability sample, a base weight is commonly related to the
+inverse inclusion probability. Later adjustments may account for
+nonresponse or calibration. Conceptually, a sampled farm with weight 2
+represents more target-population units than a sampled farm with weight
+0.7.</p>
+<p>A weight is therefore not equivalent to duplicating rows in a
+spreadsheet. Variance estimation must account for how the sample was
+selected, including clusters and strata.</p>
+<p>If the study is a convenience sample, assigning numbers called
+“weights” does not transform it into a probability sample. Design-based
+population inference requires a defensible sampling mechanism.</p>
+<h1 id="define-the-design-once">5. Define the design once</h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>des</span></code></pre></div>
+<p>The wrapper stores both visible metadata and the underlying
+<code>survey.design</code> object. Subsequent <code>agriFormFlow</code>
+functions can recognize the object and select design-aware methods.</p>
+<h1 id="inspect-the-design-before-using-it">6. Inspect the design before
+using it</h1>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>des<span class="sc">$</span>design</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(des<span class="sc">$</span>survey_design)</span></code></pre></div>
+<p>A design declaration should be checked against the field protocol or
+sampling documentation. A syntactically valid design object can still be
+scientifically wrong if, for example, the wrong field is used as a
+PSU.</p>
+<p>Questions to verify include:</p>
+<ul>
+<li>Were PSUs sampled before farms?</li>
+<li>Are strata mutually exclusive and exhaustive for the sampling
+frame?</li>
+<li>Do weights refer to the same analysis population?</li>
+<li>Were weights already calibrated by the data provider?</li>
+<li>Is finite-population information available and appropriate?</li>
+</ul>
+<h1 id="weighted-summaries-and-uncertainty">7. Weighted summaries and
+uncertainty</h1>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ss <span class="ot">&lt;-</span> <span class="fu">form_survey_summary</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;area_ha&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>ss</span></code></pre></div>
+<p>For categorical variables, the result estimates weighted proportions
+rather than raw sample fractions. For quantitative variables, the design
+controls the standard error calculation.</p>
+<p>A valid interpretation is population-oriented only if the weights and
+design correspond to a probability sample and target population.</p>
+<h1
+id="raw-sample-summaries-are-still-useful-but-answer-a-different-question">8.
+Raw sample summaries are still useful, but answer a different
+question</h1>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_survey_summary</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The first output describes the achieved sample. The second estimates
+the design-weighted population quantities. Both can be useful, but they
+should not be confused.</p>
+<h1 id="weighted-contingency-tables">9. Weighted contingency tables</h1>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<p>The cell estimates now represent the weighted design rather than
+simple observed counts.</p>
+<h1 id="rao-scott-categorical-inference">10. Rao-Scott categorical
+inference</h1>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;auto&quot;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>test</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(test), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p><code>method="auto"</code> recognizes the survey object and uses
+design-adjusted categorical inference rather than ordinary Pearson
+chi-squared. Rao-Scott adjustments account for the fact that cell
+proportions are estimated under a complex sample <span class="citation"
+data-cites="raoScott1981 raoScott1984">(<a href="#ref-raoScott1981"
+role="doc-biblioref">Rao and Scott 1981</a>, <a href="#ref-raoScott1984"
+role="doc-biblioref">1984</a>)</span>.</p>
+<h1 id="teaching-comparison-naive-versus-design-based">11. Teaching
+comparison: naive versus design-based</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>naive <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>design_based <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>naive<span class="sc">$</span>p_value</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>design_based<span class="sc">$</span>p_value</span></code></pre></div>
+<p>The purpose of this comparison is educational. The appropriate
+analysis is determined by the sampling design, not by which procedure
+gives the more favorable p-value.</p>
+<p>A smaller design-based p-value is not proof that weighting “improved”
+the data; a larger p-value is not evidence that survey adjustment was
+unnecessarily conservative.</p>
+<h1 id="design-aware-effect-size-uncertainty">12. Design-aware
+effect-size uncertainty</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">49</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">100</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>eff</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>eff<span class="sc">$</span>ci_method</span></code></pre></div>
+<p>The point estimate is derived from the weighted table. The interval
+uses survey replicate-weight logic rather than an ordinary IID
+multinomial bootstrap.</p>
+<p>This distinction matters because resampling individual rows
+independently would ignore the cluster and stratum structure declared in
+the design.</p>
+<h1 id="questionnaire-wide-association-mapping-under-the-design">13.
+Questionnaire-wide association mapping under the design</h1>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>am <span class="ot">&lt;-</span> <span class="fu">assoc_matrix</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;area_ha&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>am</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>am<span class="sc">$</span>measure</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>am<span class="sc">$</span>p_value</span></code></pre></div>
+<p>Categorical pairs can receive weighted Cramer’s V and Rao-Scott
+p-values. The package intentionally avoids inventing a generic
+design-based mixed categorical/quantitative shortcut where the
+statistical meaning would be unclear.</p>
+<p>An association map remains exploratory. Use <code>drill_down()</code>
+or a direct pairwise analysis for final reporting.</p>
+<h1 id="why-calibration-may-be-needed-after-base-weighting">14. Why
+calibration may be needed after base weighting</h1>
+<p>Base sampling weights can still produce a weighted sample that
+differs from reliable known population totals. Calibration adjusts
+weights so that selected auxiliary variables reproduce those totals.</p>
+<p>Examples of defensible auxiliary information include:</p>
+<ul>
+<li>official counts of farms by region;</li>
+<li>census totals by farm-size category;</li>
+<li>known distributions of production-system classes;</li>
+<li>frame totals used in the original sample design.</li>
+</ul>
+<p>Calibration is not justified by a desire to make the sample resemble
+a preferred result. Population margins must be external and
+scientifically defensible.</p>
+<h1 id="post-stratification-to-known-regional-totals">15.
+Post-stratification to known regional totals</h1>
+<p>Create a synthetic population margin:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>region_pop <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Central&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">levels</span>(weighted_extension<span class="sc">$</span>region)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Freq =</span> <span class="fu">c</span>(<span class="dv">12000</span>, <span class="dv">18000</span>, <span class="dv">10000</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>region_pop</span></code></pre></div>
+<p>Post-stratify:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">form_survey_calibrate</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  region_pop,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;poststratify&quot;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>cal</span></code></pre></div>
+<p>Inspect weights after calibration:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_weight_diagnostics</span>(cal)<span class="sc">$</span>summary</span></code></pre></div>
+<p>The calibrated design targets the supplied regional totals. It does
+not claim that the margins are true merely because the function accepts
+them.</p>
+<h1 id="raking-and-general-calibration">16. Raking and general
+calibration</h1>
+<p>When several separate marginal tables are known rather than one
+cross-classification, raking can iteratively align the design with those
+margins.</p>
+<p>A schematic example is shown without evaluation because real margins
+should come from an external population source:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>region_margin <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;Central&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>)),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Freq =</span> <span class="fu">c</span>(<span class="dv">12000</span>, <span class="dv">18000</span>, <span class="dv">10000</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>stratum_margin <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">stratum =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;smallholder&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;commercial&quot;</span>)),</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Freq =</span> <span class="fu">c</span>(<span class="dv">23000</span>, <span class="dv">12000</span>, <span class="dv">5000</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>raked <span class="ot">&lt;-</span> <span class="fu">form_survey_calibrate</span>(</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">population =</span> <span class="fu">list</span>(region_margin, stratum_margin),</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_margins =</span> <span class="fu">list</span>(<span class="sc">~</span>region, <span class="sc">~</span>stratum),</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;rake&quot;</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>General calibration methods (<code>linear</code>,
+<code>raking</code>, <code>logit</code>) expose the corresponding
+<code>survey::calibrate()</code> logic <span class="citation"
+data-cites="survey2026">(<a href="#ref-survey2026"
+role="doc-biblioref">Lumley 2026</a>)</span>. Use bounds when needed to
+prevent implausibly extreme calibrated weights, but report those bounds
+because they change the calibration solution.</p>
+<h1 id="compare-weight-distributions-before-and-after-calibration">17.
+Compare weight distributions before and after calibration</h1>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>wd_base <span class="ot">&lt;-</span> <span class="fu">form_weight_diagnostics</span>(des)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>wd_cal <span class="ot">&lt;-</span> <span class="fu">form_weight_diagnostics</span>(cal)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>wd_base<span class="sc">$</span>summary</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>wd_cal<span class="sc">$</span>summary</span></code></pre></div>
+<p>A calibration that greatly increases weight dispersion may improve
+agreement with auxiliary totals while reducing precision for some
+estimators. This is a real trade-off, not a software failure.</p>
+<h1 id="weight-diagnostics">18. Weight diagnostics</h1>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>wd <span class="ot">&lt;-</span> <span class="fu">form_weight_diagnostics</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  cal,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">trimming =</span> <span class="fu">c</span>(.<span class="dv">99</span>, .<span class="dv">975</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>wd</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(wd), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>The output summarizes properties such as weight range, dispersion,
+and Kish effective sample size.</p>
+<h1
+id="kish-effective-sample-size-is-a-diagnostic-not-a-replacement-n">19.
+Kish effective sample size is a diagnostic, not a replacement N</h1>
+<p>A familiar approximation based only on weights is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi>e</mi><mi>f</mi><mi>f</mi></mrow></msub><mo>=</mo><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n_{eff} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
+</annotation></semantics></math></p>
+<p>This quantity summarizes weight dispersion. It is useful for
+diagnosing how unequal weights can reduce information relative to equal
+weighting.</p>
+<p>It is <strong>not</strong> a universal effective sample size for
+every estimator. Actual design effects also depend on clustering,
+stratification, the outcome, and the estimator <span class="citation"
+data-cites="lumley2010">(<a href="#ref-lumley2010"
+role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<p>Do not replace the reported sample size with one Kish ESS number as
+if it applied to every analysis.</p>
+<h1
+id="trimming-is-a-sensitivity-analysis-unless-explicitly-applied">20.
+Trimming is a sensitivity analysis unless explicitly applied</h1>
+<p>The trimming component of <code>form_weight_diagnostics()</code>
+shows what weight distribution would look like under candidate cutoffs.
+It does not silently modify the design.</p>
+<p>This behavior is intentional. Trimming can reduce variance but
+introduce bias if high weights correctly represent under-sampled
+population units.</p>
+<p>A defensible workflow is:</p>
+<ol type="1">
+<li>identify why extreme weights occur;</li>
+<li>inspect whether they result from design, nonresponse, or
+calibration;</li>
+<li>evaluate sensitivity to trimming;</li>
+<li>apply trimming only with a declared method;</li>
+<li>if trimmed weights no longer satisfy calibration totals, consider
+recalibration;</li>
+<li>report both the rule and its impact.</li>
+</ol>
+<h1
+id="domain-analysis-subpopulations-are-not-ordinary-filtered-samples">21.
+Domain analysis: subpopulations are not ordinary filtered samples</h1>
+<p>Suppose the scientific question concerns only East-region farms.</p>
+<p>A common but risky approach is:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Do not use this as the default design-based workflow:</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>east_data <span class="ot">&lt;-</span> <span class="fu">subset</span>(weighted_extension, region <span class="sc">==</span> <span class="st">&quot;East&quot;</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># then rebuild a new design as if East were the original sample</span></span></code></pre></div>
+<p>Instead, define a survey domain so that the parent sample design
+remains available for variance estimation.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>east <span class="ot">&lt;-</span> <span class="fu">form_domain</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  cal,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> region <span class="sc">==</span> <span class="st">&quot;East&quot;</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">label =</span> <span class="st">&quot;East-region farms&quot;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>east</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(east<span class="sc">$</span>data)</span></code></pre></div>
+<p>Survey summaries inside the domain:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_survey_summary</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  east,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The user-facing <code>$data</code> contains the domain records for
+clarity, while the internal survey object retains the information
+required by the <code>survey</code> framework.</p>
+<h1 id="domain-association-example">22. Domain association example</h1>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  east,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;auto&quot;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The inferential target is now the East-region subpopulation
+represented within the parent survey design.</p>
+<h1 id="replicate-weight-designs">23. Replicate-weight designs</h1>
+<p>Some survey files arrive with replicate weights, and some estimators
+are conveniently handled through a replicate-weight representation.
+<code>survey</code> supports jackknife, BRR, Fay, bootstrap, and related
+schemes <span class="citation" data-cites="survey2026">(<a
+href="#ref-survey2026" role="doc-biblioref">Lumley 2026</a>)</span>.</p>
+<p>Convert the design:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>repdes <span class="ot">&lt;-</span> <span class="fu">form_replicate_design</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;bootstrap&quot;</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">replicates =</span> <span class="dv">30</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(repdes<span class="sc">$</span>survey_design)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_weight_diagnostics</span>(repdes)<span class="sc">$</span>summary</span></code></pre></div>
+<p>The conversion changes the variance-estimation representation, not
+the scientific definition of the target population.</p>
+<h1 id="when-to-use-replicate-weights">24. When to use replicate
+weights</h1>
+<p>Replicate weights are especially useful when:</p>
+<ul>
+<li>the data provider supplies official replicate weights;</li>
+<li>a nonlinear estimator is easier to propagate through replicate
+estimates;</li>
+<li>a downstream procedure expects an <code>svyrep.design</code>
+object;</li>
+<li>the survey’s variance methodology is defined by replicate
+weights.</li>
+</ul>
+<p>Do not generate replicate weights merely because they look more
+advanced. Taylor linearization and replicate methods can both be valid
+depending on the estimator and design.</p>
+<h1
+id="brr-jackknife-bootstrap-and-fay-are-not-interchangeable-labels">25.
+BRR, jackknife, bootstrap, and Fay are not interchangeable labels</h1>
+<p>The replicate method should match the survey design. For example, BRR
+is associated with stratified designs having appropriate PSU structure,
+while jackknife and bootstrap schemes make different assumptions and
+replicate constructions.</p>
+<p><code>form_replicate_design()</code> passes the declared method to
+<code>survey::as.svrepdesign()</code>. If the design does not support
+the requested conversion, the wrapper should fail rather than silently
+substitute another method.</p>
+<h1 id="calibration-and-replicate-weights-order-matters">26. Calibration
+and replicate weights: order matters</h1>
+<p>If replicate weights are used for an estimator, calibration or
+nonresponse adjustments may need to be propagated into each replicate
+according to the survey’s weighting methodology. This is why survey
+weighting is a workflow rather than a single numeric column.</p>
+<p>For sophisticated official survey products, follow the variance
+instructions supplied by the survey organization rather than
+reconstructing replicate weights generically.</p>
+<h1 id="a-complete-design-aware-workflow">27. A complete design-aware
+workflow</h1>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Define original design from sampling documentation.</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Inspect original weights.</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>wd0 <span class="ot">&lt;-</span> <span class="fu">form_weight_diagnostics</span>(des)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(wd0)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Calibrate only to external population information.</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>region_pop <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Central&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">levels</span>(weighted_extension<span class="sc">$</span>region)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">Freq =</span> <span class="fu">c</span>(<span class="dv">12000</span>, <span class="dv">18000</span>, <span class="dv">10000</span>)</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>des_cal <span class="ot">&lt;-</span> <span class="fu">form_survey_calibrate</span>(</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>  region_pop,</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;poststratify&quot;</span></span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Check consequences for weight dispersion.</span></span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">form_weight_diagnostics</span>(des_cal))</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Estimate population summaries.</span></span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>summary_all <span class="ot">&lt;-</span> <span class="fu">form_survey_summary</span>(</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a>  des_cal,</span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)</span>
+<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(summary_all)</span>
+<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Focal categorical analysis.</span></span>
+<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(des_cal, <span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(des_cal, <span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb23-44"><a href="#cb23-44" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb23-45"><a href="#cb23-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-46"><a href="#cb23-46" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(test)</span>
+<span id="cb23-47"><a href="#cb23-47" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(effect)</span>
+<span id="cb23-48"><a href="#cb23-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-49"><a href="#cb23-49" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Domain analysis without rebuilding a filtered design.</span></span>
+<span id="cb23-50"><a href="#cb23-50" aria-hidden="true" tabindex="-1"></a>east <span class="ot">&lt;-</span> <span class="fu">form_domain</span>(des_cal, <span class="sc">~</span> region <span class="sc">==</span> <span class="st">&quot;East&quot;</span>)</span>
+<span id="cb23-51"><a href="#cb23-51" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">form_survey_summary</span>(east, <span class="fu">c</span>(<span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)))</span></code></pre></div>
+<h1 id="how-to-report-a-complex-survey-categorical-analysis">28. How to
+report a complex-survey categorical analysis</h1>
+<p>A methods paragraph should identify the design, weighting,
+calibration, and inferential procedure. For example:</p>
+<blockquote>
+<p>Analyses incorporated the survey weights, sampling strata, and
+primary sampling units specified in the study design. Weighted
+proportions and means were estimated using design-based variance
+calculations. Categorical associations were evaluated using Rao-Scott
+design-adjusted tests. Where auxiliary population margins were
+available, weights were post-stratified to those external totals; weight
+dispersion was inspected before and after calibration. Domain analyses
+retained the parent survey design rather than treating filtered
+subpopulations as independent simple random samples.</p>
+</blockquote>
+<p>For replicate-weight analyses, add the replicate method and
+number/source of replicates.</p>
+<h1 id="common-mistakes">29. Common mistakes</h1>
+<h2 id="adding-weights-to-an-ordinary-chi-squared-table">29.1 Adding
+weights to an ordinary chi-squared table</h2>
+<p>Weighted counts alone do not provide design-correct inference. Use a
+survey design object and Rao-Scott procedure.</p>
+<h2
+id="calling-a-convenience-sample-weighted-and-treating-it-as-representative">29.2
+Calling a convenience sample “weighted” and treating it as
+representative</h2>
+<p>Weights require a defensible link to inclusion probabilities,
+response adjustment, or external calibration.</p>
+<h2 id="calibrating-to-sample-margins">29.3 Calibrating to sample
+margins</h2>
+<p>Calibration gains meaning from external population information.
+Reproducing the sample itself adds no population knowledge.</p>
+<h2 id="automatically-trimming-high-weights">29.4 Automatically trimming
+high weights</h2>
+<p>An extreme weight may correctly represent a rare population segment.
+Investigate before changing it.</p>
+<h2 id="filtering-a-domain-and-rebuilding-the-design">29.5 Filtering a
+domain and rebuilding the design</h2>
+<p>This can lose parent-design information required for variance
+estimation.</p>
+<h2
+id="treating-kish-ess-as-the-exact-information-content-of-every-estimate">29.6
+Treating Kish ESS as the exact information content of every
+estimate</h2>
+<p>It is a weight-dispersion summary, not a universal estimator-specific
+design effect.</p>
+<h2
+id="generating-replicate-weights-without-checking-design-compatibility">29.7
+Generating replicate weights without checking design compatibility</h2>
+<p>The replicate scheme should follow the survey design or provider
+documentation.</p>
+<h2
+id="comparing-naive-and-survey-p-values-to-choose-the-preferred-conclusion">29.8
+Comparing naive and survey p-values to choose the preferred
+conclusion</h2>
+<p>The design determines the inferential framework.</p>
+<h1 id="reporting-checklist">30. Reporting checklist</h1>
+<p>Before reporting a complex survey result, document:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />target population and sampling
+frame;</label></li>
+<li><label><input type="checkbox" />primary sampling units;</label></li>
+<li><label><input type="checkbox" />strata;</label></li>
+<li><label><input type="checkbox" />base or final survey
+weights;</label></li>
+<li><label><input type="checkbox" />finite-population corrections, if
+used;</label></li>
+<li><label><input type="checkbox" />nonresponse adjustment, if
+known;</label></li>
+<li><label><input
+type="checkbox" />calibration/post-stratification/raking margins and
+their external source;</label></li>
+<li><label><input type="checkbox" />calibration bounds, if
+used;</label></li>
+<li><label><input type="checkbox" />weight range and diagnostic
+review;</label></li>
+<li><label><input type="checkbox" />domain definitions;</label></li>
+<li><label><input type="checkbox" />categorical test as Rao-Scott/design
+adjusted;</label></li>
+<li><label><input type="checkbox" />effect-size interval
+method;</label></li>
+<li><label><input type="checkbox" />replicate-weight method and
+replicate count if applicable;</label></li>
+<li><label><input type="checkbox" />software and package
+versions;</label></li>
+<li><label><input type="checkbox" />clear distinction between sample
+summaries and population-weighted estimates.</label></li>
+</ul>
+<h1 id="function-selection-guide">31. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Survey task</th>
+<th>Function</th>
+<th>Main purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>declare design</td>
+<td><code>form_design()</code></td>
+<td>attach weights/strata/cluster/FPC</td>
+</tr>
+<tr class="even">
+<td>summarize population variables</td>
+<td><code>form_survey_summary()</code></td>
+<td>weighted estimates and intervals</td>
+</tr>
+<tr class="odd">
+<td>weighted table</td>
+<td><code>assoc_table()</code> on design</td>
+<td>population table estimate</td>
+</tr>
+<tr class="even">
+<td>categorical test</td>
+<td><code>assoc_test()</code> on design</td>
+<td>Rao-Scott inference</td>
+</tr>
+<tr class="odd">
+<td>effect magnitude</td>
+<td><code>assoc_effect()</code> on design table</td>
+<td>weighted V + design-aware uncertainty</td>
+</tr>
+<tr class="even">
+<td>inspect weight dispersion</td>
+<td><code>form_weight_diagnostics()</code></td>
+<td>min/max/CV/ESS/sensitivity</td>
+</tr>
+<tr class="odd">
+<td>post-stratify/rake/calibrate</td>
+<td><code>form_survey_calibrate()</code></td>
+<td>align with external population information</td>
+</tr>
+<tr class="even">
+<td>analyze subpopulation</td>
+<td><code>form_domain()</code></td>
+<td>preserve parent-design variance logic</td>
+</tr>
+<tr class="odd">
+<td>replicate-weight representation</td>
+<td><code>form_replicate_design()</code></td>
+<td>BRR/JK/bootstrap/Fay etc.</td>
+</tr>
+<tr class="even">
+<td>survey-wide association screen</td>
+<td><code>assoc_matrix()</code> on design</td>
+<td>design-aware categorical pairs</td>
+</tr>
+</tbody>
+</table>
+<h1 id="design-reconstruction-exercise">32. Design reconstruction
+exercise</h1>
+<p>Suppose a study selected 12 municipalities, then sampled farms within
+each municipality, with separate sampling fractions for small, medium,
+and commercial farms. The final data file contains one row per farm and
+a survey weight.</p>
+<p>A common error is to declare only <code>weights="weight"</code>. That
+uses unequal representation but omits the multistage dependence created
+by selecting farms within the same municipality. If municipality is the
+PSU and farm-size class is the stratum, both should appear in the design
+declaration when consistent with the actual sampling protocol.</p>
+<p>This example illustrates why a <code>survey.design</code> object is
+not simply a convenient container for weights. It encodes the
+sample-selection structure needed for variance estimation.</p>
+<h1 id="calibration-source-quality-checklist">33. Calibration
+source-quality checklist</h1>
+<p>Before calling <code>form_survey_calibrate()</code>, verify that the
+population information:</p>
+<ul>
+<li>refers to the same target population and time period;</li>
+<li>uses definitions compatible with the survey variables;</li>
+<li>comes from an external defensible source;</li>
+<li>contains categories present in the sample or is handled under a
+documented partial-calibration rule;</li>
+<li>is expressed as totals or margins in the format expected by the
+backend;</li>
+<li>does not inadvertently double count overlapping groups.</li>
+</ul>
+<p>A perfectly converged raking algorithm can still calibrate to the
+wrong population if the margin definitions are inconsistent.</p>
+<h1 id="design-based-reporting-exercise">34. Design-based reporting
+exercise</h1>
+<p>For a table comparing extension contact with adoption, the minimum
+useful report is not “weighted chi-square p &lt; 0.05.” It should state
+that the estimate incorporated weights, strata, and PSUs; identify any
+calibration; name the Rao-Scott adjustment; and report the weighted
+effect magnitude with design-aware uncertainty.</p>
+<p>This information tells the reader which population the result
+represents and why its precision differs from an unweighted
+analysis.</p>
+<h1 id="final-perspective">35. Final perspective</h1>
+<p>Complex survey analysis is not an optional correction added at the
+end of a questionnaire workflow. The sampling design determines who each
+row represents and how much independent information the sample
+contains.</p>
+<p>The recommended sequence is:</p>
+<p><strong>sampling documentation -&gt; original design -&gt; weight
+diagnostics -&gt; calibration only to defensible external margins -&gt;
+population estimates -&gt; design-adjusted association -&gt; domain
+analysis -&gt; replicate-weight representation when
+required.</strong></p>
+<p>Every step should be auditable. A well-designed analysis can then
+explain why its weighted population result differs from the raw sample
+without treating either result as an inconvenience.</p>
+<p>Continue to <code>v06-correspondence-analysis.Rmd</code> for
+geometric exploration of contingency tables, and to
+<code>v12-agronomic-case-studies.Rmd</code> for an integrated
+extension-survey example combining design-aware inference with
+substantive reporting.</p>
+<h1 id="voluntary-samples-and-external-reference-information">36.
+Voluntary samples and external reference information</h1>
+<p>An opt-in questionnaire is not a probability survey. Document the
+target population, participation mechanism, reference source, timing and
+comparable measurement. For known joint cells, use
+<code>form_nonprob_poststrat()</code>; for known auxiliary totals use
+<code>form_nonprob_calibrate()</code>. Neither route reports
+design-based standard errors for voluntary responses.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">adoption=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>), <span class="at">region=</span><span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;A&quot;</span>,<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>))</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>np <span class="ot">&lt;-</span> <span class="fu">form_nonprob_poststrat</span>(d,<span class="st">&quot;adoption&quot;</span>,<span class="st">&quot;region&quot;</span>,<span class="fu">c</span>(<span class="at">A=</span><span class="dv">30</span>,<span class="at">B=</span><span class="dv">70</span>),<span class="at">caps=</span><span class="fu">c</span>(.<span class="dv">5</span>,.<span class="dv">9</span>))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>np<span class="sc">$</span>estimates</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>np<span class="sc">$</span>balance</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>np<span class="sc">$</span>weight_summary</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_effective_n</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))<span class="sc">$</span>summary</span></code></pre></div>
+<p>With known model-matrix totals, calibration can reproduce the same
+two cell totals. This optional example needs <code>survey</code>; it is
+not a probability design and reports no design-based standard error.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">adoption=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>), <span class="at">region=</span><span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;A&quot;</span>,<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>)))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_nonprob_calibrate</span>(d, <span class="st">&quot;adoption&quot;</span>, <span class="sc">~</span>region,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;(Intercept)&quot;</span><span class="ot">=</span><span class="dv">100</span>, <span class="at">regionB=</span><span class="dv">70</span>), <span class="at">method=</span><span class="st">&quot;raking&quot;</span>)</span></code></pre></div>
+<p>These numbers are synthetic. The adjustment targets the declared cell
+totals, not unobserved selection within cells. Weight capping changes
+the estimator and need not preserve balance; it is a sensitivity
+exercise only.</p>
+<p>When a genuine probability reference design is available, the
+optional <code>nonprobsvy</code> engine (version 0.3.0 or newer)
+supplies IPW, mass imputation and doubly robust estimates. The latter
+requires the identification assumptions and correct specification of at
+least one of the two relevant nuisance models <span class="citation"
+data-cites="chen2020">(<a href="#ref-chen2020"
+role="doc-biblioref">Chen, Li, and Wu 2020</a>)</span>. Marginal balance
+is not evidence of joint positivity. Inspect propensity distributions,
+reference support, coding and model adequacy. The optional engine’s
+intervals are not validated locally by this source update.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ref is a genuine survey.design2 object with the target survey design.</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Both sources must have harmonized covariates and substantive complete values.</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>np_dr <span class="ot">&lt;-</span> <span class="fu">form_nonprob</span>(voluntary, ref, <span class="st">&quot;adoption&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;area&quot;</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>                      <span class="at">method=</span><span class="st">&quot;dr&quot;</span>, <span class="at">family=</span><span class="st">&quot;binomial&quot;</span>, <span class="at">seed=</span><span class="dv">123</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="fu">form_table</span>(np_dr, <span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_nonprob</span>(np_dr, <span class="st">&quot;balance&quot;</span>)</span></code></pre></div>
+<p>The specialized engine is described by <span class="citation"
+data-cites="chrostowski2026">Chrostowski, Chlebicki, and Beręsewicz (<a
+href="#ref-chrostowski2026" role="doc-biblioref">2026</a>)</span>.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-chen2020" class="csl-entry" role="listitem">
+Chen, Yilin, Pengfei Li, and Changbao Wu. 2020. <span>“<span>Doubly
+Robust Inference With Nonprobability Survey Samples</span>.”</span>
+<em>Journal of the American Statistical Association</em>. <a
+href="https://doi.org/10.1080/01621459.2019.1677241">https://doi.org/10.1080/01621459.2019.1677241</a>.
+</div>
+<div id="ref-chrostowski2026" class="csl-entry" role="listitem">
+Chrostowski, Łukasz, Piotr Chlebicki, and Maciej Beręsewicz. 2026.
+<span>“<span class="nocase">nonprobsvy: An R Package for Modern Methods
+for Non-Probability Surveys</span>.”</span> <em>Journal of Statistical
+Software</em>. <a
+href="https://doi.org/10.18637/jss.v117.i02">https://doi.org/10.18637/jss.v117.i02</a>.
+</div>
+<div id="ref-lumley2004" class="csl-entry" role="listitem">
+Lumley, Thomas. 2004. <span>“Analysis of Complex Survey Samples.”</span>
+<em>Journal of Statistical Software</em> 9 (8): 1–19. <a
+href="https://doi.org/10.18637/jss.v009.i08">https://doi.org/10.18637/jss.v009.i08</a>.
+</div>
+<div id="ref-lumley2010" class="csl-entry" role="listitem">
+———. 2010. <em>Complex Surveys: A Guide to Analysis Using r</em>. John
+Wiley &amp; Sons. <a
+href="https://doi.org/10.1002/9780470580066">https://doi.org/10.1002/9780470580066</a>.
+</div>
+<div id="ref-survey2026" class="csl-entry" role="listitem">
+———. 2026. <em>Survey: Analysis of Complex Survey Samples</em>. <a
+href="https://doi.org/10.32614/CRAN.package.survey">https://doi.org/10.32614/CRAN.package.survey</a>.
+</div>
+<div id="ref-raoScott1981" class="csl-entry" role="listitem">
+Rao, J. N. K., and A. J. Scott. 1981. <span>“The Analysis of Categorical
+Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit
+and Independence in Two-Way Tables.”</span> <em>Journal of the American
+Statistical Association</em> 76 (374): 221–30. <a
+href="https://doi.org/10.1080/01621459.1981.10477633">https://doi.org/10.1080/01621459.1981.10477633</a>.
+</div>
+<div id="ref-raoScott1984" class="csl-entry" role="listitem">
+———. 1984. <span>“On Chi-Squared Tests for Multiway Contingency Tables
+with Cell Proportions Estimated from Survey Data.”</span> <em>The Annals
+of Statistics</em> 12 (1): 46–60. <a
+href="https://doi.org/10.1214/aos/1176346391">https://doi.org/10.1214/aos/1176346391</a>.
+</div>
+</div>
+</body>
+</html>

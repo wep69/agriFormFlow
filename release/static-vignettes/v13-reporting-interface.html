@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Reproducible Interpretation, Reports, Connectors, and the Interactive Application</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Reproducible Interpretation, Reports, Connectors, and
+the Interactive Application</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#one-analytical-grammar-several-interfaces"
+id="toc-one-analytical-grammar-several-interfaces">1. One analytical
+grammar, several interfaces</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#build-one-analysis-object-to-reuse-everywhere"
+id="toc-build-one-analysis-object-to-reuse-everywhere">3. Build one
+analysis object to reuse everywhere</a></li>
+<li><a href="#deterministic-interpretation-with-interpret"
+id="toc-deterministic-interpretation-with-interpret">4. Deterministic
+interpretation with <code>interpret()</code></a></li>
+<li><a
+href="#interpretation-remains-subordinate-to-the-scientific-design"
+id="toc-interpretation-remains-subordinate-to-the-scientific-design">5.
+Interpretation remains subordinate to the scientific design</a></li>
+<li><a href="#article-style-text-for-specific-results"
+id="toc-article-style-text-for-specific-results">6. Article-style text
+for specific results</a></li>
+<li><a href="#why-numerical-objects-remain-authoritative"
+id="toc-why-numerical-objects-remain-authoritative">7. Why numerical
+objects remain authoritative</a></li>
+<li><a href="#generate-a-markdown-report"
+id="toc-generate-a-markdown-report">8. Generate a Markdown
+report</a></li>
+<li><a href="#html-report" id="toc-html-report">9. HTML report</a></li>
+<li><a href="#word-report" id="toc-word-report">10. Word report</a></li>
+<li><a href="#pdf-report" id="toc-pdf-report">11. PDF report</a></li>
+<li><a href="#keep_md-as-an-audit-aid"
+id="toc-keep_md-as-an-audit-aid">12. <code>keep_md</code> as an audit
+aid</a></li>
+<li><a href="#append-advanced-analyses-through-extras"
+id="toc-append-advanced-analyses-through-extras">13. Append advanced
+analyses through <code>extras</code></a></li>
+<li><a href="#add-a-complex-survey-result-as-an-extra"
+id="toc-add-a-complex-survey-result-as-an-extra">14. Add a
+complex-survey result as an extra</a></li>
+<li><a href="#figures-are-views-of-analytical-objects"
+id="toc-figures-are-views-of-analytical-objects">15. Figures are views
+of analytical objects</a></li>
+<li><a href="#a-plot-does-not-replace-its-diagnostic-table"
+id="toc-a-plot-does-not-replace-its-diagnostic-table">16. A plot does
+not replace its diagnostic table</a></li>
+<li><a href="#import-connectors-are-acquisition-interfaces"
+id="toc-import-connectors-are-acquisition-interfaces">17. Import
+connectors are acquisition interfaces</a></li>
+<li><a href="#google-sheets" id="toc-google-sheets">18. Google
+Sheets</a></li>
+<li><a href="#qualtrics" id="toc-qualtrics">19. Qualtrics</a></li>
+<li><a href="#redcap" id="toc-redcap">20. REDCap</a></li>
+<li><a href="#odk-central" id="toc-odk-central">21. ODK Central</a></li>
+<li><a href="#kobotoolbox" id="toc-kobotoolbox">22. KoboToolbox</a></li>
+<li><a href="#limesurvey" id="toc-limesurvey">23. LimeSurvey</a></li>
+<li><a href="#connector-safety-checklist"
+id="toc-connector-safety-checklist">24. Connector safety
+checklist</a></li>
+<li><a href="#interactive-application"
+id="toc-interactive-application">25. Interactive application</a></li>
+<li><a href="#launch-interactively" id="toc-launch-interactively">26.
+Launch interactively</a></li>
+<li><a href="#why-final-research-should-remain-scriptable"
+id="toc-why-final-research-should-remain-scriptable">27. Why final
+research should remain scriptable</a></li>
+<li><a href="#reporting-advanced-interpret-methods"
+id="toc-reporting-advanced-interpret-methods">28. Reporting advanced
+<code>interpret()</code> methods</a></li>
+<li><a href="#a-reproducible-reporting-directory"
+id="toc-a-reproducible-reporting-directory">29. A reproducible reporting
+directory</a></li>
+<li><a href="#save-analytical-objects-before-rendering"
+id="toc-save-analytical-objects-before-rendering">30. Save analytical
+objects before rendering</a></li>
+<li><a href="#complete-reporting-script"
+id="toc-complete-reporting-script">31. Complete reporting script</a>
+<ul>
+<li><a href="#bilingual-interpretation-and-reporting-04a"
+id="toc-bilingual-interpretation-and-reporting-04a">Bilingual
+interpretation and reporting (04A)</a></li>
+</ul></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">32. Common
+mistakes</a>
+<ul>
+<li><a href="#editing-numerical-results-manually-in-word"
+id="toc-editing-numerical-results-manually-in-word">32.1 Editing
+numerical results manually in Word</a></li>
+<li><a
+href="#treating-deterministic-interpretation-as-study-specific-reasoning"
+id="toc-treating-deterministic-interpretation-as-study-specific-reasoning">32.2
+Treating deterministic interpretation as study-specific
+reasoning</a></li>
+<li><a href="#hard-coding-api-credentials"
+id="toc-hard-coding-api-credentials">32.3 Hard-coding API
+credentials</a></li>
+<li><a
+href="#assuming-a-connector-preserves-every-questionnaire-semantic-automatically"
+id="toc-assuming-a-connector-preserves-every-questionnaire-semantic-automatically">32.4
+Assuming a connector preserves every questionnaire semantic
+automatically</a></li>
+<li><a
+href="#using-the-shiny-app-as-the-sole-record-of-a-final-analysis"
+id="toc-using-the-shiny-app-as-the-sole-record-of-a-final-analysis">32.5
+Using the Shiny app as the sole record of a final analysis</a></li>
+<li><a href="#reporting-a-figure-without-its-numerical-diagnostics"
+id="toc-reporting-a-figure-without-its-numerical-diagnostics">32.6
+Reporting a figure without its numerical diagnostics</a></li>
+<li><a href="#rendering-before-saving-the-analytical-result"
+id="toc-rendering-before-saving-the-analytical-result">32.7 Rendering
+before saving the analytical result</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">33.
+Reporting checklist</a></li>
+<li><a href="#reproducibility-exercise-regenerate-do-not-patch"
+id="toc-reproducibility-exercise-regenerate-do-not-patch">34.
+Reproducibility exercise: regenerate, do not patch</a></li>
+<li><a href="#manuscript-output-separation"
+id="toc-manuscript-output-separation">35. Manuscript-output
+separation</a></li>
+<li><a href="#connector-provenance-template"
+id="toc-connector-provenance-template">36. Connector provenance
+template</a></li>
+<li><a href="#report-review-checklist-before-sharing"
+id="toc-report-review-checklist-before-sharing">37. Report review
+checklist before sharing</a></li>
+<li><a href="#interface-equivalence-principle"
+id="toc-interface-equivalence-principle">38. Interface equivalence
+principle</a></li>
+<li><a href="#report-provenance-as-part-of-scientific-provenance"
+id="toc-report-provenance-as-part-of-scientific-provenance">39. Report
+provenance as part of scientific provenance</a></li>
+<li><a href="#accessibility-and-audience"
+id="toc-accessibility-and-audience">40. Accessibility and
+audience</a></li>
+<li><a href="#rebuilding-after-data-revision"
+id="toc-rebuilding-after-data-revision">41. Rebuilding after data
+revision</a></li>
+<li><a
+href="#tables-should-expose-denominators-and-analysis-populations"
+id="toc-tables-should-expose-denominators-and-analysis-populations">42.
+Tables should expose denominators and analysis populations</a></li>
+<li><a href="#separate-exploratory-and-confirmatory-language"
+id="toc-separate-exploratory-and-confirmatory-language">43. Separate
+exploratory and confirmatory language</a></li>
+<li><a href="#reporting-is-part-of-the-analytical-contract"
+id="toc-reporting-is-part-of-the-analytical-contract">44. Reporting is
+part of the analytical contract</a></li>
+<li><a href="#final-interface-reminder"
+id="toc-final-interface-reminder">45. Final interface reminder</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">46. Final
+perspective</a></li>
+<li><a href="#publication-tables-and-methodological-notes"
+id="toc-publication-tables-and-methodological-notes">Publication tables
+and methodological notes</a>
+<ul>
+<li><a
+href="#interactive-correspondence-analysis-análise-de-correspondência-interativa"
+id="toc-interactive-correspondence-analysis-análise-de-correspondência-interativa">Interactive
+correspondence analysis / Análise de correspondência interativa</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="one-analytical-grammar-several-interfaces">1. One analytical
+grammar, several interfaces</h1>
+<p>A reproducible statistical workflow should not produce different
+conclusions depending on whether the analyst uses a script, a report
+function, or an interactive application. <code>agriFormFlow</code>
+therefore treats textual interpretation, report generation, plotting,
+external-data connectors, and the Shiny application as interfaces to the
+same analytical objects.</p>
+<p>The script remains the authoritative reproducibility layer. Reports
+and the application reduce repetitive work and support teaching, review,
+and stakeholder communication, but they do not introduce a second hidden
+statistical implementation.</p>
+<p>This vignette focuses on the transition from validated analytical
+objects to scientific communication.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish analytical computation from presentation;</li>
+<li>use <code>interpret()</code> to obtain deterministic object-aware
+summaries;</li>
+<li>use <code>report_text()</code> for concise article-style or
+plain-language reporting;</li>
+<li>generate Markdown, HTML, Word, and PDF reports with
+<code>form_report()</code>;</li>
+<li>append specialized analysis objects through
+<code>extras</code>;</li>
+<li>create plots without changing the numerical analytical object;</li>
+<li>use online connectors without embedding credentials in reproducible
+files;</li>
+<li>understand the roles of KoboToolbox, ODK, LimeSurvey, REDCap,
+Qualtrics, and Google Sheets connectors;</li>
+<li>use the Shiny interface as an exploratory front end while keeping
+final analyses scriptable;</li>
+<li>create a reproducible reporting directory for a scientific
+project.</li>
+</ol>
+<h1 id="build-one-analysis-object-to-reuse-everywhere">3. Build one
+analysis object to reuse everywhere</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> <span class="fu">form_analysis</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_variables =</span> vars,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_B =</span> <span class="dv">49</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1301</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>analysis</span></code></pre></div>
+<p>The object stores the decisions and component analyses used by the
+standard workflow. Presentation functions operate on this object rather
+than silently refitting a different analysis whenever possible.</p>
+<h1 id="deterministic-interpretation-with-interpret">4. Deterministic
+interpretation with <code>interpret()</code></h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(analysis), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>“Deterministic” means that the text is derived from stored numerical
+diagnostics and does not use an external generative system. The same
+object produces the same summary.</p>
+<p>This is useful for:</p>
+<ul>
+<li>teaching students how to read result objects;</li>
+<li>creating reproducible report scaffolds;</li>
+<li>ensuring that a changed numerical result is reflected in regenerated
+text;</li>
+<li>avoiding unsupported narrative claims.</li>
+</ul>
+<h1 id="interpretation-remains-subordinate-to-the-scientific-design">5.
+Interpretation remains subordinate to the scientific design</h1>
+<p><code>interpret()</code> can describe the stored statistical output,
+but it cannot know whether an observational association is causal,
+whether an external population margin is trustworthy, or whether a
+questionnaire item has content validity.</p>
+<p>Therefore, treat deterministic text as a first reporting layer, then
+add study-specific context and limitations.</p>
+<h1 id="article-style-text-for-specific-results">6. Article-style text
+for specific results</h1>
+<p>Create a focal association:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">199</span>, <span class="at">seed =</span> <span class="dv">1302</span>)</span></code></pre></div>
+<p>Article-style text:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(test, <span class="at">style =</span> <span class="st">&quot;article&quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(effect, <span class="at">style =</span> <span class="st">&quot;article&quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>Plain style:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(test, <span class="at">style =</span> <span class="st">&quot;plain&quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>The output is deliberately concise. A manuscript result should add
+the table context, effect interval, important residuals, and
+study-design limitations.</p>
+<h1 id="why-numerical-objects-remain-authoritative">7. Why numerical
+objects remain authoritative</h1>
+<p>A report sentence is a representation of a result, not the result
+itself. If a table and a prose sentence appear inconsistent, inspect the
+underlying object first.</p>
+<p>A good project preserves:</p>
+<ul>
+<li>analysis object;</li>
+<li>numerical tables;</li>
+<li>figures;</li>
+<li>generated report;</li>
+<li>package version/session information.</li>
+</ul>
+<p>This makes it possible to reproduce or revise the narrative without
+recomputing from undocumented intermediate spreadsheets.</p>
+<h1 id="generate-a-markdown-report">8. Generate a Markdown report</h1>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_analysis.md&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;md&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Markdown is useful as an inspectable intermediate format. It can be
+version controlled and reviewed without proprietary software.</p>
+<h1 id="html-report">9. HTML report</h1>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_analysis.html&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>HTML is convenient for interactive review and preserves a
+self-contained visual workflow when the rendering environment supports
+it.</p>
+<h1 id="word-report">10. Word report</h1>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_analysis.docx&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;docx&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Word output is useful when collaborators require editable narrative
+and tables. Statistical estimates should remain generated from R; manual
+edits in the Word file should not become the only record of analytical
+decisions.</p>
+<h1 id="pdf-report">11. PDF report</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_analysis.pdf&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;pdf&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>PDF generation requires a compatible LaTeX environment. If PDF
+rendering fails locally while Markdown/HTML succeeds, diagnose the
+document toolchain separately from the statistical analysis.</p>
+<h1 id="keep_md-as-an-audit-aid">12. <code>keep_md</code> as an audit
+aid</h1>
+<p>When a rendered format is generated, retaining the intermediate
+Markdown can make debugging and version review easier.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;analysis.docx&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;docx&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">keep_md =</span> <span class="cn">TRUE</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The intermediate file provides a human-readable record of what the
+reporting engine attempted to render.</p>
+<h1 id="append-advanced-analyses-through-extras">13. Append advanced
+analyses through <code>extras</code></h1>
+<p>The default report workflow should not force every advanced procedure
+into every project. Specialized results can be added explicitly.</p>
+<p>Create examples:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>stab <span class="ot">&lt;-</span> <span class="fu">mca_stability</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">29</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1303</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>typ <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  m,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1303</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Then include them:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;advanced_analysis.html&quot;</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">extras =</span> <span class="fu">list</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mca_stability =</span> stab,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">farmer_typology =</span> typ</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The report remains modular: only analyses that were actually
+requested become additional sections.</p>
+<h1 id="add-a-complex-survey-result-as-an-extra">14. Add a
+complex-survey result as an extra</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>survey_test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;mixed_workflow.html&quot;</span>,</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars,</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">extras =</span> <span class="fu">list</span>(</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">survey_example =</span> survey_test</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This illustrates that reporting can combine standard and advanced
+objects without pretending they arise from one identical sample.</p>
+<h1 id="figures-are-views-of-analytical-objects">15. Figures are views
+of analytical objects</h1>
+<p>For a contingency table:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(tab, <span class="at">type =</span> <span class="st">&quot;residual&quot;</span>)</span></code></pre></div>
+<p>For MCA:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(m)</span></code></pre></div>
+<p>Plotting should not mutate or refit the result. This separation
+allows the same numerical object to support several publication layouts
+while preserving the inference.</p>
+<h1 id="a-plot-does-not-replace-its-diagnostic-table">16. A plot does
+not replace its diagnostic table</h1>
+<p>For a manuscript, pair an MCA map with:</p>
+<ul>
+<li>retained dimensions/inertia;</li>
+<li>contribution information;</li>
+<li>cos2/representation quality;</li>
+<li>stability when the argument depends on category position.</li>
+</ul>
+<p>Pair a residual heatmap with the actual adjusted residual table and
+the global/effect-size analysis.</p>
+<p>Figures communicate; they should not hide the numerical model.</p>
+<h1 id="import-connectors-are-acquisition-interfaces">17. Import
+connectors are acquisition interfaces</h1>
+<p><code>form_import_connector()</code> connects external form systems
+to the same internal analysis workflow.</p>
+<p>Available source labels include:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">formals</span>(form_import_connector)<span class="sc">$</span>source</span></code></pre></div>
+<p>The connectors do not change the statistical method. A Kobo export
+and a local CSV containing the same audited variables should be analyzed
+under the same statistical rules.</p>
+<h1 id="google-sheets">18. Google Sheets</h1>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;sheets&quot;</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">ss =</span> <span class="st">&quot;https://docs.google.com/spreadsheets/d/...&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">1</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use the authentication procedures from <code>googlesheets4</code>. Do
+not place access tokens in a vignette or shared script.</p>
+<h1 id="qualtrics">19. Qualtrics</h1>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;qualtrics&quot;</span>,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">surveyID =</span> <span class="st">&quot;SV_xxxxx&quot;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The Qualtrics connector delegates acquisition to
+<code>qualtRics</code>. The resulting data should still be checked
+against the survey codebook, especially for labels and multi-select
+exports.</p>
+<h1 id="redcap">20. REDCap</h1>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;redcap&quot;</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">redcap_uri =</span> <span class="st">&quot;https://example.org/redcap/api/&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">token =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;REDCAP_TOKEN&quot;</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Using <code>Sys.getenv()</code> keeps the credential outside the
+analysis source. Protected respondent data should also follow the
+project’s governance requirements.</p>
+<h1 id="odk-central">21. ODK Central</h1>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;odk&quot;</span>,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">svc =</span> <span class="st">&quot;https://central.example.org/v1/projects/1/forms/form.svc&quot;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>ODK-style forms can contain repeats and skip logic that do not map
+perfectly to one flat table. Archive the original form definition when
+possible and document how repeated groups were flattened.</p>
+<h1 id="kobotoolbox">22. KoboToolbox</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;kobo&quot;</span>,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset_uid =</span> <span class="st">&quot;aBCDef123&quot;</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">token =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;KOBO_TOKEN&quot;</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>KoboToolbox is especially relevant for agricultural field data
+because mobile/offline collection is common. The connector uses the
+source backend for API acquisition; <code>agriFormFlow</code> does not
+reimplement authentication.</p>
+<h1 id="limesurvey">23. LimeSurvey</h1>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;limesurvey&quot;</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">url =</span> <span class="st">&quot;https://survey.example.org/index.php/admin/remotecontrol&quot;</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">username =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;LIMESURVEY_USER&quot;</span>),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">password =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;LIMESURVEY_PASSWORD&quot;</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Again, acquisition is only the first stage. Labels, missing codes,
+matrix questions, and multi-response structures still require audit.</p>
+<h1 id="connector-safety-checklist">24. Connector safety checklist</h1>
+<p>For any online form source:</p>
+<ul>
+<li>never hard-code API tokens in the vignette;</li>
+<li>use environment variables or the backend’s credential store;</li>
+<li>archive a raw export when governance allows;</li>
+<li>record the collection/export date;</li>
+<li>preserve the questionnaire/form definition;</li>
+<li>document any transformations caused by API flattening;</li>
+<li>de-identify respondent information before sharing analytical
+artifacts.</li>
+</ul>
+<h1 id="interactive-application">25. Interactive application</h1>
+<p>The package exposes the same workflow through a Shiny
+application.</p>
+<p>Create the application object without launching a browser:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>app <span class="ot">&lt;-</span> <span class="fu">run_form_app</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">launch =</span> <span class="cn">FALSE</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(app)</span></code></pre></div>
+<p>This is useful in validation because the Shiny object can be
+constructed non-interactively.</p>
+<h1 id="launch-interactively">26. Launch interactively</h1>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">run_form_app</span>(farmer_adoption)</span></code></pre></div>
+<p>The application can support teaching and exploratory analysis by
+allowing users to select variables and inspect outputs without writing
+every command initially.</p>
+<h1 id="why-final-research-should-remain-scriptable">27. Why final
+research should remain scriptable</h1>
+<p>A graphical interface makes exploration easier but can make
+analytical history less visible. For a thesis or manuscript, translate
+final choices into a script that records:</p>
+<ul>
+<li>variables;</li>
+<li>method;</li>
+<li>resampling counts;</li>
+<li>seeds;</li>
+<li>design definitions;</li>
+<li>recodes;</li>
+<li>supplementary/passive roles;</li>
+<li>report settings.</li>
+</ul>
+<p>The app is a front end to the same grammar, not a replacement for
+reproducible code.</p>
+<h1 id="reporting-advanced-interpret-methods">28. Reporting advanced
+<code>interpret()</code> methods</h1>
+<p>Version 0.2.0 adds interpretation methods for new result classes such
+as stratified association, ordinal association, multiple-response
+inference, weight diagnostics, dimension description, ordered MCA, and
+between-class MCA.</p>
+<p>A typical pattern is:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1310</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>ord <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">concern =</span> <span class="fu">ordered</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;moderate&quot;</span>, <span class="st">&quot;high&quot;</span>), <span class="dv">90</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;moderate&quot;</span>, <span class="st">&quot;high&quot;</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">ordered</span>(</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;none&quot;</span>, <span class="st">&quot;partial&quot;</span>, <span class="st">&quot;full&quot;</span>), <span class="dv">90</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;none&quot;</span>, <span class="st">&quot;partial&quot;</span>, <span class="st">&quot;full&quot;</span>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>ord_result <span class="ot">&lt;-</span> <span class="fu">assoc_ordinal</span>(ord, <span class="st">&quot;concern&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(ord_result), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>This keeps the reporting layer synchronized with the expanded
+analysis API.</p>
+<h1 id="a-reproducible-reporting-directory">29. A reproducible reporting
+directory</h1>
+<p>A practical project structure might be:</p>
+<pre class="text"><code>project/
+  raw/
+    questionnaire_export_2026.csv
+  metadata/
+    questionnaire.pdf
+    codebook.csv
+  R/
+    01_prepare.R
+    02_audit.R
+    03_analysis.R
+    04_report.R
+  derived/
+    prepared_data.rds
+    analysis_object.rds
+  reports/
+    analysis.html
+    analysis.docx
+  figures/
+  session/
+    sessionInfo.txt</code></pre>
+<p>The important property is separation: raw evidence, preparation code,
+analytical objects, and final reports have different roles.</p>
+<h1 id="save-analytical-objects-before-rendering">30. Save analytical
+objects before rendering</h1>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">&quot;derived/analysis_object.rds&quot;</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>()),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;session/sessionInfo.txt&quot;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>If document rendering fails later, the validated numerical object
+remains available.</p>
+<h1 id="complete-reporting-script">31. Complete reporting script</h1>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Build analysis.</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> <span class="fu">form_analysis</span>(</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_variables =</span> vars,</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_B =</span> <span class="dv">999</span>,</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Build specialized extras.</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>stability <span class="ot">&lt;-</span> <span class="fu">mca_stability</span>(</span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars,</span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Freeze the analytical object.</span></span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(analysis, <span class="st">&quot;derived/analysis_object.rds&quot;</span>)</span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Generate human-readable outputs from the same object.</span></span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;reports/analysis.html&quot;</span>,</span>
+<span id="cb29-42"><a href="#cb29-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb29-43"><a href="#cb29-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb29-44"><a href="#cb29-44" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb29-45"><a href="#cb29-45" aria-hidden="true" tabindex="-1"></a>  <span class="at">keep_md =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb29-46"><a href="#cb29-46" aria-hidden="true" tabindex="-1"></a>  <span class="at">extras =</span> <span class="fu">list</span>(<span class="at">mca_stability =</span> stability)</span>
+<span id="cb29-47"><a href="#cb29-47" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-48"><a href="#cb29-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-49"><a href="#cb29-49" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb29-50"><a href="#cb29-50" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb29-51"><a href="#cb29-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;reports/analysis.docx&quot;</span>,</span>
+<span id="cb29-52"><a href="#cb29-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;docx&quot;</span>,</span>
+<span id="cb29-53"><a href="#cb29-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb29-54"><a href="#cb29-54" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb29-55"><a href="#cb29-55" aria-hidden="true" tabindex="-1"></a>  <span class="at">extras =</span> <span class="fu">list</span>(<span class="at">mca_stability =</span> stability)</span>
+<span id="cb29-56"><a href="#cb29-56" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-57"><a href="#cb29-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-58"><a href="#cb29-58" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Preserve environment metadata.</span></span>
+<span id="cb29-59"><a href="#cb29-59" aria-hidden="true" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">capture.output</span>(<span class="fu">sessionInfo</span>()), <span class="st">&quot;session/sessionInfo.txt&quot;</span>)</span></code></pre></div>
+<h2 id="bilingual-interpretation-and-reporting-04a">Bilingual
+interpretation and reporting (04A)</h2>
+<p>English remains the default. Set <code>language = "pt-BR"</code> for
+Brazilian Portuguese narrative. The language setting never changes the
+fitted geometry, contributions, uncertainty estimates or original
+variable names. The technical column identifiers and backend messages
+remain unchanged for reproducibility. A contribution measures the
+formation of an axis; cos-squared measures the quality with which a
+point is represented. Neither is a significance test. Descriptive
+v-tests and eta-squared do not supply confirmatory evidence for axes
+selected on the same data.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Interpret a fit or its stored, filtered diagnostics.</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">mca_diagnostics</span>(m, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">top_n =</span> <span class="dv">5</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">report_text</span>(d, <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>, <span class="at">collapse =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">report_text</span>(d, <span class="at">language =</span> <span class="st">&quot;en&quot;</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co"># The full ordinary spectrum is a separate diagnostic.</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">report_text</span>(<span class="fu">mca_inertia</span>(m), <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="co"># When curvature is scientifically relevant and the cloud is eligible:</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="fu">report_text</span>(<span class="fu">form_arch</span>(m, <span class="at">cloud =</span> <span class="st">&quot;categories&quot;</span>), <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(analysis, <span class="st">&quot;analysis_pt.md&quot;</span>, <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>,</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">FALSE</span>, <span class="at">top_n =</span> <span class="dv">5</span>, <span class="at">adjusted_inertia =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(analysis, <span class="st">&quot;tables_only.md&quot;</span>, <span class="at">interpretation =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">FALSE</span>, <span class="at">adjusted_inertia =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p>Em português: as denominações de eixos são hipóteses de leitura; a
+curvatura não confirma unidimensionalidade. Categorias raras não são
+eliminadas automaticamente. Os valores-teste descritivos não estão
+disponíveis para pesos desiguais. O relatório preserva as cautelas
+metodológicas mesmo com <code>interpretation = FALSE</code>. A opção
+<code>adjusted_inertia = FALSE</code> evita a SVD diagnóstica adicional.
+Os rankings de indivíduos não são incluídos automaticamente no relatório
+para reduzir exposição de identificadores. Isso não substitui uma
+revisão de privacidade das demais tabelas.</p>
+<h1 id="common-mistakes">32. Common mistakes</h1>
+<h2 id="editing-numerical-results-manually-in-word">32.1 Editing
+numerical results manually in Word</h2>
+<p>Regenerate the report from R so numerical changes remain
+reproducible.</p>
+<h2
+id="treating-deterministic-interpretation-as-study-specific-reasoning">32.2
+Treating deterministic interpretation as study-specific reasoning</h2>
+<p>The function can summarize an object, but only the researcher knows
+the sampling frame, instrument validity, and causal design.</p>
+<h2 id="hard-coding-api-credentials">32.3 Hard-coding API
+credentials</h2>
+<p>Use environment variables or backend authentication stores.</p>
+<h2
+id="assuming-a-connector-preserves-every-questionnaire-semantic-automatically">32.4
+Assuming a connector preserves every questionnaire semantic
+automatically</h2>
+<p>Audit labels, repeats, matrix items, and skip logic after import.</p>
+<h2 id="using-the-shiny-app-as-the-sole-record-of-a-final-analysis">32.5
+Using the Shiny app as the sole record of a final analysis</h2>
+<p>Recreate final selections in a script.</p>
+<h2 id="reporting-a-figure-without-its-numerical-diagnostics">32.6
+Reporting a figure without its numerical diagnostics</h2>
+<p>Plots communicate but should not replace the analytical object.</p>
+<h2 id="rendering-before-saving-the-analytical-result">32.7 Rendering
+before saving the analytical result</h2>
+<p>Freeze validated objects so document-toolchain failures do not
+require re-analysis.</p>
+<h1 id="reporting-checklist">33. Reporting checklist</h1>
+<p>Before releasing a report, verify:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />the analysis object is
+saved;</label></li>
+<li><label><input type="checkbox" />report text matches numerical
+output;</label></li>
+<li><label><input type="checkbox" />figure captions identify what is
+displayed;</label></li>
+<li><label><input type="checkbox" />resampling seeds and counts are
+recorded;</label></li>
+<li><label><input type="checkbox" />advanced analyses are explicitly
+listed as extras rather than hidden;</label></li>
+<li><label><input type="checkbox" />connector credentials are absent
+from files;</label></li>
+<li><label><input type="checkbox" />raw-data provenance is
+documented;</label></li>
+<li><label><input type="checkbox" />respondent identifiers are
+protected;</label></li>
+<li><label><input type="checkbox" />final GUI choices have script
+equivalents;</label></li>
+<li><label><input type="checkbox" />package/session versions are
+archived;</label></li>
+<li><label><input type="checkbox" />Markdown intermediate is retained
+when useful for audit;</label></li>
+<li><label><input type="checkbox" />causal language matches the study
+design.</label></li>
+</ul>
+<h1 id="reproducibility-exercise-regenerate-do-not-patch">34.
+Reproducibility exercise: regenerate, do not patch</h1>
+<p>Suppose a reviewer asks that Cramer’s V confidence intervals use
+4,999 rather than 999 bootstrap replicates. The reproducible response is
+to modify the analysis script, regenerate the object, and rerender the
+report. Manually replacing the interval in a Word document leaves
+figures, prose, and archived objects inconsistent.</p>
+<p>This is why the package treats the analytical object as the
+authoritative source and the report as a rendered view.</p>
+<h1 id="manuscript-output-separation">35. Manuscript-output
+separation</h1>
+<p>For publication, maintain separate concepts for:</p>
+<ul>
+<li><strong>analytical truth:</strong> R objects and numerical
+tables;</li>
+<li><strong>communication:</strong> figures and prose;</li>
+<li><strong>journal formatting:</strong> fonts, caption placement, Word
+styles, or PDF layout.</li>
+</ul>
+<p>Changing journal formatting should never require recalculating the
+statistical result. Conversely, changing an analytical option should
+trigger regeneration of all dependent communication artifacts.</p>
+<h1 id="connector-provenance-template">36. Connector provenance
+template</h1>
+<p>For data imported from an online system, record at least:</p>
+<pre class="text"><code>source_system: KoboToolbox
+asset_or_form_id: &lt;non-secret identifier&gt;
+export_date: 2026-08-22
+api_backend: robotoolbox
+raw_snapshot: archived according to governance policy
+credentials: stored outside project source
+flattening_notes: repeated groups described here</code></pre>
+<p>Do not record the secret token. The goal is to make acquisition
+reproducible without exposing credentials.</p>
+<h1 id="report-review-checklist-before-sharing">37. Report review
+checklist before sharing</h1>
+<p>A collaborator-facing report should be reviewed for:</p>
+<ul>
+<li>consistent sample denominators across sections;</li>
+<li>clear distinction between raw and weighted estimates;</li>
+<li>effect sizes accompanying p-values;</li>
+<li>legends that define residual/contribution graphics;</li>
+<li>map interpretations supported by contribution/cos2 diagnostics;</li>
+<li>disclosure of synthetic versus empirical data;</li>
+<li>absence of API tokens or personally identifying information;</li>
+<li>package and session metadata archived separately.</li>
+</ul>
+<h1 id="interface-equivalence-principle">38. Interface equivalence
+principle</h1>
+<p>If the Shiny application and scripted workflow are given the same
+data and options, their underlying numerical result should be
+equivalent. Any interface-specific transformation must be explicit. This
+principle can be incorporated into regression testing by constructing
+the application object without launching it and testing the shared
+helper functions directly.</p>
+<h1 id="report-provenance-as-part-of-scientific-provenance">39. Report
+provenance as part of scientific provenance</h1>
+<p>A final report should be traceable not only to a data file but to a
+specific analysis object and package version. A lightweight approach is
+to include the report-generation date, package version, source-object
+checksum or file name, and random seed policy in an appendix.</p>
+<p>This is especially valuable when collaborators circulate edited Word
+files. The edited document can then be distinguished from the
+computational source that generated the tables and figures.</p>
+<h1 id="accessibility-and-audience">40. Accessibility and audience</h1>
+<p>Stakeholder reports and scientific manuscripts may need different
+language, but they should share the same numerical objects. A
+stakeholder version can explain “farms with similar questionnaire
+profiles were grouped” while a methods appendix documents MCA dimensions
+and Ward clustering. Simplifying language should not change the
+statistical claim.</p>
+<p>Similarly, color, interactivity, or dashboard layout should not
+become the only carrier of meaning. Figures should use readable labels
+and captions so that the result remains interpretable when printed or
+viewed without interactive hover information.</p>
+<h1 id="rebuilding-after-data-revision">41. Rebuilding after data
+revision</h1>
+<p>If one coding correction changes the prepared data, rerun audit,
+analysis, and reports from the earliest affected step. Do not surgically
+update only the table that appears to change. Downstream MCA
+coordinates, bootstrap intervals, typologies, and report text can all
+depend on the revised record.</p>
+<h1 id="tables-should-expose-denominators-and-analysis-populations">42.
+Tables should expose denominators and analysis populations</h1>
+<p>A reporting interface should make it possible to tell how many
+observations contributed to each result. This is especially important
+when semantic missingness, survey domains, or multiselect questions
+create different denominators across sections. A table that reports
+percentages without the relevant denominator can be numerically correct
+yet scientifically ambiguous.</p>
+<h1 id="separate-exploratory-and-confirmatory-language">43. Separate
+exploratory and confirmatory language</h1>
+<p>Automated text should not turn an exploratory MCA, typology, or
+residual scan into confirmatory evidence. Keep verbs aligned with the
+method: “suggested”, “characterized”, and “was associated with” are
+appropriate descriptive formulations; “caused”, “improved”, or
+“predicted” require designs and models that support those claims.</p>
+<h1 id="reporting-is-part-of-the-analytical-contract">44. Reporting is
+part of the analytical contract</h1>
+<p>A report should make the path from data to claim inspectable. This
+means naming the method, identifying the analysis population, exposing
+uncertainty, and preserving enough metadata to regenerate the result.
+Attractive formatting is valuable, but it is secondary to
+traceability.</p>
+<p>For long projects, regenerate the complete report after any change to
+preparation or analysis code. A partially hand-edited report can contain
+internally inconsistent sample sizes, intervals, and figures even when
+each individual number appears plausible.</p>
+<h1 id="final-interface-reminder">45. Final interface reminder</h1>
+<p>Interactive exploration, Markdown, Word, HTML, and PDF should all
+remain views of the same underlying analytical result. When two
+interfaces appear to disagree, investigate the data, options, and object
+versions before editing either output manually. Consistency is a
+reproducibility property, not merely a formatting preference.</p>
+<p>A reproducible interface should make those boundaries visible to both
+analysts and readers, including denominators, method names, seeds, and
+object versions.</p>
+<h1 id="final-perspective">46. Final perspective</h1>
+<p>Reproducible communication is the last analytical stage, not an
+afterthought. The strongest workflow separates computation from
+presentation while ensuring that every table, figure, and sentence can
+be traced to a stored object.</p>
+<p>The recommended sequence is:</p>
+<p><strong>validated analysis object -&gt; deterministic numerical
+interpretation -&gt; plots/tables -&gt; report rendering -&gt; optional
+interactive exploration -&gt; archived session/provenance
+information.</strong></p>
+<p>Connectors solve data acquisition, not data meaning. The Shiny
+application solves interaction, not reproducibility. Report functions
+solve presentation, not scientific judgment.</p>
+<p>The final vignette turns inward and shows how the package itself is
+validated: numerical identities, backend cross-checks, reproducible
+resampling, survey-design checks, advanced MCA safeguards, full tests,
+vignette rendering, and package-level build/check procedures.</p>
+<h1 id="publication-tables-and-methodological-notes">Publication tables
+and methodological notes</h1>
+<p><code>form_table()</code> separates full-precision numerical data
+(<code>raw</code>) from a display-only copy (<code>display</code>).
+Table identifiers and column identifiers are stable in English and
+Brazilian Portuguese. Select specific tables and columns before
+publication, and retain the complete analytical object for
+reproducibility. Stored diagnostic filters are not reapplied. Individual
+MCA diagnostics are private by default; explicit opt-in is needed.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>f_pub <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">30</span>,<span class="dv">10</span>,<span class="dv">12</span>,<span class="dv">28</span>),<span class="dv">2</span>),<span class="at">backend=</span><span class="st">&quot;native&quot;</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>t_pub <span class="ot">&lt;-</span> <span class="fu">form_table</span>(f_pub,<span class="at">tables=</span><span class="st">&quot;eigen&quot;</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>,<span class="at">digits=</span><span class="dv">4</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>t_pub<span class="sc">$</span>display<span class="sc">$</span>eigen</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>t_pub<span class="sc">$</span>raw<span class="sc">$</span>eigen</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_table</span>(t_pub,<span class="st">&quot;eigen.html&quot;</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_table</span>(t_pub,<span class="st">&quot;eigen.tex&quot;</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional dependencies</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_table</span>(t_pub,<span class="st">&quot;eigen.docx&quot;</span>) <span class="co"># officer</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_table</span>(t_pub,<span class="st">&quot;eigen.xlsx&quot;</span>) <span class="co"># openxlsx</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co"># To include a preformatted table bundle in a report:</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="co"># form_report(analysis, &quot;report.md&quot;, extras=list(publication=t_pub))</span></span></code></pre></div>
+<p><strong>Português brasileiro.</strong> As tabelas preservam os
+valores numéricos originais, enquanto a cópia de apresentação respeita o
+idioma, o número de casas decimais e o separador escolhido. Valores
+pequenos são exibidos em notação científica. A planilha utiliza células
+numéricas para valores finitos e o separador decimal definido no Excel;
+valores não finitos são registrados como ausentes. O objeto original
+permanece intacto. Os arquivos Word contêm tabelas editáveis; as tabelas
+LaTeX são fragmentos UTF-8. Para tabelas largas, selecione as colunas
+pertinentes ou ajuste a orientação da página. As notas distinguem
+inércia, contribuição e qualidade de representação, registram filtros e
+parâmetros disponíveis e não substituem a avaliação dos pressupostos. A
+tradução não altera identificadores técnicos nem mensagens dos
+motores.</p>
+<h2
+id="interactive-correspondence-analysis-análise-de-correspondência-interativa">Interactive
+correspondence analysis / Análise de correspondência interativa</h2>
+<p>The interactive map uses the fitted coordinates, with tooltips for
+coordinates, contribution and quality of representation. Point filters
+change only the view, not the solution or its denominators. / Os filtros
+alteram apenas a visualização, sem reajustar a análise ou modificar os
+denominadores.</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">28</span>), <span class="dv">2</span>), <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">form_plot_interactive</span>(f, <span class="at">axes =</span> <span class="dv">1</span>, <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_html</span>(w, <span class="st">&quot;map.html&quot;</span>) <span class="co"># Requires Pandoc; embeds plotted values</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">form_plot_interactive</span>(f, <span class="at">axes =</span> <span class="dv">1</span>, <span class="at">interactive =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_figure</span>(p, <span class="st">&quot;map.png&quot;</span>, <span class="at">dpi =</span> <span class="dv">600</span>)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">form_boot_metrics</span>(f, <span class="at">B =</span> <span class="dv">199</span>, <span class="at">nd =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_interactive</span>(b, <span class="st">&quot;uncertainty&quot;</span>, <span class="at">axes =</span> <span class="dv">1</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_interactive</span>(b, <span class="st">&quot;ranking&quot;</span>, <span class="at">axes =</span> <span class="dv">1</span>)</span></code></pre></div>
+<p>For MCA, select <code>type = "3d"</code>, <code>axes = 1:3</code> and
+<code>cloud = "categories"</code> only for ordinary unweighted indicator
+MCA satisfying the descriptive third-axis criterion. Set
+<code>interactive = FALSE</code> for paired-axis panels. The bootstrap
+regions represent conditional dispersion, not calibrated confidence
+coverage.</p>
+<p>No pacote, <code>run_form_app()</code> disponibiliza a aba
+Interactive / Bootstrap. Selecione a análise e o número de eixos na aba
+CA / MCA; escolha o tipo de gráfico, os eixos, os filtros e o idioma na
+nova aba. Execute o bootstrap pelo botão correspondente. Mudanças na
+análise ou nas configurações de reamostragem invalidam os resultados
+anteriores. A exportação HTML autocontida requer Pandoc local. Os
+arquivos HTML incorporam os valores exibidos; não compartilhe
+coordenadas de respondentes sem verificar a autorização. A interface não
+é uma ferramenta de anonimização.</p>
+<p>The HTML widget supports hover, zoom, and legend toggles offline
+after export; changing thresholds, axes or bootstrap modes is handled in
+Shiny, which runs locally with installed dependencies. Offline operation
+and rendering must be verified on the target machine.</p>
+</body>
+</html>

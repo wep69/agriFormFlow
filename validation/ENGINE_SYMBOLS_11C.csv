@@ -1,0 +1,315 @@
+package,symbol,files,status,method
+DescTools,Assocs,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,BreslowDayTest,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,CochranQTest,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,GoodmanKruskalGamma,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,KendallTauB,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,SomersDelta,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,StuartMaxwellTest,advanced-categorical.R; association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+DescTools,StuartTauC,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+EGAnet,EGA,psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+FactoMineR,FAMD,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+FactoMineR,MFA,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+GDAtools,bcMCA,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+GDAtools,bootvalid_variables,mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+GDAtools,dimdescr,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+GDAtools,speMCA,mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Gifi,princals,mca-dimensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+LMest,lmest,longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+MASS,loglm,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+MCAvariants,MCAvariants,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+MRCV,MI.test,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,Diagonal,mca-dimensions.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,colSums,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,crossprod,mca-dimensions.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,rowSums,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,sparseMatrix,high-dimensional.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+Matrix,tcrossprod,mca-dimensions.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+PCAmixdata,PCAmix,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+PlackettLuce,PlackettLuce,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+PlackettLuce,as.rankings,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+REDCapR,redcap_read,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+bootnet,estimateNetwork,psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+brglm2,brglmFit,form-regression.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ca,ca,ca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ca,mjca,mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+cabootcrs,cabootcrs,ca.R; mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+cluster,silhouette,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+coin,lbl_test,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+coin,pvalue,interpret-diagnostics.R; orchestration-interpret.R,NOT_RUN,lexical namespace-qualified export; verify locally
+detectseparation,detect_separation,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+geepack,geeglm,longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,aes,ca-plots.R; factor-ordinal.R; form-regression.R; interactive-plots.R; irt.R; latent-class.R; longitudinal.R; mca-plots.R; multiple-imputation.R; nonprobability.R; open-text.R; plots.R; predictive.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,coord_cartesian,factor-ordinal.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,coord_equal,ca-plots.R; form-regression.R; interactive-plots.R; mca-plots.R; open-text.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,coord_flip,longitudinal.R; multiple-imputation.R; predictive.R; preferences.R; psychometric-network.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,element_blank,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,element_text,ca-plots.R; latent-class.R; mca-plots.R; plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,expand_limits,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,facet_grid,ca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,facet_wrap,ca-plots.R; factor-ordinal.R; form-regression.R; irt.R; latent-class.R; longitudinal.R; mca-plots.R; multiple-imputation.R; open-text.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_abline,form-regression.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_col,ca-plots.R; latent-class.R; mca-plots.R; multiple-imputation.R; open-text.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_errorbar,longitudinal.R; nonprobability.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_hline,ca-plots.R; form-regression.R; longitudinal.R; mca-plots.R; plots.R; predictive.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_label,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_line,ca-plots.R; factor-ordinal.R; irt.R; longitudinal.R; mca-plots.R; multiple-imputation.R; psychometric-network.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_path,ca-plots.R; interactive-plots.R; mca-plots.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_point,ca-plots.R; factor-ordinal.R; form-regression.R; interactive-plots.R; latent-class.R; longitudinal.R; mca-plots.R; multiple-imputation.R; nonprobability.R; open-text.R; plots.R; predictive.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_pointrange,latent-class.R; multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_segment,ca-plots.R; factor-ordinal.R; interactive-plots.R; mca-plots.R; open-text.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_step,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_text,ca-plots.R; interactive-plots.R; mca-plots.R; open-text.R; plots.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_tile,ca-plots.R; latent-class.R; longitudinal.R; mca-plots.R; plots.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,geom_vline,ca-plots.R; factor-ordinal.R; mca-plots.R; nonprobability.R; plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,ggplot,ca-plots.R; factor-ordinal.R; form-regression.R; interactive-plots.R; irt.R; latent-class.R; longitudinal.R; mca-plots.R; multiple-imputation.R; nonprobability.R; open-text.R; plots.R; predictive.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,ggsave,ca-plots.R; report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,labs,ca-plots.R; factor-ordinal.R; form-regression.R; interactive-plots.R; irt.R; latent-class.R; longitudinal.R; mca-plots.R; multiple-imputation.R; nonprobability.R; open-text.R; plots.R; predictive.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,position_dodge,latent-class.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_colour_manual,ca-plots.R; mca-plots.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_colour_viridis_d,irt.R; latent-class.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_fill_gradient,ca-plots.R; longitudinal.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_fill_gradient2,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_fill_manual,mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_fill_viridis_c,latent-class.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_fill_viridis_d,latent-class.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_shape_manual,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_x_continuous,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_y_continuous,ca-plots.R; irt.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,scale_y_discrete,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,theme,ca-plots.R; latent-class.R; mca-plots.R; plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,theme_bw,ca-plots.R; interactive-plots.R; mca-plots.R; nonprobability.R; open-text.R; psychometric-network.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,theme_minimal,factor-ordinal.R; form-regression.R; irt.R; latent-class.R; longitudinal.R; multiple-imputation.R; plots.R; predictive.R; preferences.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,theme_void,factor-ordinal.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggplot2,vars,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ggrepel,geom_text_repel,ca-plots.R; mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+glmnet,glmnet,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+gmnl,gmnl,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+googlesheets4,read_sheet,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+graphics,image,plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+graphics,plot,ca.R; mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+graphics,text,ca.R; mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+grid,arrow,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+grid,unit,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+haven,read_dta,form-data.R,NOT_RUN,lexical namespace-qualified export; verify locally
+haven,read_sav,form-data.R,NOT_RUN,lexical namespace-qualified export; verify locally
+htmlwidgets,saveWidget,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,cfa,factor-ordinal.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,fitMeasures,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,lavInspect,factor-ordinal.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,lavTestLRT,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,parameterTable,reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lavaan,standardizedSolution,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lme4,glmer,form-regression.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lme4,isSingular,form-regression.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+lme4,lmer,longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+methods,as,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mgm,mgm,psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mice,complete,multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mice,mice,multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mice,pool.scalar,multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,M2,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,extract.item,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,extract.mirt,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,fscores,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,itemfit,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,iteminfo,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,mirt,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,mod2values,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,multipleGroup,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,probtrace,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mirt,testinfo,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+missMDA,imputeMCA,mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+mlogit,mlogit.data,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+nnet,multinom,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+nonprobsvy,control_inf,nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+nonprobsvy,extract,nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+nonprobsvy,nonprob,nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+officer,body_add_par,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+officer,body_add_table,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+officer,read_docx,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,addStyle,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,addWorksheet,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,createStyle,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,createWorkbook,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,freezePane,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,saveWorkbook,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,setColWidths,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+openxlsx,writeData,publication-tables.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ordinal,clm,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ordinal,clmm,form-regression.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,clusterCall,boot-metrics.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,makePSOCKcluster,boot-metrics.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,nextRNGStream,boot-metrics.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,nextRNGSubStream,small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,parLapply,boot-metrics.R,NOT_RUN,lexical namespace-qualified export; verify locally
+parallel,stopCluster,boot-metrics.R,NOT_RUN,lexical namespace-qualified export; verify locally
+partykit,ctree,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+partykit,ctree_control,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,add_trace,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,ggplotly,interactive-plots.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,layout,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,plot_ly,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,plotlyOutput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+plotly,renderPlotly,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+poLCA,poLCA,latent-class.R,NOT_RUN,lexical namespace-qualified export; verify locally
+psych,alpha,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+psych,cor.smooth,factor-ordinal.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+psych,fa,factor-ordinal.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+psych,polychoric,reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+psych,tetrachoric,reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+qgraph,EBICglasso,psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+qualtRics,fetch_survey,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,convert,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,dfm,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,dfm_tfidf,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,dfm_trim,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,stopwords,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,tokens,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,tokens_ngrams,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,tokens_remove,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+quanteda,tokens_tolower,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+ranger,ranger,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+readxl,read_excel,form-data.R,NOT_RUN,lexical namespace-qualified export; verify locally
+rmarkdown,html_document,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+rmarkdown,pandoc_available,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+rmarkdown,pdf_document,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+rmarkdown,render,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+rmarkdown,word_document,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+semTools,AVE,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+semTools,compRelSEM,reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+semTools,htmt,factor-ordinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+semTools,measEq.syntax,factor-ordinal.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,actionButton,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,checkboxGroupInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,checkboxInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,downloadButton,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,downloadHandler,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,eventReactive,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,fileInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,mainPanel,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,navbarPage,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,need,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,numericInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,observe,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,observeEvent,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,plotOutput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,reactive,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,reactiveVal,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,renderPlot,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,renderPrint,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,renderTable,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,renderUI,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,req,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,runApp,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,selectInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,setProgress,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,shinyApp,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,showNotification,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,sidebarLayout,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,sidebarPanel,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,sliderInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,tabPanel,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,tableOutput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,textInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,uiOutput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,updateSelectInput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,validate,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,verbatimTextOutput,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+shiny,withProgress,app.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,AIC,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,BIC,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,IQR,extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,anova,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,as.dist,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,as.formula,association.R; form-data.R; latent-class.R; longitudinal.R; mixed-typology.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,ave,mca-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,binom.test,advanced-categorical.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,binomial,form-regression.R; longitudinal.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,chisq.test,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,coef,form-regression.R; mca-dimensions.R; mixed-typology.R; predictive.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,complete.cases,advanced-categorical.R; association.R; form-regression.R; high-dimensional.R; latent-class.R; longitudinal.R; mixed-typology.R; psychometric-network.R; reliability.R; response-quality.R; small-sample.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,confint,mixed-typology.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,cor,psychometric-network.R; reliability.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,cor.test,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,cov,mca-plots.R; reliability.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,cov2cor,association.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,cutree,mixed-typology.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,dist,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,fisher.test,association.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,fitted,form-regression.R; mca-dimensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,gaussian,longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,glm,form-regression.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,hclust,mixed-typology.R; open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,kmeans,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,lm,association.R; mca-dimensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,logLik,form-regression.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,mantelhaen.test,advanced-categorical.R; association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,mcnemar.test,advanced-categorical.R; association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,median,audit-plan.R; boot-metrics.R; extensions.R; nonprobability.R; response-quality.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,model.frame,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,model.matrix,form-regression.R; latent-class.R; longitudinal.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,na.fail,form-regression.R; longitudinal.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,na.omit,advanced-categorical.R; audit-plan.R; form-data.R; latent-class.R; nonprobability.R; predictive.R; psychometric-network.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,na.pass,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,p.adjust,association.R; ca.R; high-dimensional.R; irt.R; mca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,pchisq,advanced-categorical.R; extensions.R; irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,pnorm,association.R; form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,poisson,longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,predict,form-regression.R; predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,pt,multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,qchisq,mca-plots.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,qnorm,advanced-categorical.R; audit-plan.R; extensions.R; form-regression.R; longitudinal.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,qt,form-regression.R; multiple-imputation.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,quantile,advanced-categorical.R; association.R; audit-plan.R; boot-metrics.R; ca-resampling.R; factor-ordinal.R; latent-class.R; mca.R; nonprobability.R; psychometric-network.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,quasibinomial,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,r2dtable,ca.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,reformulate,advanced-categorical.R; extensions.R; latent-class.R; nonprobability.R; preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,relevel,irt.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,reorder,open-text.R; predictive.R; psychometric-network.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,residuals,factor-ordinal.R; irt.R; mca-dimensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,rmultinom,association.R; ca-resampling.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,rpois,ca-resampling.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,runif,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,sd,advanced-categorical.R; audit-plan.R; boot-metrics.R; ca-resampling.R; predictive.R; psychometric-network.R; reliability.R; response-quality.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,setNames,app.R; audit-plan.R; ca-plots.R; ca.R; high-dimensional.R; mca-dimensions.R; mca-plots.R; multiple-imputation.R; open-text.R; preferences.R; psychometric-network.R; reliability.R; small-sample.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,terms,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,vcov,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,weights,advanced-categorical.R; association.R; form-regression.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stats,xtabs,advanced-categorical.R; association.R; extensions.R,NOT_RUN,lexical namespace-qualified export; verify locally
+stm,stm,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,SE,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,as.svrepdesign,advanced-categorical.R; association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,calibrate,advanced-categorical.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,degf,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,postStratify,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,rake,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svychisq,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svydesign,form-data.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svyglm,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svymean,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svyolr,form-regression.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svytable,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survey,svyvar,association.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survival,Surv,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survival,coxph,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+survival,strata,preferences.R,NOT_RUN,lexical namespace-qualified export; verify locally
+tools,file_ext,app.R; ca-plots.R; form-data.R; interactive-plots.R; publication-tables.R; report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+tools,file_path_sans_ext,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+topicmodels,LDA,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+topicmodels,posterior,open-text.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,capture.output,latent-class.R; report.R; utils.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,combn,latent-class.R; mca-plots.R; reliability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,globalVariables,agriFormFlow-package.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,head,advanced-categorical.R; app.R; ca-plots.R; ca.R; interactive-plots.R; interpret-diagnostics.R; longitudinal.R; mca-plots.R; mca.R; open-text.R; orchestration-interpret.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,modifyList,interactive-plots.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,object.size,high-dimensional.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,packageVersion,advanced-categorical.R; boot-metrics.R; ca-plots.R; form-data.R; irt.R; latent-class.R; mca-dimensions.R; mca-plots.R; mca.R; nonprobability.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,read.csv,form-data.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,read.delim,form-data.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,sessionInfo,report.R,NOT_RUN,lexical namespace-qualified export; verify locally
+utils,tail,factor-ordinal.R; longitudinal.R,NOT_RUN,lexical namespace-qualified export; verify locally
+vcd,mosaic,mixed-typology.R,NOT_RUN,lexical namespace-qualified export; verify locally
+vcdExtra,CMHtest,advanced-categorical.R,NOT_RUN,lexical namespace-qualified export; verify locally
+xgboost,xgb.DMatrix,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally
+xgboost,xgb.train,predictive.R,NOT_RUN,lexical namespace-qualified export; verify locally

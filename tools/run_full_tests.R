@@ -1,44 +1,32 @@
 #!/usr/bin/env Rscript
-# run_full_tests.R - Run the full test suite for agriFormFlow
-# Usage: Rscript tools/run_full_tests.R
-
-cat("=== agriFormFlow Full Test Suite ===\n")
-cat("Start time:", format(Sys.time()), "\n\n")
-
-# Load package
-cat("Loading package...\n")
-devtools::load_all(".", quiet = TRUE)
-
-# Run tests
-cat("\nRunning testthat suite...\n")
-test_results <- testthat::test_dir(
-  "tests/testthat",
-  reporter = "summary",
-  stop_on_failure = FALSE,
-  stop_on_warning = FALSE
-)
-
-# Summary
-cat("\n=== Test Summary ===\n")
-cat("End time:", format(Sys.time()), "\n")
-
-# Count results
-n_tests <- length(test_results)
-n_passed <- sum(sapply(test_results, function(x) inherits(x, "expectation_success")))
-n_failed <- sum(sapply(test_results, function(x) inherits(x, "expectation_failure")))
-n_skipped <- sum(sapply(test_results, function(x) inherits(x, "expectation_skip")))
-
-cat(sprintf("Tests: %d total, %d passed, %d failed, %d skipped\n", 
-            n_tests, n_passed, n_failed, n_skipped))
-
-if (n_failed > 0) {
-  cat("\n*** FAILED TESTS ***\n")
-  for (i in seq_along(test_results)) {
-    if (inherits(test_results[[i]], "expectation_failure")) {
-      cat(sprintf("- %s\n", test_results[[i]]$test))
-    }
-  }
-  quit(status = 1)
-} else {
-  cat("\nAll tests passed!\n")
+# Run from the source root. Test failures and warnings must produce a nonzero exit.
+if (!file.exists("DESCRIPTION") || !dir.exists("tests/testthat")) {
+  stop("Run from the agriFormFlow source root.", call. = FALSE)
 }
+for (pkg in c("testthat", "pkgload")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the validation dependency: ", pkg, call. = FALSE)
+  }
+}
+dir.create("validation", showWarnings = FALSE)
+cat("Start:", format(Sys.time()), "\n")
+pkgload::load_all(".", quiet = TRUE)
+results <- testthat::test_dir("tests/testthat", reporter = "summary",
+                             stop_on_failure = FALSE, stop_on_warning = FALSE)
+summary <- as.data.frame(results)
+utils::write.csv(summary[, setdiff(names(summary), "result"), drop = FALSE],
+                 "validation/testthat_results.csv", row.names = FALSE)
+writeLines(capture.output(sessionInfo()), "validation/testthat_session.txt")
+required <- c("failed", "error", "warning", "skipped")
+if (!nrow(summary) || !all(required %in% names(summary))) {
+  stop("Empty or unrecognized testthat summary. Cannot certify the run.", call. = FALSE)
+}
+if (anyNA(summary[, required, drop = FALSE])) {
+  stop("Incomplete test summary. Cannot certify the run.", call. = FALSE)
+}
+print(colSums(summary[, required, drop = FALSE]))
+if (any(summary$failed > 0 | summary$error | summary$warning > 0)) {
+  stop("Test failures, errors or warnings detected; see validation/testthat_results.csv.", call. = FALSE)
+}
+if (all(summary$skipped)) stop("All test blocks skipped.", call. = FALSE)
+cat("Executed tests completed without recorded failures, errors or warnings. Skips are not passes.\n")

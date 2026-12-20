@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Mixed Questionnaire Data, FAMD, PCAmix, and Multiple
+Factor Analysis</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-mixed-questionnaire-data-need-their-own-geometry"
+id="toc-why-mixed-questionnaire-data-need-their-own-geometry">1. Why
+mixed questionnaire data need their own geometry</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#teaching-dataset" id="toc-teaching-dataset">3. Teaching
+dataset</a></li>
+<li><a href="#why-ordinary-pca-on-category-codes-would-be-wrong"
+id="toc-why-ordinary-pca-on-category-codes-would-be-wrong">4. Why
+ordinary PCA on category codes would be wrong</a></li>
+<li><a href="#plan-the-analysis-from-the-scientific-question"
+id="toc-plan-the-analysis-from-the-scientific-question">5. Plan the
+analysis from the scientific question</a></li>
+<li><a href="#famd-with-factominer" id="toc-famd-with-factominer">6.
+FAMD with <code>FactoMineR</code></a></li>
+<li><a
+href="#interpret-the-factor-space-not-just-the-first-axis-percentage"
+id="toc-interpret-the-factor-space-not-just-the-first-axis-percentage">7.
+Interpret the factor space, not just the first-axis percentage</a></li>
+<li><a
+href="#use-a-focused-variable-set-when-the-scientific-question-is-narrower"
+id="toc-use-a-focused-variable-set-when-the-scientific-question-is-narrower">8.
+Use a focused variable set when the scientific question is
+narrower</a></li>
+<li><a href="#sensitivity-to-variable-composition"
+id="toc-sensitivity-to-variable-composition">9. Sensitivity to variable
+composition</a></li>
+<li><a href="#pcamix-as-an-independent-backend"
+id="toc-pcamix-as-an-independent-backend">10. PCAmix as an independent
+backend</a></li>
+<li><a
+href="#why-two-valid-backends-need-not-produce-identical-printed-objects"
+id="toc-why-two-valid-backends-need-not-produce-identical-printed-objects">11.
+Why two valid backends need not produce identical printed
+objects</a></li>
+<li><a href="#when-one-mixed-data-factor-analysis-is-enough"
+id="toc-when-one-mixed-data-factor-analysis-is-enough">12. When one
+mixed-data factor analysis is enough</a></li>
+<li><a href="#why-thematic-blocks-sometimes-need-balanced-influence"
+id="toc-why-thematic-blocks-sometimes-need-balanced-influence">13. Why
+thematic blocks sometimes need balanced influence</a></li>
+<li><a href="#define-homogeneous-mfa-groups"
+id="toc-define-homogeneous-mfa-groups">14. Define homogeneous MFA
+groups</a></li>
+<li><a href="#fit-mfa" id="toc-fit-mfa">15. Fit MFA</a></li>
+<li><a href="#why-mfa_fit-rejects-internally-mixed-groups"
+id="toc-why-mfa_fit-rejects-internally-mixed-groups">16. Why
+<code>mfa_fit()</code> rejects internally mixed groups</a></li>
+<li><a href="#mfa-and-famd-answer-different-organizational-questions"
+id="toc-mfa-and-famd-answer-different-organizational-questions">17. MFA
+and FAMD answer different organizational questions</a></li>
+<li><a href="#interpret-group-contributions-in-mfa"
+id="toc-interpret-group-contributions-in-mfa">18. Interpret group
+contributions in MFA</a></li>
+<li><a href="#missing-data-require-a-declared-strategy"
+id="toc-missing-data-require-a-declared-strategy">19. Missing data
+require a declared strategy</a></li>
+<li><a href="#scaling-quantitative-variables"
+id="toc-scaling-quantitative-variables">20. Scaling quantitative
+variables</a></li>
+<li><a href="#category-frequency-still-matters"
+id="toc-category-frequency-still-matters">21. Category frequency still
+matters</a></li>
+<li><a href="#a-mixed-data-workflow-for-agronomic-interpretation"
+id="toc-a-mixed-data-workflow-for-agronomic-interpretation">22. A
+mixed-data workflow for agronomic interpretation</a></li>
+<li><a href="#integrated-case-production-structure-and-performance"
+id="toc-integrated-case-production-structure-and-performance">23.
+Integrated case: production structure and performance</a></li>
+<li><a href="#do-not-infer-causality-from-a-factor-dimension"
+id="toc-do-not-infer-causality-from-a-factor-dimension">24. Do not infer
+causality from a factor dimension</a></li>
+<li><a href="#using-mixed-data-space-before-clustering"
+id="toc-using-mixed-data-space-before-clustering">25. Using mixed-data
+space before clustering</a></li>
+<li><a href="#complete-famd-script" id="toc-complete-famd-script">26.
+Complete FAMD script</a></li>
+<li><a href="#complete-mfa-script" id="toc-complete-mfa-script">27.
+Complete MFA script</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">28. Common
+mistakes</a>
+<ul>
+<li><a href="#coding-categories-as-integers-before-pca"
+id="toc-coding-categories-as-integers-before-pca">28.1 Coding categories
+as integers before PCA</a></li>
+<li><a
+href="#categorizing-continuous-variables-only-to-make-everything-suitable-for-mca"
+id="toc-categorizing-continuous-variables-only-to-make-everything-suitable-for-mca">28.2
+Categorizing continuous variables only to make everything suitable for
+MCA</a></li>
+<li><a href="#including-every-form-field-without-a-scientific-target"
+id="toc-including-every-form-field-without-a-scientific-target">28.3
+Including every form field without a scientific target</a></li>
+<li><a href="#declaring-an-mfa-block-that-mixes-incompatible-types"
+id="toc-declaring-an-mfa-block-that-mixes-incompatible-types">28.4
+Declaring an MFA block that mixes incompatible types</a></li>
+<li><a
+href="#selecting-a-method-because-the-first-axis-percentage-is-larger"
+id="toc-selecting-a-method-because-the-first-axis-percentage-is-larger">28.5
+Selecting a method because the first axis percentage is larger</a></li>
+<li><a href="#ignoring-rare-categories"
+id="toc-ignoring-rare-categories">28.6 Ignoring rare categories</a></li>
+<li><a href="#treating-a-factor-axis-as-a-causal-pathway"
+id="toc-treating-a-factor-axis-as-a-causal-pathway">28.7 Treating a
+factor axis as a causal pathway</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">29.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">30. Function-selection guide</a></li>
+<li><a href="#worked-exercise-one-question-two-valid-factor-strategies"
+id="toc-worked-exercise-one-question-two-valid-factor-strategies">31.
+Worked exercise: one question, two valid factor strategies</a></li>
+<li><a href="#scale-type-review-exercise"
+id="toc-scale-type-review-exercise">32. Scale-type review
+exercise</a></li>
+<li><a href="#interpretation-exercise-across-variable-types"
+id="toc-interpretation-exercise-across-variable-types">33.
+Interpretation exercise across variable types</a></li>
+<li><a href="#mfa-group-balance-warning"
+id="toc-mfa-group-balance-warning">34. MFA group-balance
+warning</a></li>
+<li><a href="#worked-variable-selection-exercise"
+id="toc-worked-variable-selection-exercise">35. Worked
+variable-selection exercise</a></li>
+<li><a href="#cross-backend-comparison-table"
+id="toc-cross-backend-comparison-table">36. Cross-backend comparison
+table</a></li>
+<li><a href="#mixed-data-analysis-and-downstream-prediction"
+id="toc-mixed-data-analysis-and-downstream-prediction">37. Mixed-data
+analysis and downstream prediction</a></li>
+<li><a href="#reporting-numeric-and-categorical-drivers-together"
+id="toc-reporting-numeric-and-categorical-drivers-together">38.
+Reporting numeric and categorical drivers together</a></li>
+<li><a href="#sensitivity-to-dominant-quantitative-variables"
+id="toc-sensitivity-to-dominant-quantitative-variables">39. Sensitivity
+to dominant quantitative variables</a></li>
+<li><a href="#final-mixed-data-reminder"
+id="toc-final-mixed-data-reminder">40. Final mixed-data
+reminder</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">41. Final
+perspective</a></li>
+<li><a href="#large-questionnaires-and-declared-thematic-blocks"
+id="toc-large-questionnaires-and-declared-thematic-blocks">42. Large
+questionnaires and declared thematic blocks</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-mixed-questionnaire-data-need-their-own-geometry">1. Why
+mixed questionnaire data need their own geometry</h1>
+<p>Agricultural forms often combine genuinely different measurement
+scales. A farm survey may record production system, region, irrigation
+type, market channel, and access to credit together with cultivated
+area, labor units, yield index, and gross-margin index. Converting every
+category to an integer and applying ordinary PCA imposes arbitrary
+numeric distances. Converting every quantitative variable to categories
+discards measured information.</p>
+<p>Factor Analysis of Mixed Data (FAMD) and PCAmix were designed for
+this mixed setting. They create a common factor representation while
+respecting the different roles of quantitative and qualitative
+variables. <code>FactoMineR</code> provides FAMD, and
+<code>PCAmixdata</code> provides a closely related mixed-data framework
+<span class="citation" data-cites="le2008 chavent2022">(<a
+href="#ref-le2008" role="doc-biblioref">Lê, Josse, and Husson 2008</a>;
+<a href="#ref-chavent2022" role="doc-biblioref">Chavent et al.
+2022</a>)</span>. Multiple Factor Analysis (MFA) extends the idea when
+variables are organized into conceptually meaningful blocks.</p>
+<p><code>agriFormFlow</code> wraps these methods because mixed farm
+questionnaires are a natural continuation of categorical survey
+analysis. It does not turn the package into a general PCA suite.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>identify when a questionnaire is genuinely mixed rather than purely
+categorical;</li>
+<li>explain why numeric coding of nominal categories is not equivalent
+to quantitative measurement;</li>
+<li>fit FAMD through <code>mixed_fit()</code>;</li>
+<li>use <code>PCAmixdata</code> as an independent implementation for
+sensitivity or preference;</li>
+<li>restrict the variable set to a coherent scientific question;</li>
+<li>distinguish a single mixed-data factor analysis from MFA with
+thematic blocks;</li>
+<li>construct homogeneous MFA groups and understand when mixed blocks
+require explicit opt-in;</li>
+<li>interpret dimensions using both quantitative and qualitative
+contributors;</li>
+<li>avoid comparing axis percentages mechanically across different
+methods;</li>
+<li>report mixed-data dimensional results as exploratory structure
+rather than causal evidence.</li>
+</ol>
+<h1 id="teaching-dataset">3. Teaching dataset</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(mixed_farm_survey)</span></code></pre></div>
+<p>The dataset contains 200 synthetic farms.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Type</th>
+<th>Example scientific role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>production_system</code></td>
+<td>categorical</td>
+<td>structural farm type</td>
+</tr>
+<tr class="even">
+<td><code>region</code></td>
+<td>categorical</td>
+<td>geographic context</td>
+</tr>
+<tr class="odd">
+<td><code>area_ha</code></td>
+<td>quantitative</td>
+<td>farm scale</td>
+</tr>
+<tr class="even">
+<td><code>labor_units</code></td>
+<td>quantitative</td>
+<td>labor input</td>
+</tr>
+<tr class="odd">
+<td><code>irrigation</code></td>
+<td>categorical</td>
+<td>water-management system</td>
+</tr>
+<tr class="even">
+<td><code>market</code></td>
+<td>categorical</td>
+<td>marketing channel</td>
+</tr>
+<tr class="odd">
+<td><code>credit</code></td>
+<td>categorical</td>
+<td>finance access</td>
+</tr>
+<tr class="even">
+<td><code>yield_index</code></td>
+<td>quantitative</td>
+<td>production performance</td>
+</tr>
+<tr class="odd">
+<td><code>gross_margin_index</code></td>
+<td>quantitative</td>
+<td>economic performance</td>
+</tr>
+</tbody>
+</table>
+<p>Inspect observed summaries:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">names</span>(mixed_farm_survey)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="why-ordinary-pca-on-category-codes-would-be-wrong">4. Why
+ordinary PCA on category codes would be wrong</h1>
+<p>Imagine coding production system as:</p>
+<pre class="text"><code>1 = irrigated horticulture
+2 = mixed farming
+3 = rainfed grains</code></pre>
+<p>PCA would treat the difference between codes 1 and 2 as the same
+numeric distance as between 2 and 3, and it would imply that code 3 is
+quantitatively “larger” than code 1. Neither statement follows from the
+questionnaire.</p>
+<p>FAMD/PCAmix instead construct a geometry that respects categorical
+membership while standardizing quantitative variables appropriately
+<span class="citation" data-cites="chavent2022">(<a
+href="#ref-chavent2022" role="doc-biblioref">Chavent et al.
+2022</a>)</span>.</p>
+<h1 id="plan-the-analysis-from-the-scientific-question">5. Plan the
+analysis from the scientific question</h1>
+<p>Suppose the question is:</p>
+<blockquote>
+<p><strong>Which combinations of farm structure, production system,
+market access, and performance define the main multivariate contrasts
+among farms?</strong></p>
+</blockquote>
+<p>This is a mixed-data dimensional question rather than an association
+between one pair of variables.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">names</span>(mixed_farm_survey),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;dimension&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="famd-with-factominer">6. FAMD with <code>FactoMineR</code></h1>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>famd <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>famd</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(famd), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>FAMD balances contributions from quantitative and qualitative
+variables so that neither scale type dominates merely because of
+arbitrary coding.</p>
+<h1
+id="interpret-the-factor-space-not-just-the-first-axis-percentage">7.
+Interpret the factor space, not just the first-axis percentage</h1>
+<p>A defensible dimension interpretation asks:</p>
+<ul>
+<li>Which quantitative variables correlate strongly with the
+dimension?</li>
+<li>Which categorical variables/categories contribute strongly?</li>
+<li>Which categories are well represented?</li>
+<li>Does the contrast correspond to a coherent agronomic concept?</li>
+<li>Is that concept robust to a reasonable change in the selected
+variables?</li>
+</ul>
+<p>For example, a dimension jointly aligned with larger
+<code>area_ha</code>, higher <code>labor_units</code>, wholesale
+marketing, and public credit could represent a
+farm-scale/commercialization contrast. That label is justified only if
+the fitted diagnostics support it.</p>
+<h1
+id="use-a-focused-variable-set-when-the-scientific-question-is-narrower">8.
+Use a focused variable set when the scientific question is narrower</h1>
+<p>Including every available field can dilute interpretation. Suppose
+the question concerns farm structure and performance rather than region
+and market.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>farm_structure <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;production_system&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;area_ha&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;labor_units&quot;</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;yield_index&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>farm_structure</span></code></pre></div>
+<p>Variable selection should be driven by the construct or descriptive
+target, not by whether a variable improves visual separation.</p>
+<h1 id="sensitivity-to-variable-composition">9. Sensitivity to variable
+composition</h1>
+<p>Compare the broad and focused analyses conceptually. If the first
+dimension changes from a region/market contrast to a scale/performance
+contrast after removing contextual variables, that is evidence that the
+original geometry depended strongly on variable composition.</p>
+<p>This is not necessarily a problem. Factor methods summarize the
+variables supplied to them. The analyst must state which variable set
+defines the question.</p>
+<h1 id="pcamix-as-an-independent-backend">10. PCAmix as an independent
+backend</h1>
+<p><code>PCAmixdata</code> implements mixed-data analysis using a
+unified framework for quantitative and qualitative variables <span
+class="citation" data-cites="chavent2022 pcamixdata2017">(<a
+href="#ref-chavent2022" role="doc-biblioref">Chavent et al. 2022</a>, <a
+href="#ref-pcamixdata2017" role="doc-biblioref">2017</a>)</span>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pcmix <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;PCAmixdata&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>pcmix</span></code></pre></div>
+<p><code>agriFormFlow</code> uses <code>rename.level=TRUE</code> where
+appropriate because agricultural questionnaires frequently reuse labels
+such as <code>yes</code>, <code>no</code>, or <code>none</code> in
+several variables. Prefixing or otherwise disambiguating category labels
+protects interpretation.</p>
+<h1
+id="why-two-valid-backends-need-not-produce-identical-printed-objects">11.
+Why two valid backends need not produce identical printed objects</h1>
+<p>FAMD and PCAmix share a mixed-data goal but may use different object
+structures, normalizations, and presentation conventions. A sensitivity
+comparison should focus on substantive invariants:</p>
+<ul>
+<li>similar respondent contrasts;</li>
+<li>similar major variable contributors;</li>
+<li>similar qualitative interpretation of the first dimensions.</li>
+</ul>
+<p>Do not demand identical coordinate numbers across methods that are
+not mathematically identical implementations.</p>
+<h1 id="when-one-mixed-data-factor-analysis-is-enough">12. When one
+mixed-data factor analysis is enough</h1>
+<p>Use <code>mixed_fit()</code> when the scientific target is one joint
+representation of selected quantitative and categorical variables.</p>
+<p>Examples:</p>
+<ul>
+<li>characterize overall farm structure and management;</li>
+<li>visualize how production system aligns with area, labor, and
+performance;</li>
+<li>build a factor space before exploratory typology;</li>
+<li>summarize a mixed survey without privileging one variable
+block.</li>
+</ul>
+<h1 id="why-thematic-blocks-sometimes-need-balanced-influence">13. Why
+thematic blocks sometimes need balanced influence</h1>
+<p>Questionnaires often contain unequal numbers of variables per domain.
+Suppose a survey contains:</p>
+<ul>
+<li>10 economic-performance indicators;</li>
+<li>3 farm-structure indicators;</li>
+<li>4 management variables;</li>
+<li>2 market-access variables.</li>
+</ul>
+<p>A single mixed-data analysis may allow the large economic block to
+dominate simply because it contains many correlated variables.</p>
+<p>Multiple Factor Analysis (MFA) balances predefined groups so that
+thematic blocks can contribute on a more comparable footing <span
+class="citation" data-cites="le2008">(<a href="#ref-le2008"
+role="doc-biblioref">Lê, Josse, and Husson 2008</a>)</span>.</p>
+<h1 id="define-homogeneous-mfa-groups">14. Define homogeneous MFA
+groups</h1>
+<p>For the teaching data, construct one quantitative
+structural/performance group and one nominal management/market
+group.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">structure =</span> <span class="fu">c</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;area_ha&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;labor_units&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;yield_index&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">management =</span> <span class="fu">c</span>(</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;production_system&quot;</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation&quot;</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;market&quot;</span>,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;credit&quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>groups</span></code></pre></div>
+<p>The first group is quantitative; the second is nominal.</p>
+<h1 id="fit-mfa">15. Fit MFA</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>mfa <span class="ot">&lt;-</span> <span class="fu">mfa_fit</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">groups =</span> groups,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">types =</span> <span class="fu">c</span>(<span class="st">&quot;s&quot;</span>, <span class="st">&quot;n&quot;</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>mfa</span></code></pre></div>
+<p>The group types are explicit because MFA needs to know how each block
+should be processed.</p>
+<h1 id="why-mfa_fit-rejects-internally-mixed-groups">16. Why
+<code>mfa_fit()</code> rejects internally mixed groups</h1>
+<p>Suppose a group called “farm structure” included both
+<code>area_ha</code> and <code>production_system</code>. That block
+would be internally mixed and requires a mixed-group engine and explicit
+opt-in.</p>
+<p>By default <code>agriFormFlow</code> requires homogeneous declared
+groups. For a thematic domain with numeric and categorical variables,
+use <code>allow_mixed = TRUE</code> for FactoMineR type <code>m</code>,
+split into homogeneous subgroups, or use <code>mixed_fit()</code> when
+the overall mixed representation is the real target.</p>
+<p>A clear error is safer than silently applying the wrong
+preprocessing.</p>
+<h1 id="mfa-and-famd-answer-different-organizational-questions">17. MFA
+and FAMD answer different organizational questions</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Variable organization</th>
+<th>Main purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FAMD / PCAmix</td>
+<td>one mixed set</td>
+<td>joint representation of variables/respondents</td>
+</tr>
+<tr class="even">
+<td>MFA</td>
+<td>predefined homogeneous blocks</td>
+<td>balance block influence and compare thematic structures</td>
+</tr>
+</tbody>
+</table>
+<p>The choice should come from questionnaire design. Do not select MFA
+because its first axis explains a larger percentage.</p>
+<h1 id="interpret-group-contributions-in-mfa">18. Interpret group
+contributions in MFA</h1>
+<p>MFA can reveal whether the same dimension is supported mainly by
+structural/performance variables, management variables, or both.</p>
+<p>A strong dimension supported by both groups may represent an
+integrated production-system contrast. A dimension dominated by one
+block may indicate that the thematic groups encode different respondent
+structures.</p>
+<p>The group-level interpretation is one of MFA’s main advantages over a
+single undifferentiated mixed analysis.</p>
+<h1 id="missing-data-require-a-declared-strategy">19. Missing data
+require a declared strategy</h1>
+<p>Neither FAMD nor MFA should receive a mixture of accidental
+missingness, “not applicable,” and refusal codes without
+preparation.</p>
+<p>For truly missing mixed-data values, use an appropriate imputation
+strategy before fitting if complete cases would be scientifically
+unacceptable. For categorical MCA-focused blocks,
+<code>form_impute_mca()</code> integrates <code>missMDA</code> <span
+class="citation" data-cites="josse2016">(<a href="#ref-josse2016"
+role="doc-biblioref">Josse and Husson 2016</a>)</span>. Mixed-data
+imputation may require method-specific tools beyond that function.</p>
+<p>Do not impute semantic nonresponse merely to obtain a rectangular
+factor analysis.</p>
+<h1 id="scaling-quantitative-variables">20. Scaling quantitative
+variables</h1>
+<p>Mixed-data methods internally standardize quantitative variables
+according to their methodology. This prevents a variable measured in
+hectares from dominating simply because its raw numerical range is
+larger than an index measured around 100.</p>
+<p>Therefore, do not manually rescale variables to arbitrary ranges
+unless there is a substantive reason and the method’s assumptions are
+understood.</p>
+<h1 id="category-frequency-still-matters">21. Category frequency still
+matters</h1>
+<p>Rare categorical levels can create extreme coordinates or unstable
+contributions. The same audit principles used in MCA apply:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;irrigation&quot;</span>, <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">10</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.03</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Flag first; collapse only with a defensible mapping.</p>
+<h1 id="a-mixed-data-workflow-for-agronomic-interpretation">22. A
+mixed-data workflow for agronomic interpretation</h1>
+<p>A useful sequence is:</p>
+<ol type="1">
+<li>identify the scientific domain;</li>
+<li>separate nominal, ordered, and quantitative variables
+correctly;</li>
+<li>inspect distributions and sparse levels;</li>
+<li>decide between one mixed analysis and thematic MFA;</li>
+<li>fit the factor model;</li>
+<li>identify quantitative and categorical contributors;</li>
+<li>inspect representation quality;</li>
+<li>compare with a reasonable alternative variable set/backend;</li>
+<li>only then use the factor space for typology or further exploratory
+summaries.</li>
+</ol>
+<h1 id="integrated-case-production-structure-and-performance">23.
+Integrated case: production structure and performance</h1>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>vars_case <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;production_system&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;area_ha&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;labor_units&quot;</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;irrigation&quot;</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;market&quot;</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;credit&quot;</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;yield_index&quot;</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>case_fit <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars_case,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>case_fit</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(case_fit), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>A report should explain the first dimensions using both variable
+types. For example, if large area and labor align with a particular
+production system and market channel, describe that joint profile rather
+than reporting only numerical axis percentages.</p>
+<h1 id="do-not-infer-causality-from-a-factor-dimension">24. Do not infer
+causality from a factor dimension</h1>
+<p>If credit access and gross-margin index align in the same factor
+space, FAMD does not establish that credit caused higher margin. Both
+may be related to farm scale, production system, market orientation, or
+other unmeasured variables.</p>
+<p>Factor methods are structural/descriptive unless embedded in a design
+that supports stronger inference.</p>
+<h1 id="using-mixed-data-space-before-clustering">25. Using mixed-data
+space before clustering</h1>
+<p>A mixed-data factor space can be an appropriate input to exploratory
+typology because it avoids computing arbitrary distances on raw mixed
+variables.</p>
+<p>However, the factor analysis and clustering are separate decisions.
+The next vignette develops:</p>
+<ul>
+<li>number of retained dimensions;</li>
+<li>number of clusters;</li>
+<li>Ward versus k-means;</li>
+<li>sensitivity analysis;</li>
+<li>profile interpretation.</li>
+</ul>
+<h1 id="complete-famd-script">26. Complete FAMD script</h1>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;area_ha&quot;</span>, <span class="st">&quot;labor_units&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;irrigation&quot;</span>, <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;yield_index&quot;</span>, <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Audit.</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="fu">form_audit</span>(mixed_farm_survey)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;region&quot;</span>, <span class="st">&quot;irrigation&quot;</span>, <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Fit mixed factor model.</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars,</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Interpret stored result.</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit)</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(fit), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Optional backend sensitivity.</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;PCAmixdata&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>  fit2 <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    mixed_farm_survey,</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">variables =</span> vars,</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">backend =</span> <span class="st">&quot;PCAmixdata&quot;</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(fit2)</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h1 id="complete-mfa-script">27. Complete MFA script</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>groups <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">structure =</span> <span class="fu">c</span>(<span class="st">&quot;area_ha&quot;</span>, <span class="st">&quot;labor_units&quot;</span>, <span class="st">&quot;yield_index&quot;</span>, <span class="st">&quot;gross_margin_index&quot;</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">management =</span> <span class="fu">c</span>(<span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;region&quot;</span>, <span class="st">&quot;irrigation&quot;</span>, <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>fit_mfa <span class="ot">&lt;-</span> <span class="fu">mfa_fit</span>(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">groups =</span> groups,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">types =</span> <span class="fu">c</span>(<span class="st">&quot;s&quot;</span>, <span class="st">&quot;n&quot;</span>),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit_mfa)</span></code></pre></div>
+<h1 id="common-mistakes">28. Common mistakes</h1>
+<h2 id="coding-categories-as-integers-before-pca">28.1 Coding categories
+as integers before PCA</h2>
+<p>This invents metric distances that are not part of the
+questionnaire.</p>
+<h2
+id="categorizing-continuous-variables-only-to-make-everything-suitable-for-mca">28.2
+Categorizing continuous variables only to make everything suitable for
+MCA</h2>
+<p>This throws away information and can create threshold artifacts.</p>
+<h2 id="including-every-form-field-without-a-scientific-target">28.3
+Including every form field without a scientific target</h2>
+<p>Multivariate geometry summarizes what you feed it. Irrelevant
+variables can dominate or obscure the intended construct.</p>
+<h2 id="declaring-an-mfa-block-that-mixes-incompatible-types">28.4
+Declaring an MFA block that mixes incompatible types</h2>
+<p>Split the block or use FAMD/PCAmix.</p>
+<h2
+id="selecting-a-method-because-the-first-axis-percentage-is-larger">28.5
+Selecting a method because the first axis percentage is larger</h2>
+<p>Methods use different normalizations and answer different
+organizational questions.</p>
+<h2 id="ignoring-rare-categories">28.6 Ignoring rare categories</h2>
+<p>They can destabilize qualitative coordinates and should be
+audited.</p>
+<h2 id="treating-a-factor-axis-as-a-causal-pathway">28.7 Treating a
+factor axis as a causal pathway</h2>
+<p>It is a descriptive multivariate contrast.</p>
+<h1 id="reporting-checklist">29. Reporting checklist</h1>
+<p>For a mixed-data factor analysis, document:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />scientific reason for including each
+variable;</label></li>
+<li><label><input type="checkbox" />which variables were quantitative
+versus categorical;</label></li>
+<li><label><input type="checkbox" />missing-data strategy;</label></li>
+<li><label><input type="checkbox" />rare-category review;</label></li>
+<li><label><input type="checkbox" />backend (<code>FactoMineR</code> or
+<code>PCAmixdata</code>);</label></li>
+<li><label><input type="checkbox" />number of retained
+dimensions;</label></li>
+<li><label><input type="checkbox" />major quantitative and qualitative
+contributors;</label></li>
+<li><label><input type="checkbox" />whether a focused variable-set
+sensitivity analysis was performed;</label></li>
+<li><label><input type="checkbox" />if MFA: thematic groups and declared
+group types;</label></li>
+<li><label><input type="checkbox" />if MFA: why groups were defined
+before analysis;</label></li>
+<li><label><input type="checkbox" />clear statement that the
+representation is exploratory/descriptive.</label></li>
+</ul>
+<h1 id="function-selection-guide">30. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data structure</th>
+<th>Start with</th>
+<th>Main reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one mixed qualitative/quantitative set</td>
+<td><code>mixed_fit()</code></td>
+<td>balanced mixed-data factor representation</td>
+</tr>
+<tr class="even">
+<td>need FactoMineR FAMD</td>
+<td><code>mixed_fit(..., backend="FactoMineR")</code></td>
+<td>standard FAMD implementation</td>
+</tr>
+<tr class="odd">
+<td>need independent mixed backend</td>
+<td><code>mixed_fit(..., backend="PCAmixdata")</code></td>
+<td>PCAmix implementation</td>
+</tr>
+<tr class="even">
+<td>variables belong to homogeneous thematic blocks</td>
+<td><code>mfa_fit()</code></td>
+<td>balance group influence</td>
+</tr>
+<tr class="odd">
+<td>purely categorical variables</td>
+<td><code>mca_fit()</code></td>
+<td>categorical geometry</td>
+</tr>
+<tr class="even">
+<td>exploratory respondent groups after factor reduction</td>
+<td><code>form_typology()</code></td>
+<td>clustering in factor space</td>
+</tr>
+</tbody>
+</table>
+<h1 id="worked-exercise-one-question-two-valid-factor-strategies">31.
+Worked exercise: one question, two valid factor strategies</h1>
+<p>Suppose a farm survey contains four quantitative performance
+variables and eight management questions. Two analyses can both be valid
+but answer different questions.</p>
+<p><strong>Strategy A; FAMD/PCAmix:</strong> treat all selected
+variables as one mixed set. This asks for the main respondent contrasts
+across the complete variable collection.</p>
+<p><strong>Strategy B; MFA:</strong> define a performance block and a
+management block, then balance their influence. This asks how respondent
+structure is shared or contrasted across thematic domains.</p>
+<p>The methods should not be compared by asking which first axis
+explains the larger percentage. Instead ask which data organization
+matches the questionnaire and scientific interpretation.</p>
+<h1 id="scale-type-review-exercise">32. Scale-type review exercise</h1>
+<p>Classify the following fields before fitting:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Appropriate role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>farm area in hectares</td>
+<td>quantitative</td>
+</tr>
+<tr class="even">
+<td>farm-size class (small/medium/large)</td>
+<td>ordered categorical</td>
+</tr>
+<tr class="odd">
+<td>irrigation system</td>
+<td>nominal categorical</td>
+</tr>
+<tr class="even">
+<td>market distance in km</td>
+<td>quantitative</td>
+</tr>
+<tr class="odd">
+<td>main market channel</td>
+<td>nominal categorical</td>
+</tr>
+<tr class="even">
+<td>yield index with meaningful numeric scale</td>
+<td>quantitative</td>
+</tr>
+<tr class="odd">
+<td>region code 1/2/3</td>
+<td>nominal after restoring labels</td>
+</tr>
+</tbody>
+</table>
+<p>This table illustrates why storage type cannot determine method. A
+numeric region code and a numeric yield index can both be stored as
+<code>double</code> while requiring completely different treatment.</p>
+<h1 id="interpretation-exercise-across-variable-types">33.
+Interpretation exercise across variable types</h1>
+<p>If Dimension 1 is positively correlated with <code>area_ha</code> and
+<code>gross_margin_index</code> and also associated with
+<code>production_system=irrigated</code> and
+<code>market=wholesale</code>, the axis can be described as a
+<strong>farm-scale/commercialization configuration</strong> if those
+features jointly define the dimension. Do not say that irrigation
+increases gross margin unless a causal or regression design supports
+that claim.</p>
+<p>The factor axis is a joint descriptive contrast. Its value lies in
+integrating qualitative and quantitative evidence without forcing them
+into one arbitrary raw scale.</p>
+<h1 id="mfa-group-balance-warning">34. MFA group-balance warning</h1>
+<p>MFA balances predefined groups, but a poorly designed group
+definition can still mislead. If one “management” group mixes unrelated
+constructs merely because they appear on the same page of the
+questionnaire, group balancing gives that arbitrary bundle a formal role
+in the analysis. The thematic blocks should therefore come from
+instrument design or a prespecified scientific rationale.</p>
+<h1 id="worked-variable-selection-exercise">35. Worked
+variable-selection exercise</h1>
+<p>Suppose the data frame also contains respondent age, interviewer ID,
+municipality code, GPS latitude/longitude, and a free-text note. Their
+mere presence does not make them suitable active variables in a
+farm-structure FAMD. Interviewer ID is an administrative identifier,
+free text needs a different analytical framework, and coordinates
+describe spatial location rather than the intended mixed management
+construct unless spatial context is part of the question.</p>
+<p>A good active set is therefore <strong>scientifically
+curated</strong>, not automatically equal to all nonmissing columns.</p>
+<h1 id="cross-backend-comparison-table">36. Cross-backend comparison
+table</h1>
+<p>When comparing FactoMineR and PCAmixdata, summarize agreement
+qualitatively:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>FAMD</th>
+<th>PCAmix</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>first respondent contrast</td>
+<td>inspect</td>
+<td>inspect</td>
+<td>broadly concordant?</td>
+</tr>
+<tr class="even">
+<td>top quantitative variables</td>
+<td>inspect</td>
+<td>inspect</td>
+<td>same substantive drivers?</td>
+</tr>
+<tr class="odd">
+<td>defining categories</td>
+<td>inspect</td>
+<td>inspect</td>
+<td>same management profile?</td>
+</tr>
+<tr class="even">
+<td>axis sign</td>
+<td>arbitrary</td>
+<td>arbitrary</td>
+<td>align before comparison</td>
+</tr>
+</tbody>
+</table>
+<p>The objective is substantive robustness, not identical printed
+coordinates.</p>
+<h1 id="mixed-data-analysis-and-downstream-prediction">37. Mixed-data
+analysis and downstream prediction</h1>
+<p>FAMD, PCAmix, and MFA are exploratory dimension-reduction tools in
+this package. Their axes can be useful as descriptive summaries or as
+inputs to a typology, but they should not automatically be used as
+predictors in a supervised model without a separate validation plan. If
+prediction is the scientific objective, define an outcome, a validation
+scheme, and leakage controls explicitly.</p>
+<p>This distinction keeps exploratory structure discovery separate from
+predictive performance claims.</p>
+<h1 id="reporting-numeric-and-categorical-drivers-together">38.
+Reporting numeric and categorical drivers together</h1>
+<p>When a dimension is defined jointly by quantitative variables and
+categories, report both. A sentence such as “Dimension 1 contrasted
+larger farms with higher gross-margin index against rainfed farms
+serving local markets” is more faithful to mixed-data geometry than
+reporting only the largest numeric loading or only the most distant
+category.</p>
+<h1 id="sensitivity-to-dominant-quantitative-variables">39. Sensitivity
+to dominant quantitative variables</h1>
+<p>Although FAMD and related methods standardize quantitative variables,
+one thematic construct may still be represented by several strongly
+related measurements. If cultivated area, planted area, harvested area,
+and farm revenue all encode a similar farm-scale gradient, the
+scientific interpretation can become dominated by that construct. Review
+redundancy before fitting and consider whether the variable set reflects
+the intended conceptual balance.</p>
+<p>A good sensitivity analysis removes or consolidates clearly redundant
+variables for a scientifically justified reason and checks whether the
+principal interpretation changes. The goal is not to search for the most
+attractive factor map but to understand dependence on variable
+design.</p>
+<h1 id="final-mixed-data-reminder">40. Final mixed-data reminder</h1>
+<p>Always preserve the original scale and category definitions in the
+dictionary so that factor-space interpretations can be traced back to
+the questionnaire.</p>
+<h1 id="final-perspective">41. Final perspective</h1>
+<p>Mixed-data methods solve a measurement problem before they solve a
+visualization problem. They preserve quantitative information without
+imposing numeric distances on nominal categories.</p>
+<p>The recommended sequence is:</p>
+<p><strong>define the scientific variable set -&gt; preserve scale types
+-&gt; audit missing/rare levels -&gt; choose FAMD/PCAmix or block-based
+MFA -&gt; interpret quantitative and categorical contributors together
+-&gt; test sensitivity -&gt; only then consider typologies.</strong></p>
+<p>The next vignette uses these factor spaces to construct exploratory
+farm/farmer typologies while emphasizing that cluster solutions depend
+on retained dimensions, number of groups, and algorithmic choices.</p>
+<h1 id="large-questionnaires-and-declared-thematic-blocks">42. Large
+questionnaires and declared thematic blocks</h1>
+<p>For complete categorical blocks, <code>form_indicator()</code> can
+store the disjunctive matrix using the optional Matrix engine. The
+number of nonzero entries is <code>n * Q</code>, rather than
+<code>n * J</code> allocated entries in a dense representation. The
+full-spectrum calculation in <code>mca_inertia()</code> can use a
+smaller Gram matrix; it still has quadratic memory requirements in the
+smaller dimension. This optimization does not change the fitting engines
+in <code>mca_fit()</code>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">form_indicator</span>(d, <span class="at">active =</span> <span class="fu">c</span>(<span class="st">&quot;soil&quot;</span>, <span class="st">&quot;irrig&quot;</span>), <span class="at">storage =</span> <span class="st">&quot;sparse&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>z<span class="sc">$</span>object_bytes</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># fit must be an ordinary unweighted MCA result</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_inertia</span>(fit, <span class="at">storage =</span> <span class="st">&quot;sparse&quot;</span>, <span class="at">max_mb =</span> <span class="dv">512</span>)</span></code></pre></div>
+<p>Declare nonoverlapping thematic groups before testing. For
+independent respondents, <code>form_assoc_batch()</code> records every
+planned comparison, including ineligible or unsuccessful tests, and uses
+Holm by default. BY is available for general dependence; BH requires its
+corresponding assumptions. Do not select the family after inspecting
+p-values. High Cramer’s V flags prompt a substantive review of item
+overlap, not automatic deletion. Pairwise eligible counts may differ.
+Ordinal items are treated nominally by this function; separate ordinal
+and multiple-response methods remain available.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>blocks <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">management =</span> <span class="fu">c</span>(<span class="st">&quot;soil&quot;</span>, <span class="st">&quot;irrig&quot;</span>), <span class="at">extension =</span> <span class="fu">c</span>(<span class="st">&quot;advice&quot;</span>, <span class="st">&quot;training&quot;</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>batch <span class="ot">&lt;-</span> <span class="fu">form_assoc_batch</span>(d, <span class="at">variables =</span> <span class="fu">unlist</span>(blocks, <span class="at">use.names =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">groups =</span> blocks, <span class="at">scope =</span> <span class="st">&quot;between&quot;</span>, <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>batch<span class="sc">$</span>pairs</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>batch<span class="sc">$</span>metadata</span></code></pre></div>
+<p>MFA requires explicitly named disjoint blocks and compatible group
+types. The optional <code>allow_mixed = TRUE</code> enables mixed groups
+via FactoMineR type <code>m</code>; ordinal variables in these blocks
+are categorical, not ordinal-scaled. This option is not an automatic
+fallback. Resolve missingness and passive categories before fitting.
+Checkbox items grouped thematically are not a substitute for
+multiple-response inference. Complex surveys require separate
+design-aware methods.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-pcamixdata2017" class="csl-entry" role="listitem">
+Chavent, Marie, Vanessa Kuentz, Amaury Labenne, Benoit Liquet, and
+Jerome Saracco. 2017. <em>PCAmixdata: Multivariate Analysis of Mixed
+Data</em>. <a
+href="https://doi.org/10.32614/CRAN.package.PCAmixdata">https://doi.org/10.32614/CRAN.package.PCAmixdata</a>.
+</div>
+<div id="ref-chavent2022" class="csl-entry" role="listitem">
+Chavent, Marie, Vanessa Kuentz-Simonet, Amaury Labenne, and Jérôme
+Saracco. 2022. <span>“Multivariate Analysis of Mixed Data. The r Package
+PCAmixdata.”</span> <em>Electronic Journal of Applied Statistical
+Analysis</em> 15 (3): 606–45. <a
+href="https://doi.org/10.1285/i20705948v15n3p606">https://doi.org/10.1285/i20705948v15n3p606</a>.
+</div>
+<div id="ref-josse2016" class="csl-entry" role="listitem">
+Josse, Julie, and François Husson. 2016. <span>“missMDA: A Package for
+Handling Missing Values in Multivariate Data Analysis.”</span>
+<em>Journal of Statistical Software</em> 70 (1): 1–31. <a
+href="https://doi.org/10.18637/jss.v070.i01">https://doi.org/10.18637/jss.v070.i01</a>.
+</div>
+<div id="ref-le2008" class="csl-entry" role="listitem">
+Lê, Sébastien, Julie Josse, and François Husson. 2008.
+<span>“FactoMineR: An r Package for Multivariate Analysis.”</span>
+<em>Journal of Statistical Software</em> 25 (1): 1–18. <a
+href="https://doi.org/10.18637/jss.v025.i01">https://doi.org/10.18637/jss.v025.i01</a>.
+</div>
+</div>
+</body>
+</html>

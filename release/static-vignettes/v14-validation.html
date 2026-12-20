@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Statistical Validation, Backend Cross-Checks, Reproducible Resampling, and Package-Level Assurance</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Statistical Validation, Backend Cross-Checks,
+Reproducible Resampling, and Package-Level Assurance</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#why-statistical-software-needs-several-kinds-of-validation"
+id="toc-why-statistical-software-needs-several-kinds-of-validation">1.
+Why statistical software needs several kinds of validation</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#validation-architecture"
+id="toc-validation-architecture">3. Validation architecture</a></li>
+<li><a href="#start-with-a-deterministic-contingency-table"
+id="toc-start-with-a-deterministic-contingency-table">4. Start with a
+deterministic contingency table</a></li>
+<li><a href="#ca-total-inertia-identity"
+id="toc-ca-total-inertia-identity">5. CA total inertia identity</a>
+<ul>
+<li><a href="#what-this-test-detects"
+id="toc-what-this-test-detects">5.1 What this test detects</a></li>
+</ul></li>
+<li><a href="#native-ca-versus-the-ca-package"
+id="toc-native-ca-versus-the-ca-package">6. Native CA versus the
+<code>ca</code> package</a></li>
+<li><a href="#why-absolute-coordinate-comparison-is-legitimate-here"
+id="toc-why-absolute-coordinate-comparison-is-legitimate-here">7. Why
+absolute-coordinate comparison is legitimate here</a></li>
+<li><a href="#indicator-mca-cross-check"
+id="toc-indicator-mca-cross-check">8. Indicator MCA cross-check</a></li>
+<li><a href="#why-the-mca-denominator-matters"
+id="toc-why-the-mca-denominator-matters">9. Why the MCA denominator
+matters</a></li>
+<li><a href="#adjusted-mca-denominator"
+id="toc-adjusted-mca-denominator">10. Adjusted MCA denominator</a></li>
+<li><a href="#specific-mca-adapter-cross-check"
+id="toc-specific-mca-adapter-cross-check">11. Specific MCA adapter
+cross-check</a></li>
+<li><a href="#bootstrap-reproducibility"
+id="toc-bootstrap-reproducibility">12. Bootstrap
+reproducibility</a></li>
+<li><a href="#what-this-reproducibility-check-detects"
+id="toc-what-this-reproducibility-check-detects">13. What this
+reproducibility check detects</a></li>
+<li><a
+href="#exact-mcnemar-logic-against-the-conditional-binomial-distribution"
+id="toc-exact-mcnemar-logic-against-the-conditional-binomial-distribution">14.
+Exact McNemar logic against the conditional binomial
+distribution</a></li>
+<li><a href="#stratified-association-cross-check"
+id="toc-stratified-association-cross-check">15. Stratified association
+cross-check</a></li>
+<li><a href="#what-the-stratified-check-does-not-validate"
+id="toc-what-the-stratified-check-does-not-validate">16. What the
+stratified check does not validate</a></li>
+<li><a href="#ordinal-association-cross-check"
+id="toc-ordinal-association-cross-check">17. Ordinal association
+cross-check</a></li>
+<li><a href="#multiple-response-inference-cross-check"
+id="toc-multiple-response-inference-cross-check">18. Multiple-response
+inference cross-check</a></li>
+<li><a href="#survey-design-must-trigger-design-aware-inference"
+id="toc-survey-design-must-trigger-design-aware-inference">19. Survey
+design must trigger design-aware inference</a></li>
+<li><a href="#post-stratification-calibration-invariant"
+id="toc-post-stratification-calibration-invariant">20.
+Post-stratification calibration invariant</a></li>
+<li><a href="#domain-wrapper-invariant"
+id="toc-domain-wrapper-invariant">21. Domain wrapper invariant</a></li>
+<li><a href="#replicate-design-class-check"
+id="toc-replicate-design-class-check">22. Replicate-design class
+check</a></li>
+<li><a href="#raking-path-validation"
+id="toc-raking-path-validation">23. Raking path validation</a></li>
+<li><a href="#ordered-mca-safeguard" id="toc-ordered-mca-safeguard">24.
+Ordered MCA safeguard</a></li>
+<li><a href="#ordered-mca-failure-path-is-also-a-test"
+id="toc-ordered-mca-failure-path-is-also-a-test">25. Ordered MCA failure
+path is also a test</a></li>
+<li><a href="#between-class-mca-cross-check"
+id="toc-between-class-mca-cross-check">26. Between-class MCA
+cross-check</a></li>
+<li><a href="#bootstrap-region-parameters"
+id="toc-bootstrap-region-parameters">27. Bootstrap-region
+parameters</a></li>
+<li><a href="#matrix-style-likert-output-validation"
+id="toc-matrix-style-likert-output-validation">28. Matrix-style Likert
+output validation</a></li>
+<li><a href="#schema-difference-validation"
+id="toc-schema-difference-validation">29. Schema-difference
+validation</a></li>
+<li><a href="#report-generation-test"
+id="toc-report-generation-test">30. Report-generation test</a></li>
+<li><a href="#shiny-object-construction-test"
+id="toc-shiny-object-construction-test">31. Shiny-object construction
+test</a></li>
+<li><a href="#online-connectors-are-validated-differently"
+id="toc-online-connectors-are-validated-differently">32. Online
+connectors are validated differently</a></li>
+<li><a href="#reference-metadata-validation-is-a-separate-audit"
+id="toc-reference-metadata-validation-is-a-separate-audit">33. Reference
+metadata validation is a separate audit</a></li>
+<li><a
+href="#why-software-package-citations-and-methodological-references-are-both-needed"
+id="toc-why-software-package-citations-and-methodological-references-are-both-needed">34.
+Why software package citations and methodological references are both
+needed</a></li>
+<li><a href="#automated-regression-tests"
+id="toc-automated-regression-tests">35. Automated regression
+tests</a></li>
+<li><a href="#render-every-vignette-against-an-installed-package"
+id="toc-render-every-vignette-against-an-installed-package">36. Render
+every vignette against an installed package</a></li>
+<li><a
+href="#why-1515-render-success-is-stronger-than-syntax-inspection"
+id="toc-why-1515-render-success-is-stronger-than-syntax-inspection">37.
+Why 15/15 render success is stronger than syntax inspection</a></li>
+<li><a href="#audit-export-coverage-and-manual-examples"
+id="toc-audit-export-coverage-and-manual-examples">38. Audit export
+coverage and manual examples</a></li>
+<li><a href="#build-the-source-tarball"
+id="toc-build-the-source-tarball">39. Build the source tarball</a></li>
+<li><a href="#check-the-immutable-tarball"
+id="toc-check-the-immutable-tarball">40. Check the immutable
+tarball</a></li>
+<li><a href="#what-r-cmd-check-adds-beyond-unit-tests"
+id="toc-what-r-cmd-check-adds-beyond-unit-tests">41. What
+<code>R CMD check</code> adds beyond unit tests</a></li>
+<li><a href="#optional-backends-require-guarded-examples"
+id="toc-optional-backends-require-guarded-examples">42. Optional
+backends require guarded examples</a></li>
+<li><a href="#failure-paths-are-part-of-the-public-api"
+id="toc-failure-paths-are-part-of-the-public-api">43. Failure paths are
+part of the public API</a></li>
+<li><a
+href="#numerical-tolerances-should-reflect-floating-point-computation"
+id="toc-numerical-tolerances-should-reflect-floating-point-computation">44.
+Numerical tolerances should reflect floating-point computation</a></li>
+<li><a href="#seeds-freeze-stochastic-validation-scenarios"
+id="toc-seeds-freeze-stochastic-validation-scenarios">45. Seeds freeze
+stochastic validation scenarios</a></li>
+<li><a href="#validation-of-the-bibliography-itself"
+id="toc-validation-of-the-bibliography-itself">46. Validation of the
+bibliography itself</a></li>
+<li><a href="#a-complete-local-validation-sequence"
+id="toc-a-complete-local-validation-sequence">47. A complete local
+validation sequence</a></li>
+<li><a href="#what-counts-as-release-evidence"
+id="toc-what-counts-as-release-evidence">48. What counts as release
+evidence</a></li>
+<li><a href="#interpretation-of-error-warning-and-note"
+id="toc-interpretation-of-error-warning-and-note">49. Interpretation of
+ERROR, WARNING, and NOTE</a></li>
+<li><a href="#scientific-validity-remains-outside-software-validation"
+id="toc-scientific-validity-remains-outside-software-validation">50.
+Scientific validity remains outside software validation</a></li>
+<li><a href="#validation-checklist-for-contributors"
+id="toc-validation-checklist-for-contributors">51. Validation checklist
+for contributors</a></li>
+<li><a href="#function-to-reference-cross-check-guide"
+id="toc-function-to-reference-cross-check-guide">52.
+Function-to-reference cross-check guide</a></li>
+<li><a href="#validation-should-target-invariants-not-screenshots"
+id="toc-validation-should-target-invariants-not-screenshots">53.
+Validation should target invariants, not screenshots</a></li>
+<li><a href="#validation-layers-for-an-orchestration-package"
+id="toc-validation-layers-for-an-orchestration-package">54. Validation
+layers for an orchestration package</a></li>
+<li><a href="#independent-reference-philosophy"
+id="toc-independent-reference-philosophy">55. Independent-reference
+philosophy</a></li>
+<li><a href="#metadata-validation-belongs-to-reproducibility"
+id="toc-metadata-validation-belongs-to-reproducibility">56. Metadata
+validation belongs to reproducibility</a></li>
+<li><a href="#testing-stochastic-procedures"
+id="toc-testing-stochastic-procedures">57. Testing stochastic
+procedures</a></li>
+<li><a href="#testing-failure-paths-deliberately"
+id="toc-testing-failure-paths-deliberately">58. Testing failure paths
+deliberately</a></li>
+<li><a href="#cross-platform-validation-priorities"
+id="toc-cross-platform-validation-priorities">59. Cross-platform
+validation priorities</a></li>
+<li><a href="#why-an-installed-package-vignette-render-is-necessary"
+id="toc-why-an-installed-package-vignette-render-is-necessary">60. Why
+an installed-package vignette render is necessary</a></li>
+<li><a href="#build-versus-check-distinction"
+id="toc-build-versus-check-distinction">61. Build-versus-check
+distinction</a></li>
+<li><a href="#release-evidence-table"
+id="toc-release-evidence-table">62. Release evidence table</a></li>
+<li><a href="#validation-exercise-detect-a-silent-scientific-regression"
+id="toc-validation-exercise-detect-a-silent-scientific-regression">63.
+Validation exercise: detect a silent scientific regression</a></li>
+<li><a href="#validation-exercise-report-regeneration"
+id="toc-validation-exercise-report-regeneration">64. Validation
+exercise: report regeneration</a></li>
+<li><a href="#what-the-final-check-still-cannot-prove"
+id="toc-what-the-final-check-still-cannot-prove">65. What the final
+check still cannot prove</a></li>
+<li><a href="#documentation-regression-testing"
+id="toc-documentation-regression-testing">66. Documentation regression
+testing</a></li>
+<li><a href="#reproducible-checksum-discipline"
+id="toc-reproducible-checksum-discipline">67. Reproducible checksum
+discipline</a></li>
+<li><a href="#validation-log-design" id="toc-validation-log-design">68.
+Validation log design</a></li>
+<li><a href="#handling-a-note-responsibly"
+id="toc-handling-a-note-responsibly">69. Handling a NOTE
+responsibly</a></li>
+<li><a href="#validation-as-an-educational-example"
+id="toc-validation-as-an-educational-example">70. Validation as an
+educational example</a></li>
+<li><a href="#final-release-rehearsal"
+id="toc-final-release-rehearsal">71. Final release rehearsal</a></li>
+<li><a href="#validation-handoff" id="toc-validation-handoff">72.
+Validation handoff</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">73. Final
+perspective</a></li>
+<li><a href="#small-sample-design-and-prospective-simulation"
+id="toc-small-sample-design-and-prospective-simulation">Small-sample
+design and prospective simulation</a>
+<ul>
+<li><a href="#aplicação-em-português"
+id="toc-aplicação-em-português">Aplicação em português</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-statistical-software-needs-several-kinds-of-validation">1.
+Why statistical software needs several kinds of validation</h1>
+<p><code>agriFormFlow</code> is an orchestration package. Some
+calculations are implemented directly because they are small,
+transparent, and useful for teaching; other procedures delegate
+estimation to established R packages such as <code>ca</code>,
+<code>survey</code>, <code>GDAtools</code>, <code>DescTools</code>,
+<code>MRCV</code>, <code>MCAvariants</code>, <code>FactoMineR</code>,
+and <code>missMDA</code>.</p>
+<p>Validation therefore cannot be reduced to “the code ran without an
+error.” Four distinct questions must be addressed:</p>
+<ol type="1">
+<li><strong>Mathematical identity:</strong> does a directly implemented
+transformation satisfy known algebraic identities?</li>
+<li><strong>Backend equivalence:</strong> does an adapter reproduce the
+numerical quantity supplied by the backend it claims to wrap?</li>
+<li><strong>Behavioral safeguard:</strong> does the function fail
+clearly when the requested method is unsupported or scientifically
+ambiguous?</li>
+<li><strong>Package integration:</strong> do examples, tests, vignettes,
+reports, and the application continue to work together after
+changes?</li>
+</ol>
+<p>This vignette demonstrates all four levels. It is designed as both a
+teaching document and a reproducible checklist for local validation.</p>
+<p>The existence of a successful software cross-check does not prove
+that a future dataset is scientifically suitable for a method. Software
+validity and scientific validity are complementary. Questionnaire
+design, sampling, coding, measurement quality, and the substantive
+question remain the researcher’s responsibility.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish unit tests, numerical identities, backend cross-checks,
+and full package checks;</li>
+<li>reproduce the CA inertia identity;</li>
+<li>compare native CA with the <code>ca</code> package while allowing
+arbitrary axis sign reversal;</li>
+<li>cross-check indicator and adjusted MCA quantities against the
+reference implementation;</li>
+<li>validate specific MCA coordinates against
+<code>GDAtools</code>;</li>
+<li>verify exact McNemar logic against a binomial calculation;</li>
+<li>verify ordinal, stratified, and multiple-response wrappers against
+independent backends;</li>
+<li>validate survey calibration totals, domains, raking, and replicate
+designs;</li>
+<li>test ordered-MCA safeguards and between-class geometry;</li>
+<li>verify deterministic bootstrap results using frozen seeds;</li>
+<li>distinguish a plotting/reporting test from a statistical estimator
+test;</li>
+<li>run the full <code>testthat</code>, vignette-rendering, build, and
+<code>R CMD check</code> sequence locally;</li>
+<li>understand how bibliographic metadata used in the vignettes is
+audited separately from numerical code.</li>
+</ol>
+<h1 id="validation-architecture">3. Validation architecture</h1>
+<p>The package validation strategy can be summarized as:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Example</th>
+<th>What failure would indicate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mathematical identity</td>
+<td>CA inertia = chi-square / n</td>
+<td>direct implementation error</td>
+</tr>
+<tr class="even">
+<td>Independent backend</td>
+<td>native CA vs <code>ca</code></td>
+<td>adapter/decomposition mismatch</td>
+</tr>
+<tr class="odd">
+<td>Reference function</td>
+<td>gamma vs <code>DescTools</code></td>
+<td>measure definition mismatch</td>
+</tr>
+<tr class="even">
+<td>Exact distribution</td>
+<td>exact McNemar vs <code>binom.test</code></td>
+<td>conditional inference error</td>
+</tr>
+<tr class="odd">
+<td>Design invariant</td>
+<td>calibrated weights reproduce totals</td>
+<td>survey-wrapper error</td>
+</tr>
+<tr class="even">
+<td>Reproducibility</td>
+<td>same seed -&gt; same bootstrap CI</td>
+<td>uncontrolled randomness</td>
+</tr>
+<tr class="odd">
+<td>Guardrail</td>
+<td>ordered MCA rejects unordered factors</td>
+<td>unsafe silent fallback</td>
+</tr>
+<tr class="even">
+<td>Interface</td>
+<td>Shiny object constructs</td>
+<td>integration regression</td>
+</tr>
+<tr class="odd">
+<td>Documentation</td>
+<td>all vignettes render</td>
+<td>stale examples/API mismatch</td>
+</tr>
+<tr class="even">
+<td>Package release</td>
+<td><code>R CMD check</code></td>
+<td>packaging, dependency, examples, tests, docs</td>
+</tr>
+</tbody>
+</table>
+<h1 id="start-with-a-deterministic-contingency-table">4. Start with a
+deterministic contingency table</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">20</span>,<span class="dv">10</span>,<span class="dv">5</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">12</span>,<span class="dv">25</span>,<span class="dv">8</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">9</span>,<span class="dv">7</span>,<span class="dv">18</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>,<span class="st">&quot;y&quot;</span>,<span class="st">&quot;z&quot;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<p>A frozen table is preferable to random simulation for fundamental
+algebraic tests because failures remain easy to reproduce.</p>
+<h1 id="ca-total-inertia-identity">5. CA total inertia identity</h1>
+<p>For ordinary correspondence analysis,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><msup><mi>χ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I = \frac{\chi^2}{n}.
+</annotation></semantics></math></p>
+<p>This connects CA geometry directly to the classical Pearson test
+<span class="citation" data-cites="greenacre2017">(<a
+href="#ref-greenacre2017" role="doc-biblioref">Greenacre
+2017</a>)</span>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>z<span class="sc">$</span>inertia_total</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>z<span class="sc">$</span>chisq <span class="sc">/</span> z<span class="sc">$</span>n</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      z<span class="sc">$</span>inertia_total,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      z<span class="sc">$</span>chisq <span class="sc">/</span> z<span class="sc">$</span>n,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-10</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2 id="what-this-test-detects">5.1 What this test detects</h2>
+<p>The identity can reveal errors in:</p>
+<ul>
+<li>normalization by the grand total;</li>
+<li>expected frequencies;</li>
+<li>standardized residual matrix construction;</li>
+<li>singular-value aggregation;</li>
+<li>accidental use of percentages instead of proportions.</li>
+</ul>
+<p>It does not validate every coordinate convention; that requires a
+backend comparison.</p>
+<h1 id="native-ca-versus-the-ca-package">6. Native CA versus the
+<code>ca</code> package</h1>
+<p>The <code>ca</code> package is a published reference implementation
+<span class="citation" data-cites="nenadic2007">(<a
+href="#ref-nenadic2007" role="doc-biblioref">Nenadić and Greenacre
+2007</a>)</span>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(tab, <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>, <span class="at">nd =</span> <span class="dv">2</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(tab, <span class="at">backend =</span> <span class="st">&quot;ca&quot;</span>, <span class="at">nd =</span> <span class="dv">2</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  a<span class="sc">$</span>eigen,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  b<span class="sc">$</span>eigen,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-10</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Compare principal coordinates up to sign:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(a<span class="sc">$</span>row<span class="sc">$</span>principal),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(b<span class="sc">$</span>row<span class="sc">$</span>principal),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-8</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(a<span class="sc">$</span>col<span class="sc">$</span>principal),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(b<span class="sc">$</span>col<span class="sc">$</span>principal),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-8</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="why-absolute-coordinate-comparison-is-legitimate-here">7. Why
+absolute-coordinate comparison is legitimate here</h1>
+<p>A singular vector and its negative represent the same axis. One
+correct implementation can orient Dimension 1 opposite to another
+without changing the geometry.</p>
+<p>Therefore, a validation test that requires identical signs would
+create false failures. Suitable invariant checks include:</p>
+<ul>
+<li>eigenvalues;</li>
+<li>absolute coordinates after consistent scaling;</li>
+<li>pairwise distances;</li>
+<li>contributions;</li>
+<li>cos2;</li>
+<li>reconstructed standardized residual structure.</li>
+</ul>
+<h1 id="indicator-mca-cross-check">8. Indicator MCA cross-check</h1>
+<p>Generate a reproducible categorical dataset:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">401</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;m&quot;</span>,<span class="st">&quot;n&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;u&quot;</span>,<span class="st">&quot;v&quot;</span>,<span class="st">&quot;w&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Fit through <code>agriFormFlow</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Fit the direct reference implementation:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>direct <span class="ot">&lt;-</span> ca<span class="sc">::</span><span class="fu">mjca</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">lambda =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">ps =</span> <span class="st">&quot;:&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">reti =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Check eigenvalues and percentages:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  m<span class="sc">$</span>eigen,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  direct<span class="sc">$</span>sv<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  m<span class="sc">$</span>percent,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> m<span class="sc">$</span>eigen <span class="sc">/</span> direct<span class="sc">$</span>inertia.t,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="why-the-mca-denominator-matters">9. Why the MCA denominator
+matters</h1>
+<p>A common implementation/reporting error is to compute an adjusted MCA
+eigenvalue correctly but divide it by an inertia total corresponding to
+a different MCA convention.</p>
+<p>The result can look plausible while producing incorrect dimension
+percentages.</p>
+<p>Validation must therefore check both numerator and denominator
+definitions, not merely whether the object contains eigenvalues.</p>
+<h1 id="adjusted-mca-denominator">10. Adjusted MCA denominator</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">402</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;m&quot;</span>,<span class="st">&quot;n&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;u&quot;</span>,<span class="st">&quot;v&quot;</span>,<span class="st">&quot;w&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">d =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;p&quot;</span>,<span class="st">&quot;q&quot;</span>), <span class="dv">120</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ma <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  d2,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  ma<span class="sc">$</span>percent,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> ma<span class="sc">$</span>eigen <span class="sc">/</span> ma<span class="sc">$</span>total_inertia,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This guard explicitly prevents mixing raw-indicator and adjusted
+inertia conventions.</p>
+<h1 id="specific-mca-adapter-cross-check">11. Specific MCA adapter
+cross-check</h1>
+<p>Specific MCA excludes declared categories from the active geometry
+while retaining the respondent structure. <code>GDAtools</code> is the
+reference backend used by the package for this variant <span
+class="citation" data-cites="gdatools2025 lerouxRouanet2005">(<a
+href="#ref-gdatools2025" role="doc-biblioref">Robette 2026</a>; <a
+href="#ref-lerouxRouanet2005" role="doc-biblioref">Le Roux and Rouanet
+2005</a>)</span>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">403</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>,<span class="st">&quot;y&quot;</span>,<span class="st">&quot;DK&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;m&quot;</span>,<span class="st">&quot;n&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;u&quot;</span>,<span class="st">&quot;v&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Wrapper and direct backend:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  d3,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;specific&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">passive =</span> <span class="st">&quot;a:DK&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>sp_direct <span class="ot">&lt;-</span> GDAtools<span class="sc">::</span><span class="fu">speMCA</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  d3,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">excl =</span> <span class="st">&quot;a.DK&quot;</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">ncp =</span> <span class="dv">2</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(sp<span class="sc">$</span>categories<span class="sc">$</span>coord),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(sp_direct<span class="sc">$</span>var<span class="sc">$</span>coord),</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-10</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Again, axis sign reversal is allowed.</p>
+<h1 id="bootstrap-reproducibility">12. Bootstrap reproducibility</h1>
+<p>A resampling function must be stochastic when the seed changes and
+reproducible when the seed is fixed.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>t2 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">30</span>,<span class="dv">10</span>,<span class="dv">12</span>,<span class="dv">28</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(t2, <span class="at">B =</span> <span class="dv">99</span>, <span class="at">seed =</span> <span class="dv">404</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>e2 <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(t2, <span class="at">B =</span> <span class="dv">99</span>, <span class="at">seed =</span> <span class="dv">404</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  e1<span class="sc">$</span>cramers_v_confint,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  e2<span class="sc">$</span>cramers_v_confint</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="what-this-reproducibility-check-detects">13. What this
+reproducibility check detects</h1>
+<p>It can detect:</p>
+<ul>
+<li>random-number generation outside the controlled seed context;</li>
+<li>parallel/random backend behavior not synchronized with the package
+seed;</li>
+<li>accidental mutation of the data between replicates;</li>
+<li>nondeterministic ordering that affects the returned summary.</li>
+</ul>
+<p>It does not prove that the chosen bootstrap is scientifically
+appropriate. The resampling unit and design still need to match the data
+structure.</p>
+<h1
+id="exact-mcnemar-logic-against-the-conditional-binomial-distribution">14.
+Exact McNemar logic against the conditional binomial distribution</h1>
+<p>For paired binary data, the exact McNemar test depends on discordant
+pairs. The package implementation can be cross-checked against
+<code>stats::binom.test()</code>.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pm <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">15</span>, <span class="dv">2</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">7</span>, <span class="dv">16</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">before =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>,<span class="st">&quot;no&quot;</span>),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">after =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>,<span class="st">&quot;no&quot;</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>pm_fit <span class="ot">&lt;-</span> <span class="fu">assoc_paired</span>(</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  pm,</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;mcnemar_exact&quot;</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>pm_ref <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">binom.test</span>(</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> pm[<span class="dv">1</span>,<span class="dv">2</span>],</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> pm[<span class="dv">1</span>,<span class="dv">2</span>] <span class="sc">+</span> pm[<span class="dv">2</span>,<span class="dv">1</span>],</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> <span class="fl">0.5</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>pm_fit<span class="sc">$</span>p_value</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>pm_ref<span class="sc">$</span>p.value</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>      pm_fit<span class="sc">$</span>p_value,</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>      pm_ref<span class="sc">$</span>p.value,</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This cross-check was particularly valuable during development because
+it eliminates reliance on a fragile wrapper path and validates the
+conditional calculation directly.</p>
+<h1 id="stratified-association-cross-check">15. Stratified association
+cross-check</h1>
+<p>For a 2 x 2 x K table, compare the Mantel-Haenszel common odds ratio
+with base R.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">406</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>ds <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">training =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>,<span class="st">&quot;no&quot;</span>), <span class="dv">160</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>,<span class="st">&quot;no&quot;</span>), <span class="dv">160</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;S&quot;</span>,<span class="st">&quot;C&quot;</span>), <span class="dv">160</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>zst <span class="ot">&lt;-</span> <span class="fu">assoc_stratified</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  ds,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;training&quot;</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>ref_mh <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">mantelhaen.test</span>(</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  stats<span class="sc">::</span><span class="fu">xtabs</span>(<span class="sc">~</span> training <span class="sc">+</span> adoption <span class="sc">+</span> region, ds),</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">correct =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">unname</span>(zst<span class="sc">$</span>mantel_haenszel<span class="sc">$</span>estimate),</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">unname</span>(ref_mh<span class="sc">$</span>estimate),</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="what-the-stratified-check-does-not-validate">16. What the
+stratified check does not validate</h1>
+<p>Matching the common odds ratio validates the adapter for that
+quantity. Separate tests are still needed for:</p>
+<ul>
+<li>CMH statistics;</li>
+<li>stratum-specific odds ratios;</li>
+<li>Breslow-Day homogeneity;</li>
+<li>multiple-stratum construction;</li>
+<li>missing-level behavior.</li>
+</ul>
+<p>A good test suite decomposes features rather than assuming one
+successful number validates the entire object.</p>
+<h1 id="ordinal-association-cross-check">17. Ordinal association
+cross-check</h1>
+<p>Use a fixed 3 x 3 table and compare Goodman-Kruskal gamma with
+<code>DescTools</code>.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>otab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">20</span>,<span class="dv">5</span>,<span class="dv">2</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>,<span class="dv">18</span>,<span class="dv">6</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>,<span class="dv">5</span>,<span class="dv">19</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>o <span class="ot">&lt;-</span> <span class="fu">assoc_ordinal</span>(otab)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>ref_gamma <span class="ot">&lt;-</span> DescTools<span class="sc">::</span><span class="fu">GoodmanKruskalGamma</span>(</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  otab,</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.level =</span> .<span class="dv">95</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>      o<span class="sc">$</span>measures<span class="sc">$</span>estimate[<span class="dv">1</span>],</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">unname</span>(ref_gamma[<span class="dv">1</span>]),</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The package also tests Somers’ D and tau-type outputs in the formal
+regression suite.</p>
+<h1 id="multiple-response-inference-cross-check">18. Multiple-response
+inference cross-check</h1>
+<p><code>form_multiselect_assoc()</code> wraps <code>MRCV</code>, whose
+methods were developed specifically for categorical variables with
+multiple response options <span class="citation"
+data-cites="bilderLoughin2004 koziolBilder2014">(<a
+href="#ref-bilderLoughin2004" role="doc-biblioref">Bilder and Loughin
+2004</a>; <a href="#ref-koziolBilder2014" role="doc-biblioref">Koziol
+and Bilder 2014</a>)</span>.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">407</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>), <span class="dv">90</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">r1 =</span> <span class="fu">rbinom</span>(<span class="dv">90</span>,<span class="dv">1</span>,.<span class="dv">5</span>),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">r2 =</span> <span class="fu">rbinom</span>(<span class="dv">90</span>,<span class="dv">1</span>,.<span class="dv">4</span>),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">r3 =</span> <span class="fu">rbinom</span>(<span class="dv">90</span>,<span class="dv">1</span>,.<span class="dv">3</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>mw <span class="ot">&lt;-</span> <span class="fu">form_multiselect_assoc</span>(</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  md,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;r1&quot;</span>,<span class="st">&quot;r2&quot;</span>,<span class="st">&quot;r3&quot;</span>),</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="st">&quot;group&quot;</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">19</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>raw_mrcv <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">as.integer</span>(md<span class="sc">$</span>group),</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  md[<span class="fu">c</span>(<span class="st">&quot;r1&quot;</span>,<span class="st">&quot;r2&quot;</span>,<span class="st">&quot;r3&quot;</span>)]</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>mr <span class="ot">&lt;-</span> MRCV<span class="sc">::</span><span class="fu">MI.test</span>(</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>  raw_mrcv,</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">I =</span> <span class="dv">1</span>,</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">J =</span> <span class="dv">3</span>,</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;rs2&quot;</span>,</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">19</span>,</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">B.max =</span> <span class="dv">19</span>,</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">print.status =</span> <span class="cn">FALSE</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>      mw<span class="sc">$</span>statistic,</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>      <span class="fu">unname</span>(mr<span class="sc">$</span>rs2<span class="sc">$</span>X.sq.S.rs2),</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This confirms that the wrapper does not transform the core test
+statistic unexpectedly.</p>
+<h1 id="survey-design-must-trigger-design-aware-inference">19. Survey
+design must trigger design-aware inference</h1>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>at <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>ae <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">assoc_table</span>(des, <span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">19</span>,</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">405</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>at<span class="sc">$</span>method</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>ae<span class="sc">$</span>ci_method</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(at<span class="sc">$</span>method <span class="sc">==</span> <span class="st">&quot;rao_scott&quot;</span>)</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(ae<span class="sc">$</span>ci_method <span class="sc">==</span> <span class="st">&quot;survey bootstrap replicate weights&quot;</span>)</span></code></pre></div>
+<p>The check is partly numerical and partly behavioral: a survey design
+must not silently fall back to an ordinary IID chi-squared/bootstrap
+path <span class="citation" data-cites="lumley2010">(<a
+href="#ref-lumley2010" role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<h1 id="post-stratification-calibration-invariant">20.
+Post-stratification calibration invariant</h1>
+<p>Create a minimal weighted design:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>sd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;N&quot;</span>,<span class="st">&quot;S&quot;</span>,<span class="st">&quot;S&quot;</span>,<span class="st">&quot;S&quot;</span>,<span class="st">&quot;N&quot;</span>)),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">w =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">1</span>,<span class="dv">1</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>sdes <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  sd,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;w&quot;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;S&quot;</span>),</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">levels</span>(sd<span class="sc">$</span>region)</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Freq =</span> <span class="fu">c</span>(<span class="dv">60</span>,<span class="dv">40</span>)</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Calibrate:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>scal <span class="ot">&lt;-</span> <span class="fu">form_survey_calibrate</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  sdes,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  pop,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;poststratify&quot;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(stats<span class="sc">::</span><span class="fu">weights</span>(</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  scal<span class="sc">$</span>survey_design,</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;sampling&quot;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(stats<span class="sc">::</span><span class="fu">weights</span>(scal<span class="sc">$</span>survey_design, <span class="at">type =</span> <span class="st">&quot;sampling&quot;</span>)) <span class="sc">-</span> <span class="dv">100</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The total calibrated weight reproduces the supplied population
+total.</p>
+<h1 id="domain-wrapper-invariant">21. Domain wrapper invariant</h1>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>sdom <span class="ot">&lt;-</span> <span class="fu">form_domain</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  scal,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> region <span class="sc">==</span> <span class="st">&quot;N&quot;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(sdom<span class="sc">$</span>data)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(sdom<span class="sc">$</span>data) <span class="sc">==</span> <span class="dv">3</span>)</span></code></pre></div>
+<p>The user-facing data should contain the domain records while the
+internal survey object retains parent-design semantics.</p>
+<h1 id="replicate-design-class-check">22. Replicate-design class
+check</h1>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>srep <span class="ot">&lt;-</span> <span class="fu">form_replicate_design</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  sdes,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;bootstrap&quot;</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">replicates =</span> <span class="dv">12</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(srep<span class="sc">$</span>survey_design)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inherits</span>(srep<span class="sc">$</span>survey_design, <span class="st">&quot;svyrep.design&quot;</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The formal tests also validate that the requested replicate type is
+recorded in metadata.</p>
+<h1 id="raking-path-validation">23. Raking path validation</h1>
+<p>The raking adapter should match declared sample and population
+margins rather than inventing formula structure.</p>
+<p>A small example can be tested in the formal suite with valid named
+margins. This validation was added specifically after a release-check
+example exposed an incorrectly named demonstration margin during
+development.</p>
+<p>The important lesson is methodological as well as software-oriented:
+<strong>raking margins must identify the variable they
+constrain.</strong></p>
+<h1 id="ordered-mca-safeguard">24. Ordered MCA safeguard</h1>
+<p>Generate three explicit ordered factors:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">408</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>lev <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>,<span class="st">&quot;medium&quot;</span>,<span class="st">&quot;high&quot;</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>od <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev,<span class="dv">90</span>,<span class="cn">TRUE</span>), <span class="at">levels =</span> lev),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev,<span class="dv">90</span>,<span class="cn">TRUE</span>), <span class="at">levels =</span> lev),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev,<span class="dv">90</span>,<span class="cn">TRUE</span>), <span class="at">levels =</span> lev)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Fit and verify category ordering:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>om <span class="ot">&lt;-</span> <span class="fu">mca_ordered</span>(od, <span class="at">nd =</span> <span class="dv">2</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(om<span class="sc">$</span>categories<span class="sc">$</span>coord)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">identical</span>(</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rownames</span>(om<span class="sc">$</span>categories<span class="sc">$</span>coord)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>],</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="st">&quot;a&quot;</span>, lev, <span class="at">sep =</span> <span class="st">&quot;:&quot;</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This catches an adapter that might reorder categories alphabetically
+or lose the declared order.</p>
+<h1 id="ordered-mca-failure-path-is-also-a-test">25. Ordered MCA failure
+path is also a test</h1>
+<p>A safe wrapper should reject nominal factors when the user explicitly
+requests ordered MCA.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>bad <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;low&quot;</span>,<span class="st">&quot;medium&quot;</span>,<span class="st">&quot;high&quot;</span>)),</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;low&quot;</span>,<span class="st">&quot;medium&quot;</span>,<span class="st">&quot;high&quot;</span>)),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;low&quot;</span>,<span class="st">&quot;medium&quot;</span>,<span class="st">&quot;high&quot;</span>))</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="co"># This should fail rather than silently run nominal MCA.</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_ordered</span>(bad, <span class="at">nd =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p>Formal unit tests assert the expected error message. Testing error
+paths protects scientific intent just as much as testing successful
+calculations.</p>
+<h1 id="between-class-mca-cross-check">26. Between-class MCA
+cross-check</h1>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">409</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>bd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;N&quot;</span>,<span class="st">&quot;S&quot;</span>,<span class="st">&quot;C&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">a =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">b =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>,<span class="st">&quot;y&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>)),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">c =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;u&quot;</span>,<span class="st">&quot;v&quot;</span>,<span class="st">&quot;w&quot;</span>), <span class="dv">100</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Wrapper versus <code>GDAtools::bcMCA()</code>:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>bw <span class="ot">&lt;-</span> <span class="fu">mca_between</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  bd,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>,<span class="st">&quot;b&quot;</span>,<span class="st">&quot;c&quot;</span>),</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;group&quot;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>bref <span class="ot">&lt;-</span> GDAtools<span class="sc">::</span><span class="fu">bcMCA</span>(</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  bd[<span class="fu">c</span>(<span class="st">&quot;a&quot;</span>,<span class="st">&quot;b&quot;</span>,<span class="st">&quot;c&quot;</span>)],</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">class =</span> bd<span class="sc">$</span>group</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">isTRUE</span>(</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all.equal</span>(</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>      bw<span class="sc">$</span>between_ratio,</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.numeric</span>(bref<span class="sc">$</span>ratio),</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">tolerance =</span> <span class="fl">1e-12</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The between-inertia ratio should match the reference backend exactly
+within floating-point tolerance.</p>
+<h1 id="bootstrap-region-parameters">27. Bootstrap-region
+parameters</h1>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>cr <span class="ot">&lt;-</span> <span class="fu">ca_stability</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">29</span>,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">410</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;native&quot;</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>cr<span class="sc">$</span>row_regions</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>(cr<span class="sc">$</span>row_regions) <span class="sc">==</span> <span class="fu">nrow</span>(tab)</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(cr<span class="sc">$</span>row_regions<span class="sc">$</span>axis1 <span class="sc">&gt;=</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Region semi-axis lengths cannot be negative. Structural checks like
+this catch output-assembly errors even when the underlying bootstrap
+coordinates are correct.</p>
+<h1 id="matrix-style-likert-output-validation">28. Matrix-style Likert
+output validation</h1>
+<p>A matrix-Likert extension should preserve item and block
+membership.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">411</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>lev_l <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>,<span class="st">&quot;moderate&quot;</span>,<span class="st">&quot;high&quot;</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>ld <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">s1 =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev_l, <span class="dv">50</span>, <span class="cn">TRUE</span>), <span class="at">levels =</span> lev_l),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">s2 =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev_l, <span class="dv">50</span>, <span class="cn">TRUE</span>), <span class="at">levels =</span> lev_l),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">w1 =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev_l, <span class="dv">50</span>, <span class="cn">TRUE</span>), <span class="at">levels =</span> lev_l),</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">w2 =</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(lev_l, <span class="dv">50</span>, <span class="cn">TRUE</span>), <span class="at">levels =</span> lev_l)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>lk <span class="ot">&lt;-</span> <span class="fu">form_likert</span>(</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  ld,</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">Soil =</span> <span class="fu">c</span>(<span class="st">&quot;s1&quot;</span>,<span class="st">&quot;s2&quot;</span>),</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">Water =</span> <span class="fu">c</span>(<span class="st">&quot;w1&quot;</span>,<span class="st">&quot;w2&quot;</span>)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>lk<span class="sc">$</span>block_summary</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">c</span>(<span class="st">&quot;Soil&quot;</span>,<span class="st">&quot;Water&quot;</span>) <span class="sc">%in%</span> lk<span class="sc">$</span>block_summary<span class="sc">$</span>block))</span></code></pre></div>
+<p>This is an integration test for the new matrix interface, not a
+validation of psychometric scale theory.</p>
+<h1 id="schema-difference-validation">29. Schema-difference
+validation</h1>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;drip&quot;</span>,<span class="st">&quot;rainfed&quot;</span>)),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">area =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">5</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;drip&quot;</span>,<span class="st">&quot;sprinkler&quot;</span>)),</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">area =</span> <span class="fu">as.character</span>(<span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">6</span>)),</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">digital_record =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>,<span class="st">&quot;no&quot;</span>))</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>sdiff <span class="ot">&lt;-</span> <span class="fu">form_schema_diff</span>(old, new)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>sdiff</span></code></pre></div>
+<p>The object should identify:</p>
+<ul>
+<li>an added variable;</li>
+<li>a type change for <code>area</code>;</li>
+<li>category-level differences for <code>irrigation</code>.</li>
+</ul>
+<p>This protects repeated-wave analyses from silent schema drift.</p>
+<h1 id="report-generation-test">30. Report-generation test</h1>
+<p>A reporting test asks whether the validated analysis objects can
+travel through the publication interface.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.md&quot;</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  f,</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;md&quot;</span>,</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_B =</span> <span class="dv">0</span>,</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">FALSE</span></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">file.exists</span>(f))</span></code></pre></div>
+<p>This does not validate the statistical estimator from scratch. It
+detects stale object names, formatting assumptions, missing print
+methods, and report integration regressions.</p>
+<h1 id="shiny-object-construction-test">31. Shiny-object construction
+test</h1>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>app <span class="ot">&lt;-</span> <span class="fu">run_form_app</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">launch =</span> <span class="cn">FALSE</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inherits</span>(app, <span class="st">&quot;shiny.appobj&quot;</span>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The application can be validated for construction without opening a
+browser or requiring interactive user input.</p>
+<h1 id="online-connectors-are-validated-differently">32. Online
+connectors are validated differently</h1>
+<p>Live connectors to KoboToolbox, LimeSurvey, REDCap, ODK, Qualtrics,
+and Google Sheets depend on:</p>
+<ul>
+<li>third-party services;</li>
+<li>credentials;</li>
+<li>network availability;</li>
+<li>user permissions;</li>
+<li>potentially sensitive data.</li>
+</ul>
+<p>Package checks therefore validate:</p>
+<ul>
+<li>backend availability detection;</li>
+<li>function argument routing;</li>
+<li>object conversion logic;</li>
+<li>failure messages when dependencies are absent.</li>
+</ul>
+<p>They should not make live authenticated network calls in a
+deterministic CRAN-style check.</p>
+<h1 id="reference-metadata-validation-is-a-separate-audit">33. Reference
+metadata validation is a separate audit</h1>
+<p>Statistical reproducibility also depends on correct scientific
+references. The expanded vignette set uses a shared file:</p>
+<pre class="text"><code>vignettes/references.bib</code></pre>
+<p>Each bibliographic record used in these tutorials was checked against
+two metadata sources whenever possible. Priority was given to:</p>
+<ol type="1">
+<li>DOI landing page / journal / publisher;</li>
+<li>independent citation export, CRAN metadata, Google Books, PubMed, or
+another bibliographic registry.</li>
+</ol>
+<p>The audit is recorded in:</p>
+<pre class="text"><code>REFERENCE_METADATA_AUDIT.md</code></pre>
+<p>This process detected, for example, an incorrect preliminary page
+range for the PCAmixdata paper before release. The verified record is
+volume 15, issue 3, pages 606–645, DOI
+<code>10.1285/i20705948v15n3p606</code> <span class="citation"
+data-cites="chavent2022">(<a href="#ref-chavent2022"
+role="doc-biblioref">Chavent et al. 2022</a>)</span>.</p>
+<h1
+id="why-software-package-citations-and-methodological-references-are-both-needed">34.
+Why software package citations and methodological references are both
+needed</h1>
+<p>If an analysis uses Rao-Scott inference through <code>survey</code>,
+the methods section can cite Rao and Scott for the test and
+Lumley/<code>survey</code> for the implementation <span class="citation"
+data-cites="raoScott1981 lumley2004 survey2026">(<a
+href="#ref-raoScott1981" role="doc-biblioref">Rao and Scott 1981</a>; <a
+href="#ref-lumley2004" role="doc-biblioref">Lumley 2004</a>, <a
+href="#ref-survey2026" role="doc-biblioref">2026</a>)</span>.</p>
+<p>Similarly, using <code>MCAvariants</code> should not replace the
+broader methodological reference for correspondence-analysis variants
+when the manuscript discusses method theory <span class="citation"
+data-cites="behLombardo2014 mcavariants2023">(<a
+href="#ref-behLombardo2014" role="doc-biblioref">Beh and Lombardo
+2014</a>; <a href="#ref-mcavariants2023" role="doc-biblioref">Lombardo
+and Beh 2023</a>)</span>.</p>
+<p>This distinction prevents a software manual from being used as the
+only authority for a mature statistical method.</p>
+<h1 id="automated-regression-tests">35. Automated regression tests</h1>
+<p>The package uses <code>testthat</code> to execute function-level and
+integration expectations. A local developer can run:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>testthat<span class="sc">::</span><span class="fu">test_local</span>()</span></code></pre></div>
+<p>The local release runner also records skipped test blocks.</p>
+<p>A successful test suite is necessary but insufficient: examples and
+vignettes can still contain stale code that the tests never execute.</p>
+<h1 id="render-every-vignette-against-an-installed-package">36. Render
+every vignette against an installed package</h1>
+<p>A stronger documentation validation installs the package into an
+isolated library, then renders each vignette against that installed copy
+rather than relying on a development loader.</p>
+<p>Conceptually:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install package to a temporary library first.</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Then render every vignettes/v*.Rmd using that library.</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;vignettes&quot;</span>,</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">&quot;^v.*</span><span class="sc">\\</span><span class="st">.Rmd$&quot;</span>,</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">full.names =</span> <span class="cn">TRUE</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (f <span class="cf">in</span> files) {</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>  rmarkdown<span class="sc">::</span><span class="fu">render</span>(</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>    f,</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">output_format =</span> <span class="st">&quot;rmarkdown::html_vignette&quot;</span>,</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">quiet =</span> <span class="cn">TRUE</span></span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>This detects undeclared reliance on development objects that were not
+actually installed.</p>
+<h1 id="why-1515-render-success-is-stronger-than-syntax-inspection">37.
+Why 15/15 render success is stronger than syntax inspection</h1>
+<p>A vignette can look correct but fail because:</p>
+<ul>
+<li>an object component was renamed;</li>
+<li>an optional package guard is missing;</li>
+<li>a function signature changed;</li>
+<li>a dataset level differs from the hard-coded example;</li>
+<li>a bibliography key is missing;</li>
+<li>an external backend returns a changed class;</li>
+<li>a plot method is not registered.</li>
+</ul>
+<p>Rendering executes the pedagogical code paths exactly as readers will
+encounter them.</p>
+<h1 id="audit-export-coverage-and-manual-examples">38. Audit export
+coverage and manual examples</h1>
+<p>Version 0.2.0 exposes 55 functions. A release audit should verify
+both:</p>
+<ol type="1">
+<li>each export has at least three realistic manual example calls;</li>
+<li>each export appears in at least one pedagogical vignette.</li>
+</ol>
+<p>This can be checked programmatically by reading
+<code>NAMESPACE</code>, <code>.Rd</code> examples, and vignette
+source.</p>
+<p>Coverage alone does not guarantee educational quality; that is why
+the present vignette rewrite additionally audits length, learning
+objectives, interpretation, examples, limitations, and integrated
+workflows.</p>
+<h1 id="build-the-source-tarball">39. Build the source tarball</h1>
+<p>From the parent directory:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">system2</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="fu">R.home</span>(<span class="st">&quot;bin&quot;</span>), <span class="st">&quot;R&quot;</span>),</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;CMD&quot;</span>, <span class="st">&quot;build&quot;</span>, <span class="st">&quot;agriFormFlow&quot;</span>)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The built tarball is the artifact that should be checked. Checking
+only the development folder can miss packaging omissions.</p>
+<h1 id="check-the-immutable-tarball">40. Check the immutable
+tarball</h1>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">system2</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="fu">R.home</span>(<span class="st">&quot;bin&quot;</span>), <span class="st">&quot;R&quot;</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;CMD&quot;</span>, <span class="st">&quot;check&quot;</span>, <span class="st">&quot;--as-cran&quot;</span>,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;agriFormFlow_0.2.0.tar.gz&quot;</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The same tarball can be hashed so that the checked artifact is
+identifiable:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>tools<span class="sc">::</span><span class="fu">md5sum</span>(<span class="st">&quot;agriFormFlow_0.2.0.tar.gz&quot;</span>)</span></code></pre></div>
+<p>For stronger integrity records, a SHA-256 checksum can be created
+with an external system tool.</p>
+<h1 id="what-r-cmd-check-adds-beyond-unit-tests">41. What
+<code>R CMD check</code> adds beyond unit tests</h1>
+<p><code>R CMD check</code> evaluates, among other things:</p>
+<ul>
+<li>DESCRIPTION and dependencies;</li>
+<li>namespace consistency;</li>
+<li>installation;</li>
+<li>documentation;</li>
+<li>examples;</li>
+<li>tests;</li>
+<li>vignette sources and rebuilding;</li>
+<li>code/documentation mismatches;</li>
+<li>portability and package structure;</li>
+<li>manual generation when the toolchain is available.</li>
+</ul>
+<p>This makes it a release gate rather than merely another test
+function.</p>
+<h1 id="optional-backends-require-guarded-examples">42. Optional
+backends require guarded examples</h1>
+<p>A vignette should not fail simply because an optional package is
+unavailable. Executed chunks use guards such as:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;survey&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># design-aware example</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>or chunk-level <code>eval=</code> expressions.</p>
+<p>Online connectors are normally <code>eval=FALSE</code> because
+package checks should not require credentials or network service
+availability.</p>
+<h1 id="failure-paths-are-part-of-the-public-api">43. Failure paths are
+part of the public API</h1>
+<p>A scientific wrapper should produce informative errors when:</p>
+<ul>
+<li>required variable types are wrong;</li>
+<li>ordered MCA receives unordered factors;</li>
+<li>a survey calibration margin is malformed;</li>
+<li>an optional backend is unavailable;</li>
+<li>passive categories are not found;</li>
+<li>an unsupported report format is requested.</li>
+</ul>
+<p>Tests should assert these errors deliberately. Silent coercion is
+often more dangerous than a hard failure in scientific software.</p>
+<h1
+id="numerical-tolerances-should-reflect-floating-point-computation">44.
+Numerical tolerances should reflect floating-point computation</h1>
+<p>Backend comparisons use tolerances such as <code>1e-10</code> or
+<code>1e-12</code> when the underlying algorithms are expected to match
+very closely. Coordinates produced by numerically different but
+mathematically equivalent decompositions may require slightly looser
+tolerances.</p>
+<p>A tolerance should be chosen from numerical expectations, not widened
+until a failing test passes.</p>
+<h1 id="seeds-freeze-stochastic-validation-scenarios">45. Seeds freeze
+stochastic validation scenarios</h1>
+<p>Random simulated data are useful when a test needs a richer structure
+than a tiny fixed table. Every such test should set a seed.</p>
+<p>A frozen seed provides:</p>
+<ul>
+<li>reproducibility across repeated local runs;</li>
+<li>a stable failure case for debugging;</li>
+<li>controlled regression comparisons after code changes.</li>
+</ul>
+<p>Seeds do not make simulated examples empirical evidence.</p>
+<h1 id="validation-of-the-bibliography-itself">46. Validation of the
+bibliography itself</h1>
+<p>The bibliography audit should be repeated if:</p>
+<ul>
+<li>a package citation version changes;</li>
+<li>a new reference is added;</li>
+<li>a DOI is introduced where none was previously verified;</li>
+<li>a journal submission requires exact page/e-location metadata;</li>
+<li>citation-manager export modifies author accents or titles.</li>
+</ul>
+<p>The release record should preserve both <code>references.bib</code>
+and <code>validation/BIBLIOGRAPHY_AUDIT_11A.csv</code>.</p>
+<h1 id="a-complete-local-validation-sequence">47. A complete local
+validation sequence</h1>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># From the package source root in a fresh session.</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Install optional validation dependencies explicitly, if desired.</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co"># system2(&quot;Rscript&quot;, c(&quot;tools/install_dependencies_11C.R&quot;, &quot;--all&quot;))</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run the integrated candidate check; exit 2 requires human review.</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;Rscript&quot;</span>, <span class="st">&quot;tools/validate_release_11C.R&quot;</span>)</span></code></pre></div>
+<p>The package also contains a detailed local-validation document for
+command-line workflows and offline environments.</p>
+<h1 id="what-counts-as-release-evidence">48. What counts as release
+evidence</h1>
+<p>A release record should preserve:</p>
+<ul>
+<li>test log;</li>
+<li>vignette-render log;</li>
+<li><code>R CMD build</code> log;</li>
+<li>final <code>00check.log</code>;</li>
+<li>manual-example/export audit;</li>
+<li>reference-metadata audit;</li>
+<li>SHA-256 of final tarball/ZIP;</li>
+<li>package version and R version;</li>
+<li>date of validation.</li>
+</ul>
+<p>This converts “it worked on my machine” into a traceable release
+statement.</p>
+<h1 id="interpretation-of-error-warning-and-note">49. Interpretation of
+ERROR, WARNING, and NOTE</h1>
+<p><code>R CMD check</code> messages should be read individually.</p>
+<ul>
+<li><strong>ERROR:</strong> release-blocking failure.</li>
+<li><strong>WARNING:</strong> usually requires correction or a strong
+documented reason.</li>
+<li><strong>NOTE:</strong> may be benign, environment-specific, or
+submission-related, but should still be understood.</li>
+</ul>
+<p>Do not report “check passed” while hiding unexplained warnings or
+notes.</p>
+<h1 id="scientific-validity-remains-outside-software-validation">50.
+Scientific validity remains outside software validation</h1>
+<p>Even a perfect package check cannot determine whether:</p>
+<ul>
+<li>survey weights represent a real target population;</li>
+<li>questionnaire items validly measure a construct;</li>
+<li>passive categories are scientifically appropriate;</li>
+<li>a causal interpretation is justified;</li>
+<li>a cluster typology is useful outside the sample;</li>
+<li>missingness assumptions are defensible.</li>
+</ul>
+<p>Those are research-design decisions.</p>
+<h1 id="validation-checklist-for-contributors">51. Validation checklist
+for contributors</h1>
+<p>Before modifying a statistical function:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />identify whether calculation is
+direct or delegated;</label></li>
+<li><label><input type="checkbox" />identify an algebraic identity or
+independent backend if available;</label></li>
+<li><label><input type="checkbox" />add at least one successful-path
+test;</label></li>
+<li><label><input type="checkbox" />add a failure-path test when
+scientific misuse is possible;</label></li>
+<li><label><input type="checkbox" />freeze stochastic examples with a
+seed;</label></li>
+<li><label><input type="checkbox" />update manual examples;</label></li>
+<li><label><input type="checkbox" />update the relevant
+vignette;</label></li>
+<li><label><input type="checkbox" />verify <code>interpret()</code> and
+report integration if the class changes;</label></li>
+<li><label><input type="checkbox" />render all vignettes against an
+installed package;</label></li>
+<li><label><input type="checkbox" />run full package tests;</label></li>
+<li><label><input type="checkbox" />build a new tarball;</label></li>
+<li><label><input type="checkbox" />run <code>R CMD check</code> on that
+tarball;</label></li>
+<li><label><input type="checkbox" />update validation records and
+checksums.</label></li>
+</ul>
+<h1 id="function-to-reference-cross-check-guide">52.
+Function-to-reference cross-check guide</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>agriFormFlow component</th>
+<th>Independent reference/backend</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>native CA</td>
+<td><code>ca</code> / CA identities <span class="citation"
+data-cites="greenacre2017 nenadic2007">(<a href="#ref-greenacre2017"
+role="doc-biblioref">Greenacre 2017</a>; <a href="#ref-nenadic2007"
+role="doc-biblioref">Nenadić and Greenacre 2007</a>)</span></td>
+</tr>
+<tr class="even">
+<td>indicator/adjusted MCA</td>
+<td><code>ca::mjca()</code> <span class="citation"
+data-cites="nenadic2007">(<a href="#ref-nenadic2007"
+role="doc-biblioref">Nenadić and Greenacre 2007</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>specific MCA</td>
+<td><code>GDAtools::speMCA()</code> <span class="citation"
+data-cites="gdatools2025">(<a href="#ref-gdatools2025"
+role="doc-biblioref">Robette 2026</a>)</span></td>
+</tr>
+<tr class="even">
+<td>between-class MCA</td>
+<td><code>GDAtools::bcMCA()</code> <span class="citation"
+data-cites="gdatools2025">(<a href="#ref-gdatools2025"
+role="doc-biblioref">Robette 2026</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>ordered MCA</td>
+<td><code>MCAvariants</code> <span class="citation"
+data-cites="mcavariants2023">(<a href="#ref-mcavariants2023"
+role="doc-biblioref">Lombardo and Beh 2023</a>)</span></td>
+</tr>
+<tr class="even">
+<td>ordinal effects</td>
+<td><code>DescTools</code> + categorical-data theory <span
+class="citation" data-cites="agresti2018">(<a href="#ref-agresti2018"
+role="doc-biblioref">Agresti 2018</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>multiple-response inference</td>
+<td><code>MRCV</code> <span class="citation"
+data-cites="koziolBilder2014">(<a href="#ref-koziolBilder2014"
+role="doc-biblioref">Koziol and Bilder 2014</a>)</span></td>
+</tr>
+<tr class="even">
+<td>survey design/calibration</td>
+<td><code>survey</code> <span class="citation"
+data-cites="lumley2004 survey2026">(<a href="#ref-lumley2004"
+role="doc-biblioref">Lumley 2004</a>, <a href="#ref-survey2026"
+role="doc-biblioref">2026</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>Rao-Scott categorical inference</td>
+<td>Rao &amp; Scott <span class="citation"
+data-cites="raoScott1981 raoScott1984">(<a href="#ref-raoScott1981"
+role="doc-biblioref">Rao and Scott 1981</a>, <a href="#ref-raoScott1984"
+role="doc-biblioref">1984</a>)</span></td>
+</tr>
+<tr class="even">
+<td>MCA imputation</td>
+<td><code>missMDA</code> <span class="citation"
+data-cites="josse2016">(<a href="#ref-josse2016"
+role="doc-biblioref">Josse and Husson 2016</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>mixed-data FAMD</td>
+<td><code>FactoMineR</code> <span class="citation"
+data-cites="le2008">(<a href="#ref-le2008" role="doc-biblioref">Lê,
+Josse, and Husson 2008</a>)</span></td>
+</tr>
+<tr class="even">
+<td>PCAmix</td>
+<td><code>PCAmixdata</code> <span class="citation"
+data-cites="chavent2022">(<a href="#ref-chavent2022"
+role="doc-biblioref">Chavent et al. 2022</a>)</span></td>
+</tr>
+</tbody>
+</table>
+<h1 id="validation-should-target-invariants-not-screenshots">53.
+Validation should target invariants, not screenshots</h1>
+<p>Graphical outputs are important for users, but numerical validation
+should focus on quantities that remain meaningful across rendering
+environments. A CA axis can reverse sign without changing the solution.
+A ggplot theme can alter label placement without changing coordinates. A
+Word renderer can change line wrapping without changing the statistical
+table.</p>
+<p>For that reason, the regression suite prioritizes invariants such as
+eigenvalues, inertia identities, p-values, effect estimates, dimensions,
+class inheritance, reproducibility under fixed seeds, and explicit
+failure paths. Visual inspection is complementary: it checks that the
+correct object is communicated clearly, not that every pixel is
+identical across systems.</p>
+<h1 id="validation-layers-for-an-orchestration-package">54. Validation
+layers for an orchestration package</h1>
+<p><code>agriFormFlow</code> delegates many calculations to established
+packages. That creates several distinct validation responsibilities:</p>
+<p><strong>Native mathematics.</strong> Calculations implemented
+directly in <code>agriFormFlow</code> should satisfy mathematical
+identities and independent reference calculations.</p>
+<p><strong>Backend adapters.</strong> Wrappers should reproduce the
+documented result of the backend they expose, within numerical tolerance
+and allowing harmless representation differences such as axis sign.</p>
+<p><strong>Safety rules.</strong> Unsupported configurations should fail
+explicitly rather than silently changing method.</p>
+<p><strong>Integration.</strong> Objects produced by one function should
+remain compatible with downstream interpretation, plotting, reporting,
+and Shiny interfaces.</p>
+<p><strong>Documentation.</strong> Examples and vignettes must execute
+against the installed package, not only against objects available in a
+development session.</p>
+<p><strong>Release artifact.</strong> The built tarball, not just the
+source directory, must pass <code>R CMD check</code>.</p>
+<p>A strong release requires evidence from all six layers.</p>
+<h1 id="independent-reference-philosophy">55. Independent-reference
+philosophy</h1>
+<p>A validation is strongest when the reference result is obtained
+through a meaningfully independent path. Checking
+<code>assoc_effect()</code> against itself with a different print method
+is not independent. Checking a native CA decomposition against the
+established <code>ca</code> backend is stronger. Checking exact McNemar
+against a direct conditional binomial calculation is stronger than
+calling the same helper twice.</p>
+<p>Independence does not require a different programming language for
+every test. It requires avoiding circular verification where
+implementation and reference share the same untested transformation.</p>
+<h1 id="metadata-validation-belongs-to-reproducibility">56. Metadata
+validation belongs to reproducibility</h1>
+<p>References are part of scientific software documentation. A wrong DOI
+or page range does not change a p-value, but it weakens traceability and
+can propagate bibliographic errors into manuscripts. The package
+therefore treats reference metadata as a separate validation target.</p>
+<p>The current documentation workflow uses two-source verification
+whenever feasible: publisher/DOI metadata plus an independent
+bibliographic or official software-citation source. Discrepancies are
+resolved before a reference is frozen in
+<code>references.bib</code>.</p>
+<p>One practical example occurred during this revision: the
+<code>PCAmixdata</code> article was initially recorded with an incorrect
+ending page. Cross-checking the journal record and an independent
+bibliographic source established the correct range as 606–645, after
+which the shared bibliography was corrected. This is exactly the type of
+error that a second metadata source is designed to catch.</p>
+<h1 id="testing-stochastic-procedures">57. Testing stochastic
+procedures</h1>
+<p>Bootstrap and permutation functions require a different validation
+mindset from deterministic algebra. A fixed seed should reproduce the
+same result under the same software stack, but the purpose of the seed
+is not to imply that one random realization is uniquely correct.</p>
+<p>Regression tests should verify properties such as:</p>
+<ul>
+<li>identical results when the same seed is reused;</li>
+<li>expected object dimensions and labels;</li>
+<li>intervals with ordered endpoints;</li>
+<li>nonnegative variance or axis-length quantities where required;</li>
+<li>sensible behavior as <code>B</code> increases;</li>
+<li>explicit recording of the seed and resampling method.</li>
+</ul>
+<p>For publication examples, a larger replication count may be required
+than for fast package checks. The documentation should distinguish
+teaching-scale <code>B</code> from analysis-scale <code>B</code>.</p>
+<h1 id="testing-failure-paths-deliberately">58. Testing failure paths
+deliberately</h1>
+<p>A public API is defined partly by what it refuses to do. The
+ordered-MCA wrapper is a good example: unsupported active-variable
+structures are rejected instead of being silently treated as nominal
+MCA. Similar safeguards apply when calibration margins are malformed or
+when method requirements are not met.</p>
+<p>Failure-path tests should verify both that an error occurs and that
+the message directs the analyst toward the real problem. A vague backend
+stack trace may be technically accurate but pedagogically poor. A
+package aimed at applied researchers should fail informatively.</p>
+<h1 id="cross-platform-validation-priorities">59. Cross-platform
+validation priorities</h1>
+<p>Local Windows validation is essential for the user’s primary
+environment, but CRAN-style robustness also requires avoiding
+assumptions about path separators, writable working directories,
+interactive devices, locale-specific decimal conventions, or
+preinstalled optional packages.</p>
+<p>The vignette strategy therefore uses temporary files,
+<code>requireNamespace()</code> guards, and non-evaluated chunks for
+authenticated online services. These practices reduce platform-specific
+failures without pretending that live third-party APIs can be completely
+validated in an offline package check.</p>
+<h1 id="why-an-installed-package-vignette-render-is-necessary">60. Why
+an installed-package vignette render is necessary</h1>
+<p>Rendering directly from the development directory can accidentally
+succeed because unexported objects, recently edited files, or a loaded
+development namespace are available. Installing the package to an
+isolated library and rendering every vignette against that installation
+is stronger evidence.</p>
+<p>A 15/15 render therefore checks several things at once:</p>
+<ul>
+<li>the vignette can load the installed package;</li>
+<li>exported functions are actually available;</li>
+<li>suggested-package guards work;</li>
+<li>example data are installed correctly;</li>
+<li>bibliography paths resolve;</li>
+<li>generated figures/tables do not depend on development-only
+state.</li>
+</ul>
+<p>This is why the final validation sequence repeats rendering after the
+documentation rewrite rather than relying on the earlier 15/15
+result.</p>
+<h1 id="build-versus-check-distinction">61. Build-versus-check
+distinction</h1>
+<p><code>R CMD build</code> creates the source artifact and may execute
+vignette-building steps. <code>R CMD check</code> then tests the
+artifact as a package consumer would receive it. A clean development
+folder can still produce a problematic tarball if
+<code>.Rbuildignore</code>, generated documentation, vignette resources,
+or package metadata are wrong.</p>
+<p>The release claim should therefore identify the exact immutable
+tarball that was checked. If any source file changes after that check,
+the tarball must be rebuilt and rechecked before the same validation
+status can be claimed.</p>
+<h1 id="release-evidence-table">62. Release evidence table</h1>
+<p>A useful release summary records:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Evidence</th>
+<th>Required status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>exported-function example audit</td>
+<td>every export has required examples</td>
+</tr>
+<tr class="even">
+<td>vignette API coverage</td>
+<td>every export appears in pedagogical documentation</td>
+</tr>
+<tr class="odd">
+<td>reference-key audit</td>
+<td>no unresolved citation keys</td>
+</tr>
+<tr class="even">
+<td>metadata audit</td>
+<td>primary references double-checked</td>
+</tr>
+<tr class="odd">
+<td>unit/integration tests</td>
+<td>all expectations pass</td>
+</tr>
+<tr class="even">
+<td>isolated vignette render</td>
+<td>15/15</td>
+</tr>
+<tr class="odd">
+<td><code>R CMD build</code></td>
+<td>succeeds</td>
+</tr>
+<tr class="even">
+<td><code>R CMD check --as-cran</code></td>
+<td>no ERROR/WARNING; NOTES explained</td>
+</tr>
+<tr class="odd">
+<td>source checksum</td>
+<td>recorded after final build</td>
+</tr>
+<tr class="even">
+<td>final ZIP checksum</td>
+<td>recorded after packaging</td>
+</tr>
+</tbody>
+</table>
+<p>This table makes release status auditable without asking readers to
+infer it from a collection of console logs.</p>
+<h1 id="validation-exercise-detect-a-silent-scientific-regression">63.
+Validation exercise: detect a silent scientific regression</h1>
+<p>Imagine a future refactor changes <code>assoc_table()</code> so
+ordered factors are converted to plain factors before metadata are
+stored. Ordinary counts remain correct and many tests still pass.
+However, <code>assoc_effect(include_ordinal="auto")</code> may stop
+appending ordinal measures.</p>
+<p>A good regression suite catches this because it tests not only the
+contingency counts but also the stored semantic metadata and downstream
+behavior. This illustrates a general principle: <strong>scientific
+software must test meaning-preserving metadata, not only numeric
+arrays</strong>.</p>
+<h1 id="validation-exercise-report-regeneration">64. Validation
+exercise: report regeneration</h1>
+<p>Suppose <code>form_report()</code> succeeds but silently omits an
+advanced <code>mca_dimdesc()</code> object supplied through
+<code>extras</code>. A unit test of <code>mca_dimdesc()</code> alone
+will not detect the integration regression. The validation suite should
+therefore generate a report containing advanced extras and inspect the
+resulting file for the expected section or object summary.</p>
+<p>Integration tests are especially important in an orchestration
+package because its main value lies in connecting several correct
+methods into one reproducible workflow.</p>
+<h1 id="what-the-final-check-still-cannot-prove">65. What the final
+check still cannot prove</h1>
+<p>Even a perfect package check cannot establish that a researcher’s
+questionnaire measures the intended construct, that the sampling frame
+represents the target population, that a causal interpretation is
+justified, or that collapsing two categories is scientifically
+defensible.</p>
+<p>Software validation answers: “Does the implementation behave as
+specified?” Scientific validation asks: “Is the specified analysis
+appropriate for this research design and question?” The package
+documentation is intentionally written to keep those two layers
+visible.</p>
+<h1 id="documentation-regression-testing">66. Documentation regression
+testing</h1>
+<p>The documentation itself can regress even when the R code does not. A
+renamed argument may leave an old vignette call behind; a new export may
+be absent from all tutorials; a reference key may be deleted from the
+bibliography while still cited in prose. Automated documentation audits
+should therefore accompany numerical tests.</p>
+<p>The current release audit checks export coverage, example counts,
+citation-key resolution, vignette rendering, and basic pedagogical
+structure. These tests do not measure prose quality perfectly, but they
+catch objective failures that are easy to overlook during a large
+documentation revision.</p>
+<h1 id="reproducible-checksum-discipline">67. Reproducible checksum
+discipline</h1>
+<p>Once the final tarball is built and checked, calculate its SHA-256
+checksum and do not modify the artifact. If a source correction is
+needed, rebuild the tarball, rerun the check, and record a new checksum.
+The same principle applies to the delivery ZIP.</p>
+<p>Checksums do not prove scientific correctness. They prove artifact
+identity: collaborators can verify that the file they received is
+exactly the file that passed the recorded validation sequence.</p>
+<h1 id="validation-log-design">68. Validation log design</h1>
+<p>A useful validation directory separates machine-readable and
+human-readable evidence. Machine-readable files include CSV summaries of
+vignette renders and export/example audits. Human-readable files explain
+the environment, commands, outcomes, and any remaining NOTE. Console
+logs preserve the underlying evidence.</p>
+<p>This separation makes it possible to inspect release status quickly
+while retaining full technical detail for troubleshooting.</p>
+<h1 id="handling-a-note-responsibly">69. Handling a NOTE
+responsibly</h1>
+<p>A NOTE should be explained, not ignored. Some NOTES indicate a real
+release problem; others describe repository availability, submission
+metadata, or platform conditions. The validation report should quote or
+summarize the NOTE, identify its cause, and state why it does or does
+not affect package correctness.</p>
+<p>The standard for this project remains strict: no ERROR and no WARNING
+for the final checked tarball. Any remaining NOTE must have a documented
+explanation rather than being silently omitted from the release
+summary.</p>
+<h1 id="validation-as-an-educational-example">70. Validation as an
+educational example</h1>
+<p>The validation vignette is intentionally longer than a typical
+package vignette because it serves two purposes. It documents the
+package’s evidence and teaches researchers how to think about software
+validation: independent references, invariants, failure paths,
+stochastic reproducibility, installation-isolated rendering, immutable
+artifacts, and transparent release notes.</p>
+<p>The same mindset applies to scientific analysis more generally. A
+result is more credible when an independent path could reveal that it is
+wrong.</p>
+<h1 id="final-release-rehearsal">71. Final release rehearsal</h1>
+<p>Before declaring a release complete, rehearse the workflow from the
+perspective of a new user: install the built tarball into a clean
+library, load the package, run representative examples, render every
+vignette, generate a report, and inspect the validation summary. This
+end-to-end rehearsal often reveals packaging or documentation
+assumptions that unit tests cannot see.</p>
+<p>If the rehearsal finds a defect, fix the source and restart the
+release sequence from the build step. Do not patch the already checked
+archive. The checksum, check log, and validation report should always
+describe the exact artifact distributed to users.</p>
+<p>This discipline turns release validation into a reproducible
+scientific procedure rather than a final administrative step.</p>
+<h1 id="validation-handoff">72. Validation handoff</h1>
+<p>A release should be understandable by someone who did not perform the
+check. The validation folder therefore needs enough evidence to
+reconstruct what was tested, with which R version, against which
+artifact, and with what outcome. Commands, logs, machine-readable
+summaries, checksums, and explanations of any NOTE should agree with one
+another. If two records disagree, the release state is ambiguous and
+must be resolved before distribution. Validation is complete only when
+both the software behavior and the identity of the checked artifact are
+unambiguous.</p>
+<p>Release evidence should remain transparent, reproducible,
+independently inspectable, and tied to one immutable artifact.</p>
+<h1 id="final-perspective">73. Final perspective</h1>
+<p>Validation should make the software easier to trust and easier to
+challenge. A good package does not merely return plausible numbers; it
+exposes enough structure that those numbers can be independently
+checked.</p>
+<p>For <code>agriFormFlow</code>, the validation grammar is:</p>
+<p><strong>mathematical identity -&gt; independent backend -&gt;
+behavioral safeguards -&gt; reproducible stochastic checks -&gt;
+interface integration -&gt; vignette execution -&gt; full regression
+tests -&gt; source build -&gt; immutable-tarball check -&gt;
+reference-metadata audit.</strong></p>
+<p>Each layer catches a different class of error. Together they provide
+evidence that the software behaves as specified while leaving the
+scientific decisions, questionnaire validity, sampling, interpretation,
+and causal claims, where they belong: with the researcher and study
+design.</p>
+<h1 id="small-sample-design-and-prospective-simulation">Small-sample
+design and prospective simulation</h1>
+<p>No sample-size threshold is sufficient for all CA, MCA, factor, IRT,
+latent class or regression analyses. Inspect the complete analysis
+block, category frequencies, group sizes, rank and precision. An
+unequal-weighting ESS is not an estimate of the full survey design
+effect. Use <code>form_sample_adequacy()</code> before fitting; it never
+deletes cases or certifies suitability.</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>)),</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;B&quot;</span>)),</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">w =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sample_adequacy</span>(d, <span class="fu">c</span>(<span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;region&quot;</span>), <span class="at">method =</span> <span class="st">&quot;regression&quot;</span>,</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">weights =</span> <span class="st">&quot;w&quot;</span>, <span class="at">group =</span> <span class="st">&quot;region&quot;</span>)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_small_exact</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">3</span>), <span class="dv">2</span>))</span></code></pre></div>
+<p>Prospective simulations require a declared data-generating mechanism
+and known estimand, not observed post-hoc power. Under a null, the
+rejection rate estimates type I error; under an alternative it estimates
+power conditional on successful tests. Vary sample size, imbalance,
+missingness and model assumptions in separate scenarios. The simulation
+log retains errors and warnings. A result with few successful fits is
+not evidence of good performance. Monte Carlo standard errors are
+distinct from confidence intervals for the target parameter.</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>generate <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="fl">0.4</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>analyse <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">t =</span> <span class="cf">function</span>(y) {</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">t.test</span>(y)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">estimate =</span> <span class="fu">mean</span>(y), <span class="at">lower =</span> f<span class="sc">$</span>conf.int[<span class="dv">1</span>],</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">upper =</span> f<span class="sc">$</span>conf.int[<span class="dv">2</span>], <span class="at">p_value =</span> f<span class="sc">$</span>p.value)</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">form_power_simulation</span>(<span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">80</span>), generate, analyse,</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>                             <span class="at">truth =</span> <span class="fl">0.4</span>, <span class="at">B =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a><span class="fu">form_table</span>(sim, <span class="at">language =</span> <span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_sample</span>(sim, <span class="st">&quot;rejection_rate&quot;</span>)</span></code></pre></div>
+<p>For factor or class recovery, a callback may return a bounded,
+prespecified recovery score in [0,1] (e.g., proportion of correctly
+recovered dimensions or a suitably defined agreement metric). It must
+account for label or axis ambiguity and use a common estimand across
+competing methods. The API does not itself calibrate a psychometric
+model or select a sample size. See <span class="citation"
+data-cites="morris2019">Morris, White, and Crowther (<a
+href="#ref-morris2019" role="doc-biblioref">2019</a>)</span>.</p>
+<h2 id="aplicação-em-português">Aplicação em português</h2>
+<p>Declare o cenário, o estimando e a precisão pretendida antes de
+simular. Compare cobertura, viés, taxa de sucesso e recuperação, não
+somente rejeição. O tamanho efetivo de Kish descreve a desigualdade dos
+pesos; efeitos de conglomerados, estratos e seleção exigem avaliação
+específica. A função de adequação não aprova ou rejeita a amostra
+automaticamente. Não descarte categorias raras sem justificativa
+substantiva.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-agresti2018" class="csl-entry" role="listitem">
+Agresti, Alan. 2018. <em>An Introduction to Categorical Data
+Analysis</em>. 3rd ed. Wiley Series in Probability and Statistics. John
+Wiley &amp; Sons.
+</div>
+<div id="ref-behLombardo2014" class="csl-entry" role="listitem">
+Beh, Eric J., and Rosaria Lombardo, eds. 2014. <em>Correspondence
+Analysis: Theory, Practice and New Strategies</em>. John Wiley &amp;
+Sons. <a
+href="https://doi.org/10.1002/9781118762875">https://doi.org/10.1002/9781118762875</a>.
+</div>
+<div id="ref-bilderLoughin2004" class="csl-entry" role="listitem">
+Bilder, Christopher R., and Thomas M. Loughin. 2004. <span>“Testing for
+Marginal Independence Between Two Categorical Variables with Multiple
+Responses.”</span> <em>Biometrics</em> 60 (1): 241–48. <a
+href="https://doi.org/10.1111/j.0006-341X.2004.00147.x">https://doi.org/10.1111/j.0006-341X.2004.00147.x</a>.
+</div>
+<div id="ref-chavent2022" class="csl-entry" role="listitem">
+Chavent, Marie, Vanessa Kuentz-Simonet, Amaury Labenne, and Jérôme
+Saracco. 2022. <span>“Multivariate Analysis of Mixed Data. The r Package
+PCAmixdata.”</span> <em>Electronic Journal of Applied Statistical
+Analysis</em> 15 (3): 606–45. <a
+href="https://doi.org/10.1285/i20705948v15n3p606">https://doi.org/10.1285/i20705948v15n3p606</a>.
+</div>
+<div id="ref-greenacre2017" class="csl-entry" role="listitem">
+Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
+3rd ed. Chapman &amp; Hall/CRC Interdisciplinary Statistics. CRC Press.
+</div>
+<div id="ref-josse2016" class="csl-entry" role="listitem">
+Josse, Julie, and François Husson. 2016. <span>“missMDA: A Package for
+Handling Missing Values in Multivariate Data Analysis.”</span>
+<em>Journal of Statistical Software</em> 70 (1): 1–31. <a
+href="https://doi.org/10.18637/jss.v070.i01">https://doi.org/10.18637/jss.v070.i01</a>.
+</div>
+<div id="ref-koziolBilder2014" class="csl-entry" role="listitem">
+Koziol, Natalie A., and Christopher R. Bilder. 2014. <span>“MRCV: A
+Package for Analyzing Categorical Variables with Multiple Response
+Options.”</span> <em>The R Journal</em> 6 (1): 144–50. <a
+href="https://doi.org/10.32614/RJ-2014-014">https://doi.org/10.32614/RJ-2014-014</a>.
+</div>
+<div id="ref-lerouxRouanet2005" class="csl-entry" role="listitem">
+Le Roux, Brigitte, and Henry Rouanet. 2005. <em>Geometric Data Analysis:
+From Correspondence Analysis to Structured Data Analysis</em>.
+Dordrecht: Springer. <a
+href="https://doi.org/10.1007/1-4020-2236-0">https://doi.org/10.1007/1-4020-2236-0</a>.
+</div>
+<div id="ref-le2008" class="csl-entry" role="listitem">
+Lê, Sébastien, Julie Josse, and François Husson. 2008.
+<span>“FactoMineR: An r Package for Multivariate Analysis.”</span>
+<em>Journal of Statistical Software</em> 25 (1): 1–18. <a
+href="https://doi.org/10.18637/jss.v025.i01">https://doi.org/10.18637/jss.v025.i01</a>.
+</div>
+<div id="ref-mcavariants2023" class="csl-entry" role="listitem">
+Lombardo, Rosaria, and Eric J. Beh. 2023. <em>MCAvariants: Multiple
+Correspondence Analysis Variants</em>. <a
+href="https://doi.org/10.32614/CRAN.package.MCAvariants">https://doi.org/10.32614/CRAN.package.MCAvariants</a>.
+</div>
+<div id="ref-lumley2004" class="csl-entry" role="listitem">
+Lumley, Thomas. 2004. <span>“Analysis of Complex Survey Samples.”</span>
+<em>Journal of Statistical Software</em> 9 (8): 1–19. <a
+href="https://doi.org/10.18637/jss.v009.i08">https://doi.org/10.18637/jss.v009.i08</a>.
+</div>
+<div id="ref-lumley2010" class="csl-entry" role="listitem">
+———. 2010. <em>Complex Surveys: A Guide to Analysis Using r</em>. John
+Wiley &amp; Sons. <a
+href="https://doi.org/10.1002/9780470580066">https://doi.org/10.1002/9780470580066</a>.
+</div>
+<div id="ref-survey2026" class="csl-entry" role="listitem">
+———. 2026. <em>Survey: Analysis of Complex Survey Samples</em>. <a
+href="https://doi.org/10.32614/CRAN.package.survey">https://doi.org/10.32614/CRAN.package.survey</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry" role="listitem">
+Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
+<span>“<span class="nocase">Using Simulation Studies to Evaluate
+Statistical Methods</span>.”</span> <em>Statistics in Medicine</em>. <a
+href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>.
+</div>
+<div id="ref-nenadic2007" class="csl-entry" role="listitem">
+Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
+Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
+Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
+<a
+href="https://doi.org/10.18637/jss.v020.i03">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
+<div id="ref-raoScott1981" class="csl-entry" role="listitem">
+Rao, J. N. K., and A. J. Scott. 1981. <span>“The Analysis of Categorical
+Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit
+and Independence in Two-Way Tables.”</span> <em>Journal of the American
+Statistical Association</em> 76 (374): 221–30. <a
+href="https://doi.org/10.1080/01621459.1981.10477633">https://doi.org/10.1080/01621459.1981.10477633</a>.
+</div>
+<div id="ref-raoScott1984" class="csl-entry" role="listitem">
+———. 1984. <span>“On Chi-Squared Tests for Multiway Contingency Tables
+with Cell Proportions Estimated from Survey Data.”</span> <em>The Annals
+of Statistics</em> 12 (1): 46–60. <a
+href="https://doi.org/10.1214/aos/1176346391">https://doi.org/10.1214/aos/1176346391</a>.
+</div>
+<div id="ref-gdatools2025" class="csl-entry" role="listitem">
+Robette, Nicolas. 2026. <em>GDAtools: Geometric Data Analysis</em>. <a
+href="https://doi.org/10.32614/CRAN.package.GDAtools">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+</div>
+</div>
+</body>
+</html>

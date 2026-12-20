@@ -1,0 +1,88 @@
+.aff_test_large_data <- function(n=60L) {
+  set.seed(12)
+  data.frame(a=factor(sample(letters[1:3],n,TRUE)),b=factor(sample(letters[4:7],n,TRUE)),
+             c=factor(sample(c("yes","no"),n,TRUE)),d=factor(sample(c("low","mid","high"),n,TRUE)))
+}
+test_that("indicator has exact coding and declared category map", {
+  d <- .aff_test_large_data(); z <- form_indicator(d,storage="dense")
+  expect_equal(unname(rowSums(z$matrix)),rep(4,nrow(d)))
+  expect_equal(unname(colSums(z$matrix)),as.numeric(z$counts))
+  expect_equal(colnames(z$matrix),z$category_map$label)
+  expect_equal(z$nnz,nrow(d)*ncol(d)); expect_equal(z$density,z$Q/z$J)
+})
+test_that("sparse and dense indicators agree", {
+  skip_if_not_installed("Matrix")
+  d <- .aff_test_large_data(); a <- form_indicator(d,storage="dense"); b <- form_indicator(d,storage="sparse")
+  expect_s4_class(b$matrix,"dgCMatrix"); expect_equal(as.matrix(b$matrix),a$matrix)
+})
+test_that("memory budgets and protected data are enforced", {
+  d <- .aff_test_large_data()
+  expect_error(form_indicator(d,max_mb=1e-6),"max_mb")
+  d$a[1] <- NA; expect_error(form_indicator(d),"Missing")
+  expect_error(form_indicator(form_data(d,design=list(weights="w"))),"Survey design")
+  x <- form_missing(data.frame(a=c("x","DK","y","x"),b=c("u","u","v","v")),list(a=list(dont_know="DK")),strategy="passive")
+  expect_error(form_indicator(x),"protected")
+})
+test_that("full spectrum sparse Gram agrees with dense SVD on both sides", {
+  skip_if_not_installed("Matrix")
+  d <- .aff_test_large_data()
+  e <- agriFormFlow:::.aff_indicator_spectrum(d,"dense")
+  s <- agriFormFlow:::.aff_indicator_spectrum(d,"sparse")
+  expect_equal(e$eigen,s$eigen,tolerance=1e-9)
+  w <- data.frame(a=factor(letters[1:8]),b=factor(letters[8:1]),c=factor(rep(1:4,2)))
+  e <- agriFormFlow:::.aff_indicator_spectrum(w,"dense")
+  s <- agriFormFlow:::.aff_indicator_spectrum(w,"sparse")
+  expect_equal(e$eigen,s$eigen,tolerance=1e-9)
+  expect_equal(sum(s$eigen),(s$J-s$Q)/s$Q,tolerance=1e-9)
+})
+test_that("MCA adjusted inertia is unaffected by sparse storage", {
+  skip_if_not_installed("Matrix"); skip_if_not_installed("ca")
+  f <- mca_fit(.aff_test_large_data(),method="indicator",nd=2)
+  a <- mca_inertia(f,storage="dense"); b <- mca_inertia(f,storage="sparse")
+  expect_equal(a$spectrum,b$spectrum,tolerance=1e-8)
+  expect_equal(a$denominators,b$denominators,tolerance=1e-8)
+  expect_error(mca_inertia(f,max_mb=1e-6),"max_mb")
+})
+test_that("planned family includes failed or ineligible comparisons", {
+  d <- .aff_test_large_data(); d$d <- factor(rep("constant",nrow(d)))
+  z <- form_assoc_batch(d,B=99)
+  expect_equal(z$metadata$planned,6); expect_equal(nrow(z$pairs),6)
+  expect_equal(sum(z$pairs$status=="ineligible"),3)
+  ok <- is.finite(z$pairs$p_value)
+  expect_equal(z$pairs$p_adjusted[ok],stats::p.adjust(z$pairs$p_value[ok],"holm",n=6))
+  expect_true(all(is.na(z$pairs$p_adjusted[!ok])))
+})
+test_that("declared blocks determine comparison families", {
+  d <- .aff_test_large_data(); g <- list(first=c("a","b"),second=c("c","d"))
+  expect_equal(form_assoc_batch(d,groups=g,scope="within",B=99)$metadata$planned,2)
+  expect_equal(form_assoc_batch(d,groups=g,scope="between",B=99)$metadata$planned,4)
+  expect_error(form_assoc_batch(d,groups=list(a=c("a","b"),b=c("b","c","d"))),"Invalid")
+  expect_error(form_assoc_batch(d,max_pairs=2),"max_pairs")
+})
+test_that("batch seeds and protected denominators are reproducible", {
+  d <- .aff_test_large_data(); d$a <- as.character(d$a); d$a[1] <- "DK"
+  x <- form_missing(d,list(a=list(dont_know="DK")),strategy="passive")
+  set.seed(22); old <- .Random.seed
+  a <- form_assoc_batch(x,B=99,seed=2); b <- form_assoc_batch(x,B=99,seed=2)
+  expect_identical(a,b); expect_identical(.Random.seed,old)
+  expect_equal(a$pairs$n[a$pairs$var1=="a"],rep(nrow(d)-1,3))
+  expect_error(form_assoc_batch(form_data(d,design=list(cluster="id"))),"independent")
+})
+test_that("high association flags do not remove items and cell budgets are recorded", {
+  d <- .aff_test_large_data(); d$b <- d$a
+  z <- form_assoc_batch(d,B=99,redundancy=.95)
+  expect_true(any(z$redundancy$var1=="a" & z$redundancy$var2=="b"))
+  expect_equal(nrow(z$pairs),6)
+  expect_true(all(form_assoc_batch(d,B=99,max_cells=1)$pairs$status=="budget"))
+})
+test_that("MFA rejects incompatible groups and requires explicit mixed opt-in", {
+  d <- .aff_test_large_data(); d$area <- seq_len(nrow(d)); d$yield <- sqrt(d$area)
+  g <- list(mixed=c("a","area"),numeric=c("yield"))
+  expect_error(mfa_fit(d,g),"allow_mixed")
+  expect_error(mfa_fit(d,list(a=c("a","b"),b=c("b","c"))),"Invalid")
+  expect_error(mfa_fit(d,list(a=c("a","b")),types="s"),"do not match")
+  skip_if_not_installed("FactoMineR")
+  z <- mfa_fit(d,list(mixed=c("a","area"),other=c("b","yield")),nd=2,allow_mixed=TRUE)
+  expect_s3_class(z,"agri_mfa"); expect_equal(unname(z$types),c("m","m"))
+  expect_equal(nrow(z$block_summary),2)
+})

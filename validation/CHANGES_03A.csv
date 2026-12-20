@@ -1,0 +1,14 @@
+path,change
+DESCRIPTION,modified
+NEWS.md,modified
+R/ca.R,modified
+R/orchestration-interpret.R,modified
+man/ca_diagnostics.Rd,modified
+man/ca_fit.Rd,modified
+man/ca_permute.Rd,modified
+man/ca_stability.Rd,modified
+vignettes/v06-correspondence-analysis.Rmd,modified
+tests/testthat/test-ca-geometry.R,added
+validation/AUDIT_03A.md,added
+validation/NUMPY_REFERENCE_03A.txt,added
+validation/verify_ca_geometry_03A.py,added

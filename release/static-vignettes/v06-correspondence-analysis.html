@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Correspondence Analysis in Practice with Profiles, Inertia, Contributions, Stability, and Interpretation</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Correspondence Analysis in Practice with Profiles,
+Inertia, Contributions, Stability, and Interpretation</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-correspondence-analysis-deserves-more-than-a-map"
+id="toc-why-correspondence-analysis-deserves-more-than-a-map">1. Why
+correspondence analysis deserves more than a map</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#when-ca-is-appropriate" id="toc-when-ca-is-appropriate">3.
+When CA is appropriate</a></li>
+<li><a href="#teaching-table-region-and-fertilizer-planning"
+id="toc-teaching-table-region-and-fertilizer-planning">4. Teaching
+table: region and fertilizer planning</a></li>
+<li><a href="#fit-a-transparent-native-decomposition"
+id="toc-fit-a-transparent-native-decomposition">5. Fit a transparent
+native decomposition</a></li>
+<li><a href="#row-profiles-answer-conditional-composition-questions"
+id="toc-row-profiles-answer-conditional-composition-questions">6. Row
+profiles answer conditional composition questions</a></li>
+<li><a href="#column-profiles-reverse-the-conditioning-direction"
+id="toc-column-profiles-reverse-the-conditioning-direction">7. Column
+profiles reverse the conditioning direction</a></li>
+<li><a href="#masses-determine-geometric-weight"
+id="toc-masses-determine-geometric-weight">8. Masses determine geometric
+weight</a></li>
+<li><a href="#ca-starts-from-independence"
+id="toc-ca-starts-from-independence">9. CA starts from
+independence</a></li>
+<li><a href="#eigenvalues-decompose-the-departure-from-independence"
+id="toc-eigenvalues-decompose-the-departure-from-independence">10.
+Eigenvalues decompose the departure from independence</a></li>
+<li><a href="#contributions-answer-what-defines-this-dimension"
+id="toc-contributions-answer-what-defines-this-dimension">11.
+Contributions answer “what defines this dimension?”</a></li>
+<li><a href="#squared-cosine-answers-how-well-is-this-point-represented"
+id="toc-squared-cosine-answers-how-well-is-this-point-represented">12.
+Squared cosine answers “how well is this point represented?”</a></li>
+<li><a href="#the-ca-map" id="toc-the-ca-map">13. The CA map</a></li>
+<li><a href="#how-to-read-the-map-safely"
+id="toc-how-to-read-the-map-safely">14. How to read the map
+safely</a></li>
+<li><a
+href="#do-not-treat-row-column-euclidean-distance-as-a-universal-association-measure"
+id="toc-do-not-treat-row-column-euclidean-distance-as-a-universal-association-measure">15.
+Do not treat row-column Euclidean distance as a universal association
+measure</a></li>
+<li><a href="#deterministic-interpretation-helper"
+id="toc-deterministic-interpretation-helper">16. Deterministic
+interpretation helper</a></li>
+<li><a href="#cross-check-with-the-established-ca-backend"
+id="toc-cross-check-with-the-established-ca-backend">17. Cross-check
+with the established <code>ca</code> backend</a></li>
+<li><a
+href="#why-coordinate-signs-may-disagree-across-correct-implementations"
+id="toc-why-coordinate-signs-may-disagree-across-correct-implementations">18.
+Why coordinate signs may disagree across correct
+implementations</a></li>
+<li><a href="#supplementary-rows-and-columns"
+id="toc-supplementary-rows-and-columns">19. Supplementary rows and
+columns</a></li>
+<li><a href="#subset-ca-for-a-focused-table-question"
+id="toc-subset-ca-for-a-focused-table-question">20. Subset CA for a
+focused table question</a></li>
+<li><a
+href="#permutation-inference-is-the-structure-stronger-than-a-null-table"
+id="toc-permutation-inference-is-the-structure-stronger-than-a-null-table">21.
+Permutation inference: is the structure stronger than a null
+table?</a></li>
+<li><a href="#what-permutation-does-not-tell-you"
+id="toc-what-permutation-does-not-tell-you">22. What permutation does
+not tell you</a></li>
+<li><a href="#bootstrap-stability" id="toc-bootstrap-stability">23.
+Bootstrap stability</a></li>
+<li><a href="#bootstrap-regions-on-the-first-two-axes"
+id="toc-bootstrap-regions-on-the-first-two-axes">24. Bootstrap regions
+on the first two axes</a></li>
+<li><a href="#optional-cabootcrs-backend"
+id="toc-optional-cabootcrs-backend">25. Optional <code>cabootcrs</code>
+backend</a>
+<ul>
+<li><a href="#total-and-partial-bootstrap"
+id="toc-total-and-partial-bootstrap">Total and partial
+bootstrap</a></li>
+</ul></li>
+<li><a href="#permutation-and-bootstrap-answer-different-questions"
+id="toc-permutation-and-bootstrap-answer-different-questions">26.
+Permutation and bootstrap answer different questions</a></li>
+<li><a href="#case-interpretation-workflow"
+id="toc-case-interpretation-workflow">27. Case interpretation
+workflow</a></li>
+<li><a href="#a-full-ca-script" id="toc-a-full-ca-script">28. A full CA
+script</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">29. Common
+mistakes</a>
+<ul>
+<li><a href="#running-ca-on-arbitrary-numeric-codes"
+id="toc-running-ca-on-arbitrary-numeric-codes">29.1 Running CA on
+arbitrary numeric codes</a></li>
+<li><a href="#reporting-only-the-map"
+id="toc-reporting-only-the-map">29.2 Reporting only the map</a></li>
+<li><a href="#naming-an-axis-from-one-rare-category"
+id="toc-naming-an-axis-from-one-rare-category">29.3 Naming an axis from
+one rare category</a></li>
+<li><a
+href="#interpreting-row-column-visual-closeness-as-a-universal-distance"
+id="toc-interpreting-row-column-visual-closeness-as-a-universal-distance">29.4
+Interpreting row-column visual closeness as a universal
+distance</a></li>
+<li><a
+href="#assuming-the-first-axis-must-have-a-positive-good-direction"
+id="toc-assuming-the-first-axis-must-have-a-positive-good-direction">29.5
+Assuming the first axis must have a positive “good” direction</a></li>
+<li><a href="#using-permutation-as-a-substitute-for-stability"
+id="toc-using-permutation-as-a-substitute-for-stability">29.6 Using
+permutation as a substitute for stability</a></li>
+<li><a href="#treating-supplementary-categories-as-active-evidence"
+id="toc-treating-supplementary-categories-as-active-evidence">29.7
+Treating supplementary categories as active evidence</a></li>
+<li><a href="#calling-inertia-variance-explained-without-context"
+id="toc-calling-inertia-variance-explained-without-context">29.8 Calling
+inertia “variance explained” without context</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">30.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">31. Function-selection guide</a></li>
+<li><a href="#hand-calculation-exercise-for-a-row-profile"
+id="toc-hand-calculation-exercise-for-a-row-profile">32.
+Hand-calculation exercise for a row profile</a></li>
+<li><a href="#map-reading-exercise" id="toc-map-reading-exercise">33.
+Map-reading exercise</a></li>
+<li><a href="#reporting-uncertainty-in-ca"
+id="toc-reporting-uncertainty-in-ca">34. Reporting uncertainty in
+CA</a></li>
+<li><a href="#ca-interpretation-worksheet"
+id="toc-ca-interpretation-worksheet">35. CA interpretation
+worksheet</a></li>
+<li><a href="#sensitivity-to-collapsing-categories"
+id="toc-sensitivity-to-collapsing-categories">36. Sensitivity to
+collapsing categories</a></li>
+<li><a href="#interpreting-a-low-inertia-map"
+id="toc-interpreting-a-low-inertia-map">37. Interpreting a low-inertia
+map</a></li>
+<li><a href="#one-final-map-reading-rule"
+id="toc-one-final-map-reading-rule">38. One final map-reading
+rule</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">39. Final
+perspective</a></li>
+<li><a href="#extended-diagnostics-and-ranking"
+id="toc-extended-diagnostics-and-ranking">Extended diagnostics and
+ranking</a>
+<ul>
+<li><a href="#bootstrap-uncertainty-of-contributions"
+id="toc-bootstrap-uncertainty-of-contributions">Bootstrap uncertainty of
+contributions</a></li>
+<li><a href="#publication-graphics"
+id="toc-publication-graphics">Publication graphics</a></li>
+</ul></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-correspondence-analysis-deserves-more-than-a-map">1. Why
+correspondence analysis deserves more than a map</h1>
+<p>Correspondence analysis (CA) is often introduced as a way to plot a
+contingency table. That description is incomplete. CA is a geometric
+decomposition of the departure from independence in a contingency table.
+Row profiles, column profiles, masses, chi-squared distances, singular
+values, contributions, and representation quality all exist before the
+figure is drawn <span class="citation"
+data-cites="greenacre2017 nenadic2007">(<a href="#ref-greenacre2017"
+role="doc-biblioref">Greenacre 2017</a>; <a href="#ref-nenadic2007"
+role="doc-biblioref">Nenadić and Greenacre 2007</a>)</span>.</p>
+<p>This matters in applied agricultural research because attractive maps
+can invite overly simple stories. A region may appear near a
+fertilizer-planning category, but the meaning of that apparent proximity
+depends on the chosen scaling, quality of representation, category mass,
+and barycentric relationships. A category can also look extreme because
+it is rare, not because it defines a stable agronomic pattern.</p>
+<p><code>agriFormFlow</code> provides a transparent native CA
+implementation for core diagnostics and integrates the established
+<code>ca</code> package for broader functionality. The native
+decomposition is intentionally auditable: it exposes the quantities
+needed to verify the geometry rather than hiding them behind a plotting
+function.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>explain CA as chi-squared geometry rather than generic
+dimensionality reduction;</li>
+<li>distinguish row/column profiles from masses;</li>
+<li>verify the identity between total inertia and Pearson chi-squared
+divided by sample size;</li>
+<li>interpret eigenvalues as decomposition of table inertia;</li>
+<li>separate axis contribution from squared-cosine representation
+quality;</li>
+<li>read a CA map without treating arbitrary Euclidean row-column
+distance as a universal association measure;</li>
+<li>compare the native and <code>ca</code> backends using invariant
+quantities;</li>
+<li>understand why singular-vector signs are arbitrary;</li>
+<li>distinguish permutation evidence from bootstrap stability;</li>
+<li>use bootstrap regions as uncertainty summaries for map
+coordinates;</li>
+<li>report enough information for a CA result to be scientifically
+auditable.</li>
+</ol>
+<h1 id="when-ca-is-appropriate">3. When CA is appropriate</h1>
+<p>CA is naturally suited to a two-way frequency table in which both
+dimensions are categorical. Typical agricultural examples include:</p>
+<ul>
+<li>region x irrigation system;</li>
+<li>soil-testing frequency x fertilizer-planning approach;</li>
+<li>production system x market channel;</li>
+<li>extension-source category x technology-adoption stage;</li>
+<li>cultivar preference x agroecological zone.</li>
+</ul>
+<p>CA is particularly useful when each variable has more than two
+categories and the analyst wants to understand <strong>how</strong> the
+association is structured after establishing that the table is worth
+exploring.</p>
+<p>CA is not automatically preferable to a contingency-table test. The
+test answers whether independence is plausible; CA decomposes the
+pattern of departure from independence. They are complementary.</p>
+<h1 id="teaching-table-region-and-fertilizer-planning">4. Teaching
+table: region and fertilizer planning</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(soil_practices)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;fertilizer_plan&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Construct the same table that a conventional association analysis
+would use:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  soil_practices<span class="sc">$</span>region,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  soil_practices<span class="sc">$</span>fertilizer_plan</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<p>Before CA, inspect the ordinary association evidence:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>atab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;fertilizer_plan&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(atab, <span class="at">method =</span> <span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_effect</span>(atab, <span class="at">B =</span> <span class="dv">199</span>, <span class="at">seed =</span> <span class="dv">610</span>)</span></code></pre></div>
+<p>The CA that follows should be interpreted as a geometric description
+of this same contingency structure, not as an unrelated analysis.</p>
+<h1 id="fit-a-transparent-native-decomposition">5. Fit a transparent
+native decomposition</h1>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ca0 <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>ca0</span></code></pre></div>
+<p>The object retains the original table, profiles, masses, eigenvalues,
+row/column coordinates, and diagnostics needed by the package.</p>
+<h1 id="row-profiles-answer-conditional-composition-questions">6. Row
+profiles answer conditional composition questions</h1>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ca0<span class="sc">$</span>row_profiles, <span class="dv">3</span>)</span></code></pre></div>
+<p>A row profile divides each cell in a row by the row total. For a
+region, it answers:</p>
+<blockquote>
+<p>Within this region, how are farms distributed across
+fertilizer-planning categories?</p>
+</blockquote>
+<p>Two regions are close in row-profile space if their
+fertilizer-planning compositions are similar after accounting for the
+chi-squared metric.</p>
+<h1 id="column-profiles-reverse-the-conditioning-direction">7. Column
+profiles reverse the conditioning direction</h1>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ca0<span class="sc">$</span>col_profiles, <span class="dv">3</span>)</span></code></pre></div>
+<p>A column profile answers:</p>
+<blockquote>
+<p>Within this fertilizer-planning category, how are observations
+distributed across regions?</p>
+</blockquote>
+<p>Row and column profiles describe the same table from different
+conditional perspectives. Do not confuse either profile with the
+marginal percentage of the full sample.</p>
+<h1 id="masses-determine-geometric-weight">8. Masses determine geometric
+weight</h1>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ca0<span class="sc">$</span>row<span class="sc">$</span>mass</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ca0<span class="sc">$</span>col<span class="sc">$</span>mass</span></code></pre></div>
+<p>A row mass is the row marginal proportion. A column mass is the
+column marginal proportion. Common categories therefore carry more mass
+than rare categories.</p>
+<p>This has an important visual consequence: a rare category can appear
+far from the origin but contribute little to an axis, or it can be
+highly influential if its profile differs strongly from expectation.
+Distance alone is insufficient for interpretation.</p>
+<h1 id="ca-starts-from-independence">9. CA starts from independence</h1>
+<p>Under independence, the expected relative-frequency matrix is the
+outer product of row and column masses. CA analyzes standardized
+departures from that model.</p>
+<p>The total inertia for ordinary CA satisfies:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><msup><mi>χ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+I = \frac{\chi^2}{n},
+</annotation></semantics></math></p>
+<p>where <code>n</code> is the grand total and <code>chi^2</code> is the
+Pearson chi-squared statistic for independence <span class="citation"
+data-cites="greenacre2017">(<a href="#ref-greenacre2017"
+role="doc-biblioref">Greenacre 2017</a>)</span>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>diag_ca <span class="ot">&lt;-</span> <span class="fu">ca_diagnostics</span>(ca0)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>total_inertia</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>chisq_over_n</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>inertia_difference</span></code></pre></div>
+<p>The near-zero difference is a useful software-validation identity and
+also provides an intuitive bridge from classical contingency analysis to
+CA.</p>
+<h1 id="eigenvalues-decompose-the-departure-from-independence">10.
+Eigenvalues decompose the departure from independence</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>eigen</span></code></pre></div>
+<p>Each CA dimension explains part of the total inertia. The dimensions
+are ordered from the strongest to weaker orthogonal contrasts in
+chi-squared geometry.</p>
+<p>A common mistake is to read the first-axis percentage as if it were
+automatically comparable to a PCA percentage of variance. In ordinary CA
+the quantity is a proportion of table inertia. Its scientific importance
+depends on how much association exists and how coherently the categories
+define the axis.</p>
+<h1 id="contributions-answer-what-defines-this-dimension">11.
+Contributions answer “what defines this dimension?”</h1>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>row_contrib</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>col_contrib</span></code></pre></div>
+<p>A point with high contribution helps determine the orientation of an
+axis. Contributions are therefore the natural first diagnostic when
+assigning a substantive label such as “soil-information planning
+contrast” or “regional management pattern.”</p>
+<p>A point that is visually far from the origin but contributes little
+should not be used as the sole basis for naming a dimension.</p>
+<h1 id="squared-cosine-answers-how-well-is-this-point-represented">12.
+Squared cosine answers “how well is this point represented?”</h1>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>row_cos2</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>col_cos2</span></code></pre></div>
+<p>Squared cosine (<code>cos2</code>) measures how much of a point’s
+total chi-squared distance from the average profile is represented by a
+particular axis or selected set of axes.</p>
+<p>Contribution and cos2 are complementary:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Diagnostic</th>
+<th>Main question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contribution</td>
+<td>How much does this point help define the axis?</td>
+</tr>
+<tr class="even">
+<td>Cos2</td>
+<td>How well does this axis represent this point?</td>
+</tr>
+</tbody>
+</table>
+<p>A category can contribute strongly but have substantial structure on
+another dimension. Conversely, a category can be well represented on an
+axis without being one of its strongest defining contributors.</p>
+<h1 id="the-ca-map">13. The CA map</h1>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(ca0)</span></code></pre></div>
+<p>The figure is a compressed view of the diagnostics already
+computed.</p>
+<h1 id="how-to-read-the-map-safely">14. How to read the map safely</h1>
+<p>A disciplined map interpretation proceeds as follows:</p>
+<ol type="1">
+<li>inspect eigenvalues and decide which dimensions are worth
+discussing;</li>
+<li>identify row and column categories with substantial
+contribution;</li>
+<li>check whether those categories have adequate cos2 on the displayed
+plane;</li>
+<li>examine the signs and coordinates that define the main
+contrast;</li>
+<li>return to the original row/column profiles to verify the proposed
+story;</li>
+<li>assess stability before treating small positional differences as
+substantive.</li>
+</ol>
+<p>This sequence is more reliable than beginning with the visual
+arrangement and inventing a narrative afterward.</p>
+<h1
+id="do-not-treat-row-column-euclidean-distance-as-a-universal-association-measure">15.
+Do not treat row-column Euclidean distance as a universal association
+measure</h1>
+<p>One of the most common CA interpretation errors is to state that a
+row category is “most associated” with whichever column label is
+visually closest on the page.</p>
+<p>Row and column coordinates may be displayed in different scalings.
+The barycentric structure of CA is meaningful, but arbitrary Euclidean
+distances between row and column points on a symmetric map are not
+universally interpretable as direct similarity <span class="citation"
+data-cites="greenacre2017">(<a href="#ref-greenacre2017"
+role="doc-biblioref">Greenacre 2017</a>)</span>.</p>
+<p>Use profiles, coordinates, contribution, and quality of
+representation together.</p>
+<h1 id="deterministic-interpretation-helper">16. Deterministic
+interpretation helper</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(ca0), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p><code>interpret()</code> summarizes stored numerical diagnostics. It
+does not replace the analyst’s responsibility to connect the geometry
+with the questionnaire and agronomic context.</p>
+<h1 id="cross-check-with-the-established-ca-backend">17. Cross-check
+with the established <code>ca</code> backend</h1>
+<p>The R package <code>ca</code> is a standard implementation of
+correspondence analysis <span class="citation"
+data-cites="nenadic2007">(<a href="#ref-nenadic2007"
+role="doc-biblioref">Nenadić and Greenacre 2007</a>)</span>. Fit the
+same table:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>ca1 <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;ca&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>ca1</span></code></pre></div>
+<p>Compare eigenvalues:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  ca0<span class="sc">$</span>eigen,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  ca1<span class="sc">$</span>eigen,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tolerance =</span> <span class="fl">1e-10</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Agreement in invariant quantities is an important implementation
+check.</p>
+<h1
+id="why-coordinate-signs-may-disagree-across-correct-implementations">18.
+Why coordinate signs may disagree across correct implementations</h1>
+<p>Singular vectors are sign-indeterminate. If <code>u</code> is a valid
+singular vector, <code>-u</code> is equally valid. Therefore one
+implementation may place a category on the positive side of an axis
+while another places all coordinates for that axis on the negative
+side.</p>
+<p>That sign reversal does not change:</p>
+<ul>
+<li>distances within the same point set;</li>
+<li>eigenvalues;</li>
+<li>contributions;</li>
+<li>cos2;</li>
+<li>geometric interpretation of contrasts.</li>
+</ul>
+<p>Software validation should therefore compare invariant quantities or
+align axis signs before comparing coordinates.</p>
+<h1 id="supplementary-rows-and-columns">19. Supplementary rows and
+columns</h1>
+<p>Contextual categories can be projected without determining the active
+solution with either the native or ca backend. The active reference
+table excludes supplementary rows and columns; their masses and
+contributions are undefined (NA). Profiles with no positive mass on the
+active opposite margin cannot be projected and are flagged as
+unprojectable.</p>
+<p>A schematic use is:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>ca_sup <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  my_table,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;ca&quot;</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">suprow =</span> <span class="dv">4</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">supcol =</span> <span class="dv">3</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Supplementary points are useful when a category is scientifically
+interesting for interpretation but should not shape the axes. They
+should be declared before fitting, not designated as supplementary only
+because their active position was inconvenient.</p>
+<h1 id="subset-ca-for-a-focused-table-question">20. Subset CA for a
+focused table question</h1>
+<p><code>subset_ca()</code> can focus a CA result on declared row or
+column subsets.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>ca_subset <span class="ot">&lt;-</span> <span class="fu">subset_ca</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  ca0,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">rownames</span>(tab)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">cols =</span> <span class="fu">colnames</span>(tab),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>ca_subset</span></code></pre></div>
+<p>A subset analysis answers a new focused geometric question. The
+subset uses the selected block of the standardized residual matrix with
+reference masses, rather than renormalizing a smaller contingency table.
+Its inertia is not the chi-square divided by n of the reference table.
+The ca backend is required; simultaneous subset and supplementary
+analysis is not supported in the current adapter.</p>
+<p>For ordinary CA, <code>n</code>, <code>expected</code> and
+<code>chisq</code> describe the active reference table, while
+<code>table</code> and <code>original_n</code> preserve the input and
+its total. Zero active margins are recorded in <code>excluded</code>.
+Fractional frequencies are permitted for descriptive CA, but not for
+count-table permutation or bootstrap. The full spectrum is stored in
+<code>eigen</code>; coordinate matrices contain only retained positive
+axes (<code>nd_retained</code>). When rank is zero, no axes are
+available and percentages of zero total inertia are undefined.</p>
+<h1
+id="permutation-inference-is-the-structure-stronger-than-a-null-table">21.
+Permutation inference: is the structure stronger than a null table?</h1>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">ca_permute</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">99</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">18</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>perm</span></code></pre></div>
+<p>The permutation procedure compares the total inertia and ordered
+eigenvalues under global independence conditional on both margins. It is
+not a sequential test of dimensionality. <code>p_axis_holm</code>
+adjusts the selected axis family; the global test is separate. If any
+replicate fails, p-values are withheld.</p>
+<p>For teaching, <code>B=99</code> is sufficient to demonstrate the
+workflow. A final analysis should use more permutations so that the
+Monte Carlo resolution of the p-value is adequate.</p>
+<h1 id="what-permutation-does-not-tell-you">22. What permutation does
+not tell you</h1>
+<p>A small permutation p-value does not prove that every plotted
+category relation is stable. It provides evidence that the table
+structure is stronger than expected under the null randomization.</p>
+<p>Coordinate stability is a separate question.</p>
+<h1 id="bootstrap-stability">23. Bootstrap stability</h1>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>stab <span class="ot">&lt;-</span> <span class="fu">ca_stability</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">99</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">18</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;native&quot;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>stab</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(stab<span class="sc">$</span>row)</span></code></pre></div>
+<p>Bootstrap resampling asks how the estimated geometry changes under
+repeated samples from the empirical distribution.</p>
+<p>A category whose coordinate changes substantially across bootstrap
+samples should be interpreted cautiously, even if the global CA inertia
+is clearly non-null.</p>
+<h1 id="bootstrap-regions-on-the-first-two-axes">24. Bootstrap regions
+on the first two axes</h1>
+<p>When two dimensions are available, the native stability workflow can
+summarize a bootstrap cloud using region parameters such as center,
+semi-axis lengths, and orientation.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(stab<span class="sc">$</span>row_regions)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(stab<span class="sc">$</span>col_regions)</span></code></pre></div>
+<p>Native regions approximate bootstrap dispersion on the first two
+retained axes; their population coverage has not been calibrated. Large
+regions indicate positional uncertainty. Overlapping regions are not
+automatically a formal test of equality between categories; they are
+uncertainty summaries for the estimated map locations.</p>
+<h1 id="optional-cabootcrs-backend">25. Optional <code>cabootcrs</code>
+backend</h1>
+<p>The <code>cabootcrs</code> ecosystem provides bootstrap confidence
+regions for correspondence-analysis coordinates.
+<code>agriFormFlow</code> can delegate stability calculations when that
+backend is installed.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_stability</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">18</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;cabootcrs&quot;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Because backend conventions can differ, report which backend
+generated the stability result. The optional engine receives the
+requested confidence level (90, 95 or 99 percent), seed and explicit
+sampling scheme. Its own alignment and region calculations are not
+substituted by native estimates.</p>
+<h2 id="total-and-partial-bootstrap">Total and partial bootstrap</h2>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>partial <span class="ot">&lt;-</span> <span class="fu">ca_stability</span>(tab, <span class="at">B =</span> <span class="dv">99</span>, <span class="at">seed =</span> <span class="dv">18</span>, <span class="at">type =</span> <span class="st">&quot;partial&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(partial<span class="sc">$</span>row)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(stab<span class="sc">$</span>replicate_log)</span></code></pre></div>
+<p>Total bootstrap refits the geometry. Partial bootstrap projects
+resampled profiles onto fixed reference axes and omits uncertainty in
+the estimated axes. The two answer different questions. For total
+bootstrap, <code>alignment = "procrustes"</code> uses one orthogonal
+transformation for both clouds; these coordinates are not replicate
+eigenaxes. Ordered eigenvalue draws remain separate. If the retained
+eigenvalues are close, interpret the joint map rather than individual
+axis intervals. Inspect the eigengaps and the failure log. Native
+summaries are conditional on successful replicates and withheld below
+<code>min_success</code>. Choose multinomial, Poisson, rowsfixed or
+columnsfixed sampling only when the sampling design justifies it.
+Count-table methods are not appropriate for survey weights, paired
+observations or clusters.</p>
+<p>Em português, o bootstrap total reajusta a geometria, enquanto o
+parcial projeta os perfis reamostrados nos eixos fixos. Os resumos
+dependem das réplicas bem-sucedidas e não garantem cobertura
+populacional nominal. A escolha da reamostragem deve respeitar o
+delineamento.</p>
+<h1 id="permutation-and-bootstrap-answer-different-questions">26.
+Permutation and bootstrap answer different questions</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Procedure</th>
+<th>Question</th>
+<th>Typical interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ca_permute()</code></td>
+<td>Is observed structure stronger than null random association?</td>
+<td>evidence for non-random inertia/dimensions</td>
+</tr>
+<tr class="even">
+<td><code>ca_stability()</code></td>
+<td>How variable are coordinates across resamples?</td>
+<td>robustness of map interpretation</td>
+</tr>
+</tbody>
+</table>
+<p>A strong permutation result can coexist with unstable rare-category
+coordinates. Conversely, a stable small pattern may have limited global
+inferential strength in a small dataset.</p>
+<h1 id="case-interpretation-workflow">27. Case interpretation
+workflow</h1>
+<p>For the region-by-fertilizer-planning example, a scientific
+interpretation should be constructed from the numerical output in this
+order:</p>
+<ol type="1">
+<li>state whether the ordinary contingency table shows evidence of
+association;</li>
+<li>report total inertia and the fraction represented by displayed
+dimensions;</li>
+<li>identify categories with high axis contributions;</li>
+<li>retain only categories adequately represented by the displayed
+axes;</li>
+<li>describe profile contrasts in substantive terms;</li>
+<li>verify that conclusions persist under bootstrap stability;</li>
+<li>avoid treating visual proximity alone as an association
+coefficient.</li>
+</ol>
+<h1 id="a-full-ca-script">28. A full CA script</h1>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(soil_practices)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Create the focal table.</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;fertilizer_plan&quot;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Classical association layer.</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab)</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">1999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. CA geometry.</span></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>ca_fit1 <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(tab<span class="sc">$</span>observed, <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>, <span class="at">nd =</span> <span class="dv">2</span>)</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">ca_diagnostics</span>(ca_fit1, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Statistical strength and coordinate stability.</span></span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">ca_permute</span>(tab<span class="sc">$</span>observed, <span class="at">B =</span> <span class="dv">999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>stab <span class="ot">&lt;-</span> <span class="fu">ca_stability</span>(tab<span class="sc">$</span>observed, <span class="at">B =</span> <span class="dv">999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Plot and interpret.</span></span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(diag)</span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">autoplot_form</span>(ca_fit1))</span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(ca_fit1), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<h1 id="common-mistakes">29. Common mistakes</h1>
+<h2 id="running-ca-on-arbitrary-numeric-codes">29.1 Running CA on
+arbitrary numeric codes</h2>
+<p>CA requires contingency structure, not numeric distances between
+category codes.</p>
+<h2 id="reporting-only-the-map">29.2 Reporting only the map</h2>
+<p>Without profiles, contributions, cos2, and inertia, the map is
+difficult to audit.</p>
+<h2 id="naming-an-axis-from-one-rare-category">29.3 Naming an axis from
+one rare category</h2>
+<p>Check contribution, mass, cos2, and bootstrap stability.</p>
+<h2
+id="interpreting-row-column-visual-closeness-as-a-universal-distance">29.4
+Interpreting row-column visual closeness as a universal distance</h2>
+<p>Scaling and barycentric relationships matter.</p>
+<h2
+id="assuming-the-first-axis-must-have-a-positive-good-direction">29.5
+Assuming the first axis must have a positive “good” direction</h2>
+<p>Axis sign is arbitrary.</p>
+<h2 id="using-permutation-as-a-substitute-for-stability">29.6 Using
+permutation as a substitute for stability</h2>
+<p>Global structure and coordinate robustness are distinct.</p>
+<h2 id="treating-supplementary-categories-as-active-evidence">29.7
+Treating supplementary categories as active evidence</h2>
+<p>They are projected onto a geometry they did not define.</p>
+<h2 id="calling-inertia-variance-explained-without-context">29.8 Calling
+inertia “variance explained” without context</h2>
+<p>CA inertia is tied to chi-squared departure from independence.</p>
+<h1 id="reporting-checklist">30. Reporting checklist</h1>
+<p>A CA methods/results section should identify:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />the exact contingency table
+analyzed;</label></li>
+<li><label><input type="checkbox" />whether counts or weighted estimates
+were used;</label></li>
+<li><label><input type="checkbox" />CA backend and scaling
+convention;</label></li>
+<li><label><input type="checkbox" />total inertia and retained
+dimensions;</label></li>
+<li><label><input type="checkbox" />row and column masses when
+relevant;</label></li>
+<li><label><input type="checkbox" />major contributors to each
+interpreted axis;</label></li>
+<li><label><input type="checkbox" />cos2 or other representation-quality
+criterion;</label></li>
+<li><label><input type="checkbox" />supplementary/passive rows or
+columns;</label></li>
+<li><label><input type="checkbox" />permutation settings when
+inferential structure is discussed;</label></li>
+<li><label><input type="checkbox" />bootstrap settings/backend when
+stability is discussed;</label></li>
+<li><label><input type="checkbox" />explicit caution that plotted
+row-column distance is not a generic association
+coefficient.</label></li>
+</ul>
+<h1 id="function-selection-guide">31. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Function</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fit CA</td>
+<td><code>ca_fit()</code></td>
+<td>profiles, masses, coordinates, eigenvalues</td>
+</tr>
+<tr class="even">
+<td>Inspect geometry</td>
+<td><code>ca_diagnostics()</code></td>
+<td>inertia, contributions, cos2</td>
+</tr>
+<tr class="odd">
+<td>Plot CA</td>
+<td><code>autoplot_form()</code></td>
+<td>category map</td>
+</tr>
+<tr class="even">
+<td>Generate deterministic summary</td>
+<td><code>interpret()</code></td>
+<td>text from stored diagnostics</td>
+</tr>
+<tr class="odd">
+<td>Test structure against null</td>
+<td><code>ca_permute()</code></td>
+<td>permutation evidence</td>
+</tr>
+<tr class="even">
+<td>Assess coordinate robustness</td>
+<td><code>ca_stability()</code></td>
+<td>bootstrap summaries/regions</td>
+</tr>
+<tr class="odd">
+<td>Focus selected rows/columns</td>
+<td><code>subset_ca()</code></td>
+<td>subset geometric result</td>
+</tr>
+<tr class="even">
+<td>Use mature reference backend</td>
+<td><code>ca_fit(..., backend="ca")</code></td>
+<td><code>ca</code>-based solution</td>
+</tr>
+</tbody>
+</table>
+<h1 id="hand-calculation-exercise-for-a-row-profile">32.
+Hand-calculation exercise for a row profile</h1>
+<p>Take one row of the teaching table and divide each cell by that row
+total. The resulting vector is the row profile. Then compare it with the
+overall column masses. A row whose profile closely matches the column
+masses lies near the average profile; a row whose composition differs
+strongly contributes more to chi-squared distance.</p>
+<p>This simple calculation is pedagogically important because it makes
+the CA map less mysterious. Coordinates are not arbitrary plotting
+scores; they arise from standardized profile deviations.</p>
+<h1 id="map-reading-exercise">33. Map-reading exercise</h1>
+<p>When inspecting a CA plot, choose one row point and answer four
+questions before writing a substantive sentence:</p>
+<ol type="1">
+<li>What is its mass?</li>
+<li>What is its contribution to the displayed axis?</li>
+<li>What is its cos2 on the displayed plane?</li>
+<li>What does its original row profile look like?</li>
+</ol>
+<p>If any of these quantities contradict the visual impression, trust
+the numerical diagnostics over the apparent distance on the page.</p>
+<h1 id="reporting-uncertainty-in-ca">34. Reporting uncertainty in
+CA</h1>
+<p>Bootstrap regions are especially valuable in small tables because
+readers often overinterpret minor coordinate separations. A responsible
+figure description can state that the map depicts point estimates while
+bootstrap regions or tabulated coordinate spreads quantify sampling
+variability. Avoid describing two points as meaningfully separated
+solely because their labels do not overlap visually.</p>
+<h1 id="ca-interpretation-worksheet">35. CA interpretation
+worksheet</h1>
+<p>For each interpreted axis, complete a worksheet before drafting
+prose:</p>
+<pre class="text"><code>Dimension: ______
+Inertia / percentage: ______
+Top row contributors: ______
+Top column contributors: ______
+Points with high cos2: ______
+Points with low cos2 to avoid overinterpreting: ______
+Profile contrast defining positive side: ______
+Profile contrast defining negative side: ______
+Bootstrap concerns: ______
+Scientific label: ______</code></pre>
+<p>This simple discipline makes the final narrative traceable to numeric
+diagnostics. It is particularly valuable for students who otherwise tend
+to name axes directly from a map.</p>
+<h1 id="sensitivity-to-collapsing-categories">36. Sensitivity to
+collapsing categories</h1>
+<p>If two rare categories are substantively close and a collapsed
+analysis is scientifically defensible, compare the full and collapsed CA
+as a sensitivity exercise. A large rotation or reversal of the principal
+pattern indicates that category definition materially influences the
+geometry. Report that sensitivity rather than presenting the collapsed
+map as if it were the only possible representation.</p>
+<p>The collapse decision itself belongs to the audit stage; the CA
+sensitivity analysis evaluates its geometric consequence.</p>
+<h1 id="interpreting-a-low-inertia-map">37. Interpreting a low-inertia
+map</h1>
+<p>A low total inertia does not automatically make correspondence
+analysis useless. It means the observed table is comparatively close to
+independence in the chi-squared geometry. If the scientific question is
+descriptive, a weak but interpretable contrast may still be worth
+showing, provided the manuscript does not describe it as a strong
+segmentation of the population.</p>
+<p>Conversely, a visually attractive two-dimensional map should not be
+promoted to a major substantive result when total inertia,
+contributions, and bootstrap stability indicate only weak structure. The
+geometry and the strength of evidence must be reported together.</p>
+<h1 id="one-final-map-reading-rule">38. One final map-reading rule</h1>
+<p>When space is limited, prefer a smaller number of defensible
+statements supported by profiles, contributions, and cos2 over a long
+list of visual proximities. CA is strongest when the map summarizes a
+table whose numerical structure remains visible to the reader.</p>
+<h1 id="final-perspective">39. Final perspective</h1>
+<p>Correspondence analysis is most defensible when the map is treated as
+the end of a chain of reasoning rather than the beginning. The analysis
+starts with a meaningful contingency table, expresses its departure from
+independence as chi-squared geometry, decomposes inertia into
+dimensions, identifies contributors, checks representation quality, and
+only then visualizes the structure.</p>
+<p>The recommended sequence is:</p>
+<p><strong>table -&gt; profiles/masses -&gt; inertia -&gt; eigenvalues
+-&gt; contributions -&gt; cos2 -&gt; map -&gt; permutation -&gt;
+bootstrap stability -&gt; scientific interpretation.</strong></p>
+<p>The next two vignettes extend the same discipline to multiple
+correspondence analysis, where several questionnaire variables generate
+a much richer category space and where coding, rare categories, passive
+information, and axis interpretation become even more consequential.</p>
+<h1 id="extended-diagnostics-and-ranking">Extended diagnostics and
+ranking</h1>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>diag_ca <span class="ot">&lt;-</span> <span class="fu">ca_diagnostics</span>(ca0, <span class="at">top_n =</span> <span class="dv">5</span>, <span class="at">min_cos2 =</span> <span class="fl">0.2</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>row_points</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>row_top_axes</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>col_top_total</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>diag_ca<span class="sc">$</span>cell_top_reference</span></code></pre></div>
+<p>For an active point with mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>,
+squared distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">d_i^2</annotation></semantics></math>
+and principal coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">f_{i\alpha}</annotation></semantics></math>,
+its inertia is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">m_i d_i^2</annotation></semantics></math>.
+Its contribution to axis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">m_i f_{i\alpha}^2/\lambda_\alpha</annotation></semantics></math>,
+while its squared cosine is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">f_{i\alpha}^2/d_i^2</annotation></semantics></math>.
+The denominator for the latter is the full squared distance, not just
+the distance visible in the retained map. For selected axes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+the joint contribution is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>m</mi><mi>i</mi></msub><munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mi>A</mi></mrow></munder><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mi>A</mi></mrow></munder><msub><mi>λ</mi><mi>α</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{m_i\sum_{\alpha\in A} f_{i\alpha}^2}{\sum_{\alpha\in A}\lambda_\alpha}.
+</annotation></semantics></math></p>
+<p>All contribution and cos2 columns are fractions. The equal-share
+reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math>
+(where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+counts active points in that cloud) is descriptive. A large contribution
+does not guarantee good representation; a small mass does not
+necessarily imply a large contribution. Rankings do not change the fit
+or the unfiltered tables. Supplementary points can have coordinates and
+cos2 but no active contribution. The positive or negative side of an
+axis is relative to its orientation in this fit.</p>
+<p>For each cell, the Pearson component is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">(O-E)^2/E</annotation></semantics></math>.
+<code>reference_share</code> divides that component by the reference
+Pearson statistic; <code>selected_share</code> uses only the chosen
+residual block in subset CA, without recomputing expected counts.
+Fractional frequencies describe geometry and do not by themselves
+justify count-based inference. Low expected frequencies and low masses
+are flags, not tests or recoding decisions.</p>
+<p><strong>Leitura em português.</strong> <code>row_points</code> e
+<code>col_points</code> descrevem massa, inércia total do ponto e
+qualidade de representação. <code>row_top_axes</code> e
+<code>col_top_axes</code> ordenam as contribuições por eixo, após os
+filtros escolhidos. <code>cos2_retained</code> considera todos os eixos
+disponíveis, e <code>cos2_selected</code>, apenas os solicitados.
+<code>cells</code> apresenta a contribuição de cada célula ao
+qui-quadrado de referência. Na CA de subconjuntos,
+<code>selected_share</code> usa exclusivamente o bloco selecionado. Os
+limites de massa e frequência esperada são sinais descritivos; não
+indicam significância nem autorizam exclusão automática de
+categorias.</p>
+<h2 id="bootstrap-uncertainty-of-contributions">Bootstrap uncertainty of
+contributions</h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">60</span>,<span class="dv">15</span>,<span class="dv">10</span>,<span class="dv">20</span>,<span class="dv">45</span>,<span class="dv">15</span>,<span class="dv">10</span>,<span class="dv">20</span>,<span class="dv">65</span>),<span class="dv">3</span>),<span class="at">backend=</span><span class="st">&quot;native&quot;</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">form_boot_metrics</span>(f,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">42</span>,<span class="at">top_n=</span><span class="dv">3</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(b<span class="sc">$</span>summary,metric<span class="sc">==</span><span class="st">&quot;contribution&quot;</span> <span class="sc">&amp;</span> dimension<span class="sc">==</span><span class="dv">1</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>b<span class="sc">$</span>axis_diagnostics</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>b<span class="sc">$</span>replicate_log</span></code></pre></div>
+<p>These total refits estimate ordered-axis contributions before any
+Procrustes rotation. A conditional percentile interval is reported only
+when the metric has enough valid draws. Ranking frequencies are not
+significance levels. Compare the full ranking with the ranking omitting
+reference-flagged rare points; the latter is a display sensitivity
+analysis, not a refitted CA.</p>
+<p><strong>Em português.</strong> Os reajustes totais permitem comparar
+a estimativa pontual, o intervalo percentil e a frequência de presença
+entre os maiores contribuidores. Consulte também as falhas e a
+estabilidade dos eixos. A exclusão de pontos raros do ranking não altera
+a geometria ajustada.</p>
+<h2 id="publication-graphics">Publication graphics</h2>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">52</span>,<span class="dv">12</span>,<span class="dv">8</span>,<span class="dv">4</span>,<span class="dv">11</span>,<span class="dv">46</span>,<span class="dv">13</span>,<span class="dv">7</span>,<span class="dv">7</span>,<span class="dv">9</span>,<span class="dv">48</span>,<span class="dv">13</span>,<span class="dv">4</span>,<span class="dv">8</span>,<span class="dv">12</span>,<span class="dv">39</span>),<span class="dv">4</span>,</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames=</span><span class="fu">list</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>],letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>])),<span class="at">backend=</span><span class="st">&quot;native&quot;</span>,<span class="at">nd=</span><span class="dv">3</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;scree&quot;</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;rowprincipal&quot;</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>,<span class="at">top_n=</span><span class="dv">5</span>,<span class="at">repel=</span><span class="cn">TRUE</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">form_plot_ca</span>(f,<span class="st">&quot;contribution_biplot&quot;</span>,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;contribution&quot;</span>,<span class="at">axes=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="at">style=</span><span class="st">&quot;lollipop&quot;</span>,<span class="at">top_n=</span><span class="dv">5</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;cos2_heatmap&quot;</span>,<span class="at">axes=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;residual&quot;</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(f,<span class="st">&quot;cell_contribution&quot;</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">ca_stability</span>(f,<span class="at">B=</span><span class="dv">999</span>,<span class="at">seed=</span><span class="dv">42</span>,<span class="at">nd=</span><span class="dv">3</span>)</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plot_ca</span>(b,<span class="st">&quot;regions&quot;</span>,<span class="at">axes=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>))</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_figure</span>(p,<span class="st">&quot;ca-biplot.pdf&quot;</span>)</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="fu">form_export_figure</span>(p,<span class="st">&quot;ca-biplot.tiff&quot;</span>,<span class="at">dpi=</span><span class="dv">600</span>)</span></code></pre></div>
+<p>Symmetric maps show both clouds in principal coordinates. Asymmetric
+maps show one cloud in principal coordinates and the other in standard
+coordinates. The contribution biplot uses standard coordinates
+multiplied by the square root of mass for the second cloud; their
+squares equal axis contributions. Do not interpret distances between
+clouds as chi-square distances. The plots use equal aspect ratios and
+keep label selection separate from model fitting. Native bootstrap
+regions are approximate dispersion ellipses conditional on successful
+draws. The full spectrum is used for scree plots. Alternate text and
+precise plot data are attached to the editable ggplot object.</p>
+<p><strong>Em português.</strong> Os mapas simétricos, assimétricos e de
+contribuição usam escalas distintas e explicitadas nas legendas. A
+seleção de rótulos não exclui pontos do ajuste. O gráfico de
+contribuições inclui a referência de participação média, que não é um
+teste de significância. As elipses bootstrap representam dispersão
+aproximada e não têm cobertura calibrada. A exportação PDF e SVG é
+vetorial; PNG e TIFF permitem controlar a resolução. Use painéis ou
+mapas separados de pares de eixos para examinar dimensões
+adicionais.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-greenacre2017" class="csl-entry" role="listitem">
+Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
+3rd ed. Chapman &amp; Hall/CRC Interdisciplinary Statistics. CRC Press.
+</div>
+<div id="ref-nenadic2007" class="csl-entry" role="listitem">
+Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
+Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
+Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
+<a
+href="https://doi.org/10.18637/jss.v020.i03">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
+</div>
+</body>
+</html>

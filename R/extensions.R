@@ -42,10 +42,12 @@ form_likert <- function(data,items,levels=NULL,conf_level=.95) {
 #' the items form a scientifically valid construct.
 #' @export
 #' @examples
-#' set.seed(2); d<-data.frame(q1=sample(1:5,40,TRUE),q2=sample(1:5,40,TRUE),q3=sample(1:5,40,TRUE))
+#' set.seed(2); d<-data.frame(q1=sample(1:5,40,TRUE),q2=sample(1:5,40,TRUE),
+#'  q3=sample(1:5,40,TRUE))
 #' if(requireNamespace("psych",quietly=TRUE)) form_scale(d,c("q1","q2","q3"))
 #' if(requireNamespace("psych",quietly=TRUE)) form_scale(form_data(d),c("q1","q2","q3"))
-#' if(requireNamespace("psych",quietly=TRUE)) form_scale(d,c("q1","q2","q3"),backend="psych")
+#' if(requireNamespace("psych",quietly=TRUE)) form_scale(d,c("q1","q2","q3"),
+#'  backend="psych")
 form_scale <- function(data,items,backend=c("psych")) {
   backend<-match.arg(backend);.aff_require("psych","scale reliability diagnostics");d<-.aff_data(data);items<-intersect(items,names(d));if(length(items)<2).aff_abort("At least two planned scale items are required.")
   z<-as.data.frame(lapply(d[items],function(x)if(is.numeric(x))x else as.numeric(ordered(x))));fit<-psych::alpha(z,check.keys=FALSE,warnings=FALSE,na.rm=TRUE)
@@ -55,7 +57,8 @@ form_scale <- function(data,items,backend=c("psych")) {
 #' Fit hierarchical log-linear models to multiway categorical tables
 #'
 #' @param data Raw data, `agri_form_data`, or a contingency table.
-#' @param formula Hierarchical log-linear formula, for example `~ region * adoption + extension * adoption`.
+#' @param formula Hierarchical log-linear formula, for example `~ region * adoption +
+#'  extension * adoption`.
 #' @param fit Logical; if `FALSE`, return only the constructed multiway table.
 #' @return An `agri_loglinear` object using `MASS::loglm`.
 #' @export
@@ -64,9 +67,11 @@ form_scale <- function(data,items,backend=c("psych")) {
 #' d <- data.frame(region=factor(sample(c("N","S"),100,TRUE)),
 #'   adopt=factor(sample(c("yes","no"),100,TRUE)),
 #'   extension=factor(sample(c("yes","no"),100,TRUE)))
-#' if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt+extension*adopt)
+#' if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,
+#'  ~region*adopt+extension*adopt)
 #' if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region+adopt+extension)
-#' if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,fit=FALSE)
+#' if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,
+#'  fit=FALSE)
 assoc_loglinear <- function(data,formula,fit=TRUE) {
   .aff_require("MASS","log-linear models");vars<-all.vars(formula)
   if(inherits(data,"table")){tab<-data}else{d<-.aff_data(data);if(any(!vars%in%names(d))).aff_abort("Some formula variables were not found.");tab<-stats::xtabs(stats::reformulate(vars),data=d)}
@@ -80,11 +85,13 @@ assoc_loglinear <- function(data,formula,fit=TRUE) {
 #' @param ... Service-specific arguments. Google Sheets uses arguments of
 #' `googlesheets4::read_sheet`; Qualtrics uses `qualtRics::fetch_survey`;
 #' REDCap uses `REDCapR::redcap_read`; ODK uses `ruODK::odata_submission_get`;
-#' KoboToolbox uses `robotoolbox::kobo_data`; LimeSurvey uses `limonaid::limer_get_responses`.
+#' KoboToolbox uses `robotoolbox::kobo_data`; LimeSurvey uses
+#'  `limonaid::limer_get_responses`.
 #' @return An `agri_form_data` object with connector provenance.
 #' @export
 #' @examples
-#' if(FALSE) form_import_connector("sheets",ss="https://docs.google.com/spreadsheets/d/...",sheet=1)
+#' if(FALSE) form_import_connector("sheets",
+#'  ss="https://docs.google.com/spreadsheets/d/...",sheet=1)
 #' if(FALSE) form_import_connector("qualtrics",surveyID="SV_xxxxx")
 #' if (FALSE) form_import_connector("redcap",
 #'   redcap_uri="https://example.org/redcap/api/",

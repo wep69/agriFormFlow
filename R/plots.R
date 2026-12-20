@@ -3,7 +3,8 @@
 #' @param object A supported agriFormFlow object.
 #' @param type Plot type.
 #' @param axes Axes for CA/MCA maps.
-#' @param ... Additional arguments.
+#' @param ... Additional arguments, forwarded to [form_plot_ca()] or [form_plot_mca()]
+#'  for current correspondence objects.
 #' @return A ggplot object.
 #' @export
 #' @examples
@@ -18,13 +19,19 @@ autoplot_form <- function(object, type = NULL, axes = c(1,2), ...) {
     g$value <- switch(type,residual=as.vector(object$adjusted_residual),observed=as.vector(object$table),expected=as.vector(object$expected),contribution=as.vector(object$contribution),.aff_abort("Unknown association plot type."))
     return(ggplot2::ggplot(g,ggplot2::aes(x=column,y=row,fill=value))+ggplot2::geom_tile()+ggplot2::geom_text(ggplot2::aes(label=round(value,2)))+ggplot2::labs(x=object$y,y=object$x,fill=type,title=paste("Association",type))+ggplot2::theme_minimal())
   }
+  if(inherits(object,"agri_ca_stability")) return(form_plot_ca(object,type=type %||% "regions",axes=axes,...))
   if(inherits(object,"agri_ca")) {
-    a<-axes[axes<=ncol(object$row$principal)];if(!length(a)).aff_abort("Requested CA axes are unavailable.")
-    r<-as.data.frame(object$row$principal[,a,drop=FALSE]);c<-as.data.frame(object$col$principal[,a,drop=FALSE]);if(ncol(r)==1){r$Dim2<-0;c$Dim2<-0;names(r)[1]<-"Dim1";names(c)[1]<-"Dim1"}else{names(r)[1:2]<-c("Dim1","Dim2");names(c)[1:2]<-c("Dim1","Dim2");r<-r[,1:2,drop=FALSE];c<-c[,1:2,drop=FALSE]}; r$label<-rownames(r);c$label<-rownames(c);r$set<-"Rows";c$set<-"Columns";z<-rbind(r,c)
-    return(ggplot2::ggplot(z,ggplot2::aes(Dim1,Dim2,label=label,shape=set))+ggplot2::geom_hline(yintercept=0,lty=3)+ggplot2::geom_vline(xintercept=0,lty=3)+ggplot2::geom_point()+ggplot2::geom_text(check_overlap=TRUE,vjust=-.5)+ggplot2::theme_minimal()+ggplot2::labs(title="Correspondence analysis map",shape=NULL))
+    if(missing(axes)) return(form_plot_ca(object,type=type %||% "symmetric",...))
+    return(form_plot_ca(object,type=type %||% "symmetric",axes=axes,...))
+  }
+  if(inherits(object,"agri_mca_stability") || (inherits(object,"agri_boot_metrics") && inherits(object$reference,"agri_mca")) || (inherits(object,"agri_mca") && !is.null(object$category_map))) {
+    default_type <- if(inherits(object,"agri_mca_stability")) "regions" else if(inherits(object,"agri_boot_metrics")) "uncertainty" else "categories"
+    if(missing(axes)) return(form_plot_mca(object,type=type %||% default_type,...))
+    return(form_plot_mca(object,type=type %||% default_type,axes=axes,...))
   }
   if(inherits(object,"agri_mca")) {
-    a<-axes; z<-as.data.frame(object$categories$coord[,a,drop=FALSE]); names(z)<-c("Dim1","Dim2");z$label<-rownames(z)
+    a<-axes[axes %in% seq_len(ncol(object$categories$coord))]; if(!length(a)) .aff_abort("Requested MCA axes are unavailable.")
+    z<-as.data.frame(object$categories$coord[,a,drop=FALSE]); if(ncol(z)==1L){names(z)[1]<-"Dim1";z$Dim2<-0}else{z<-z[,1:2,drop=FALSE];names(z)<-c("Dim1","Dim2")};z$label<-rownames(z)
     return(ggplot2::ggplot(z,ggplot2::aes(Dim1,Dim2,label=label))+ggplot2::geom_hline(yintercept=0,lty=3)+ggplot2::geom_vline(xintercept=0,lty=3)+ggplot2::geom_point()+ggplot2::geom_text(check_overlap=TRUE,vjust=-.5)+ggplot2::theme_minimal()+ggplot2::labs(title=paste0("MCA category map (",object$method,")")))
   }
   if(inherits(object,"agri_mca_ordered")) {

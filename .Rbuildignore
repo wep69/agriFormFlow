@@ -28,3 +28,13 @@
 ^agriFormFlow_0\.2\.0_New_Functions_Infosheets\.pdf$
 ^agriFormFlow_Cheatsheet\.pdf$
 ^Pacote$
+^vignette_output$
+
+^_pkgdown\.yml$
+^docs$
+^doc$
+^release$
+^Meta$
+^.*\.Rcheck$
+^agriFormFlow_.*_source\.zip$
+^SOURCE_SHA256SUMS\.txt$

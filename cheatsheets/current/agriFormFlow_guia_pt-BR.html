@@ -1,0 +1,2874 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guia de referência rápida</title><style>body{font:16px/1.55 system-ui,sans-serif;color:#142c3a;max-width:980px;margin:auto;padding:20px}h1,h2{color:#11675f}a{color:#185985}code,pre{font-family:monospace}pre{background:#f5f8f9;padding:12px;overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #d4e0e3;overflow-wrap:anywhere}tr:nth-child(even){background:#f5f8f9}section{margin:2rem 0;border-top:2px solid #11675f}.warn{background:#fff3e4;padding:12px}img{max-width:100%}@media(max-width:560px){td{font-size:13px}}</style><body><h1>agriFormFlow | Guia de referência rápida</h1><p>0.2.0.9037 · 145 funções · 19 famílias</p><p><a href="agriFormFlow_guia_pt-BR.pdf">PDF</a> · <a href="../README.md">README</a></p><h2>Preparação</h2><pre>library(agriFormFlow)
+source(system.file(&quot;examples&quot;,&quot;agronomy&quot;,&quot;load_cases.R&quot;,
+                   package=&quot;agriFormFlow&quot;,mustWork=TRUE))
+source(system.file(&quot;examples&quot;,&quot;agronomy&quot;,&quot;advanced&quot;,&quot;load_advanced.R&quot;,
+                   package=&quot;agriFormFlow&quot;,mustWork=TRUE))
+train &lt;- case_data(&quot;farm_development&quot;)
+test &lt;- case_data(&quot;farm_validation&quot;)
+train$farm_id &lt;- test$farm_id &lt;- NULL</pre><p>Dados sintéticos. Validação R pendente.</p><h2>Índice</h2><ol>
+<li><a href="#prepare">Importação e qualidade dos dados</a></li>
+<li><a href="#plan">Planejamento da análise</a></li>
+<li><a href="#association">Associação entre categorias</a></li>
+<li><a href="#ca">Análise de correspondência (AC)</a></li>
+<li><a href="#mca">Análise de correspondência múltipla (ACM)</a></li>
+<li><a href="#typology">Dados mistos e classes latentes</a></li>
+<li><a href="#survey">Delineamentos de amostragem probabilística</a></li>
+<li><a href="#nonprob">Amostras voluntárias e não probabilísticas</a></li>
+<li><a href="#small">Amostras pequenas e simulação</a></li>
+<li><a href="#missing">Ausências e imputação múltipla</a></li>
+<li><a href="#scales">Respostas múltiplas e qualidade de escalas</a></li>
+<li><a href="#factor">Análise fatorial e teoria de resposta ao item</a></li>
+<li><a href="#text">Mineração de respostas abertas</a></li>
+<li><a href="#network">Redes psicométricas e EGA</a></li>
+<li><a href="#regression">Regressão categórica</a></li>
+<li><a href="#choice">Escolha discreta e preferências</a></li>
+<li><a href="#longitudinal">Questionários longitudinais</a></li>
+<li><a href="#prediction">Predição e aprendizado de máquina</a></li>
+<li><a href="#report">Relatórios e visualização</a></li>
+</ol>
+<section id="prepare"><h2>Importação e qualidade dos dados</h2><p>v01-form-data / v02-data-audit</p><p><a href="infographics/pt/02_prepare.svg">SVG</a> · <a href="infographics/pt/02_prepare.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_data</code></td><td>Criar objeto de formulário com metadados</td></tr>
+<tr><td><code>form_import</code></td><td>Importar respostas de questionários</td></tr>
+<tr><td><code>form_import_connector</code></td><td>Importar de serviços on-line compatíveis</td></tr>
+<tr><td><code>form_dictionary</code></td><td>Construir ou atualizar dicionário de dados</td></tr>
+<tr><td><code>form_prepare</code></td><td>Preparar classes e recodificações explícitas</td></tr>
+<tr><td><code>form_audit</code></td><td>Auditar qualidade dos dados</td></tr>
+<tr><td><code>form_missing</code></td><td>Tratar categorias de ausência semântica</td></tr>
+<tr><td><code>form_schema_diff</code></td><td>Comparar esquemas entre versões ou ondas</td></tr>
+<tr><td><code>form_sparse_categories</code></td><td>Sinalizar ou agrupar níveis esparsos explicitamente</td></tr>
+</tbody></table><p>Importar + dicionário → Auditar + classificar → Documentar recodificações</p><pre>d &lt;- data.frame(region=c(&quot;A&quot;,&quot;B&quot;),
+                adoption=c(&quot;yes&quot;,&quot;no&quot;))
+f &lt;- form_data(d)
+form_audit(f)</pre>
+<p class="warn">Preserve respostas e dicionário originais. Não agrupe níveis raros ou categorias ausentes sem justificativa substantiva.</p></section>
+<section id="plan"><h2>Planejamento da análise</h2><p>v00-overview</p><p><a href="infographics/pt/03_plan.svg">SVG</a> · <a href="infographics/pt/03_plan.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_plan</code></td><td>Construir plano auditável</td></tr>
+<tr><td><code>form_analysis</code></td><td>Executar análise integrada</td></tr>
+<tr><td><code>form_capabilities</code></td><td>Consultar recursos dos motores</td></tr>
+</tbody></table><p>Definir estimando → Conferir dependências → Escolher rota analítica</p><pre>data(farmer_adoption)
+plan &lt;- form_plan(farmer_adoption, outcome=&quot;adoption&quot;)
+plan
+form_capabilities()</pre>
+<p class="warn">Identifique unidade de observação, estimando, papéis das variáveis, dependência e delineamento antes do ajuste.</p></section>
+<section id="association"><h2>Associação entre categorias</h2><p>v03-contingency-tables / v04-effect-sizes</p><p><a href="infographics/pt/04_association.svg">SVG</a> · <a href="infographics/pt/04_association.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>assoc_table</code></td><td>Construir tabela de contingência e diagnósticos</td></tr>
+<tr><td><code>assoc_test</code></td><td>Testar associação entre duas variáveis</td></tr>
+<tr><td><code>assoc_effect</code></td><td>Estimar magnitude da associação e intervalos</td></tr>
+<tr><td><code>assoc_residuals</code></td><td>Analisar resíduos das células e multiplicidade</td></tr>
+<tr><td><code>assoc_matrix</code></td><td>Mapear associações entre pares</td></tr>
+<tr><td><code>form_assoc_batch</code></td><td>Testar família declarada de associações</td></tr>
+<tr><td><code>assoc_mosaic</code></td><td>Gerar gráfico de mosaico</td></tr>
+<tr><td><code>assoc_ordinal</code></td><td>Medidas de associação ordinal e tendência</td></tr>
+<tr><td><code>assoc_paired</code></td><td>Analisar respostas pareadas ou repetidas</td></tr>
+<tr><td><code>assoc_stratified</code></td><td>Analisar associação estratificada</td></tr>
+<tr><td><code>assoc_loglinear</code></td><td>Ajustar modelos log-lineares hierárquicos</td></tr>
+<tr><td><code>drill_down</code></td><td>Detalhar um par do mapa de associações</td></tr>
+</tbody></table><p>Tabela de contingência → Teste + magnitude → Resíduos + ajuste</p><pre>tab &lt;- assoc_table(train, &quot;soil_testing&quot;, &quot;fertilizer_plan&quot;)
+assoc_test(tab, method=&quot;chisq&quot;)
+assoc_effect(tab, B=0, include_directional=FALSE)</pre>
+<div role="img" aria-label="\chi^2=\sum_{ij}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="67pt" height="25pt" viewBox="0 0 67 25" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.181912</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 25 
+L 67 25 
+L 67 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\chi^2=\sum_{ij}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$ -->
+   <g style="fill: #142c3a" transform="translate(0 13) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-3c7" d="M 1922 -781 
+L 1691 416 
+L 394 -1334 
+L -284 -1334 
+L 1553 1141 
+L 1269 2613 
+Q 1194 3006 713 3006 
+L 559 3006 
+L 653 3500 
+L 872 3494 
+Q 1675 3472 1775 2950 
+L 2006 1753 
+L 3303 3503 
+L 3981 3503 
+L 2144 1028 
+L 2428 -444 
+Q 2503 -838 2984 -838 
+L 3138 -838 
+L 3044 -1331 
+L 2825 -1325 
+Q 2022 -1303 1922 -781 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSansDisplay-2211" d="M 244 6509 
+L 5803 6509 
+L 5803 5656 
+L 1566 5656 
+L 4534 2488 
+L 1469 -888 
+L 5919 -888 
+L 5919 -1738 
+L 109 -1738 
+L 109 -1078 
+L 3316 2463 
+L 244 5728 
+L 244 6509 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-69" d="M 1172 4863 
+L 1747 4863 
+L 1606 4134 
+L 1031 4134 
+L 1172 4863 
+z
+M 909 3500 
+L 1484 3500 
+L 800 0 
+L 225 0 
+L 909 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6a" d="M 928 3500 
+L 1503 3500 
+L 813 -63 
+L 809 -78 
+Q 694 -675 544 -897 
+Q 403 -1106 132 -1218 
+Q -138 -1331 -506 -1331 
+L -722 -1331 
+L -628 -844 
+L -481 -844 
+Q -144 -844 -1 -703 
+Q 141 -563 238 -63 
+L 928 3500 
+z
+M 1197 4863 
+L 1772 4863 
+L 1631 4134 
+L 1056 4134 
+L 1197 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-4f" d="M 2919 4238 
+Q 2400 4238 2003 3986 
+Q 1606 3734 1313 3219 
+Q 1125 2891 1026 2522 
+Q 928 2153 928 1778 
+Q 928 1128 1239 775 
+Q 1550 422 2119 422 
+Q 2631 422 3032 676 
+Q 3434 931 3719 1434 
+Q 3909 1772 4009 2142 
+Q 4109 2513 4109 2881 
+Q 4109 3528 3796 3883 
+Q 3484 4238 2919 4238 
+z
+M 2100 -91 
+Q 1241 -91 748 418 
+Q 256 928 256 1813 
+Q 256 2319 448 2847 
+Q 641 3375 978 3788 
+Q 1375 4272 1862 4511 
+Q 2350 4750 2938 4750 
+Q 3794 4750 4287 4245 
+Q 4781 3741 4781 2869 
+Q 4781 2331 4593 1812 
+Q 4406 1294 4056 872 
+Q 3656 384 3173 146 
+Q 2691 -91 2100 -91 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-45" d="M 1081 4666 
+L 4031 4666 
+L 3928 4134 
+L 1606 4134 
+L 1338 2753 
+L 3566 2753 
+L 3463 2222 
+L 1234 2222 
+L 909 531 
+L 3284 531 
+L 3181 0 
+L 172 0 
+L 1081 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-3c7" transform="translate(0 0.364219)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(63.652396 38.645469) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(130.405326 0.364219)"/>
+    <use xlink:href="#DejaVuSansDisplay-2211" transform="translate(233.67681 0.364219)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(259.67681 -98.731094) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(279.125052 -98.731094) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(324.442435 65.835938) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-4f" transform="translate(351.752005 65.835938) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(406.849661 54.351562) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(420.463431 54.351562) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-2212" transform="translate(449.628958 65.835938) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-45" transform="translate(521.918997 65.835938) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(566.147513 54.351562) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(579.761283 54.351562) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(595.289115 65.835938) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(623.268607 92.632812) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-45" transform="translate(453.442435 -38.123281) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(497.670951 -49.607656) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(511.28472 -49.607656) scale(0.49)"/>
+    <path d="M 324.442435 19.161094 
+L 324.442435 25.411094 
+L 656.357962 25.411094 
+L 656.357962 19.161094 
+L 324.442435 19.161094 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>O: observado; E: esperado sob independência.</p>
+<p class="warn">Confira frequências esperadas, independência, magnitude e família de comparações. Em levantamentos complexos, use a rota que considera o delineamento.</p></section>
+<section id="ca"><h2>Análise de correspondência (AC)</h2><p>v06-correspondence-analysis</p><p><a href="infographics/pt/05_ca.svg">SVG</a> · <a href="infographics/pt/05_ca.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>ca_fit</code></td><td>Ajustar análise de correspondência</td></tr>
+<tr><td><code>ca_diagnostics</code></td><td>Diagnosticar coordenadas, contribuições e qualidade</td></tr>
+<tr><td><code>ca_permute</code></td><td>Inferência por permutação da inércia</td></tr>
+<tr><td><code>ca_stability</code></td><td>Estabilidade das coordenadas por bootstrap</td></tr>
+<tr><td><code>form_boot_metrics</code></td><td>Incerteza das métricas de AC/ACM</td></tr>
+<tr><td><code>form_arch</code></td><td>Diagnóstico descritivo do efeito de arco</td></tr>
+<tr><td><code>subset_ca</code></td><td>Análise de correspondência por subconjuntos</td></tr>
+</tbody></table><p>Tabela ativa → SVD + inércia → Contribuições + estabilidade</p><pre>tab &lt;- assoc_table(train, &quot;soil_testing&quot;, &quot;fertilizer_plan&quot;)
+ca &lt;- ca_fit(tab, backend=&quot;native&quot;, nd=2L)
+form_table(ca, language=&quot;pt-BR&quot;)
+form_plot_ca(ca, type=&quot;symmetric&quot;)</pre>
+<div role="img" aria-label="I=\chi^2/n"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="37pt" height="13pt" viewBox="0 0 37 13" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.192919</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 13 
+L 37 13 
+L 37 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $I=\chi^2/n$ -->
+   <g style="fill: #142c3a" transform="translate(0 10) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-49" d="M 1081 4666 
+L 1716 4666 
+L 806 0 
+L 172 0 
+L 1081 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-3c7" d="M 1922 -781 
+L 1691 416 
+L 394 -1334 
+L -284 -1334 
+L 1553 1141 
+L 1269 2613 
+Q 1194 3006 713 3006 
+L 559 3006 
+L 653 3500 
+L 872 3494 
+Q 1675 3472 1775 2950 
+L 2006 1753 
+L 3303 3503 
+L 3981 3503 
+L 2144 1028 
+L 2428 -444 
+Q 2503 -838 2984 -838 
+L 3138 -838 
+L 3044 -1331 
+L 2825 -1325 
+Q 2022 -1303 1922 -781 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2f" d="M 1625 4666 
+L 2156 4666 
+L 531 -594 
+L 0 -594 
+L 1625 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6e" d="M 3566 2113 
+L 3156 0 
+L 2578 0 
+L 2988 2091 
+Q 3016 2238 3031 2350 
+Q 3047 2463 3047 2528 
+Q 3047 2791 2881 2937 
+Q 2716 3084 2419 3084 
+Q 1956 3084 1622 2776 
+Q 1288 2469 1184 1941 
+L 800 0 
+L 225 0 
+L 903 3500 
+L 1478 3500 
+L 1363 2950 
+Q 1603 3253 1940 3418 
+Q 2278 3584 2650 3584 
+Q 3113 3584 3367 3334 
+Q 3622 3084 3622 2631 
+Q 3622 2519 3608 2391 
+Q 3594 2263 3566 2113 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-49" transform="translate(0 0.765625)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(48.974609 0.765625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3c7" transform="translate(152.246094 0.765625)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(215.89849 39.046875) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2f" transform="translate(263.168997 0.765625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6e" transform="translate(296.860404 0.765625)"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>I: inércia total; n: total de contagens na AC ordinária.</p>
+<p class="warn">Interprete conjuntamente contribuições, cos² e massas. Distâncias linha-coluna no mapa simétrico não são testes de associação. Examine falhas do bootstrap.</p></section>
+<section id="mca"><h2>Análise de correspondência múltipla (ACM)</h2><p>v07-mca / v08-advanced-mca</p><p><a href="infographics/pt/06_mca.svg">SVG</a> · <a href="infographics/pt/06_mca.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>mca_fit</code></td><td>Ajustar ACM ordinária, ajustada, conjunta ou específica</td></tr>
+<tr><td><code>mca_diagnostics</code></td><td>Diagnosticar solução da ACM</td></tr>
+<tr><td><code>mca_inertia</code></td><td>Espectro e inércia ajustada da ACM ordinária</td></tr>
+<tr><td><code>form_indicator</code></td><td>Construir matriz indicadora densa ou esparsa</td></tr>
+<tr><td><code>mca_dimdesc</code></td><td>Descrever dimensões por variáveis e categorias</td></tr>
+<tr><td><code>mca_permute</code></td><td>Testar estrutura de associação por permutação</td></tr>
+<tr><td><code>mca_stability</code></td><td>Estabilidade das coordenadas das categorias</td></tr>
+<tr><td><code>mca_ordered</code></td><td>Ajustar ACM ordenada</td></tr>
+<tr><td><code>mca_between</code></td><td>Ajustar ACM entre classes</td></tr>
+</tbody></table><p>Selecionar itens ativos → Ajustar + inspecionar espectro → Descrever dimensões</p><pre>mca &lt;- mca_fit(train, active=case_items,
+               method=&quot;indicator&quot;, nd=3)
+form_table(mca, language=&quot;pt-BR&quot;)
+form_plot_mca(mca)</pre>
+<p class="warn">Confira variáveis ativas e suplementares, níveis raros e inércia ajustada versus bruta. Coordenadas não são medidas independentes.</p></section>
+<section id="typology"><h2>Dados mistos e classes latentes</h2><p>v09-mixed-data / v10-farmer-typologies</p><p><a href="infographics/pt/07_typology.svg">SVG</a> · <a href="infographics/pt/07_typology.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>mixed_fit</code></td><td>Análise fatorial para dados mistos</td></tr>
+<tr><td><code>form_catpca</code></td><td>PCA categórica por escalonamento ótimo</td></tr>
+<tr><td><code>mfa_fit</code></td><td>Análise fatorial múltipla de blocos temáticos</td></tr>
+<tr><td><code>form_typology</code></td><td>Construir tipologias exploratórias</td></tr>
+<tr><td><code>form_lca</code></td><td>Ajustar classes latentes nominais ou com regressão</td></tr>
+<tr><td><code>form_lca_compare</code></td><td>Comparar números de classes nos mesmos indivíduos</td></tr>
+<tr><td><code>form_lca_diagnostics</code></td><td>Diagnosticar independência local e classificação</td></tr>
+<tr><td><code>form_lca_boot</code></td><td>Bootstrap com número fixo de classes</td></tr>
+<tr><td><code>form_lca_typology</code></td><td>Comparar classes modais com tipologias alinhadas</td></tr>
+<tr><td><code>form_plot_lca</code></td><td>Visualizar perfis e incerteza das classes</td></tr>
+</tbody></table><p>Alinhar respondentes → Ajustar perfis ou classes → Comparar estabilidade</p><pre>mca &lt;- mca_fit(train, active=case_items, method=&quot;indicator&quot;, nd=3)
+ward &lt;- form_typology(mca, dims=1:2, k=2, k_range=2:4)
+lca &lt;- form_lca(train, items=case_items, k=2,
+                nrep=30, seed=10412L)
+form_table(form_lca_diagnostics(lca))</pre>
+<p class="warn">Use os mesmos respondentes e indicadores nas comparações. Confira independência local, múltiplas inicializações e alinhamento. Classes não são verdade observada.</p></section>
+<section id="survey"><h2>Delineamentos de amostragem probabilística</h2><p>v05-complex-surveys</p><p><a href="infographics/pt/08_survey.svg">SVG</a> · <a href="infographics/pt/08_survey.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_design</code></td><td>Definir delineamento amostral complexo</td></tr>
+<tr><td><code>form_survey_summary</code></td><td>Resumir com variância do delineamento</td></tr>
+<tr><td><code>form_survey_calibrate</code></td><td>Calibrar pesos amostrais</td></tr>
+<tr><td><code>form_weight_diagnostics</code></td><td>Diagnosticar pesos e tamanho efetivo</td></tr>
+<tr><td><code>form_domain</code></td><td>Definir domínio de análise</td></tr>
+<tr><td><code>form_replicate_design</code></td><td>Converter para pesos replicados</td></tr>
+</tbody></table><p>Declarar unidades amostrais → Estimar com delineamento → Relatar variância do desenho</p><pre>p &lt;- advanced_data(&quot;probability&quot;); p$psu_total &lt;- 12L
+z &lt;- form_design(p, weights=&quot;weight&quot;, strata=&quot;region&quot;,
+                 cluster=&quot;psu&quot;, fpc=&quot;psu_total&quot;)
+assoc_test(assoc_table(z,&quot;region&quot;,&quot;adoption&quot;),
+           method=&quot;rao_scott&quot;)</pre>
+<p class="warn">Especifique estratos, conglomerados, pesos de inclusão e correção de população finita apenas quando justificados pelo delineamento.</p></section>
+<section id="nonprob"><h2>Amostras voluntárias e não probabilísticas</h2><p>v12-agronomic-case-studies</p><p><a href="infographics/pt/09_nonprob.svg">SVG</a> · <a href="infographics/pt/09_nonprob.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_nonprob_poststrat</code></td><td>Pós-estratificar a totais populacionais conhecidos</td></tr>
+<tr><td><code>form_nonprob_calibrate</code></td><td>Calibrar a totais auxiliares conhecidos</td></tr>
+<tr><td><code>form_nonprob</code></td><td>Integrar amostra voluntária e referência probabilística</td></tr>
+<tr><td><code>form_plot_nonprob</code></td><td>Visualizar ajuste, balanço e sensibilidade</td></tr>
+</tbody></table><p>Obter totais de referência → Ajustar + conferir balanço → Avaliar sensibilidade</p><pre>v &lt;- advanced_data(&quot;voluntary&quot;)
+pop &lt;- advanced_data(&quot;population_totals&quot;)
+ps &lt;- form_nonprob_poststrat(v,&quot;adoption01&quot;,&quot;region&quot;,
+  setNames(pop$N,as.character(pop$region)),caps=c(.9,.95))
+form_table(ps, language=&quot;pt-BR&quot;)</pre>
+<p class="warn">Ponderação não garante representatividade. Examine suporte, pressupostos de seleção e sensibilidade; não atribua margem de erro de amostra aleatória simples.</p></section>
+<section id="small"><h2>Amostras pequenas e simulação</h2><p>v14-validation / v12-agronomic-case-studies</p><p><a href="infographics/pt/10_small.svg">SVG</a> · <a href="infographics/pt/10_small.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_effective_n</code></td><td>Calcular tamanho efetivo de Kish</td></tr>
+<tr><td><code>form_sample_adequacy</code></td><td>Examinar informação amostral do bloco</td></tr>
+<tr><td><code>form_small_exact</code></td><td>Teste condicional exato ou Monte Carlo</td></tr>
+<tr><td><code>form_power_simulation</code></td><td>Simular precisão, rejeição, cobertura e recuperação</td></tr>
+<tr><td><code>form_plot_sample</code></td><td>Visualizar desempenho por cenário</td></tr>
+</tbody></table><p>Auditar categorias raras → Teste exato ou simulação → Relatar precisão + falhas</p><pre>form_sample_adequacy(train, variables=case_items,
+                     method=&quot;MCA&quot;)
+form_small_exact(advanced_small())</pre>
+<div role="img" aria-label="n_{\mathrm{eff}}=\frac{(\sum_i w_i)^2}{\sum_i w_i^2}"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="52pt" height="32pt" viewBox="0 0 52 32" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.205487</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 32 
+L 52 32 
+L 52 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $n_{\mathrm{eff}}=\frac{(\sum_i w_i)^2}{\sum_i w_i^2}$ -->
+   <g style="fill: #142c3a" transform="translate(0 19) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-6e" d="M 3566 2113 
+L 3156 0 
+L 2578 0 
+L 2988 2091 
+Q 3016 2238 3031 2350 
+Q 3047 2463 3047 2528 
+Q 3047 2791 2881 2937 
+Q 2716 3084 2419 3084 
+Q 1956 3084 1622 2776 
+Q 1288 2469 1184 1941 
+L 800 0 
+L 225 0 
+L 903 3500 
+L 1478 3500 
+L 1363 2950 
+Q 1603 3253 1940 3418 
+Q 2278 3584 2650 3584 
+Q 3113 3584 3367 3334 
+Q 3622 3084 3622 2631 
+Q 3622 2519 3608 2391 
+Q 3594 2263 3566 2113 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-66" d="M 2375 4863 
+L 2375 4384 
+L 1825 4384 
+Q 1516 4384 1395 4259 
+Q 1275 4134 1275 3809 
+L 1275 3500 
+L 2222 3500 
+L 2222 3053 
+L 1275 3053 
+L 1275 0 
+L 697 0 
+L 697 3053 
+L 147 3053 
+L 147 3500 
+L 697 3500 
+L 697 3744 
+Q 697 4328 969 4595 
+Q 1241 4863 1831 4863 
+L 2375 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSansDisplay-2211" d="M 244 6509 
+L 5803 6509 
+L 5803 5656 
+L 1566 5656 
+L 4534 2488 
+L 1469 -888 
+L 5919 -888 
+L 5919 -1738 
+L 109 -1738 
+L 109 -1078 
+L 3316 2463 
+L 244 5728 
+L 244 6509 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-69" d="M 1172 4863 
+L 1747 4863 
+L 1606 4134 
+L 1031 4134 
+L 1172 4863 
+z
+M 909 3500 
+L 1484 3500 
+L 800 0 
+L 225 0 
+L 909 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-77" d="M 544 3500 
+L 1113 3500 
+L 1259 684 
+L 2566 3500 
+L 3231 3500 
+L 3425 684 
+L 4666 3500 
+L 5241 3500 
+L 3641 0 
+L 2969 0 
+L 2797 2900 
+L 1459 0 
+L 781 0 
+L 544 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-6e" transform="translate(0 0.644219)"/>
+    <use xlink:href="#DejaVuSans-65" transform="translate(63.378906 -15.762031) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-66" transform="translate(106.445312 -15.762031) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-66" transform="translate(131.088867 -15.762031) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(177.949219 0.644219)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(281.220703 113.807813) scale(0.7)"/>
+    <use xlink:href="#DejaVuSansDisplay-2211" transform="translate(308.530273 113.807813) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(334.530273 44.441094) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-77" transform="translate(372.066211 113.807813) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(429.317187 102.323438) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(444.84502 113.807813) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(472.824512 140.604688) scale(0.49)"/>
+    <use xlink:href="#DejaVuSansDisplay-2211" transform="translate(315.220703 -58.001094) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(341.220703 -127.367812) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-77" transform="translate(378.756641 -58.001094) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(439.133919 -31.159375) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(436.007617 -77.141719) scale(0.49)"/>
+    <path d="M 281.220703 19.441094 
+L 281.220703 25.691094 
+L 505.913867 25.691094 
+L 505.913867 19.441094 
+L 281.220703 19.441094 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>w: pesos não negativos; apenas desigualdade de ponderação.</p>
+<p class="warn">Não há N mínimo universal. O ESS de Kish representa desigualdade dos pesos, não todo o efeito do delineamento. Relate falhas e incerteza de Monte Carlo.</p></section>
+<section id="missing"><h2>Ausências e imputação múltipla</h2><p>v11-missing-multiselect-likert</p><p><a href="infographics/pt/11_missing.svg">SVG</a> · <a href="infographics/pt/11_missing.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_missing_diagnostics</code></td><td>Descrever ausências observadas e protegidas</td></tr>
+<tr><td><code>form_impute_multiple</code></td><td>Imputar múltiplos conjuntos em bloco declarado</td></tr>
+<tr><td><code>form_mi_complete</code></td><td>Recuperar conjunto sem alterar células protegidas</td></tr>
+<tr><td><code>form_mi_regression</code></td><td>Combinar regressões categóricas independentes</td></tr>
+<tr><td><code>form_missing_sensitivity</code></td><td>Comparar cenários delta contínuos</td></tr>
+<tr><td><code>form_plot_missing</code></td><td>Visualizar ausências, cadeias e sensibilidade</td></tr>
+<tr><td><code>form_impute_mca</code></td><td>Imputar categorias incompletas por ACM regularizada</td></tr>
+</tbody></table><p>Classificar ausências protegidas → Imputar bloco declarado → Combinar + sensibilidade</p><pre>d &lt;- advanced_missing(case_data(&quot;farm_development&quot;))
+v &lt;- c(&quot;adoption&quot;,&quot;extension&quot;,&quot;area_ha&quot;,&quot;experience_years&quot;)
+mi &lt;- form_impute_multiple(d,v,m=20,maxit=20,seed=10503L)
+form_mi_regression(mi,adoption~extension+area_ha+experience_years)
+form_plot_missing(mi)</pre>
+<div role="img" aria-label="T=\overline{U}+(1+1/m)B"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="91pt" height="12pt" viewBox="0 0 91 12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.215219</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 12 
+L 91 12 
+L 91 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $T=\overline{U}+(1+1/m)B$ -->
+   <g style="fill: #142c3a" transform="translate(0 10) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-54" d="M 378 4666 
+L 4325 4666 
+L 4225 4134 
+L 2559 4134 
+L 1759 0 
+L 1125 0 
+L 1925 4134 
+L 275 4134 
+L 378 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-55" d="M 991 4666 
+L 1625 4666 
+L 1075 1831 
+Q 1041 1641 1027 1517 
+Q 1013 1394 1013 1300 
+Q 1013 869 1253 645 
+Q 1494 422 1959 422 
+Q 2563 422 2898 753 
+Q 3234 1084 3378 1831 
+L 3928 4666 
+L 4563 4666 
+L 4000 1753 
+Q 3816 809 3300 359 
+Q 2784 -91 1888 -91 
+Q 1188 -91 780 261 
+Q 372 613 372 1216 
+Q 372 1325 387 1461 
+Q 403 1597 434 1753 
+L 991 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2b" d="M 2944 4013 
+L 2944 2272 
+L 4684 2272 
+L 4684 1741 
+L 2944 1741 
+L 2944 0 
+L 2419 0 
+L 2419 1741 
+L 678 1741 
+L 678 2272 
+L 2419 2272 
+L 2419 4013 
+L 2944 4013 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2f" d="M 1625 4666 
+L 2156 4666 
+L 531 -594 
+L 0 -594 
+L 1625 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6d" d="M 5747 2113 
+L 5338 0 
+L 4763 0 
+L 5166 2094 
+Q 5191 2228 5203 2325 
+Q 5216 2422 5216 2491 
+Q 5216 2772 5059 2928 
+Q 4903 3084 4622 3084 
+Q 4203 3084 3875 2770 
+Q 3547 2456 3450 1953 
+L 3066 0 
+L 2491 0 
+L 2900 2094 
+Q 2925 2209 2937 2307 
+Q 2950 2406 2950 2484 
+Q 2950 2769 2794 2926 
+Q 2638 3084 2363 3084 
+Q 1938 3084 1609 2770 
+Q 1281 2456 1184 1953 
+L 800 0 
+L 225 0 
+L 909 3500 
+L 1484 3500 
+L 1375 2956 
+Q 1609 3263 1923 3423 
+Q 2238 3584 2597 3584 
+Q 2978 3584 3223 3384 
+Q 3469 3184 3519 2828 
+Q 3781 3197 4126 3390 
+Q 4472 3584 4856 3584 
+Q 5306 3584 5551 3325 
+Q 5797 3066 5797 2591 
+Q 5797 2488 5784 2364 
+Q 5772 2241 5747 2113 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-42" d="M 1081 4666 
+L 2694 4666 
+Q 3350 4666 3675 4422 
+Q 4000 4178 4000 3688 
+Q 4000 3238 3720 2911 
+Q 3441 2584 2988 2516 
+Q 3375 2428 3569 2181 
+Q 3763 1934 3763 1522 
+Q 3763 819 3242 409 
+Q 2722 0 1819 0 
+L 172 0 
+L 1081 4666 
+z
+M 1234 2228 
+L 903 519 
+L 1919 519 
+Q 2491 519 2800 781 
+Q 3109 1044 3109 1522 
+Q 3109 1891 2904 2059 
+Q 2700 2228 2247 2228 
+L 1234 2228 
+z
+M 1606 4147 
+L 1331 2741 
+L 2272 2741 
+Q 2775 2741 3058 2959 
+Q 3341 3178 3341 3566 
+Q 3341 3869 3150 4008 
+Q 2959 4147 2541 4147 
+L 1606 4147 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-54" transform="translate(0 0.34375)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(80.566406 0.34375)"/>
+    <use xlink:href="#DejaVuSans-Oblique-55" transform="translate(183.837891 0.84375)"/>
+    <use xlink:href="#DejaVuSans-2b" transform="translate(276.513672 0.34375)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(379.785156 0.34375)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(418.798828 0.34375)"/>
+    <use xlink:href="#DejaVuSans-2b" transform="translate(501.904297 0.34375)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(605.175781 0.34375)"/>
+    <use xlink:href="#DejaVuSans-2f" transform="translate(668.798828 0.34375)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6d" transform="translate(702.490234 0.34375)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(799.902344 0.34375)"/>
+    <use xlink:href="#DejaVuSans-Oblique-42" transform="translate(838.916016 0.34375)"/>
+    <path d="M 183.837891 85.5 
+L 183.837891 91.75 
+L 257.03125 91.75 
+L 257.03125 85.5 
+L 183.837891 85.5 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>Ū: variância média intraimputação; B: entre; m: imputações.</p>
+<p class="warn">Não impute ausências estruturais ou semânticas. MAR e MNAR não são identificáveis apenas pelos padrões observados. Examine cadeias e hipóteses delta.</p></section>
+<section id="scales"><h2>Respostas múltiplas e qualidade de escalas</h2><p>v11-missing-multiselect-likert</p><p><a href="infographics/pt/12_scales.svg">SVG</a> · <a href="infographics/pt/12_scales.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_multiselect</code></td><td>Interpretar questões de múltipla seleção</td></tr>
+<tr><td><code>form_multiselect_assoc</code></td><td>Testar associações em questões multirresposta</td></tr>
+<tr><td><code>form_likert</code></td><td>Analisar bloco ordinal ou Likert</td></tr>
+<tr><td><code>form_scale</code></td><td>Diagnosticar consistência interna de escala planejada</td></tr>
+<tr><td><code>form_reliability</code></td><td>Diagnosticar confiabilidade de escala pontuada</td></tr>
+<tr><td><code>form_composite_reliability</code></td><td>Confiabilidade composta de AFC ajustada</td></tr>
+<tr><td><code>form_plot_reliability</code></td><td>Visualizar coeficientes e correlação item-total</td></tr>
+<tr><td><code>form_response_quality</code></td><td>Diagnosticar qualidade das respostas</td></tr>
+<tr><td><code>form_response_style</code></td><td>Descrever estilos de concordância e extremos</td></tr>
+<tr><td><code>form_consistency</code></td><td>Avaliar regras lógicas declaradas</td></tr>
+<tr><td><code>form_quality_sensitivity</code></td><td>Comparar amostra total e subconjuntos revisados</td></tr>
+</tbody></table><p>Pontuar itens planejados → Conferir consistência → Revisar respostas sinalizadas</p><pre>explore &lt;- case_data(&quot;scale_exploration&quot;)
+rel &lt;- form_reliability(explore, items=case_constructs$Access,
+  reverse=&quot;q4&quot;, correlation=&quot;polychoric&quot;, omega=TRUE, B=0)
+form_table(rel)</pre>
+<p class="warn">Inverta a pontuação uma única vez. Confiabilidade não equivale à validade de construto. Seleções do mesmo respondente são dependentes; sinalizações não excluem automaticamente.</p></section>
+<section id="factor"><h2>Análise fatorial e teoria de resposta ao item</h2><p>v11-missing-multiselect-likert</p><p><a href="infographics/pt/13_factor.svg">SVG</a> · <a href="infographics/pt/13_factor.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_efa</code></td><td>AFE e análise paralela por permutação</td></tr>
+<tr><td><code>form_cfa</code></td><td>AFC com indicadores ordenados explícitos</td></tr>
+<tr><td><code>form_invariance</code></td><td>Invariância ordinal por etapas</td></tr>
+<tr><td><code>form_plot_factor</code></td><td>Visualizar cargas, AFC e análise paralela</td></tr>
+<tr><td><code>form_irt</code></td><td>Ajustar modelos de resposta ao item</td></tr>
+<tr><td><code>form_rasch</code></td><td>Ajustar modelo de Rasch ou crédito parcial</td></tr>
+<tr><td><code>form_itemfit</code></td><td>Avaliar ajuste e dependência local dos itens</td></tr>
+<tr><td><code>form_irt_scores</code></td><td>Escore latente e incerteza condicional</td></tr>
+<tr><td><code>form_dif</code></td><td>Funcionamento diferencial com âncoras explícitas</td></tr>
+<tr><td><code>form_plot_irt</code></td><td>Curvas características e de informação</td></tr>
+</tbody></table><p>Explorar dimensionalidade → Confirmar em outra amostra → Conferir invariância / DIF</p><pre>explore &lt;- case_data(&quot;scale_exploration&quot;)
+confirm &lt;- case_data(&quot;scale_confirmation&quot;)
+efa &lt;- form_efa(explore,items=unlist(case_constructs,use.names=FALSE),
+  nfactors=2,reverse=c(&quot;q4&quot;,&quot;q8&quot;),correlation=&quot;polychoric&quot;,
+  rotation=&quot;oblimin&quot;,parallel_B=199,seed=10413L)
+cfa &lt;- form_cfa(confirm,constructs=case_constructs,
+  reverse=c(&quot;q4&quot;,&quot;q8&quot;),estimator=&quot;WLSMV&quot;,validity=FALSE)</pre>
+<p class="warn">Separe exploração e confirmação. Examine dimensionalidade, dependência local e âncoras; a invariância exige identificação apropriada.</p></section>
+<section id="text"><h2>Mineração de respostas abertas</h2><p>v11-missing-multiselect-likert / v12-agronomic-case-studies</p><p><a href="infographics/pt/14_text.svg">SVG</a> · <a href="infographics/pt/14_text.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_text</code></td><td>Preparar matriz esparsa documento-termo</td></tr>
+<tr><td><code>form_text_summary</code></td><td>Resumir frequências e coocorrências</td></tr>
+<tr><td><code>form_text_ca</code></td><td>Explorar correspondência lexical entre grupos</td></tr>
+<tr><td><code>form_text_cluster</code></td><td>Agrupar documentos por distância cosseno</td></tr>
+<tr><td><code>form_text_topics</code></td><td>Ajustar tópicos exploratórios LDA ou STM</td></tr>
+<tr><td><code>form_plot_text</code></td><td>Visualizar resultados agregados</td></tr>
+</tbody></table><p>Auditar corpus → Tokenizar + resumir → Explorar AC ou tópicos</p><pre>t &lt;- advanced_data(&quot;open_responses&quot;)
+c &lt;- form_text(t,&quot;response&quot;,language=&quot;pt&quot;,stopwords=FALSE)
+form_plot_text(form_text_summary(c),&quot;frequency&quot;)
+form_text_ca(c,t$region)</pre>
+<div role="img" aria-label="\mathrm{TFIDF}_{ij}=f_{ij}\log_{10}(N/df_j)"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="110pt" height="12pt" viewBox="0 0 110 12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.225367</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 12 
+L 110 12 
+L 110 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\mathrm{TFIDF}_{ij}=f_{ij}\log_{10}(N/df_j)$ -->
+   <g style="fill: #142c3a" transform="translate(0 8) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-54" d="M -19 4666 
+L 3928 4666 
+L 3928 4134 
+L 2272 4134 
+L 2272 0 
+L 1638 0 
+L 1638 4134 
+L -19 4134 
+L -19 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-46" d="M 628 4666 
+L 3309 4666 
+L 3309 4134 
+L 1259 4134 
+L 1259 2759 
+L 3109 2759 
+L 3109 2228 
+L 1259 2228 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-49" d="M 628 4666 
+L 1259 4666 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-44" d="M 1259 4147 
+L 1259 519 
+L 2022 519 
+Q 2988 519 3436 956 
+Q 3884 1394 3884 2338 
+Q 3884 3275 3436 3711 
+Q 2988 4147 2022 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 1925 4666 
+Q 3281 4666 3915 4102 
+Q 4550 3538 4550 2338 
+Q 4550 1131 3912 565 
+Q 3275 0 1925 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-69" d="M 1172 4863 
+L 1747 4863 
+L 1606 4134 
+L 1031 4134 
+L 1172 4863 
+z
+M 909 3500 
+L 1484 3500 
+L 800 0 
+L 225 0 
+L 909 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6a" d="M 928 3500 
+L 1503 3500 
+L 813 -63 
+L 809 -78 
+Q 694 -675 544 -897 
+Q 403 -1106 132 -1218 
+Q -138 -1331 -506 -1331 
+L -722 -1331 
+L -628 -844 
+L -481 -844 
+Q -144 -844 -1 -703 
+Q 141 -563 238 -63 
+L 928 3500 
+z
+M 1197 4863 
+L 1772 4863 
+L 1631 4134 
+L 1056 4134 
+L 1197 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-66" d="M 3059 4863 
+L 2969 4384 
+L 2419 4384 
+Q 2106 4384 1964 4261 
+Q 1822 4138 1753 3809 
+L 1691 3500 
+L 2638 3500 
+L 2553 3053 
+L 1606 3053 
+L 1013 0 
+L 434 0 
+L 1031 3053 
+L 481 3053 
+L 563 3500 
+L 1113 3500 
+L 1159 3744 
+Q 1278 4363 1576 4613 
+Q 1875 4863 2516 4863 
+L 3059 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-4e" d="M 1081 4666 
+L 1931 4666 
+L 3219 666 
+L 4000 4666 
+L 4616 4666 
+L 3706 0 
+L 2853 0 
+L 1569 4025 
+L 788 0 
+L 172 0 
+L 1081 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2f" d="M 1625 4666 
+L 2156 4666 
+L 531 -594 
+L 0 -594 
+L 1625 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-64" d="M 2675 525 
+Q 2444 222 2128 65 
+Q 1813 -91 1428 -91 
+Q 903 -91 598 267 
+Q 294 625 294 1247 
+Q 294 1766 478 2236 
+Q 663 2706 1013 3078 
+Q 1244 3325 1534 3454 
+Q 1825 3584 2144 3584 
+Q 2481 3584 2739 3421 
+Q 2997 3259 3138 2956 
+L 3513 4863 
+L 4091 4863 
+L 3144 0 
+L 2566 0 
+L 2675 525 
+z
+M 891 1350 
+Q 891 897 1095 644 
+Q 1300 391 1663 391 
+Q 1931 391 2161 520 
+Q 2391 650 2566 903 
+Q 2750 1166 2856 1509 
+Q 2963 1853 2963 2188 
+Q 2963 2622 2758 2865 
+Q 2553 3109 2194 3109 
+Q 1922 3109 1687 2981 
+Q 1453 2853 1288 2613 
+Q 1106 2353 998 2009 
+Q 891 1666 891 1350 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-54" transform="translate(0 0.015625)"/>
+    <use xlink:href="#DejaVuSans-46" transform="translate(61.083984 0.015625)"/>
+    <use xlink:href="#DejaVuSans-49" transform="translate(118.603516 0.015625)"/>
+    <use xlink:href="#DejaVuSans-44" transform="translate(148.095703 0.015625)"/>
+    <use xlink:href="#DejaVuSans-46" transform="translate(225.097656 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(283.574219 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(303.022461 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(344.6875 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-66" transform="translate(447.958984 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(483.164062 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(502.612305 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-6c" transform="translate(524.794922 0.015625)"/>
+    <use xlink:href="#DejaVuSans-6f" transform="translate(552.578125 0.015625)"/>
+    <use xlink:href="#DejaVuSans-67" transform="translate(613.759766 0.015625)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(678.193359 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-30" transform="translate(722.729492 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(786.235676 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-4e" transform="translate(825.249348 0.015625)"/>
+    <use xlink:href="#DejaVuSans-2f" transform="translate(900.054036 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-64" transform="translate(933.745442 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-66" transform="translate(997.222004 0.015625)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(1032.427083 -16.390625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(1054.6097 0.015625)"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>f: frequência do termo; N: documentos; df: frequência documental.</p>
+<p class="warn">Preserve negações e identidades apenas quando necessárias. Rótulos dos tópicos são interpretativos; frequências de palavras não são respondentes independentes.</p></section>
+<section id="network"><h2>Redes psicométricas e EGA</h2><p>v11-missing-multiselect-likert</p><p><a href="infographics/pt/15_network.svg">SVG</a> · <a href="infographics/pt/15_network.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_network</code></td><td>Ajustar rede de associação condicional</td></tr>
+<tr><td><code>form_network_boot</code></td><td>Bootstrap de arestas e estabilidade da centralidade</td></tr>
+<tr><td><code>form_ega</code></td><td>Análise exploratória de dimensionalidade por grafos</td></tr>
+<tr><td><code>form_ega_boot</code></td><td>Avaliar estabilidade das dimensões por bootstrap</td></tr>
+<tr><td><code>form_ega_compare</code></td><td>Comparar alocações EGA e AFE</td></tr>
+<tr><td><code>form_plot_network</code></td><td>Visualizar redes e diagnósticos</td></tr>
+</tbody></table><p>Escolher tipo de item → Estimar rede / EGA → Bootstrap de estabilidade</p><pre>s &lt;- case_data(&quot;scale_exploration&quot;)
+e &lt;- form_ega(s,paste0(&quot;q&quot;,1:8),reverse=c(&quot;q4&quot;,&quot;q8&quot;))
+form_table(e,language=&quot;pt-BR&quot;)</pre>
+<div role="img" aria-label="\rho_{ij\mid\mathrm{rest}}=-\frac{\omega_{ij}}{\sqrt{\omega_{ii}\omega_{jj}}}"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="77pt" height="18pt" viewBox="0 0 77 18" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.240160</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 18 
+L 77 18 
+L 77 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\rho_{ij\mid\mathrm{rest}}=-\frac{\omega_{ij}}{\sqrt{\omega_{ii}\omega_{jj}}}$ -->
+   <g style="fill: #142c3a" transform="translate(0 11) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-3c1" d="M 1203 2875 
+Q 1453 3194 1981 3475 
+Q 2188 3584 2756 3584 
+Q 3394 3584 3694 3078 
+Q 3994 2572 3834 1747 
+Q 3672 922 3175 415 
+Q 2678 -91 2041 -91 
+Q 1656 -91 1409 63 
+Q 1163 213 1044 525 
+L 681 -1331 
+L 103 -1331 
+L 697 1716 
+Q 838 2438 1203 2875 
+z
+M 3238 1747 
+Q 3359 2381 3169 2744 
+Q 2978 3103 2522 3103 
+Q 2066 3103 1734 2744 
+Q 1403 2381 1281 1747 
+Q 1156 1113 1347 750 
+Q 1538 391 1994 391 
+Q 2450 391 2781 750 
+Q 3113 1113 3238 1747 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-69" d="M 1172 4863 
+L 1747 4863 
+L 1606 4134 
+L 1031 4134 
+L 1172 4863 
+z
+M 909 3500 
+L 1484 3500 
+L 800 0 
+L 225 0 
+L 909 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6a" d="M 928 3500 
+L 1503 3500 
+L 813 -63 
+L 809 -78 
+Q 694 -675 544 -897 
+Q 403 -1106 132 -1218 
+Q -138 -1331 -506 -1331 
+L -722 -1331 
+L -628 -844 
+L -481 -844 
+Q -144 -844 -1 -703 
+Q 141 -563 238 -63 
+L 928 3500 
+z
+M 1197 4863 
+L 1772 4863 
+L 1631 4134 
+L 1056 4134 
+L 1197 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2223" d="M 1350 4934 
+L 1850 4934 
+L 1850 -1369 
+L 1350 -1369 
+L 1350 4934 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-3c9" d="M 1369 -91 
+Q 72 -91 434 1766 
+Q 575 2500 1256 3500 
+L 1875 3500 
+Q 1231 2500 1088 1750 
+Q 819 397 1519 397 
+Q 2166 397 2478 2078 
+L 3009 2078 
+Q 2669 388 3316 397 
+Q 4013 403 4275 1750 
+Q 4419 2500 4169 3500 
+L 4788 3500 
+Q 5075 2500 4934 1766 
+Q 4578 -94 3278 -91 
+Q 2428 -88 2503 844 
+Q 2194 -91 1369 -91 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXSizeOneSym-Regular-221a" d="M 6970 9933 
+L 3373 -1888 
+L 3104 -1888 
+L 1626 2918 
+Q 1555 3149 1465 3251 
+Q 1376 3354 1229 3354 
+Q 1011 3354 794 3181 
+L 717 3309 
+L 1766 4115 
+L 1926 4115 
+L 3379 -602 
+L 3405 -602 
+L 6605 9933 
+L 6970 9933 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-3c1" transform="translate(0 0.247031)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(63.476562 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(82.924805 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2223" transform="translate(116.010742 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-72" transform="translate(164.648438 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-65" transform="translate(193.427734 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-73" transform="translate(236.494141 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-74" transform="translate(272.963867 -16.159219) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(322.626953 0.247031)"/>
+    <use xlink:href="#DejaVuSans-2212" transform="translate(425.898438 0.247031)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3c9" transform="translate(585.6875 65.71875) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(644.305664 54.234375) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(657.919434 54.234375) scale(0.49)"/>
+    <use xlink:href="#STIXSizeOneSym-Regular-221a" transform="translate(509.6875 -59.852969) scale(0.443041)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3c9" transform="translate(565.236179 -50.862344) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(623.854343 -62.346719) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(637.468112 -62.346719) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3c9" transform="translate(652.995944 -50.862344) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(711.614108 -62.346719) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(725.227878 -62.346719) scale(0.49)"/>
+    <path d="M 509.6875 19.043906 
+L 509.6875 25.293906 
+L 749.50571 25.293906 
+L 749.50571 19.043906 
+L 509.6875 19.043906 
+z
+"/>
+    <path d="M 556.486179 4.043906 
+L 556.486179 8.418906 
+L 749.50571 8.418906 
+L 749.50571 4.043906 
+L 556.486179 4.043906 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>Ω: matriz de precisão; ω: seus elementos (modelo gaussiano).</p>
+<p class="warn">Centralidade não identifica causas. Confira esparsidade, incerteza das arestas e estabilidade das comunidades. Influência esperada com sinal não se aplica a arestas MGM sem sinal.</p></section>
+<section id="regression"><h2>Regressão categórica</h2><p>v12-agronomic-case-studies</p><p><a href="infographics/pt/16_regression.svg">SVG</a> · <a href="infographics/pt/16_regression.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_regression</code></td><td>Ajustar regressão para respostas categóricas</td></tr>
+<tr><td><code>form_predict</code></td><td>Predizer probabilidades por categoria</td></tr>
+<tr><td><code>form_marginal_effects</code></td><td>Contrastar probabilidades médias entre cenários</td></tr>
+<tr><td><code>form_regression_validate</code></td><td>Avaliar probabilidades em dados de avaliação</td></tr>
+<tr><td><code>form_plot_regression</code></td><td>Visualizar calibração ou contrastes</td></tr>
+</tbody></table><p>Definir resposta + desenho → Ajustar + diagnosticar → Predizer + avaliar</p><pre>fit &lt;- form_regression(train,
+ adoption~extension+soil_testing+area_ha+experience_years,
+ family=&quot;binary&quot;,engine=&quot;ML&quot;)
+external &lt;- form_regression_validate(fit,test,
+                                     assessment=&quot;external&quot;,bins=5)
+form_plot_regression(external)</pre>
+<div role="img" aria-label="\Pr(Y=1\mid x)=\frac{1}{1+\exp(-x^\mathrm{T}\beta)}"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="121pt" height="17pt" viewBox="0 0 121 17" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.259949</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 17 
+L 121 17 
+L 121 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\Pr(Y=1\mid x)=\frac{1}{1+\exp(-x^\mathrm{T}\beta)}$ -->
+   <g style="fill: #142c3a" transform="translate(0 10) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-50" d="M 1259 4147 
+L 1259 2394 
+L 2053 2394 
+Q 2494 2394 2734 2622 
+Q 2975 2850 2975 3272 
+Q 2975 3691 2734 3919 
+Q 2494 4147 2053 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2053 4666 
+Q 2838 4666 3239 4311 
+Q 3641 3956 3641 3272 
+Q 3641 2581 3239 2228 
+Q 2838 1875 2053 1875 
+L 1259 1875 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-59" d="M 403 4666 
+L 1081 4666 
+L 1953 2747 
+L 3616 4666 
+L 4325 4666 
+L 2209 2222 
+L 1778 0 
+L 1147 0 
+L 1575 2222 
+L 403 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2223" d="M 1350 4934 
+L 1850 4934 
+L 1850 -1369 
+L 1350 -1369 
+L 1350 4934 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-78" d="M 3841 3500 
+L 2234 1784 
+L 3219 0 
+L 2559 0 
+L 1819 1388 
+L 531 0 
+L -166 0 
+L 1556 1844 
+L 641 3500 
+L 1300 3500 
+L 1972 2234 
+L 3144 3500 
+L 3841 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2b" d="M 2944 4013 
+L 2944 2272 
+L 4684 2272 
+L 4684 1741 
+L 2944 1741 
+L 2944 0 
+L 2419 0 
+L 2419 1741 
+L 678 1741 
+L 678 2272 
+L 2419 2272 
+L 2419 4013 
+L 2944 4013 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-78" d="M 3513 3500 
+L 2247 1797 
+L 3578 0 
+L 2900 0 
+L 1881 1375 
+L 863 0 
+L 184 0 
+L 1544 1831 
+L 300 3500 
+L 978 3500 
+L 1906 2253 
+L 2834 3500 
+L 3513 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-70" d="M 1159 525 
+L 1159 -1331 
+L 581 -1331 
+L 581 3500 
+L 1159 3500 
+L 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+z
+M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-54" d="M -19 4666 
+L 3928 4666 
+L 3928 4134 
+L 2272 4134 
+L 2272 0 
+L 1638 0 
+L 1638 4134 
+L -19 4134 
+L -19 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-3b2" d="M 872 216 
+L 572 -1331 
+L -6 -1331 
+L 928 3478 
+Q 1206 4903 2538 4903 
+Q 3888 4903 3659 3700 
+Q 3503 2844 2894 2531 
+Q 3713 2250 3553 1416 
+Q 3272 -69 1759 -66 
+Q 1097 -63 872 216 
+z
+M 1019 966 
+Q 1259 422 1875 425 
+Q 2775 425 2966 1406 
+Q 3138 2288 1675 2219 
+L 1778 2750 
+Q 2909 2731 3106 3750 
+Q 3241 4438 2509 4434 
+Q 1691 4434 1503 3459 
+L 1019 966 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-50" transform="translate(0 0.16875)"/>
+    <use xlink:href="#DejaVuSans-72" transform="translate(60.302734 0.16875)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(101.416016 0.16875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-59" transform="translate(140.429688 0.16875)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(220.996094 0.16875)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(324.267578 0.16875)"/>
+    <use xlink:href="#DejaVuSans-2223" transform="translate(407.373047 0.16875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-78" transform="translate(476.855469 0.16875)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(536.035156 0.16875)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(594.53125 0.16875)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(922.802734 43.965625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(697.802734 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2b" transform="translate(755.976562 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-65" transform="translate(828.266602 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-78" transform="translate(871.333008 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-70" transform="translate(912.758789 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(957.192383 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2212" transform="translate(984.501953 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-78" transform="translate(1043.154297 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-54" transform="translate(1087.70638 -23.008437) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3b2" transform="translate(1119.551595 -49.805312) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(1164.224447 -49.805312) scale(0.7)"/>
+    <path d="M 697.802734 18.965625 
+L 697.802734 25.215625 
+L 1191.534017 25.215625 
+L 1191.534017 18.965625 
+L 697.802734 18.965625 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>x: vetor de preditores; β: coeficientes logísticos.</p>
+<p class="warn">Examine separação, chances proporcionais, dependência e convergência. Contrastes de cenários são descritivos, não estabelecem efeitos causais.</p></section>
+<section id="choice"><h2>Escolha discreta e preferências</h2><p>v12-agronomic-case-studies</p><p><a href="infographics/pt/17_choice.svg">SVG</a> · <a href="infographics/pt/17_choice.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_choice_design</code></td><td>Auditar delineamento de escolha discreta</td></tr>
+<tr><td><code>form_choice</code></td><td>Ajustar modelos de escolha</td></tr>
+<tr><td><code>form_choice_predict</code></td><td>Predizer probabilidades condicionais de cenários</td></tr>
+<tr><td><code>form_choice_value</code></td><td>Disposição a pagar e importância por amplitude</td></tr>
+<tr><td><code>form_bws</code></td><td>Escolha melhor-pior entre objetos</td></tr>
+<tr><td><code>form_rank_preference</code></td><td>Modelos Bradley-Terry e Plackett-Luce</td></tr>
+<tr><td><code>form_plot_preference</code></td><td>Visualizar preferências</td></tr>
+</tbody></table><p>Auditar tarefas de escolha → Ajustar utilidades → Avaliar cenário / DAP</p><pre>d &lt;- advanced_data(&quot;choice&quot;)
+f &lt;- form_choice(d,&quot;id&quot;,&quot;task&quot;,&quot;alternative&quot;,
+                 c(&quot;cost_brl&quot;,&quot;benefit&quot;),&quot;chosen&quot;)
+form_choice_value(f,&quot;cost_brl&quot;,ranges=c(cost_brl=300,benefit=3))</pre>
+<div role="img" aria-label="\mathrm{WTP}_j=-\frac{\beta_j}{\beta_{\mathrm{cost}}}"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="62pt" height="18pt" viewBox="0 0 62 18" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.273033</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 18 
+L 62 18 
+L 62 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\mathrm{WTP}_j=-\frac{\beta_j}{\beta_{\mathrm{cost}}}$ -->
+   <g style="fill: #142c3a" transform="translate(0 12) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-57" d="M 213 4666 
+L 850 4666 
+L 1831 722 
+L 2809 4666 
+L 3519 4666 
+L 4500 722 
+L 5478 4666 
+L 6119 4666 
+L 4947 0 
+L 4153 0 
+L 3169 4050 
+L 2175 0 
+L 1381 0 
+L 213 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-54" d="M -19 4666 
+L 3928 4666 
+L 3928 4134 
+L 2272 4134 
+L 2272 0 
+L 1638 0 
+L 1638 4134 
+L -19 4134 
+L -19 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-50" d="M 1259 4147 
+L 1259 2394 
+L 2053 2394 
+Q 2494 2394 2734 2622 
+Q 2975 2850 2975 3272 
+Q 2975 3691 2734 3919 
+Q 2494 4147 2053 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2053 4666 
+Q 2838 4666 3239 4311 
+Q 3641 3956 3641 3272 
+Q 3641 2581 3239 2228 
+Q 2838 1875 2053 1875 
+L 1259 1875 
+L 1259 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6a" d="M 928 3500 
+L 1503 3500 
+L 813 -63 
+L 809 -78 
+Q 694 -675 544 -897 
+Q 403 -1106 132 -1218 
+Q -138 -1331 -506 -1331 
+L -722 -1331 
+L -628 -844 
+L -481 -844 
+Q -144 -844 -1 -703 
+Q 141 -563 238 -63 
+L 928 3500 
+z
+M 1197 4863 
+L 1772 4863 
+L 1631 4134 
+L 1056 4134 
+L 1197 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-3b2" d="M 872 216 
+L 572 -1331 
+L -6 -1331 
+L 928 3478 
+Q 1206 4903 2538 4903 
+Q 3888 4903 3659 3700 
+Q 3503 2844 2894 2531 
+Q 3713 2250 3553 1416 
+Q 3272 -69 1759 -66 
+Q 1097 -63 872 216 
+z
+M 1019 966 
+Q 1259 422 1875 425 
+Q 2775 425 2966 1406 
+Q 3138 2288 1675 2219 
+L 1778 2750 
+Q 2909 2731 3106 3750 
+Q 3241 4438 2509 4434 
+Q 1691 4434 1503 3459 
+L 1019 966 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-57" transform="translate(0 0.901719)"/>
+    <use xlink:href="#DejaVuSans-54" transform="translate(98.876953 0.901719)"/>
+    <use xlink:href="#DejaVuSans-50" transform="translate(159.960938 0.901719)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(221.220703 -15.504531) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(262.885742 0.901719)"/>
+    <use xlink:href="#DejaVuSans-2212" transform="translate(366.157227 0.901719)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3b2" transform="translate(493.946289 66.373437) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6a" transform="translate(538.619141 54.889062) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3b2" transform="translate(449.946289 -40.177969) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-63" transform="translate(494.619141 -51.662344) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-6f" transform="translate(521.55957 -51.662344) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-73" transform="translate(551.538574 -51.662344) scale(0.49)"/>
+    <use xlink:href="#DejaVuSans-74" transform="translate(577.067383 -51.662344) scale(0.49)"/>
+    <path d="M 449.946289 19.698594 
+L 449.946289 25.948594 
+L 598.193848 25.948594 
+L 598.193848 19.698594 
+L 449.946289 19.698594 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>β: coeficientes de utilidade; razão por unidade do atributo j.</p>
+<p class="warn">Tarefas estão aninhadas em respondentes. DAP é razão de coeficientes, não gasto observado; intervalos são inadequados quando o coeficiente de custo é próximo de zero.</p></section>
+<section id="longitudinal"><h2>Questionários longitudinais</h2><p>v12-agronomic-case-studies</p><p><a href="infographics/pt/18_longitudinal.svg">SVG</a> · <a href="infographics/pt/18_longitudinal.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_longitudinal_audit</code></td><td>Auditar visitas repetidas</td></tr>
+<tr><td><code>form_transitions</code></td><td>Estimar transições entre ondas adjacentes</td></tr>
+<tr><td><code>form_markov</code></td><td>Projetar cenário de Markov homogêneo</td></tr>
+<tr><td><code>form_longitudinal_fit</code></td><td>Ajustar regressão marginal e mista</td></tr>
+<tr><td><code>form_latent_transition</code></td><td>Ajustar Markov latente categórico básico</td></tr>
+<tr><td><code>form_longitudinal_invariance</code></td><td>Avaliar invariância ordinal longitudinal</td></tr>
+<tr><td><code>form_plot_longitudinal</code></td><td>Visualizar resultados longitudinais</td></tr>
+</tbody></table><p>Auditar ID + ondas → Transições / GEE / mistos → Verificar perdas</p><pre>p &lt;- advanced_data(&quot;panel&quot;)
+t &lt;- form_transitions(p,&quot;id&quot;,&quot;wave&quot;,1:4,&quot;adoption&quot;)
+form_plot_longitudinal(t,language=&quot;pt-BR&quot;)
+form_longitudinal_fit(p,&quot;id&quot;,&quot;wave&quot;,1:4,adoption~wave+extension,
+                      engine=&quot;gee&quot;,missing=&quot;complete&quot;)</pre>
+<div role="img" aria-label="\pi_{t+h}=\pi_t P^h"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="55pt" height="12pt" viewBox="0 0 55 12" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.283862</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 12 
+L 55 12 
+L 55 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\pi_{t+h}=\pi_t P^h$ -->
+   <g style="fill: #142c3a" transform="translate(0 10) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-Oblique-3c0" d="M 584 3500 
+L 3938 3500 
+L 3825 2925 
+L 3384 2925 
+L 2966 775 
+Q 2922 550 2981 450 
+Q 3038 353 3209 353 
+Q 3256 353 3325 363 
+Q 3397 369 3419 372 
+L 3338 -44 
+Q 3222 -84 3103 -103 
+Q 2981 -122 2866 -122 
+Q 2491 -122 2388 81 
+Q 2284 288 2391 838 
+L 2797 2925 
+L 1506 2925 
+L 938 0 
+L 350 0 
+L 919 2925 
+L 472 2925 
+L 584 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-74" d="M 2706 3500 
+L 2619 3053 
+L 1472 3053 
+L 1100 1153 
+Q 1081 1047 1072 975 
+Q 1063 903 1063 863 
+Q 1063 663 1183 572 
+Q 1303 481 1569 481 
+L 2150 481 
+L 2053 0 
+L 1503 0 
+Q 991 0 739 200 
+Q 488 400 488 806 
+Q 488 878 497 964 
+Q 506 1050 525 1153 
+L 897 3053 
+L 409 3053 
+L 500 3500 
+L 978 3500 
+L 1172 4494 
+L 1747 4494 
+L 1556 3500 
+L 2706 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2b" d="M 2944 4013 
+L 2944 2272 
+L 4684 2272 
+L 4684 1741 
+L 2944 1741 
+L 2944 0 
+L 2419 0 
+L 2419 1741 
+L 678 1741 
+L 678 2272 
+L 2419 2272 
+L 2419 4013 
+L 2944 4013 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-68" d="M 3566 2113 
+L 3156 0 
+L 2578 0 
+L 2988 2091 
+Q 3016 2238 3031 2350 
+Q 3047 2463 3047 2528 
+Q 3047 2791 2881 2937 
+Q 2716 3084 2419 3084 
+Q 1956 3084 1617 2771 
+Q 1278 2459 1178 1941 
+L 800 0 
+L 225 0 
+L 1172 4863 
+L 1747 4863 
+L 1375 2950 
+Q 1594 3244 1934 3414 
+Q 2275 3584 2650 3584 
+Q 3113 3584 3367 3334 
+Q 3622 3084 3622 2631 
+Q 3622 2519 3608 2391 
+Q 3594 2263 3566 2113 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-50" d="M 1081 4666 
+L 2541 4666 
+Q 3178 4666 3512 4369 
+Q 3847 4072 3847 3500 
+Q 3847 2731 3353 2303 
+Q 2859 1875 1966 1875 
+L 1172 1875 
+L 806 0 
+L 172 0 
+L 1081 4666 
+z
+M 1613 4147 
+L 1275 2394 
+L 2069 2394 
+Q 2606 2394 2893 2669 
+Q 3181 2944 3181 3456 
+Q 3181 3784 2986 3965 
+Q 2791 4147 2438 4147 
+L 1613 4147 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-Oblique-3c0" transform="translate(0 0.529687)"/>
+    <use xlink:href="#DejaVuSans-Oblique-74" transform="translate(60.205078 -15.876563) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2b" transform="translate(101.289062 -15.876563) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-68" transform="translate(173.579102 -15.876563) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(240.161133 0.529687)"/>
+    <use xlink:href="#DejaVuSans-Oblique-3c0" transform="translate(343.432617 0.529687)"/>
+    <use xlink:href="#DejaVuSans-Oblique-74" transform="translate(403.637695 -15.876563) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-50" transform="translate(433.818359 0.529687)"/>
+    <use xlink:href="#DejaVuSans-Oblique-68" transform="translate(501.137865 38.810937) scale(0.7)"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>π: proporções dos estados; P: matriz de transição homogênea.</p>
+<p class="warn">Declare a sequência de ondas; não conecte visitas ausentes. GEE e modelos mistos têm estimandos diferentes. Perdas podem induzir viés de seleção.</p></section>
+<section id="prediction"><h2>Predição e aprendizado de máquina</h2><p>v12-agronomic-case-studies</p><p><a href="infographics/pt/19_prediction.svg">SVG</a> · <a href="infographics/pt/19_prediction.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>form_ml_fit</code></td><td>Ajustar modelos preditivos binários</td></tr>
+<tr><td><code>form_ml_predict</code></td><td>Predizer probabilidade do evento</td></tr>
+<tr><td><code>form_ml_validate</code></td><td>Avaliar predições binárias</td></tr>
+<tr><td><code>form_ml_folds</code></td><td>Construir partições de avaliação</td></tr>
+<tr><td><code>form_ml_cv</code></td><td>Comparar procedimentos fixos ou aninhados</td></tr>
+<tr><td><code>form_ml_importance</code></td><td>Importância por permutação em dados de avaliação</td></tr>
+<tr><td><code>form_ml_shap</code></td><td>Resumir contribuições SHAP de árvores</td></tr>
+<tr><td><code>form_plot_ml</code></td><td>Visualizar avaliação preditiva</td></tr>
+</tbody></table><p>Separar por respondente → Ajustar no treino → Avaliar dados intocados</p><pre>p &lt;- c(&quot;extension&quot;,&quot;soil_testing&quot;,&quot;area_ha&quot;,&quot;experience_years&quot;)
+f &lt;- form_ml_fit(train,&quot;adoption&quot;,p,&quot;yes&quot;,engine=&quot;glm&quot;)
+v &lt;- form_ml_validate(f,test,bins=5)
+form_plot_ml(v,&quot;calibration&quot;,language=&quot;pt-BR&quot;)</pre>
+<div role="img" aria-label="\mathrm{Brier}=\frac{1}{n}\sum_i(\widehat p_i-y_i)^2"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="93pt" height="21pt" viewBox="0 0 93 21" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T20:00:55.293151</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 21 
+L 93 21 
+L 93 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="text_1">
+   <!-- $\mathrm{Brier}=\frac{1}{n}\sum_i(\widehat p_i-y_i)^2$ -->
+   <g style="fill: #142c3a" transform="translate(0 11) scale(0.1 -0.1)">
+    <defs>
+     <path id="DejaVuSans-42" d="M 1259 2228 
+L 1259 519 
+L 2272 519 
+Q 2781 519 3026 730 
+Q 3272 941 3272 1375 
+Q 3272 1813 3026 2020 
+Q 2781 2228 2272 2228 
+L 1259 2228 
+z
+M 1259 4147 
+L 1259 2741 
+L 2194 2741 
+Q 2656 2741 2882 2914 
+Q 3109 3088 3109 3444 
+Q 3109 3797 2882 3972 
+Q 2656 4147 2194 4147 
+L 1259 4147 
+z
+M 628 4666 
+L 2241 4666 
+Q 2963 4666 3353 4366 
+Q 3744 4066 3744 3513 
+Q 3744 3084 3544 2831 
+Q 3344 2578 2956 2516 
+Q 3422 2416 3680 2098 
+Q 3938 1781 3938 1306 
+Q 3938 681 3513 340 
+Q 3088 0 2303 0 
+L 628 0 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-3d" d="M 678 2906 
+L 4684 2906 
+L 4684 2381 
+L 678 2381 
+L 678 2906 
+z
+M 678 1631 
+L 4684 1631 
+L 4684 1100 
+L 678 1100 
+L 678 1631 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-6e" d="M 3566 2113 
+L 3156 0 
+L 2578 0 
+L 2988 2091 
+Q 3016 2238 3031 2350 
+Q 3047 2463 3047 2528 
+Q 3047 2791 2881 2937 
+Q 2716 3084 2419 3084 
+Q 1956 3084 1622 2776 
+Q 1288 2469 1184 1941 
+L 800 0 
+L 225 0 
+L 903 3500 
+L 1478 3500 
+L 1363 2950 
+Q 1603 3253 1940 3418 
+Q 2278 3584 2650 3584 
+Q 3113 3584 3367 3334 
+Q 3622 3084 3622 2631 
+Q 3622 2519 3608 2391 
+Q 3594 2263 3566 2113 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSansDisplay-2211" d="M 244 6509 
+L 5803 6509 
+L 5803 5656 
+L 1566 5656 
+L 4534 2488 
+L 1469 -888 
+L 5919 -888 
+L 5919 -1738 
+L 109 -1738 
+L 109 -1078 
+L 3316 2463 
+L 244 5728 
+L 244 6509 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-69" d="M 1172 4863 
+L 1747 4863 
+L 1606 4134 
+L 1031 4134 
+L 1172 4863 
+z
+M 909 3500 
+L 1484 3500 
+L 800 0 
+L 225 0 
+L 909 3500 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-28" d="M 1984 4856 
+Q 1566 4138 1362 3434 
+Q 1159 2731 1159 2009 
+Q 1159 1288 1364 580 
+Q 1569 -128 1984 -844 
+L 1484 -844 
+Q 1016 -109 783 600 
+Q 550 1309 550 2009 
+Q 550 2706 781 3412 
+Q 1013 4119 1484 4856 
+L 1984 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="STIXSizeTwoSym-Regular-302" d="M -1094 3610 
+L -1728 3610 
+L -4224 4538 
+L -6726 3610 
+L -7360 3610 
+L -4378 4973 
+L -4070 4973 
+L -1094 3610 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-70" d="M 3175 2156 
+Q 3175 2616 2975 2859 
+Q 2775 3103 2400 3103 
+Q 2144 3103 1911 2972 
+Q 1678 2841 1497 2591 
+Q 1319 2344 1212 1994 
+Q 1106 1644 1106 1300 
+Q 1106 863 1306 627 
+Q 1506 391 1875 391 
+Q 2147 391 2380 519 
+Q 2613 647 2778 891 
+Q 2956 1147 3065 1494 
+Q 3175 1841 3175 2156 
+z
+M 1394 2969 
+Q 1625 3272 1939 3428 
+Q 2253 3584 2638 3584 
+Q 3175 3584 3472 3232 
+Q 3769 2881 3769 2247 
+Q 3769 1728 3584 1258 
+Q 3400 788 3053 416 
+Q 2822 169 2531 39 
+Q 2241 -91 1919 -91 
+Q 1547 -91 1294 64 
+Q 1041 219 916 525 
+L 556 -1331 
+L -19 -1331 
+L 922 3500 
+L 1497 3500 
+L 1394 2969 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-Oblique-79" d="M 1588 -325 
+Q 1188 -997 936 -1164 
+Q 684 -1331 294 -1331 
+L -159 -1331 
+L -63 -850 
+L 269 -850 
+Q 509 -850 678 -719 
+Q 847 -588 1056 -206 
+L 1234 128 
+L 459 3500 
+L 1069 3500 
+L 1650 819 
+L 3256 3500 
+L 3859 3500 
+L 1588 -325 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-29" d="M 513 4856 
+L 1013 4856 
+Q 1481 4119 1714 3412 
+Q 1947 2706 1947 2009 
+Q 1947 1309 1714 600 
+Q 1481 -109 1013 -844 
+L 513 -844 
+Q 928 -128 1133 580 
+Q 1338 1288 1338 2009 
+Q 1338 2731 1133 3434 
+Q 928 4138 513 4856 
+z
+" transform="scale(0.015625)"/>
+     <path id="DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#DejaVuSans-42" transform="translate(0 0.296875)"/>
+    <use xlink:href="#DejaVuSans-72" transform="translate(68.603516 0.296875)"/>
+    <use xlink:href="#DejaVuSans-69" transform="translate(109.716797 0.296875)"/>
+    <use xlink:href="#DejaVuSans-65" transform="translate(137.5 0.296875)"/>
+    <use xlink:href="#DejaVuSans-72" transform="translate(199.023438 0.296875)"/>
+    <use xlink:href="#DejaVuSans-3d" transform="translate(259.619141 0.296875)"/>
+    <use xlink:href="#DejaVuSans-31" transform="translate(362.890625 44.09375) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-Oblique-6e" transform="translate(362.890625 -26.35625) scale(0.7)"/>
+    <use xlink:href="#DejaVuSansDisplay-2211" transform="translate(419.926758 0.296875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(456.926758 -98.798438) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-28" transform="translate(510.692383 0.296875)"/>
+    <use xlink:href="#STIXSizeTwoSym-Regular-302" transform="translate(626.936523 34.953125) scale(0.604373)"/>
+    <use xlink:href="#DejaVuSans-Oblique-70" transform="translate(549.706055 0.296875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(614.139648 -16.109375) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-2212" transform="translate(655.804688 0.296875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-79" transform="translate(759.076172 0.296875)"/>
+    <use xlink:href="#DejaVuSans-Oblique-69" transform="translate(818.255859 -16.109375) scale(0.7)"/>
+    <use xlink:href="#DejaVuSans-29" transform="translate(840.438477 0.296875)"/>
+    <use xlink:href="#DejaVuSans-32" transform="translate(880.40918 38.578125) scale(0.7)"/>
+    <path d="M 362.890625 19.09375 
+L 362.890625 25.34375 
+L 407.426758 25.34375 
+L 407.426758 19.09375 
+L 362.890625 19.09375 
+z
+"/>
+   </g>
+  </g>
+ </g>
+</svg>
+</div><p>p̂: probabilidade do evento; y: resposta binária observada.</p>
+<p class="warn">Aprenda o pré-processamento no treino. Agrupe respondentes repetidos; avalie em dados intocados. Calibração e discriminação são distintas.</p></section>
+<section id="report"><h2>Relatórios e visualização</h2><p>v13-reporting-interface</p><p><a href="infographics/pt/20_report.svg">SVG</a> · <a href="infographics/pt/20_report.png">PNG</a></p><table><thead><tr><th>Função</th><th>Finalidade</th></tr></thead><tbody>
+<tr><td><code>interpret</code></td><td>Interpretar resultados com regras determinísticas</td></tr>
+<tr><td><code>report_text</code></td><td>Produzir texto orientado à publicação</td></tr>
+<tr><td><code>form_report</code></td><td>Gerar relatório reproduzível automatizado</td></tr>
+<tr><td><code>form_table</code></td><td>Preparar tabelas científicas padronizadas</td></tr>
+<tr><td><code>form_export_table</code></td><td>Exportar tabelas científicas</td></tr>
+<tr><td><code>form_summary</code></td><td>Resumir variáveis do formulário</td></tr>
+<tr><td><code>run_form_app</code></td><td>Iniciar aplicativo interativo</td></tr>
+<tr><td><code>autoplot_form</code></td><td>Gerar gráfico automático do objeto</td></tr>
+<tr><td><code>form_plot_ca</code></td><td>Gerar gráficos científicos de AC</td></tr>
+<tr><td><code>form_plot_mca</code></td><td>Gerar gráficos científicos de ACM</td></tr>
+<tr><td><code>form_export_figure</code></td><td>Exportar figura para publicação</td></tr>
+<tr><td><code>form_plot_interactive</code></td><td>Gerar gráficos interativos de AC e ACM</td></tr>
+<tr><td><code>form_export_html</code></td><td>Salvar gráfico interativo em HTML autônomo</td></tr>
+</tbody></table><p>Inspecionar objeto ajustado → Tabelas + figuras → Exportar + revisar</p><pre>f &lt;- ca_fit(matrix(c(30,10,12,28),2),backend=&quot;native&quot;)
+t &lt;- form_table(f,language=&quot;pt-BR&quot;,digits=3)
+t$raw$eigen
+form_plot_ca(f,type=&quot;symmetric&quot;)</pre>
+<p class="warn">Preserve resultados numéricos e unidades. Confira a renderização e oculte saídas individuais por padrão. Interpretações não substituem revisão científica.</p></section>
+</body></html>

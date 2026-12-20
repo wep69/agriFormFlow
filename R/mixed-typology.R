@@ -43,6 +43,7 @@ mixed_fit <- function(data, variables = NULL, nd = 5, backend = c("FactoMineR","
 #' @param types Optional MFA group types. If omitted, each group is inferred as
 #'   `s` for quantitative, `n` for nominal, or `m` for mixed.
 #' @param nd Number of dimensions.
+#' @param allow_mixed Explicitly enable FactoMineR type m for mixed blocks.
 #' @return An `agri_mfa` object.
 #' @export
 #' @examples
@@ -54,22 +55,40 @@ mixed_fit <- function(data, variables = NULL, nd = 5, backend = c("FactoMineR","
 #' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,nd=2)
 #' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(form_data(d),g,nd=2)
 #' if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,types=c("s","n"),nd=2)
-mfa_fit <- function(data, groups, types = NULL, nd = 5) {
-  .aff_require("FactoMineR","multiple factor analysis"); d<-.aff_data(data)
-  if(is.null(groups)||!length(groups)) .aff_abort("`groups` must be a named list of variable names.")
-  vars<-unlist(groups,use.names=FALSE); if(any(!vars%in%names(d))) .aff_abort("Some group variables were not found.")
-  z<-d[vars]; sizes<-vapply(groups,length,integer(1))
-  if(is.null(types)) types<-vapply(groups,function(g){tt<-vapply(d[g],.aff_var_type,character(1));if(all(tt=="quantitative"))"s" else if(all(tt!="quantitative"))"n" else "m"},character(1))
-  # FactoMineR MFA does not accept mixed type 'm' as one group; split mixed groups safely.
-  if(any(types=="m")) .aff_abort("A thematic block mixes quantitative and categorical variables. Split it into homogeneous subgroups or use mixed_fit() for the joint analysis.")
-  for(j in names(z)) if(.aff_var_type(z[[j]])!="quantitative"&&!is.factor(z[[j]])) z[[j]]<-factor(z[[j]])
-  nd<-as.integer(nd)[1]; if(!is.finite(nd)||nd<1L) .aff_abort("`nd` must be a positive integer.")
+mfa_fit <- function(data, groups, types = NULL, nd = 5, allow_mixed = FALSE) {
+  x <- .aff_form(data); d <- x$data
+  .aff_validate_blocks(d,groups)
+  if(!is.null(x$design)) .aff_abort("MFA does not implement complex survey inference; explicitly select an unweighted analysis if justified.")
+  if(!is.logical(allow_mixed)||length(allow_mixed)!=1L||is.na(allow_mixed)) .aff_abort("`allow_mixed` must be TRUE or FALSE.")
+  vars <- unlist(groups,use.names=FALSE); z <- d[vars]; sizes <- lengths(groups)
+  if(!is.null(x$missing_map) && any(!is.na(.aff_missing_map(x)[,vars,drop=FALSE]))) .aff_abort("Resolve protected missingness before MFA.")
+  if(any(vapply(vars,function(v) any(paste(v,as.character(d[[v]]),sep=":") %in% (x$passive_categories %||% character())),logical(1)))) .aff_abort("Passive categories require explicit resolution before MFA.")
+  if(anyNA(z)) .aff_abort("Resolve missing values explicitly before MFA.")
+  if(nrow(z)<2L) .aff_abort("MFA requires at least two rows.")
+  if(any(!vapply(z,function(v) .aff_is_cat(v)||is.numeric(v),logical(1)))) .aff_abort("Unsupported MFA variable type.")
+  inferred <- vapply(groups,function(g){tt<-vapply(d[g],.aff_var_type,character(1));if(all(tt=="quantitative"))"s" else if(all(tt!="quantitative"))"n" else "m"},character(1))
+  if(is.null(types)) types <- inferred
+  if(!is.character(types)||length(types)!=length(groups)||anyNA(types)||any(!types %in% c("s","c","n","m"))) .aff_abort("Provide one supported MFA type (s, c, n, m) per group.")
+  if(!is.null(names(types))) {
+    if(anyDuplicated(names(types))||!setequal(names(types),names(groups))) .aff_abort("Named types must match group names.")
+    types <- types[names(groups)]
+  }
+  if(any(ifelse(inferred=="s",!types %in% c("s","c"),types!=inferred))) .aff_abort("MFA group types do not match their variables.")
+  if(any(types=="m")&&!allow_mixed) .aff_abort("A thematic block mixes quantitative and categorical variables. Set allow_mixed=TRUE explicitly or split into homogeneous subgroups.")
+  for(j in names(z)) {
+    if(.aff_var_type(z[[j]])!="quantitative") {
+      if(!is.factor(z[[j]])) z[[j]] <- factor(z[[j]])
+      if(nlevels(z[[j]])<2L||any(table(z[[j]])==0L)) .aff_abort("MFA requires at least two observed levels and no unused levels in '",j,"'.")
+    } else if(any(!is.finite(z[[j]]))||length(unique(z[[j]]))<2L) .aff_abort("Nonfinite or constant quantitative MFA variable '",j,"'.")
+  }
+  nd <- .aff_mca_nd(nd)
+  .aff_require("FactoMineR","multiple factor analysis")
   # FactoMineR::MFA can fail internally for ncp = 1 when nominal groups are present.
   # Fit at least two backend axes, then expose only the number requested by the user.
   backend_nd<-max(2L,nd)
   fit<-FactoMineR::MFA(z,group=sizes,type=types,name.group=names(groups),ncp=backend_nd,graph=FALSE)
   ind<-as.matrix(fit$ind$coord); ind<-ind[,seq_len(min(nd,ncol(ind))),drop=FALSE]
-  out<-list(call=match.call(),groups=groups,types=types,data=z,eigen=fit$eig,individuals=ind,groups_result=fit$group,backend_fit=fit,engine="FactoMineR::MFA",requested_nd=nd,backend_nd=backend_nd)
+  out<-list(call=match.call(),groups=groups,types=types,data=z,eigen=fit$eig,individuals=ind,groups_result=fit$group,block_summary=data.frame(block=names(groups),size=as.integer(sizes),type=unname(types)),backend_fit=fit,engine="FactoMineR::MFA",requested_nd=nd,backend_nd=backend_nd)
   class(out)<-"agri_mfa";out
 }
 
@@ -78,7 +97,8 @@ mfa_fit <- function(data, groups, types = NULL, nd = 5) {
 #' @param x An `agri_mca` or `agri_mixed` object, or raw form data.
 #' @param active Active categorical variables when raw data are supplied.
 #' @param dims Dimensions used for clustering.
-#' @param k Number of clusters. If `NULL`, candidate values are compared by mean silhouette.
+#' @param k Number of clusters. If `NULL`, candidate values are compared by mean
+#'  silhouette.
 #' @param k_range Candidate cluster counts.
 #' @param method `ward` or `kmeans`.
 #' @param seed Random seed.

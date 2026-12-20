@@ -1,0 +1,1310 @@
+[
+  {
+    "key": "prepare",
+    "en": "Import and data quality",
+    "pt": "Importação e qualidade dos dados",
+    "vignette": "v01-form-data / v02-data-audit",
+    "functions": [
+      {
+        "name": "form_data",
+        "en": "Create a metadata-aware agricultural form object",
+        "pt": "Criar objeto de formulário com metadados",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_import",
+        "en": "Import questionnaire or form data",
+        "pt": "Importar respostas de questionários",
+        "vignette": "v01-form-data"
+      },
+      {
+        "name": "form_import_connector",
+        "en": "Import form data from supported online services",
+        "pt": "Importar de serviços on-line compatíveis",
+        "vignette": "v01-form-data"
+      },
+      {
+        "name": "form_dictionary",
+        "en": "Build or update a data dictionary",
+        "pt": "Construir ou atualizar dicionário de dados",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_prepare",
+        "en": "Prepare variable classes and explicit recodes",
+        "pt": "Preparar classes e recodificações explícitas",
+        "vignette": "v01-form-data"
+      },
+      {
+        "name": "form_audit",
+        "en": "Audit form-data quality before analysis",
+        "pt": "Auditar qualidade dos dados",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_missing",
+        "en": "Treat semantic missing categories explicitly",
+        "pt": "Tratar categorias de ausência semântica",
+        "vignette": "v02-data-audit"
+      },
+      {
+        "name": "form_schema_diff",
+        "en": "Compare questionnaire schemas across versions or waves",
+        "pt": "Comparar esquemas entre versões ou ondas",
+        "vignette": "v02-data-audit"
+      },
+      {
+        "name": "form_sparse_categories",
+        "en": "Flag or explicitly collapse sparse categorical levels",
+        "pt": "Sinalizar ou agrupar níveis esparsos explicitamente",
+        "vignette": "v00-overview"
+      }
+    ],
+    "example": "d <- data.frame(region=c(\"A\",\"B\"),\n                adoption=c(\"yes\",\"no\"))\nf <- form_data(d)\nform_audit(f)",
+    "warning_en": "Keep the original responses and dictionary. Never merge rare levels or missing categories without a substantive rationale.",
+    "warning_pt": "Preserve respostas e dicionário originais. Não agrupe níveis raros ou categorias ausentes sem justificativa substantiva.",
+    "equation": null,
+    "flow_en": [
+      "Import + dictionary",
+      "Audit + classify",
+      "Document explicit recodes"
+    ],
+    "flow_pt": [
+      "Importar + dicionário",
+      "Auditar + classificar",
+      "Documentar recodificações"
+    ]
+  },
+  {
+    "key": "plan",
+    "en": "Analysis planning",
+    "pt": "Planejamento da análise",
+    "vignette": "v00-overview",
+    "functions": [
+      {
+        "name": "form_plan",
+        "en": "Build an auditable analysis plan for form data",
+        "pt": "Construir plano auditável",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_analysis",
+        "en": "Run an integrated analysis of agricultural form data",
+        "pt": "Executar análise integrada",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_capabilities",
+        "en": "Inspect backend capabilities",
+        "pt": "Consultar recursos dos motores",
+        "vignette": "v00-overview"
+      }
+    ],
+    "example": "data(farmer_adoption)\nplan <- form_plan(farmer_adoption, outcome=\"adoption\")\nplan\nform_capabilities()",
+    "warning_en": "Identify the unit of observation, estimand, variable roles, dependence and sampling design before fitting.",
+    "warning_pt": "Identifique unidade de observação, estimando, papéis das variáveis, dependência e delineamento antes do ajuste.",
+    "equation": null,
+    "flow_en": [
+      "Define estimand",
+      "Check dependencies",
+      "Choose analysis route"
+    ],
+    "flow_pt": [
+      "Definir estimando",
+      "Conferir dependências",
+      "Escolher rota analítica"
+    ]
+  },
+  {
+    "key": "association",
+    "en": "Categorical associations",
+    "pt": "Associação entre categorias",
+    "vignette": "v03-contingency-tables / v04-effect-sizes",
+    "functions": [
+      {
+        "name": "assoc_table",
+        "en": "Build a contingency table with diagnostic cell statistics",
+        "pt": "Construir tabela de contingência e diagnósticos",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_test",
+        "en": "Test association between two questionnaire variables",
+        "pt": "Testar associação entre duas variáveis",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_effect",
+        "en": "Association effect sizes with bootstrap confidence intervals",
+        "pt": "Estimar magnitude da associação e intervalos",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_residuals",
+        "en": "Post-hoc cell residuals after a contingency-table test",
+        "pt": "Analisar resíduos das células e multiplicidade",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_matrix",
+        "en": "Pairwise association map for a whole form",
+        "pt": "Mapear associações entre pares",
+        "vignette": "v04-effect-sizes"
+      },
+      {
+        "name": "form_assoc_batch",
+        "en": "Batch nominal association with a declared multiplicity family",
+        "pt": "Testar família declarada de associações",
+        "vignette": "v09-mixed-data"
+      },
+      {
+        "name": "assoc_mosaic",
+        "en": "Mosaic plot using the vcd categorical-data engine",
+        "pt": "Gerar gráfico de mosaico",
+        "vignette": "v03-contingency-tables"
+      },
+      {
+        "name": "assoc_ordinal",
+        "en": "Ordinal association measures and trend inference",
+        "pt": "Medidas de associação ordinal e tendência",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_paired",
+        "en": "Analyze paired or repeated categorical responses",
+        "pt": "Analisar respostas pareadas ou repetidas",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_stratified",
+        "en": "Stratified association analysis",
+        "pt": "Analisar associação estratificada",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "assoc_loglinear",
+        "en": "Fit hierarchical log-linear models to multiway categorical tables",
+        "pt": "Ajustar modelos log-lineares hierárquicos",
+        "vignette": "v03-contingency-tables"
+      },
+      {
+        "name": "drill_down",
+        "en": "Drill down from an association map to one pair",
+        "pt": "Detalhar um par do mapa de associações",
+        "vignette": "v04-effect-sizes"
+      }
+    ],
+    "example": "tab <- assoc_table(train, \"soil_testing\", \"fertilizer_plan\")\nassoc_test(tab, method=\"chisq\")\nassoc_effect(tab, B=0, include_directional=FALSE)",
+    "warning_en": "Check expected counts, independence, effect magnitude and the multiplicity family. For complex surveys use the design-aware route.",
+    "warning_pt": "Confira frequências esperadas, independência, magnitude e família de comparações. Em levantamentos complexos, use a rota que considera o delineamento.",
+    "equation": "\\chi^2=\\sum_{ij}\\frac{(O_{ij}-E_{ij})^2}{E_{ij}}",
+    "flow_en": [
+      "Contingency table",
+      "Test + effect size",
+      "Residuals + adjustment"
+    ],
+    "flow_pt": [
+      "Tabela de contingência",
+      "Teste + magnitude",
+      "Resíduos + ajuste"
+    ],
+    "eq_note_en": "O: observed; E: expected under independence.",
+    "eq_note_pt": "O: observado; E: esperado sob independência."
+  },
+  {
+    "key": "ca",
+    "en": "Correspondence analysis (CA)",
+    "pt": "Análise de correspondência (AC)",
+    "vignette": "v06-correspondence-analysis",
+    "functions": [
+      {
+        "name": "ca_fit",
+        "en": "Correspondence analysis with explicit Greenacre-style diagnostics",
+        "pt": "Ajustar análise de correspondência",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "ca_diagnostics",
+        "en": "Diagnostics and interpretation quantities for correspondence analysis",
+        "pt": "Diagnosticar coordenadas, contribuições e qualidade",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "ca_permute",
+        "en": "Permutation inference for CA inertia",
+        "pt": "Inferência por permutação da inércia",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "ca_stability",
+        "en": "Bootstrap stability of CA coordinates",
+        "pt": "Estabilidade das coordenadas por bootstrap",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_boot_metrics",
+        "en": "Bootstrap uncertainty of correspondence-analysis metrics",
+        "pt": "Incerteza das métricas de AC/ACM",
+        "vignette": "v06-correspondence-analysis"
+      },
+      {
+        "name": "form_arch",
+        "en": "Descriptive arch diagnostic for correspondence maps",
+        "pt": "Diagnóstico descritivo do efeito de arco",
+        "vignette": "v08-advanced-mca"
+      },
+      {
+        "name": "subset_ca",
+        "en": "Subset correspondence analysis",
+        "pt": "Análise de correspondência por subconjuntos",
+        "vignette": "v06-correspondence-analysis"
+      }
+    ],
+    "example": "tab <- assoc_table(train, \"soil_testing\", \"fertilizer_plan\")\nca <- ca_fit(tab, backend=\"native\", nd=2L)\nform_table(ca, language=\"pt-BR\")\nform_plot_ca(ca, type=\"symmetric\")",
+    "warning_en": "Interpret contributions, cos² and masses jointly. Row-column distances in a symmetric map are not direct association tests. Inspect bootstrap failures.",
+    "warning_pt": "Interprete conjuntamente contribuições, cos² e massas. Distâncias linha-coluna no mapa simétrico não são testes de associação. Examine falhas do bootstrap.",
+    "equation": "I=\\chi^2/n",
+    "flow_en": [
+      "Active contingency table",
+      "SVD + inertia",
+      "Contributions + stability"
+    ],
+    "flow_pt": [
+      "Tabela ativa",
+      "SVD + inércia",
+      "Contribuições + estabilidade"
+    ],
+    "eq_note_en": "I: total inertia; n: total count in ordinary CA.",
+    "eq_note_pt": "I: inércia total; n: total de contagens na AC ordinária."
+  },
+  {
+    "key": "mca",
+    "en": "Multiple correspondence analysis (MCA)",
+    "pt": "Análise de correspondência múltipla (ACM)",
+    "vignette": "v07-mca / v08-advanced-mca",
+    "functions": [
+      {
+        "name": "mca_fit",
+        "en": "Multiple, adjusted, joint, and specific correspondence analysis",
+        "pt": "Ajustar ACM ordinária, ajustada, conjunta ou específica",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "mca_diagnostics",
+        "en": "Diagnose an MCA solution",
+        "pt": "Diagnosticar solução da ACM",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "mca_inertia",
+        "en": "Full ordinary MCA spectrum and adjusted inertia",
+        "pt": "Espectro e inércia ajustada da ACM ordinária",
+        "vignette": "v08-advanced-mca"
+      },
+      {
+        "name": "form_indicator",
+        "en": "Sparse or dense indicator matrix for complete categorical blocks",
+        "pt": "Construir matriz indicadora densa ou esparsa",
+        "vignette": "v09-mixed-data"
+      },
+      {
+        "name": "mca_dimdesc",
+        "en": "Describe MCA dimensions with variables and categories",
+        "pt": "Descrever dimensões por variáveis e categorias",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "mca_permute",
+        "en": "Permutation test for MCA association structure",
+        "pt": "Testar estrutura de associação por permutação",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "mca_stability",
+        "en": "Bootstrap MCA category-coordinate stability",
+        "pt": "Estabilidade das coordenadas das categorias",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "mca_ordered",
+        "en": "Ordered multiple correspondence analysis",
+        "pt": "Ajustar ACM ordenada",
+        "vignette": "v08-advanced-mca"
+      },
+      {
+        "name": "mca_between",
+        "en": "Between-class multiple correspondence analysis",
+        "pt": "Ajustar ACM entre classes",
+        "vignette": "v08-advanced-mca"
+      }
+    ],
+    "example": "mca <- mca_fit(train, active=case_items,\n               method=\"indicator\", nd=3)\nform_table(mca, language=\"pt-BR\")\nform_plot_mca(mca)",
+    "warning_en": "Check active versus supplementary variables, rare levels and adjusted versus raw inertia. Do not treat coordinates as independent measurements.",
+    "warning_pt": "Confira variáveis ativas e suplementares, níveis raros e inércia ajustada versus bruta. Coordenadas não são medidas independentes.",
+    "equation": null,
+    "flow_en": [
+      "Select active items",
+      "Fit + inspect spectrum",
+      "Describe dimensions"
+    ],
+    "flow_pt": [
+      "Selecionar itens ativos",
+      "Ajustar + inspecionar espectro",
+      "Descrever dimensões"
+    ]
+  },
+  {
+    "key": "typology",
+    "en": "Mixed data and latent classes",
+    "pt": "Dados mistos e classes latentes",
+    "vignette": "v09-mixed-data / v10-farmer-typologies",
+    "functions": [
+      {
+        "name": "mixed_fit",
+        "en": "Factor analysis for mixed questionnaire data",
+        "pt": "Análise fatorial para dados mistos",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_catpca",
+        "en": "Categorical PCA by optimal scaling",
+        "pt": "PCA categórica por escalonamento ótimo",
+        "vignette": "v08-advanced-mca"
+      },
+      {
+        "name": "mfa_fit",
+        "en": "Multiple factor analysis for thematic questionnaire blocks",
+        "pt": "Análise fatorial múltipla de blocos temáticos",
+        "vignette": "v09-mixed-data"
+      },
+      {
+        "name": "form_typology",
+        "en": "Create exploratory farmer or farm typologies",
+        "pt": "Construir tipologias exploratórias",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_lca",
+        "en": "Fit nominal latent class or latent class regression models",
+        "pt": "Ajustar classes latentes nominais ou com regressão",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_lca_compare",
+        "en": "Compare latent class counts on identical respondents",
+        "pt": "Comparar números de classes nos mesmos indivíduos",
+        "vignette": "v10-farmer-typologies"
+      },
+      {
+        "name": "form_lca_diagnostics",
+        "en": "Descriptive local independence and classification diagnostics",
+        "pt": "Diagnosticar independência local e classificação",
+        "vignette": "v10-farmer-typologies"
+      },
+      {
+        "name": "form_lca_boot",
+        "en": "Bootstrap a fixed latent class solution",
+        "pt": "Bootstrap com número fixo de classes",
+        "vignette": "v10-farmer-typologies"
+      },
+      {
+        "name": "form_lca_typology",
+        "en": "Compare modal LCA classification with explicitly aligned typologies",
+        "pt": "Comparar classes modais com tipologias alinhadas",
+        "vignette": "v10-farmer-typologies"
+      },
+      {
+        "name": "form_plot_lca",
+        "en": "Plot latent class profiles, selection criteria or bootstrap uncertainty",
+        "pt": "Visualizar perfis e incerteza das classes",
+        "vignette": "v10-farmer-typologies"
+      }
+    ],
+    "example": "mca <- mca_fit(train, active=case_items, method=\"indicator\", nd=3)\nward <- form_typology(mca, dims=1:2, k=2, k_range=2:4)\nlca <- form_lca(train, items=case_items, k=2,\n                nrep=30, seed=10412L)\nform_table(form_lca_diagnostics(lca))",
+    "warning_en": "Use the same respondents and indicators for comparisons. Inspect local independence, multiple starts and label alignment. Classes are not observed truth.",
+    "warning_pt": "Use os mesmos respondentes e indicadores nas comparações. Confira independência local, múltiplas inicializações e alinhamento. Classes não são verdade observada.",
+    "equation": null,
+    "flow_en": [
+      "Align respondent IDs",
+      "Fit profiles or classes",
+      "Compare stability"
+    ],
+    "flow_pt": [
+      "Alinhar respondentes",
+      "Ajustar perfis ou classes",
+      "Comparar estabilidade"
+    ]
+  },
+  {
+    "key": "survey",
+    "en": "Probability survey designs",
+    "pt": "Delineamentos de amostragem probabilística",
+    "vignette": "v05-complex-surveys",
+    "functions": [
+      {
+        "name": "form_design",
+        "en": "Define a complex survey design",
+        "pt": "Definir delineamento amostral complexo",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_survey_summary",
+        "en": "Design-aware summaries for complex agricultural surveys",
+        "pt": "Resumir com variância do delineamento",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_survey_calibrate",
+        "en": "Calibrate complex-survey weights",
+        "pt": "Calibrar pesos amostrais",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_weight_diagnostics",
+        "en": "Diagnose complex-survey weights and effective sample size",
+        "pt": "Diagnosticar pesos e tamanho efetivo",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_domain",
+        "en": "Define a valid survey-analysis domain (subpopulation)",
+        "pt": "Definir domínio de análise",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_replicate_design",
+        "en": "Convert a survey design to replicate weights",
+        "pt": "Converter para pesos replicados",
+        "vignette": "v05-complex-surveys"
+      }
+    ],
+    "example": "p <- advanced_data(\"probability\"); p$psu_total <- 12L\nz <- form_design(p, weights=\"weight\", strata=\"region\",\n                 cluster=\"psu\", fpc=\"psu_total\")\nassoc_test(assoc_table(z,\"region\",\"adoption\"),\n           method=\"rao_scott\")",
+    "warning_en": "Specify strata, clusters, inclusion weights and finite-population correction only when justified by the sampling design.",
+    "warning_pt": "Especifique estratos, conglomerados, pesos de inclusão e correção de população finita apenas quando justificados pelo delineamento.",
+    "equation": null,
+    "flow_en": [
+      "Declare sampling units",
+      "Estimate with design",
+      "Report design variance"
+    ],
+    "flow_pt": [
+      "Declarar unidades amostrais",
+      "Estimar com delineamento",
+      "Relatar variância do desenho"
+    ]
+  },
+  {
+    "key": "nonprob",
+    "en": "Voluntary and nonprobability samples",
+    "pt": "Amostras voluntárias e não probabilísticas",
+    "vignette": "v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_nonprob_poststrat",
+        "en": "Post-stratify voluntary survey responses to known cell totals",
+        "pt": "Pós-estratificar a totais populacionais conhecidos",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_nonprob_calibrate",
+        "en": "Calibrate voluntary survey weights to known auxiliary totals",
+        "pt": "Calibrar a totais auxiliares conhecidos",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_nonprob",
+        "en": "Integrate a voluntary sample with a probability reference survey",
+        "pt": "Integrar amostra voluntária e referência probabilística",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_plot_nonprob",
+        "en": "Plot voluntary-sample adjustment diagnostics",
+        "pt": "Visualizar ajuste, balanço e sensibilidade",
+        "vignette": "v05-complex-surveys"
+      }
+    ],
+    "example": "v <- advanced_data(\"voluntary\")\npop <- advanced_data(\"population_totals\")\nps <- form_nonprob_poststrat(v,\"adoption01\",\"region\",\n  setNames(pop$N,as.character(pop$region)),caps=c(.9,.95))\nform_table(ps, language=\"pt-BR\")",
+    "warning_en": "Weighting is not a guarantee of representativeness. Check support, selection assumptions and sensitivity; do not claim ordinary random-sample margins of error.",
+    "warning_pt": "Ponderação não garante representatividade. Examine suporte, pressupostos de seleção e sensibilidade; não atribua margem de erro de amostra aleatória simples.",
+    "equation": null,
+    "flow_en": [
+      "Find reference totals",
+      "Adjust + check balance",
+      "Assess sensitivity"
+    ],
+    "flow_pt": [
+      "Obter totais de referência",
+      "Ajustar + conferir balanço",
+      "Avaliar sensibilidade"
+    ]
+  },
+  {
+    "key": "small",
+    "en": "Small samples and simulation",
+    "pt": "Amostras pequenas e simulação",
+    "vignette": "v14-validation / v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_effective_n",
+        "en": "Kish effective sample size from nonnegative weights",
+        "pt": "Calcular tamanho efetivo de Kish",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_sample_adequacy",
+        "en": "Screen sample information for a declared analysis block",
+        "pt": "Examinar informação amostral do bloco",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_small_exact",
+        "en": "Conditional exact or Monte Carlo independence test for integer counts",
+        "pt": "Teste condicional exato ou Monte Carlo",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_power_simulation",
+        "en": "Prospective simulation of precision, rejection, coverage and recovery",
+        "pt": "Simular precisão, rejeição, cobertura e recuperação",
+        "vignette": "v14-validation"
+      },
+      {
+        "name": "form_plot_sample",
+        "en": "Plot scenario-specific simulation performance",
+        "pt": "Visualizar desempenho por cenário",
+        "vignette": "v14-validation"
+      }
+    ],
+    "example": "form_sample_adequacy(train, variables=case_items,\n                     method=\"MCA\")\nform_small_exact(advanced_small())",
+    "warning_en": "No universal minimum N. Kish ESS reflects unequal weights, not the entire design effect. Report failure rates and Monte Carlo uncertainty.",
+    "warning_pt": "Não há N mínimo universal. O ESS de Kish representa desigualdade dos pesos, não todo o efeito do delineamento. Relate falhas e incerteza de Monte Carlo.",
+    "equation": "n_{\\mathrm{eff}}=\\frac{(\\sum_i w_i)^2}{\\sum_i w_i^2}",
+    "flow_en": [
+      "Audit sparse categories",
+      "Exact test or simulation",
+      "Report precision + failures"
+    ],
+    "flow_pt": [
+      "Auditar categorias raras",
+      "Teste exato ou simulação",
+      "Relatar precisão + falhas"
+    ],
+    "eq_note_en": "w: nonnegative weights; unequal weighting only.",
+    "eq_note_pt": "w: pesos não negativos; apenas desigualdade de ponderação."
+  },
+  {
+    "key": "missing",
+    "en": "Missingness and multiple imputation",
+    "pt": "Ausências e imputação múltipla",
+    "vignette": "v11-missing-multiselect-likert",
+    "functions": [
+      {
+        "name": "form_missing_diagnostics",
+        "en": "Describe observed and protected missingness",
+        "pt": "Descrever ausências observadas e protegidas",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_impute_multiple",
+        "en": "Multiple imputation of a declared substantive block",
+        "pt": "Imputar múltiplos conjuntos em bloco declarado",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_mi_complete",
+        "en": "Recover a completed dataset without changing protected or unselected cells",
+        "pt": "Recuperar conjunto sem alterar células protegidas",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_mi_regression",
+        "en": "Pool independent categorical ML regression estimates across imputations",
+        "pt": "Combinar regressões categóricas independentes",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_missing_sensitivity",
+        "en": "Evaluate matched continuous delta sensitivity scenarios",
+        "pt": "Comparar cenários delta contínuos",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_missing",
+        "en": "Plot missingness, chain traces or delta sensitivity",
+        "pt": "Visualizar ausências, cadeias e sensibilidade",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_impute_mca",
+        "en": "Impute incomplete categorical questionnaire data by regularized MCA",
+        "pt": "Imputar categorias incompletas por ACM regularizada",
+        "vignette": "v11-missing-multiselect-likert"
+      }
+    ],
+    "example": "d <- advanced_missing(case_data(\"farm_development\"))\nv <- c(\"adoption\",\"extension\",\"area_ha\",\"experience_years\")\nmi <- form_impute_multiple(d,v,m=20,maxit=20,seed=10503L)\nform_mi_regression(mi,adoption~extension+area_ha+experience_years)\nform_plot_missing(mi)",
+    "warning_en": "Do not impute structural or semantic absences. MAR and MNAR cannot be identified from observed patterns alone. Inspect chains and delta assumptions.",
+    "warning_pt": "Não impute ausências estruturais ou semânticas. MAR e MNAR não são identificáveis apenas pelos padrões observados. Examine cadeias e hipóteses delta.",
+    "equation": "T=\\overline{U}+(1+1/m)B",
+    "flow_en": [
+      "Classify protected cells",
+      "Impute declared block",
+      "Pool + sensitivity"
+    ],
+    "flow_pt": [
+      "Classificar ausências protegidas",
+      "Imputar bloco declarado",
+      "Combinar + sensibilidade"
+    ],
+    "eq_note_en": "U: mean within-imputation variance; B: between; m: imputations.",
+    "eq_note_pt": "Ū: variância média intraimputação; B: entre; m: imputações."
+  },
+  {
+    "key": "scales",
+    "en": "Multiple responses and scale quality",
+    "pt": "Respostas múltiplas e qualidade de escalas",
+    "vignette": "v11-missing-multiselect-likert",
+    "functions": [
+      {
+        "name": "form_multiselect",
+        "en": "Parse multiple-response or checkbox questions",
+        "pt": "Interpretar questões de múltipla seleção",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_multiselect_assoc",
+        "en": "Association tests for multiple-response questions",
+        "pt": "Testar associações em questões multirresposta",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_likert",
+        "en": "Analyze an ordinal or Likert-style questionnaire block",
+        "pt": "Analisar bloco ordinal ou Likert",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_scale",
+        "en": "Internal-consistency diagnostics for a planned questionnaire scale",
+        "pt": "Diagnosticar consistência interna de escala planejada",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_reliability",
+        "en": "Reliability diagnostics for explicitly scored questionnaire scales",
+        "pt": "Diagnosticar confiabilidade de escala pontuada",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_composite_reliability",
+        "en": "Composite reliability from an already fitted CFA model",
+        "pt": "Confiabilidade composta de AFC ajustada",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_reliability",
+        "en": "Plot reliability coefficients or corrected item-total correlations",
+        "pt": "Visualizar coeficientes e correlação item-total",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_response_quality",
+        "en": "Descriptive questionnaire response quality diagnostics",
+        "pt": "Diagnosticar qualidade das respostas",
+        "vignette": "v02-data-audit"
+      },
+      {
+        "name": "form_response_style",
+        "en": "Describe raw agreement and extreme response styles",
+        "pt": "Descrever estilos de concordância e extremos",
+        "vignette": "v02-data-audit"
+      },
+      {
+        "name": "form_consistency",
+        "en": "Evaluate explicitly declared logical consistency rules",
+        "pt": "Avaliar regras lógicas declaradas",
+        "vignette": "v02-data-audit"
+      },
+      {
+        "name": "form_quality_sensitivity",
+        "en": "Compare full and explicitly reviewed subsets",
+        "pt": "Comparar amostra total e subconjuntos revisados",
+        "vignette": "v02-data-audit"
+      }
+    ],
+    "example": "explore <- case_data(\"scale_exploration\")\nrel <- form_reliability(explore, items=case_constructs$Access,\n  reverse=\"q4\", correlation=\"polychoric\", omega=TRUE, B=0)\nform_table(rel)",
+    "warning_en": "Reverse-score once. Reliability is not construct validity. Checkbox selections within a respondent are dependent; flags are not automatic exclusions.",
+    "warning_pt": "Inverta a pontuação uma única vez. Confiabilidade não equivale à validade de construto. Seleções do mesmo respondente são dependentes; sinalizações não excluem automaticamente.",
+    "equation": null,
+    "flow_en": [
+      "Score planned items",
+      "Check consistency",
+      "Review flagged responses"
+    ],
+    "flow_pt": [
+      "Pontuar itens planejados",
+      "Conferir consistência",
+      "Revisar respostas sinalizadas"
+    ]
+  },
+  {
+    "key": "factor",
+    "en": "Factor analysis and item response theory",
+    "pt": "Análise fatorial e teoria de resposta ao item",
+    "vignette": "v11-missing-multiselect-likert",
+    "functions": [
+      {
+        "name": "form_efa",
+        "en": "Exploratory factor analysis and permutation parallel analysis",
+        "pt": "AFE e análise paralela por permutação",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_cfa",
+        "en": "Confirmatory factor analysis for explicitly ordered indicators",
+        "pt": "AFC com indicadores ordenados explícitos",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_invariance",
+        "en": "Sequential ordinal measurement invariance",
+        "pt": "Invariância ordinal por etapas",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_factor",
+        "en": "Factor loadings, CFA diagram and parallel analysis plots",
+        "pt": "Visualizar cargas, AFC e análise paralela",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_irt",
+        "en": "Fit item response theory models",
+        "pt": "Ajustar modelos de resposta ao item",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_rasch",
+        "en": "Rasch or partial credit model convenience interface",
+        "pt": "Ajustar modelo de Rasch ou crédito parcial",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_itemfit",
+        "en": "IRT item fit and local dependence diagnostics",
+        "pt": "Avaliar ajuste e dependência local dos itens",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_irt_scores",
+        "en": "Latent trait scores and conditional uncertainty",
+        "pt": "Escore latente e incerteza condicional",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_dif",
+        "en": "Differential item functioning with explicit anchors",
+        "pt": "Funcionamento diferencial com âncoras explícitas",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_irt",
+        "en": "Item characteristic and information curves",
+        "pt": "Curvas características e de informação",
+        "vignette": "v11-missing-multiselect-likert"
+      }
+    ],
+    "example": "explore <- case_data(\"scale_exploration\")\nconfirm <- case_data(\"scale_confirmation\")\nefa <- form_efa(explore,items=unlist(case_constructs,use.names=FALSE),\n  nfactors=2,reverse=c(\"q4\",\"q8\"),correlation=\"polychoric\",\n  rotation=\"oblimin\",parallel_B=199,seed=10413L)\ncfa <- form_cfa(confirm,constructs=case_constructs,\n  reverse=c(\"q4\",\"q8\"),estimator=\"WLSMV\",validity=FALSE)",
+    "warning_en": "Separate exploration and confirmation. Check dimensionality, local dependence and anchor assumptions; invariance requires appropriate identification.",
+    "warning_pt": "Separe exploração e confirmação. Examine dimensionalidade, dependência local e âncoras; a invariância exige identificação apropriada.",
+    "equation": null,
+    "flow_en": [
+      "Explore dimensionality",
+      "Confirm independently",
+      "Check invariance / DIF"
+    ],
+    "flow_pt": [
+      "Explorar dimensionalidade",
+      "Confirmar em outra amostra",
+      "Conferir invariância / DIF"
+    ]
+  },
+  {
+    "key": "text",
+    "en": "Open response text analysis",
+    "pt": "Mineração de respostas abertas",
+    "vignette": "v11-missing-multiselect-likert / v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_text",
+        "en": "Prepare a sparse document-feature matrix from open responses",
+        "pt": "Preparar matriz esparsa documento-termo",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_text_summary",
+        "en": "Summarize term frequencies and document cooccurrences",
+        "pt": "Resumir frequências e coocorrências",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_text_ca",
+        "en": "Explore lexical correspondence between respondent groups",
+        "pt": "Explorar correspondência lexical entre grupos",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_text_cluster",
+        "en": "Cluster documents using cosine distance and average linkage",
+        "pt": "Agrupar documentos por distância cosseno",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_text_topics",
+        "en": "Fit exploratory latent topics with LDA or STM",
+        "pt": "Ajustar tópicos exploratórios LDA ou STM",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_text",
+        "en": "Plot aggregate text analysis results",
+        "pt": "Visualizar resultados agregados",
+        "vignette": "v11-missing-multiselect-likert"
+      }
+    ],
+    "example": "t <- advanced_data(\"open_responses\")\nc <- form_text(t,\"response\",language=\"pt\",stopwords=FALSE)\nform_plot_text(form_text_summary(c),\"frequency\")\nform_text_ca(c,t$region)",
+    "warning_en": "Retain negations and document identities only as needed. Topic labels are interpretive; token frequencies are not independent respondents.",
+    "warning_pt": "Preserve negações e identidades apenas quando necessárias. Rótulos dos tópicos são interpretativos; frequências de palavras não são respondentes independentes.",
+    "equation": "\\mathrm{TFIDF}_{ij}=f_{ij}\\log_{10}(N/df_j)",
+    "flow_en": [
+      "Audit corpus",
+      "Tokenize + summarize",
+      "Explore CA or topics"
+    ],
+    "flow_pt": [
+      "Auditar corpus",
+      "Tokenizar + resumir",
+      "Explorar AC ou tópicos"
+    ],
+    "eq_note_en": "f: term frequency; N: documents; df: document frequency.",
+    "eq_note_pt": "f: frequência do termo; N: documentos; df: frequência documental."
+  },
+  {
+    "key": "network",
+    "en": "Psychometric networks and EGA",
+    "pt": "Redes psicométricas e EGA",
+    "vignette": "v11-missing-multiselect-likert",
+    "functions": [
+      {
+        "name": "form_network",
+        "en": "Fit a psychometric conditional association network",
+        "pt": "Ajustar rede de associação condicional",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_network_boot",
+        "en": "Bootstrap edge accuracy and case-deletion centrality stability",
+        "pt": "Bootstrap de arestas e estabilidade da centralidade",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_ega",
+        "en": "Exploratory graph analysis with explicit correlation estimation",
+        "pt": "Análise exploratória de dimensionalidade por grafos",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_ega_boot",
+        "en": "Assess EGA dimensional stability with respondent bootstrap",
+        "pt": "Avaliar estabilidade das dimensões por bootstrap",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_ega_compare",
+        "en": "Compare EGA and EFA item allocations descriptively",
+        "pt": "Comparar alocações EGA e AFE",
+        "vignette": "v11-missing-multiselect-likert"
+      },
+      {
+        "name": "form_plot_network",
+        "en": "Plot psychometric networks and their diagnostics",
+        "pt": "Visualizar redes e diagnósticos",
+        "vignette": "v11-missing-multiselect-likert"
+      }
+    ],
+    "example": "s <- case_data(\"scale_exploration\")\ne <- form_ega(s,paste0(\"q\",1:8),reverse=c(\"q4\",\"q8\"))\nform_table(e,language=\"pt-BR\")",
+    "warning_en": "Centrality does not identify causes. Inspect category sparsity, edge uncertainty and community stability. Signed expected influence is not defined for unsigned MGM edges.",
+    "warning_pt": "Centralidade não identifica causas. Confira esparsidade, incerteza das arestas e estabilidade das comunidades. Influência esperada com sinal não se aplica a arestas MGM sem sinal.",
+    "equation": "\\rho_{ij\\mid\\mathrm{rest}}=-\\frac{\\omega_{ij}}{\\sqrt{\\omega_{ii}\\omega_{jj}}}",
+    "flow_en": [
+      "Choose item type",
+      "Estimate network / EGA",
+      "Bootstrap stability"
+    ],
+    "flow_pt": [
+      "Escolher tipo de item",
+      "Estimar rede / EGA",
+      "Bootstrap de estabilidade"
+    ],
+    "eq_note_en": "Ω: precision matrix; ω: its elements (Gaussian model).",
+    "eq_note_pt": "Ω: matriz de precisão; ω: seus elementos (modelo gaussiano)."
+  },
+  {
+    "key": "regression",
+    "en": "Categorical regression",
+    "pt": "Regressão categórica",
+    "vignette": "v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_regression",
+        "en": "Fit categorical questionnaire regression models",
+        "pt": "Ajustar regressão para respostas categóricas",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_predict",
+        "en": "Predict categorical response probabilities",
+        "pt": "Predizer probabilidades por categoria",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_marginal_effects",
+        "en": "Average discrete probability contrasts between explicit paired scenarios",
+        "pt": "Contrastar probabilidades médias entre cenários",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_regression_validate",
+        "en": "Evaluate probabilities on explicitly supplied assessment data",
+        "pt": "Avaliar probabilidades em dados de avaliação",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_plot_regression",
+        "en": "Plot regression calibration or scenario contrasts",
+        "pt": "Visualizar calibração ou contrastes",
+        "vignette": "v12-agronomic-case-studies"
+      }
+    ],
+    "example": "fit <- form_regression(train,\n adoption~extension+soil_testing+area_ha+experience_years,\n family=\"binary\",engine=\"ML\")\nexternal <- form_regression_validate(fit,test,\n                                     assessment=\"external\",bins=5)\nform_plot_regression(external)",
+    "warning_en": "Inspect separation, proportional odds, dependence and convergence. Scenario contrasts are descriptive; they do not establish causal effects.",
+    "warning_pt": "Examine separação, chances proporcionais, dependência e convergência. Contrastes de cenários são descritivos, não estabelecem efeitos causais.",
+    "equation": "\\Pr(Y=1\\mid x)=\\frac{1}{1+\\exp(-x^\\mathrm{T}\\beta)}",
+    "flow_en": [
+      "Specify outcome + design",
+      "Fit + inspect diagnostics",
+      "Predict + assess"
+    ],
+    "flow_pt": [
+      "Definir resposta + desenho",
+      "Ajustar + diagnosticar",
+      "Predizer + avaliar"
+    ],
+    "eq_note_en": "x: predictor vector; β: logistic coefficients.",
+    "eq_note_pt": "x: vetor de preditores; β: coeficientes logísticos."
+  },
+  {
+    "key": "choice",
+    "en": "Discrete choice and preferences",
+    "pt": "Escolha discreta e preferências",
+    "vignette": "v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_choice_design",
+        "en": "Audit a discrete choice design",
+        "pt": "Auditar delineamento de escolha discreta",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_choice",
+        "en": "Fit choice models",
+        "pt": "Ajustar modelos de escolha",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_choice_predict",
+        "en": "Conditional scenario probabilities",
+        "pt": "Predizer probabilidades condicionais de cenários",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_choice_value",
+        "en": "Willingness to pay and utility range importance",
+        "pt": "Disposição a pagar e importância por amplitude",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_bws",
+        "en": "Object-case best-worst scaling",
+        "pt": "Escolha melhor-pior entre objetos",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_rank_preference",
+        "en": "Bradley-Terry and Plackett-Luce preferences",
+        "pt": "Modelos Bradley-Terry e Plackett-Luce",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_plot_preference",
+        "en": "Preference plots",
+        "pt": "Visualizar preferências",
+        "vignette": "v12-agronomic-case-studies"
+      }
+    ],
+    "example": "d <- advanced_data(\"choice\")\nf <- form_choice(d,\"id\",\"task\",\"alternative\",\n                 c(\"cost_brl\",\"benefit\"),\"chosen\")\nform_choice_value(f,\"cost_brl\",ranges=c(cost_brl=300,benefit=3))",
+    "warning_en": "Tasks are nested within respondents. WTP is a coefficient ratio, not observed expenditure; intervals are unreliable when the cost coefficient is near zero.",
+    "warning_pt": "Tarefas estão aninhadas em respondentes. DAP é razão de coeficientes, não gasto observado; intervalos são inadequados quando o coeficiente de custo é próximo de zero.",
+    "equation": "\\mathrm{WTP}_j=-\\frac{\\beta_j}{\\beta_{\\mathrm{cost}}}",
+    "flow_en": [
+      "Audit choice tasks",
+      "Fit conditional utilities",
+      "Assess scenario / WTP"
+    ],
+    "flow_pt": [
+      "Auditar tarefas de escolha",
+      "Ajustar utilidades",
+      "Avaliar cenário / DAP"
+    ],
+    "eq_note_en": "β: utility coefficients; ratio per unit of attribute j.",
+    "eq_note_pt": "β: coeficientes de utilidade; razão por unidade do atributo j."
+  },
+  {
+    "key": "longitudinal",
+    "en": "Longitudinal questionnaires",
+    "pt": "Questionários longitudinais",
+    "vignette": "v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_longitudinal_audit",
+        "en": "Audit repeated questionnaire visits",
+        "pt": "Auditar visitas repetidas",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_transitions",
+        "en": "Observed adjacent-wave transitions",
+        "pt": "Estimar transições entre ondas adjacentes",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_markov",
+        "en": "Homogeneous first-order Markov scenario",
+        "pt": "Projetar cenário de Markov homogêneo",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_longitudinal_fit",
+        "en": "Longitudinal marginal and mixed regression",
+        "pt": "Ajustar regressão marginal e mista",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_latent_transition",
+        "en": "Basic categorical latent Markov model",
+        "pt": "Ajustar Markov latente categórico básico",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_longitudinal_invariance",
+        "en": "Stagewise ordinal longitudinal invariance",
+        "pt": "Avaliar invariância ordinal longitudinal",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_plot_longitudinal",
+        "en": "Plot longitudinal summaries",
+        "pt": "Visualizar resultados longitudinais",
+        "vignette": "v12-agronomic-case-studies"
+      }
+    ],
+    "example": "p <- advanced_data(\"panel\")\nt <- form_transitions(p,\"id\",\"wave\",1:4,\"adoption\")\nform_plot_longitudinal(t,language=\"pt-BR\")\nform_longitudinal_fit(p,\"id\",\"wave\",1:4,adoption~wave+extension,\n                      engine=\"gee\",missing=\"complete\")",
+    "warning_en": "Declare the wave sequence; never bridge missing visits. GEE and mixed models target different effects. Attrition may induce selection bias.",
+    "warning_pt": "Declare a sequência de ondas; não conecte visitas ausentes. GEE e modelos mistos têm estimandos diferentes. Perdas podem induzir viés de seleção.",
+    "equation": "\\pi_{t+h}=\\pi_t P^h",
+    "flow_en": [
+      "Audit ID + waves",
+      "Transitions / GEE / mixed",
+      "Check attrition"
+    ],
+    "flow_pt": [
+      "Auditar ID + ondas",
+      "Transições / GEE / mistos",
+      "Verificar perdas"
+    ],
+    "eq_note_en": "π: state proportions; P: homogeneous transition matrix.",
+    "eq_note_pt": "π: proporções dos estados; P: matriz de transição homogênea."
+  },
+  {
+    "key": "prediction",
+    "en": "Prediction and machine learning",
+    "pt": "Predição e aprendizado de máquina",
+    "vignette": "v12-agronomic-case-studies",
+    "functions": [
+      {
+        "name": "form_ml_fit",
+        "en": "Fit binary prediction models",
+        "pt": "Ajustar modelos preditivos binários",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_predict",
+        "en": "Predict event probabilities",
+        "pt": "Predizer probabilidade do evento",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_validate",
+        "en": "Assess binary predictions",
+        "pt": "Avaliar predições binárias",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_folds",
+        "en": "Construct assessment folds",
+        "pt": "Construir partições de avaliação",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_cv",
+        "en": "Compare fixed or nested prediction procedures",
+        "pt": "Comparar procedimentos fixos ou aninhados",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_importance",
+        "en": "Held-out permutation importance",
+        "pt": "Importância por permutação em dados de avaliação",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_ml_shap",
+        "en": "Summarize tree SHAP contributions",
+        "pt": "Resumir contribuições SHAP de árvores",
+        "vignette": "v12-agronomic-case-studies"
+      },
+      {
+        "name": "form_plot_ml",
+        "en": "Visualize predictive assessment",
+        "pt": "Visualizar avaliação preditiva",
+        "vignette": "v12-agronomic-case-studies"
+      }
+    ],
+    "example": "p <- c(\"extension\",\"soil_testing\",\"area_ha\",\"experience_years\")\nf <- form_ml_fit(train,\"adoption\",p,\"yes\",engine=\"glm\")\nv <- form_ml_validate(f,test,bins=5)\nform_plot_ml(v,\"calibration\",language=\"pt-BR\")",
+    "warning_en": "Fit preprocessing inside training folds. Group repeated respondents; assess on untouched data. Calibration and discrimination are distinct.",
+    "warning_pt": "Aprenda o pré-processamento no treino. Agrupe respondentes repetidos; avalie em dados intocados. Calibração e discriminação são distintas.",
+    "equation": "\\mathrm{Brier}=\\frac{1}{n}\\sum_i(\\widehat p_i-y_i)^2",
+    "flow_en": [
+      "Split by respondent",
+      "Tune inside training",
+      "Assess untouched data"
+    ],
+    "flow_pt": [
+      "Separar por respondente",
+      "Ajustar no treino",
+      "Avaliar dados intocados"
+    ],
+    "eq_note_en": "p̂: event probability; y: observed binary response.",
+    "eq_note_pt": "p̂: probabilidade do evento; y: resposta binária observada."
+  },
+  {
+    "key": "report",
+    "en": "Reporting and visualization",
+    "pt": "Relatórios e visualização",
+    "vignette": "v13-reporting-interface",
+    "functions": [
+      {
+        "name": "interpret",
+        "en": "Interpret an agriFormFlow result using deterministic rules",
+        "pt": "Interpretar resultados com regras determinísticas",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "report_text",
+        "en": "Produce publication-oriented text from a result",
+        "pt": "Produzir texto orientado à publicação",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_report",
+        "en": "Generate an automated reproducible form-analysis report",
+        "pt": "Gerar relatório reproduzível automatizado",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_table",
+        "en": "Prepare scientific publication tables from existing results",
+        "pt": "Preparar tabelas científicas padronizadas",
+        "vignette": "v05-complex-surveys"
+      },
+      {
+        "name": "form_export_table",
+        "en": "Export standardized scientific tables",
+        "pt": "Exportar tabelas científicas",
+        "vignette": "v10-farmer-typologies"
+      },
+      {
+        "name": "form_summary",
+        "en": "Summarize form variables",
+        "pt": "Resumir variáveis do formulário",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "run_form_app",
+        "en": "Launch the interactive agriFormFlow application",
+        "pt": "Iniciar aplicativo interativo",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "autoplot_form",
+        "en": "Autoplot agriFormFlow result objects",
+        "pt": "Gerar gráfico automático do objeto",
+        "vignette": "v00-overview"
+      },
+      {
+        "name": "form_plot_ca",
+        "en": "Publication graphics for correspondence analysis",
+        "pt": "Gerar gráficos científicos de AC",
+        "vignette": "v06-correspondence-analysis"
+      },
+      {
+        "name": "form_plot_mca",
+        "en": "Publication graphics for multiple correspondence analysis",
+        "pt": "Gerar gráficos científicos de ACM",
+        "vignette": "v07-mca"
+      },
+      {
+        "name": "form_export_figure",
+        "en": "Export a publication figure",
+        "pt": "Exportar figura para publicação",
+        "vignette": "v06-correspondence-analysis"
+      },
+      {
+        "name": "form_plot_interactive",
+        "en": "Interactive CA and MCA graphics with a static alternative",
+        "pt": "Gerar gráficos interativos de AC e ACM",
+        "vignette": "v13-reporting-interface"
+      },
+      {
+        "name": "form_export_html",
+        "en": "Save an interactive plot as a self-contained HTML file",
+        "pt": "Salvar gráfico interativo em HTML autônomo",
+        "vignette": "v13-reporting-interface"
+      }
+    ],
+    "example": "f <- ca_fit(matrix(c(30,10,12,28),2),backend=\"native\")\nt <- form_table(f,language=\"pt-BR\",digits=3)\nt$raw$eigen\nform_plot_ca(f,type=\"symmetric\")",
+    "warning_en": "Preserve numerical results and units. Check the actual rendering and suppress respondent-level outputs by default. Interpretations are not a substitute for scientific review.",
+    "warning_pt": "Preserve resultados numéricos e unidades. Confira a renderização e oculte saídas individuais por padrão. Interpretações não substituem revisão científica.",
+    "equation": null,
+    "flow_en": [
+      "Inspect fitted object",
+      "Tables + figures",
+      "Export + review"
+    ],
+    "flow_pt": [
+      "Inspecionar objeto ajustado",
+      "Tabelas + figuras",
+      "Exportar + revisar"
+    ]
+  }
+]

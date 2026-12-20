@@ -1,0 +1,146 @@
+﻿function,family_en,family_pt,purpose_en,purpose_pt,page,vignette_with_example
+form_data,Import and data quality,Importação e qualidade dos dados,Create a metadata-aware agricultural form object,Criar objeto de formulário com metadados,2,v00-overview
+form_import,Import and data quality,Importação e qualidade dos dados,Import questionnaire or form data,Importar respostas de questionários,2,v01-form-data
+form_import_connector,Import and data quality,Importação e qualidade dos dados,Import form data from supported online services,Importar de serviços on-line compatíveis,2,v01-form-data
+form_dictionary,Import and data quality,Importação e qualidade dos dados,Build or update a data dictionary,Construir ou atualizar dicionário de dados,2,v00-overview
+form_prepare,Import and data quality,Importação e qualidade dos dados,Prepare variable classes and explicit recodes,Preparar classes e recodificações explícitas,2,v01-form-data
+form_audit,Import and data quality,Importação e qualidade dos dados,Audit form-data quality before analysis,Auditar qualidade dos dados,2,v00-overview
+form_missing,Import and data quality,Importação e qualidade dos dados,Treat semantic missing categories explicitly,Tratar categorias de ausência semântica,2,v02-data-audit
+form_schema_diff,Import and data quality,Importação e qualidade dos dados,Compare questionnaire schemas across versions or waves,Comparar esquemas entre versões ou ondas,2,v02-data-audit
+form_sparse_categories,Import and data quality,Importação e qualidade dos dados,Flag or explicitly collapse sparse categorical levels,Sinalizar ou agrupar níveis esparsos explicitamente,2,v00-overview
+form_plan,Analysis planning,Planejamento da análise,Build an auditable analysis plan for form data,Construir plano auditável,3,v00-overview
+form_analysis,Analysis planning,Planejamento da análise,Run an integrated analysis of agricultural form data,Executar análise integrada,3,v00-overview
+form_capabilities,Analysis planning,Planejamento da análise,Inspect backend capabilities,Consultar recursos dos motores,3,v00-overview
+assoc_table,Categorical associations,Associação entre categorias,Build a contingency table with diagnostic cell statistics,Construir tabela de contingência e diagnósticos,4,v00-overview
+assoc_test,Categorical associations,Associação entre categorias,Test association between two questionnaire variables,Testar associação entre duas variáveis,4,v00-overview
+assoc_effect,Categorical associations,Associação entre categorias,Association effect sizes with bootstrap confidence intervals,Estimar magnitude da associação e intervalos,4,v00-overview
+assoc_residuals,Categorical associations,Associação entre categorias,Post-hoc cell residuals after a contingency-table test,Analisar resíduos das células e multiplicidade,4,v00-overview
+assoc_matrix,Categorical associations,Associação entre categorias,Pairwise association map for a whole form,Mapear associações entre pares,4,v04-effect-sizes
+form_assoc_batch,Categorical associations,Associação entre categorias,Batch nominal association with a declared multiplicity family,Testar família declarada de associações,4,v09-mixed-data
+assoc_mosaic,Categorical associations,Associação entre categorias,Mosaic plot using the vcd categorical-data engine,Gerar gráfico de mosaico,4,v03-contingency-tables
+assoc_ordinal,Categorical associations,Associação entre categorias,Ordinal association measures and trend inference,Medidas de associação ordinal e tendência,4,v00-overview
+assoc_paired,Categorical associations,Associação entre categorias,Analyze paired or repeated categorical responses,Analisar respostas pareadas ou repetidas,4,v00-overview
+assoc_stratified,Categorical associations,Associação entre categorias,Stratified association analysis,Analisar associação estratificada,4,v00-overview
+assoc_loglinear,Categorical associations,Associação entre categorias,Fit hierarchical log-linear models to multiway categorical tables,Ajustar modelos log-lineares hierárquicos,4,v03-contingency-tables
+drill_down,Categorical associations,Associação entre categorias,Drill down from an association map to one pair,Detalhar um par do mapa de associações,4,v04-effect-sizes
+ca_fit,Correspondence analysis (CA),Análise de correspondência (AC),Correspondence analysis with explicit Greenacre-style diagnostics,Ajustar análise de correspondência,5,v00-overview
+ca_diagnostics,Correspondence analysis (CA),Análise de correspondência (AC),Diagnostics and interpretation quantities for correspondence analysis,"Diagnosticar coordenadas, contribuições e qualidade",5,v00-overview
+ca_permute,Correspondence analysis (CA),Análise de correspondência (AC),Permutation inference for CA inertia,Inferência por permutação da inércia,5,v00-overview
+ca_stability,Correspondence analysis (CA),Análise de correspondência (AC),Bootstrap stability of CA coordinates,Estabilidade das coordenadas por bootstrap,5,v00-overview
+form_boot_metrics,Correspondence analysis (CA),Análise de correspondência (AC),Bootstrap uncertainty of correspondence-analysis metrics,Incerteza das métricas de AC/ACM,5,v06-correspondence-analysis
+form_arch,Correspondence analysis (CA),Análise de correspondência (AC),Descriptive arch diagnostic for correspondence maps,Diagnóstico descritivo do efeito de arco,5,v08-advanced-mca
+subset_ca,Correspondence analysis (CA),Análise de correspondência (AC),Subset correspondence analysis,Análise de correspondência por subconjuntos,5,v06-correspondence-analysis
+mca_fit,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),"Multiple, adjusted, joint, and specific correspondence analysis","Ajustar ACM ordinária, ajustada, conjunta ou específica",6,v00-overview
+mca_diagnostics,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Diagnose an MCA solution,Diagnosticar solução da ACM,6,v00-overview
+mca_inertia,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Full ordinary MCA spectrum and adjusted inertia,Espectro e inércia ajustada da ACM ordinária,6,v08-advanced-mca
+form_indicator,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Sparse or dense indicator matrix for complete categorical blocks,Construir matriz indicadora densa ou esparsa,6,v09-mixed-data
+mca_dimdesc,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Describe MCA dimensions with variables and categories,Descrever dimensões por variáveis e categorias,6,v00-overview
+mca_permute,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Permutation test for MCA association structure,Testar estrutura de associação por permutação,6,v00-overview
+mca_stability,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Bootstrap MCA category-coordinate stability,Estabilidade das coordenadas das categorias,6,v00-overview
+mca_ordered,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Ordered multiple correspondence analysis,Ajustar ACM ordenada,6,v08-advanced-mca
+mca_between,Multiple correspondence analysis (MCA),Análise de correspondência múltipla (ACM),Between-class multiple correspondence analysis,Ajustar ACM entre classes,6,v08-advanced-mca
+mixed_fit,Mixed data and latent classes,Dados mistos e classes latentes,Factor analysis for mixed questionnaire data,Análise fatorial para dados mistos,7,v00-overview
+form_catpca,Mixed data and latent classes,Dados mistos e classes latentes,Categorical PCA by optimal scaling,PCA categórica por escalonamento ótimo,7,v08-advanced-mca
+mfa_fit,Mixed data and latent classes,Dados mistos e classes latentes,Multiple factor analysis for thematic questionnaire blocks,Análise fatorial múltipla de blocos temáticos,7,v09-mixed-data
+form_typology,Mixed data and latent classes,Dados mistos e classes latentes,Create exploratory farmer or farm typologies,Construir tipologias exploratórias,7,v00-overview
+form_lca,Mixed data and latent classes,Dados mistos e classes latentes,Fit nominal latent class or latent class regression models,Ajustar classes latentes nominais ou com regressão,7,v12-agronomic-case-studies
+form_lca_compare,Mixed data and latent classes,Dados mistos e classes latentes,Compare latent class counts on identical respondents,Comparar números de classes nos mesmos indivíduos,7,v10-farmer-typologies
+form_lca_diagnostics,Mixed data and latent classes,Dados mistos e classes latentes,Descriptive local independence and classification diagnostics,Diagnosticar independência local e classificação,7,v10-farmer-typologies
+form_lca_boot,Mixed data and latent classes,Dados mistos e classes latentes,Bootstrap a fixed latent class solution,Bootstrap com número fixo de classes,7,v10-farmer-typologies
+form_lca_typology,Mixed data and latent classes,Dados mistos e classes latentes,Compare modal LCA classification with explicitly aligned typologies,Comparar classes modais com tipologias alinhadas,7,v10-farmer-typologies
+form_plot_lca,Mixed data and latent classes,Dados mistos e classes latentes,"Plot latent class profiles, selection criteria or bootstrap uncertainty",Visualizar perfis e incerteza das classes,7,v10-farmer-typologies
+form_design,Probability survey designs,Delineamentos de amostragem probabilística,Define a complex survey design,Definir delineamento amostral complexo,8,v00-overview
+form_survey_summary,Probability survey designs,Delineamentos de amostragem probabilística,Design-aware summaries for complex agricultural surveys,Resumir com variância do delineamento,8,v00-overview
+form_survey_calibrate,Probability survey designs,Delineamentos de amostragem probabilística,Calibrate complex-survey weights,Calibrar pesos amostrais,8,v05-complex-surveys
+form_weight_diagnostics,Probability survey designs,Delineamentos de amostragem probabilística,Diagnose complex-survey weights and effective sample size,Diagnosticar pesos e tamanho efetivo,8,v00-overview
+form_domain,Probability survey designs,Delineamentos de amostragem probabilística,Define a valid survey-analysis domain (subpopulation),Definir domínio de análise,8,v05-complex-surveys
+form_replicate_design,Probability survey designs,Delineamentos de amostragem probabilística,Convert a survey design to replicate weights,Converter para pesos replicados,8,v05-complex-surveys
+form_nonprob_poststrat,Voluntary and nonprobability samples,Amostras voluntárias e não probabilísticas,Post-stratify voluntary survey responses to known cell totals,Pós-estratificar a totais populacionais conhecidos,9,v05-complex-surveys
+form_nonprob_calibrate,Voluntary and nonprobability samples,Amostras voluntárias e não probabilísticas,Calibrate voluntary survey weights to known auxiliary totals,Calibrar a totais auxiliares conhecidos,9,v05-complex-surveys
+form_nonprob,Voluntary and nonprobability samples,Amostras voluntárias e não probabilísticas,Integrate a voluntary sample with a probability reference survey,Integrar amostra voluntária e referência probabilística,9,v05-complex-surveys
+form_plot_nonprob,Voluntary and nonprobability samples,Amostras voluntárias e não probabilísticas,Plot voluntary-sample adjustment diagnostics,"Visualizar ajuste, balanço e sensibilidade",9,v05-complex-surveys
+form_effective_n,Small samples and simulation,Amostras pequenas e simulação,Kish effective sample size from nonnegative weights,Calcular tamanho efetivo de Kish,10,v05-complex-surveys
+form_sample_adequacy,Small samples and simulation,Amostras pequenas e simulação,Screen sample information for a declared analysis block,Examinar informação amostral do bloco,10,v12-agronomic-case-studies
+form_small_exact,Small samples and simulation,Amostras pequenas e simulação,Conditional exact or Monte Carlo independence test for integer counts,Teste condicional exato ou Monte Carlo,10,v12-agronomic-case-studies
+form_power_simulation,Small samples and simulation,Amostras pequenas e simulação,"Prospective simulation of precision, rejection, coverage and recovery","Simular precisão, rejeição, cobertura e recuperação",10,v14-validation
+form_plot_sample,Small samples and simulation,Amostras pequenas e simulação,Plot scenario-specific simulation performance,Visualizar desempenho por cenário,10,v14-validation
+form_missing_diagnostics,Missingness and multiple imputation,Ausências e imputação múltipla,Describe observed and protected missingness,Descrever ausências observadas e protegidas,11,v11-missing-multiselect-likert
+form_impute_multiple,Missingness and multiple imputation,Ausências e imputação múltipla,Multiple imputation of a declared substantive block,Imputar múltiplos conjuntos em bloco declarado,11,v11-missing-multiselect-likert
+form_mi_complete,Missingness and multiple imputation,Ausências e imputação múltipla,Recover a completed dataset without changing protected or unselected cells,Recuperar conjunto sem alterar células protegidas,11,v11-missing-multiselect-likert
+form_mi_regression,Missingness and multiple imputation,Ausências e imputação múltipla,Pool independent categorical ML regression estimates across imputations,Combinar regressões categóricas independentes,11,v11-missing-multiselect-likert
+form_missing_sensitivity,Missingness and multiple imputation,Ausências e imputação múltipla,Evaluate matched continuous delta sensitivity scenarios,Comparar cenários delta contínuos,11,v11-missing-multiselect-likert
+form_plot_missing,Missingness and multiple imputation,Ausências e imputação múltipla,"Plot missingness, chain traces or delta sensitivity","Visualizar ausências, cadeias e sensibilidade",11,v11-missing-multiselect-likert
+form_impute_mca,Missingness and multiple imputation,Ausências e imputação múltipla,Impute incomplete categorical questionnaire data by regularized MCA,Imputar categorias incompletas por ACM regularizada,11,v11-missing-multiselect-likert
+form_multiselect,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Parse multiple-response or checkbox questions,Interpretar questões de múltipla seleção,12,v11-missing-multiselect-likert
+form_multiselect_assoc,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Association tests for multiple-response questions,Testar associações em questões multirresposta,12,v11-missing-multiselect-likert
+form_likert,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Analyze an ordinal or Likert-style questionnaire block,Analisar bloco ordinal ou Likert,12,v00-overview
+form_scale,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Internal-consistency diagnostics for a planned questionnaire scale,Diagnosticar consistência interna de escala planejada,12,v11-missing-multiselect-likert
+form_reliability,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Reliability diagnostics for explicitly scored questionnaire scales,Diagnosticar confiabilidade de escala pontuada,12,v11-missing-multiselect-likert
+form_composite_reliability,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Composite reliability from an already fitted CFA model,Confiabilidade composta de AFC ajustada,12,v11-missing-multiselect-likert
+form_plot_reliability,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Plot reliability coefficients or corrected item-total correlations,Visualizar coeficientes e correlação item-total,12,v11-missing-multiselect-likert
+form_response_quality,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Descriptive questionnaire response quality diagnostics,Diagnosticar qualidade das respostas,12,v02-data-audit
+form_response_style,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Describe raw agreement and extreme response styles,Descrever estilos de concordância e extremos,12,v02-data-audit
+form_consistency,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Evaluate explicitly declared logical consistency rules,Avaliar regras lógicas declaradas,12,v02-data-audit
+form_quality_sensitivity,Multiple responses and scale quality,Respostas múltiplas e qualidade de escalas,Compare full and explicitly reviewed subsets,Comparar amostra total e subconjuntos revisados,12,v02-data-audit
+form_efa,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Exploratory factor analysis and permutation parallel analysis,AFE e análise paralela por permutação,13,v11-missing-multiselect-likert
+form_cfa,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Confirmatory factor analysis for explicitly ordered indicators,AFC com indicadores ordenados explícitos,13,v11-missing-multiselect-likert
+form_invariance,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Sequential ordinal measurement invariance,Invariância ordinal por etapas,13,v11-missing-multiselect-likert
+form_plot_factor,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,"Factor loadings, CFA diagram and parallel analysis plots","Visualizar cargas, AFC e análise paralela",13,v11-missing-multiselect-likert
+form_irt,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Fit item response theory models,Ajustar modelos de resposta ao item,13,v11-missing-multiselect-likert
+form_rasch,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Rasch or partial credit model convenience interface,Ajustar modelo de Rasch ou crédito parcial,13,v11-missing-multiselect-likert
+form_itemfit,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,IRT item fit and local dependence diagnostics,Avaliar ajuste e dependência local dos itens,13,v11-missing-multiselect-likert
+form_irt_scores,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Latent trait scores and conditional uncertainty,Escore latente e incerteza condicional,13,v11-missing-multiselect-likert
+form_dif,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Differential item functioning with explicit anchors,Funcionamento diferencial com âncoras explícitas,13,v11-missing-multiselect-likert
+form_plot_irt,Factor analysis and item response theory,Análise fatorial e teoria de resposta ao item,Item characteristic and information curves,Curvas características e de informação,13,v11-missing-multiselect-likert
+form_text,Open response text analysis,Mineração de respostas abertas,Prepare a sparse document-feature matrix from open responses,Preparar matriz esparsa documento-termo,14,v11-missing-multiselect-likert
+form_text_summary,Open response text analysis,Mineração de respostas abertas,Summarize term frequencies and document cooccurrences,Resumir frequências e coocorrências,14,v11-missing-multiselect-likert
+form_text_ca,Open response text analysis,Mineração de respostas abertas,Explore lexical correspondence between respondent groups,Explorar correspondência lexical entre grupos,14,v11-missing-multiselect-likert
+form_text_cluster,Open response text analysis,Mineração de respostas abertas,Cluster documents using cosine distance and average linkage,Agrupar documentos por distância cosseno,14,v11-missing-multiselect-likert
+form_text_topics,Open response text analysis,Mineração de respostas abertas,Fit exploratory latent topics with LDA or STM,Ajustar tópicos exploratórios LDA ou STM,14,v11-missing-multiselect-likert
+form_plot_text,Open response text analysis,Mineração de respostas abertas,Plot aggregate text analysis results,Visualizar resultados agregados,14,v11-missing-multiselect-likert
+form_network,Psychometric networks and EGA,Redes psicométricas e EGA,Fit a psychometric conditional association network,Ajustar rede de associação condicional,15,v11-missing-multiselect-likert
+form_network_boot,Psychometric networks and EGA,Redes psicométricas e EGA,Bootstrap edge accuracy and case-deletion centrality stability,Bootstrap de arestas e estabilidade da centralidade,15,v11-missing-multiselect-likert
+form_ega,Psychometric networks and EGA,Redes psicométricas e EGA,Exploratory graph analysis with explicit correlation estimation,Análise exploratória de dimensionalidade por grafos,15,v11-missing-multiselect-likert
+form_ega_boot,Psychometric networks and EGA,Redes psicométricas e EGA,Assess EGA dimensional stability with respondent bootstrap,Avaliar estabilidade das dimensões por bootstrap,15,v11-missing-multiselect-likert
+form_ega_compare,Psychometric networks and EGA,Redes psicométricas e EGA,Compare EGA and EFA item allocations descriptively,Comparar alocações EGA e AFE,15,v11-missing-multiselect-likert
+form_plot_network,Psychometric networks and EGA,Redes psicométricas e EGA,Plot psychometric networks and their diagnostics,Visualizar redes e diagnósticos,15,v11-missing-multiselect-likert
+form_regression,Categorical regression,Regressão categórica,Fit categorical questionnaire regression models,Ajustar regressão para respostas categóricas,16,v12-agronomic-case-studies
+form_predict,Categorical regression,Regressão categórica,Predict categorical response probabilities,Predizer probabilidades por categoria,16,v12-agronomic-case-studies
+form_marginal_effects,Categorical regression,Regressão categórica,Average discrete probability contrasts between explicit paired scenarios,Contrastar probabilidades médias entre cenários,16,v12-agronomic-case-studies
+form_regression_validate,Categorical regression,Regressão categórica,Evaluate probabilities on explicitly supplied assessment data,Avaliar probabilidades em dados de avaliação,16,v12-agronomic-case-studies
+form_plot_regression,Categorical regression,Regressão categórica,Plot regression calibration or scenario contrasts,Visualizar calibração ou contrastes,16,v12-agronomic-case-studies
+form_choice_design,Discrete choice and preferences,Escolha discreta e preferências,Audit a discrete choice design,Auditar delineamento de escolha discreta,17,v12-agronomic-case-studies
+form_choice,Discrete choice and preferences,Escolha discreta e preferências,Fit choice models,Ajustar modelos de escolha,17,v12-agronomic-case-studies
+form_choice_predict,Discrete choice and preferences,Escolha discreta e preferências,Conditional scenario probabilities,Predizer probabilidades condicionais de cenários,17,v12-agronomic-case-studies
+form_choice_value,Discrete choice and preferences,Escolha discreta e preferências,Willingness to pay and utility range importance,Disposição a pagar e importância por amplitude,17,v12-agronomic-case-studies
+form_bws,Discrete choice and preferences,Escolha discreta e preferências,Object-case best-worst scaling,Escolha melhor-pior entre objetos,17,v12-agronomic-case-studies
+form_rank_preference,Discrete choice and preferences,Escolha discreta e preferências,Bradley-Terry and Plackett-Luce preferences,Modelos Bradley-Terry e Plackett-Luce,17,v12-agronomic-case-studies
+form_plot_preference,Discrete choice and preferences,Escolha discreta e preferências,Preference plots,Visualizar preferências,17,v12-agronomic-case-studies
+form_longitudinal_audit,Longitudinal questionnaires,Questionários longitudinais,Audit repeated questionnaire visits,Auditar visitas repetidas,18,v12-agronomic-case-studies
+form_transitions,Longitudinal questionnaires,Questionários longitudinais,Observed adjacent-wave transitions,Estimar transições entre ondas adjacentes,18,v12-agronomic-case-studies
+form_markov,Longitudinal questionnaires,Questionários longitudinais,Homogeneous first-order Markov scenario,Projetar cenário de Markov homogêneo,18,v12-agronomic-case-studies
+form_longitudinal_fit,Longitudinal questionnaires,Questionários longitudinais,Longitudinal marginal and mixed regression,Ajustar regressão marginal e mista,18,v12-agronomic-case-studies
+form_latent_transition,Longitudinal questionnaires,Questionários longitudinais,Basic categorical latent Markov model,Ajustar Markov latente categórico básico,18,v12-agronomic-case-studies
+form_longitudinal_invariance,Longitudinal questionnaires,Questionários longitudinais,Stagewise ordinal longitudinal invariance,Avaliar invariância ordinal longitudinal,18,v12-agronomic-case-studies
+form_plot_longitudinal,Longitudinal questionnaires,Questionários longitudinais,Plot longitudinal summaries,Visualizar resultados longitudinais,18,v12-agronomic-case-studies
+form_ml_fit,Prediction and machine learning,Predição e aprendizado de máquina,Fit binary prediction models,Ajustar modelos preditivos binários,19,v12-agronomic-case-studies
+form_ml_predict,Prediction and machine learning,Predição e aprendizado de máquina,Predict event probabilities,Predizer probabilidade do evento,19,v12-agronomic-case-studies
+form_ml_validate,Prediction and machine learning,Predição e aprendizado de máquina,Assess binary predictions,Avaliar predições binárias,19,v12-agronomic-case-studies
+form_ml_folds,Prediction and machine learning,Predição e aprendizado de máquina,Construct assessment folds,Construir partições de avaliação,19,v12-agronomic-case-studies
+form_ml_cv,Prediction and machine learning,Predição e aprendizado de máquina,Compare fixed or nested prediction procedures,Comparar procedimentos fixos ou aninhados,19,v12-agronomic-case-studies
+form_ml_importance,Prediction and machine learning,Predição e aprendizado de máquina,Held-out permutation importance,Importância por permutação em dados de avaliação,19,v12-agronomic-case-studies
+form_ml_shap,Prediction and machine learning,Predição e aprendizado de máquina,Summarize tree SHAP contributions,Resumir contribuições SHAP de árvores,19,v12-agronomic-case-studies
+form_plot_ml,Prediction and machine learning,Predição e aprendizado de máquina,Visualize predictive assessment,Visualizar avaliação preditiva,19,v12-agronomic-case-studies
+interpret,Reporting and visualization,Relatórios e visualização,Interpret an agriFormFlow result using deterministic rules,Interpretar resultados com regras determinísticas,20,v00-overview
+report_text,Reporting and visualization,Relatórios e visualização,Produce publication-oriented text from a result,Produzir texto orientado à publicação,20,v00-overview
+form_report,Reporting and visualization,Relatórios e visualização,Generate an automated reproducible form-analysis report,Gerar relatório reproduzível automatizado,20,v00-overview
+form_table,Reporting and visualization,Relatórios e visualização,Prepare scientific publication tables from existing results,Preparar tabelas científicas padronizadas,20,v05-complex-surveys
+form_export_table,Reporting and visualization,Relatórios e visualização,Export standardized scientific tables,Exportar tabelas científicas,20,v10-farmer-typologies
+form_summary,Reporting and visualization,Relatórios e visualização,Summarize form variables,Resumir variáveis do formulário,20,v00-overview
+run_form_app,Reporting and visualization,Relatórios e visualização,Launch the interactive agriFormFlow application,Iniciar aplicativo interativo,20,v00-overview
+autoplot_form,Reporting and visualization,Relatórios e visualização,Autoplot agriFormFlow result objects,Gerar gráfico automático do objeto,20,v00-overview
+form_plot_ca,Reporting and visualization,Relatórios e visualização,Publication graphics for correspondence analysis,Gerar gráficos científicos de AC,20,v06-correspondence-analysis
+form_plot_mca,Reporting and visualization,Relatórios e visualização,Publication graphics for multiple correspondence analysis,Gerar gráficos científicos de ACM,20,v07-mca
+form_export_figure,Reporting and visualization,Relatórios e visualização,Export a publication figure,Exportar figura para publicação,20,v06-correspondence-analysis
+form_plot_interactive,Reporting and visualization,Relatórios e visualização,Interactive CA and MCA graphics with a static alternative,Gerar gráficos interativos de AC e ACM,20,v13-reporting-interface
+form_export_html,Reporting and visualization,Relatórios e visualização,Save an interactive plot as a self-contained HTML file,Salvar gráfico interativo em HTML autônomo,20,v13-reporting-interface

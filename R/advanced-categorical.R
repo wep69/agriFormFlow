@@ -193,7 +193,8 @@ assoc_paired <- function(data, before = NULL, after = NULL, variables = NULL,
 #' @export
 #' @examples
 #' lev <- c("low","medium","high")
-#' d <- data.frame(farm_size=ordered(c("low","medium","high","medium","high","low"),levels=lev),
+#' d <- data.frame(farm_size=ordered(c("low","medium","high","medium","high","low"),
+#'  levels=lev),
 #'   adoption=ordered(c("low","medium","high","high","high","medium"),levels=lev))
 #' assoc_ordinal(d,"farm_size","adoption")
 #' assoc_ordinal(d,"farm_size","adoption",somers_direction="column")
@@ -248,6 +249,8 @@ assoc_ordinal <- function(data, x = NULL, y = NULL, conf_level = .95,
 #' @param B Bootstrap/simulation replicates used by `MRCV::MI.test`.
 #' @param add_constant Constant used by the MRCV backend where required.
 #' @return An `agri_multiselect_assoc` object.
+#' @details Explicit 0/1 or logical checkbox coding is required. Protected
+#'   semantic cells are masked before complete-case selection.
 #' @export
 #' @examples
 #' set.seed(102)
@@ -257,16 +260,28 @@ assoc_ordinal <- function(data, x = NULL, y = NULL, conf_level = .95,
 #'   form_multiselect_assoc(d,c("mulch","cover","compost"),group="region",B=19)
 #' d2 <- transform(d,credit=rbinom(80,1,.4),labor=rbinom(80,1,.5))
 #' if(requireNamespace("MRCV",quietly=TRUE))
-#'   form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit","labor"),B=19)
+#'  form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit",
+#'  "labor"),B=19)
 #' if(requireNamespace("MRCV",quietly=TRUE))
 #'   form_multiselect_assoc(d,c("mulch","cover","compost"),group="region",type="all",B=19)
 form_multiselect_assoc <- function(data, responses, group = NULL, responses2 = NULL,
                                    type = c("rs2","boot","all"), B = 1999,
                                    add_constant = .5) {
   type<-match.arg(type); .aff_require("MRCV","multiple-response association inference")
-  d<-.aff_data(data); responses<-intersect(as.character(responses),names(d))
+  xform <- .aff_form(data); d <- xform$data; mm <- .aff_missing_map(xform)
+  fields <- unique(c(as.character(responses),as.character(responses2),if(!is.null(group)) .aff_col(d,group)))
+  for (v in intersect(fields,names(d))) {
+    hit <- !is.na(mm[,v]) | (!is.na(d[[v]]) & paste(v,as.character(d[[v]]),sep=":") %in% (xform$passive_categories %||% character()))
+    d[[v]][hit] <- NA
+  }
+  responses<-intersect(as.character(responses),names(d))
   if(length(responses)<2L) .aff_abort("At least two binary `responses` are required.")
-  to_bin <- function(cols) as.data.frame(lapply(cols,function(v).aff_binary01(d[[v]],v)))
+  to_bin <- function(cols) as.data.frame(lapply(cols,function(v) {
+    z <- d[[v]]; if(is.logical(z)) return(as.integer(z))
+    z <- as.character(z)
+    if(any(!is.na(z) & !z %in% c("0","1"))) .aff_abort("Checkbox values must be explicitly coded 0/1 or logical: '",v,"'.")
+    as.integer(z)
+  }))
   if(!is.null(group) && !is.null(responses2)) .aff_abort("Supply either `group` or `responses2`, not both.")
   if(!is.null(group)) {
     group<-.aff_col(d,group); g<-factor(d[[group]]); if(nlevels(g)<2L).aff_abort("`group` needs at least two levels.")
@@ -277,6 +292,7 @@ form_multiselect_assoc <- function(data, responses, group = NULL, responses2 = N
     dat<-data.frame(to_bin(responses),to_bin(responses2),check.names=FALSE); I<-length(responses); J<-length(responses2); mode<-"multiple_vs_multiple"
   } else .aff_abort("Supply a categorical `group` or a second multiple-response set in `responses2`.")
   ok<-stats::complete.cases(dat); dat<-dat[ok,,drop=FALSE]
+  if (!nrow(dat)) .aff_abort("No complete responses remain for MRCV inference.")
   fit<-MRCV::MI.test(dat,I=I,J=J,type=type,B=B,B.max=B,summary.data=FALSE,
                      add.constant=add_constant,plot.hist=FALSE,print.status=FALSE)
   rs2<-fit$rs2 %||% NULL
@@ -299,7 +315,8 @@ form_multiselect_assoc <- function(data, responses, group = NULL, responses2 = N
 #' @param method `poststratify`, `rake`, `linear`, `raking`, or `logit`.
 #' @param formula Calibration/post-stratification formula. For post-stratification
 #'   it is inferred from population columns when omitted.
-#' @param sample_margins Formula list for raking; inferred from population margins when omitted.
+#' @param sample_margins Formula list for raking; inferred from population margins when
+#'  omitted.
 #' @param bounds Bounds passed to calibration methods.
 #' @param partial Allow partial post-stratification cells.
 #' @param ... Additional arguments passed to the survey backend.
@@ -363,7 +380,8 @@ form_survey_calibrate <- function(design, population,
 #' @export
 #' @examples
 #' if(requireNamespace("survey",quietly=TRUE)) {
-#'   d<-data.frame(y=1:8,w=c(1,1,1,2,2,4,7,10)); form_weight_diagnostics(form_design(d,weights="w"))
+#'  d<-data.frame(y=1:8,w=c(1,1,1,2,2,4,7,10)); form_weight_diagnostics(form_design(d,
+#'  weights="w"))
 #' }
 #' if(requireNamespace("survey",quietly=TRUE)) {
 #'   d <- data.frame(y=1:8, w=c(1,1,1,2,2,4,7,10))
@@ -400,12 +418,14 @@ form_weight_diagnostics <- function(design,trimming=NULL) {
 #' @export
 #' @examples
 #' if(requireNamespace("survey",quietly=TRUE)) {
-#'   d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=c(1,2,1,2))
+#'  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,
+#'  w=c(1,2,1,2))
 #'   des<-form_design(d,weights="w"); form_domain(des,~system=="irrigated")
 #' }
 #' if(requireNamespace("survey",quietly=TRUE)) {
-#'   d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=1)
-#'   des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",label="Rainfed farms")
+#'  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=1)
+#'  des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",
+#'  label="Rainfed farms")
 #' }
 #' if(requireNamespace("survey",quietly=TRUE)) {
 #'   d<-data.frame(region=c("N","S","N","S"),y=1:4,w=1); des<-form_design(d,weights="w")
@@ -433,13 +453,18 @@ form_domain <- function(design,domain,label=NULL) {
 #' @param top Maximum number of variables/categories retained per dimension.
 #' @param engine `auto`, `GDAtools`, or `native`. `auto` uses GDAtools only for
 #'   compatible backend objects and otherwise describes the stored individual coordinates.
+#' @details Native summaries share the diagnostic definitions in `mca_diagnostics`.
+#'   The legacy p_value column is NA because axes are selected on the same data.
+#'   Explicit GDAtools output is preserved and its significance is exploratory.
 #' @return An `agri_mca_dimdesc` object.
 #' @export
 #' @examples
 #' set.seed(103)
 #' d<-data.frame(irrig=factor(sample(c("drip","sprinkler","rainfed"),100,TRUE)),
-#'   advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy","hard"),100,TRUE)))
-#' if(requireNamespace("ca",quietly=TRUE)){m<-mca_fit(d,method="indicator");mca_dimdesc(m)}
+#'  advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy",
+#'  "hard"),100,TRUE)))
+#' if(requireNamespace("ca",quietly=TRUE)){m<-mca_fit(d,
+#'  method="indicator");mca_dimdesc(m)}
 #' if(requireNamespace("ca",quietly=TRUE)) {
 #'   m <- mca_fit(d, method="indicator")
 #'   mca_dimdesc(m, axes=1, top=4)
@@ -451,20 +476,24 @@ form_domain <- function(design,domain,label=NULL) {
 mca_dimdesc <- function(x,axes=1:min(2,ncol(x$individuals$coord)),top=8,
                         engine=c("auto","GDAtools","native")) {
   if(!inherits(x,"agri_mca")).aff_abort("`x` must be an agri_mca object.")
-  engine<-match.arg(engine);axes<-unique(as.integer(axes));axes<-axes[axes>=1 & axes<=ncol(x$individuals$coord)];if(!length(axes)).aff_abort("No requested axes are available.")
+  engine<-match.arg(engine)
+  if(!is.numeric(axes)||!length(axes)||anyNA(axes)||any(!axes%in%seq_len(ncol(x$individuals$coord)))||anyDuplicated(axes)) .aff_abort("Requested MCA axes are unavailable or duplicated.")
+  if(!is.numeric(top)||length(top)!=1L||!is.finite(top)||top<1||top!=floor(top)||top>.Machine$integer.max) .aff_abort("`top` must be a positive integer.")
   compatible<-inherits(x$backend_fit,c("MCA","speMCA","csMCA","wcMCA","bcMCA"))
   if(engine=="auto")engine<-if(compatible && requireNamespace("GDAtools",quietly=TRUE))"GDAtools" else "native"
   if(engine=="GDAtools") {
     .aff_require("GDAtools","MCA dimension description");if(!compatible).aff_abort("The stored MCA backend is not directly compatible with GDAtools::dimdescr; use engine='native'.")
     z<-GDAtools::dimdescr(x$backend_fit,dim=axes,shortlabs=TRUE)
-    out<-list(engine="GDAtools::dimdescr",axes=axes,description=z,variables=NULL,categories=NULL,reference=x)
+    out<-list(engine="GDAtools::dimdescr",axes=axes,description=z,variables=NULL,categories=NULL,reference=x,metadata=list(design_inference=FALSE,caution="Backend significance is exploratory; axes were estimated from the data."))
   } else {
-    d<-x$data; vars<-intersect(x$active,names(d)); coords<-x$individuals$coord
-    vr<-list();cr<-list()
-    for(a in axes){score<-coords[,a];vtab<-do.call(rbind,lapply(vars,function(v){g<-factor(d[[v]]);ok<-stats::complete.cases(score,g);eta<-.aff_eta(score[ok],g[ok]);p<-tryCatch(stats::anova(stats::lm(score[ok]~g[ok]))$`Pr(>F)`[1],error=function(e)NA_real_);data.frame(dimension=a,variable=v,eta2=eta^2,p_value=p)}));vtab<-vtab[order(vtab$eta2,decreasing=TRUE),,drop=FALSE];vr[[as.character(a)]]<-utils::head(vtab,top)
-      ctab<-do.call(rbind,lapply(vars,function(v){g<-factor(d[[v]]);do.call(rbind,lapply(levels(g),function(l){ix<-which(!is.na(score)&g==l);N<-sum(!is.na(score));n<-length(ix);if(!n)return(NULL);mu<-mean(score[ix]);grand<-mean(score,na.rm=TRUE);s<-stats::sd(score,na.rm=TRUE);se<-if(N>1&&n<N&&is.finite(s)&&s>0)sqrt(((N-n)/(N-1))*s^2/n) else NA_real_;data.frame(dimension=a,variable=v,category=l,n=n,mean_coordinate=mu,v_test=(mu-grand)/se)}))}));ctab<-ctab[order(abs(ctab$v_test),decreasing=TRUE,na.last=TRUE),,drop=FALSE];cr[[as.character(a)]]<-utils::head(ctab,top)
-    }
-    out<-list(engine="coordinate-based description",axes=axes,description=NULL,variables=do.call(rbind,vr),categories=do.call(rbind,cr),reference=x)
+    m <- mca_diagnostics(x,axes=axes,top_n=top)
+    vr <- m$rankings$eta2
+    vr$p_value <- rep(NA_real_,nrow(vr)) # axes are selected from the data
+    cr <- m$rankings$v_test
+    # For unequal weights or JCA, retain the descriptive category means.
+    if(!nrow(cr)) cr <- .aff_mca_top(m$categories[m$categories$role!="passive",,drop=FALSE],"mean_coordinate",top,TRUE)
+    out <- list(engine="coordinate-based description",axes=axes,description=NULL,
+      variables=vr,categories=cr,reference=x,metadata=m$metadata)
   }
   class(out)<-"agri_mca_dimdesc";out
 }
@@ -496,32 +525,44 @@ print.agri_mca_dimdesc <- function(x,...){cat("MCA dimension description |",x$en
 #' @param active Ordered-factor variables. Defaults to all ordered factors.
 #' @param nd Number of dimensions retained.
 #' @return An `agri_mca_ordered` object preserving the `MCAvariants` backend fit.
+#' @details The backend-specific adjusted inertia table, category map, requested and
+#' retained dimension counts, and engine version are preserved. Ordinary indicator
+#' corrections are not applied to this geometry.
 #' @export
 #' @examples
 #' set.seed(301); lev<-c("never","sometimes","often")
 #' d<-data.frame(irrig=ordered(sample(lev,90,TRUE),lev),
-#'   monitoring=ordered(sample(lev,90,TRUE),lev),training=ordered(sample(lev,90,TRUE),lev))
+#'  monitoring=ordered(sample(lev,90,TRUE),lev),training=ordered(sample(lev,90,TRUE),lev))
 #' if(requireNamespace("MCAvariants",quietly=TRUE)) mca_ordered(d,nd=2)
 #' if(requireNamespace("MCAvariants",quietly=TRUE))
 #'   mca_ordered(d, active=c("irrig","monitoring","training"), nd=1)
 #' if(requireNamespace("MCAvariants",quietly=TRUE)) mca_ordered(form_data(d),nd=2)
 mca_ordered <- function(data,active=NULL,nd=2) {
-  .aff_require("MCAvariants","ordered multiple correspondence analysis")
-  d<-.aff_data(data); active<-active %||% names(d)[vapply(d,is.ordered,logical(1))];active<-intersect(active,names(d))
+  nd <- .aff_mca_nd(nd); x <- .aff_form(data); d <- x$data
+  active <- .aff_mca_names(d,active %||% names(d)[vapply(d,is.ordered,logical(1))],"active")
   if(length(active)<2L).aff_abort("Ordered MCA requires at least two active ordered factors.")
   bad<-active[!vapply(d[active],is.ordered,logical(1))]
   if(length(bad)).aff_abort("The current MCAvariants adapter requires every active variable to be an ordered factor. Convert scientifically ordered variables explicitly; unsupported mixed nominal/ordered MCA is not substituted. Offending variables: ",paste(bad,collapse=", "))
   if(any(vapply(d[active],function(z)nlevels(z)<3L,logical(1)))) .aff_abort("The current MCAvariants 2.6.x ordered-MCA backend is unreliable for binary active variables. Use variables with at least three ordered levels or a standard/specific MCA workflow.")
-  code<-as.data.frame(lapply(d[active],as.integer));names(code)<-active;rownames(code)<-rownames(d)
+  dd <- .aff_mca_data(d,active)
+  cmap <- .aff_mca_category_map(dd,active,NULL,x$passive_categories %||% character())
+  if(any(cmap$role=="passive")) .aff_abort("Ordered MCA does not support passive categories.")
+  .aff_mca_design_guard(x)
+  .aff_require("MCAvariants","ordered multiple correspondence analysis")
+  code<-as.data.frame(lapply(dd,as.integer));names(code)<-active;rownames(code)<-rownames(d)
   fit<-tryCatch(MCAvariants::MCAvariants(code,catype="omca",np=length(active),vordered=rep(TRUE,length(active))),
                 error=function(e).aff_abort("Ordered MCA backend failed: ",conditionMessage(e),". No fallback method was substituted."))
   k<-min(nd,ncol(fit$Rprinccoord),ncol(fit$Cprinccoord));if(k<1L).aff_abort("The ordered MCA backend returned no usable dimensions.")
   ind<-as.matrix(fit$Rprinccoord[,seq_len(k),drop=FALSE]);rownames(ind)<-rownames(d)%||%as.character(seq_len(nrow(d)));colnames(ind)<-paste0("Dim",seq_len(k))
   catlab<-unlist(lapply(active,function(v)paste(v,levels(d[[v]]),sep=":")),use.names=FALSE)
-  catc<-as.matrix(fit$Cprinccoord[,seq_len(k),drop=FALSE]); catnames<-if(nrow(catc)<=length(catlab)) catlab[seq_len(nrow(catc))] else c(catlab,paste0("category",seq_len(nrow(catc)-length(catlab)))); rownames(catc)<-catnames
+  catc<-as.matrix(fit$Cprinccoord[,seq_len(k),drop=FALSE]); if(nrow(catc)!=length(catlab) || nrow(ind)!=nrow(dd) || any(!is.finite(catc)) || any(!is.finite(ind))) .aff_abort("Ordered MCA backend returned incompatible or nonfinite coordinates."); rownames(catc)<-catlab
   colnames(catc)<-paste0("Dim",seq_len(k))
-  ia<-as.matrix(fit$inertiasAdjusted); inertia<-data.frame(dimension=seq_len(nrow(ia)),adjusted_inertia=ia[,1],percent=ia[,2],cumulative=ia[,3])
-  out<-list(call=match.call(),active=active,data=d[active],individuals=list(coord=ind),categories=list(coord=catc),inertia=inertia,backend_fit=fit,engine="MCAvariants::MCAvariants(catype='omca')")
+  ia<-as.matrix(fit$inertiasAdjusted)
+  if(nrow(ia)<1L || ncol(ia)<3L || !is.numeric(ia)) .aff_abort("Ordered MCA backend returned an incompatible inertia table.")
+  inertia<-data.frame(dimension=seq_len(nrow(ia)),adjusted_inertia=ia[,1],percent=ia[,2],cumulative=ia[,3])
+  out<-list(call=match.call(),active=active,data=d[active],individuals=list(coord=ind),categories=list(coord=catc),inertia=inertia,backend_fit=fit,engine="MCAvariants::MCAvariants(catype='omca')",
+    category_map=cmap,geometry=list(requested_nd=nd,retained_nd=k,inertia_type="ordered backend adjusted",design_inference=FALSE),
+    engine_version=as.character(utils::packageVersion("MCAvariants")))
   class(out)<-"agri_mca_ordered";out
 }
 
@@ -530,31 +571,41 @@ mca_ordered <- function(data,active=NULL,nd=2) {
 #' @param data A data frame or `agri_form_data`.
 #' @param active Active categorical variables.
 #' @param group Grouping variable whose barycentres define the between-class solution.
-#' @param passive Optional category labels `variable:level` excluded from the active geometry.
+#' @param passive Optional category labels `variable:level` excluded from the active
+#'  geometry.
 #' @param row_weights Optional row weights.
-#' @return An `agri_mca_between` object with group and category coordinates and between-class inertia ratio.
+#' @return An `agri_mca_between` object with group and category coordinates and
+#'  between-class inertia ratio.
 #' @export
 #' @examples
 #' set.seed(302); d<-data.frame(region=factor(sample(c("N","S","C"),120,TRUE)),
 #'   irrig=factor(sample(c("drip","sprinkler","rainfed"),120,TRUE)),
-#'   soil=factor(sample(c("tested","not"),120,TRUE)),market=factor(sample(c("easy","hard"),120,TRUE)))
-#' if(requireNamespace("GDAtools",quietly=TRUE)) mca_between(d,c("irrig","soil","market"),"region")
+#'  soil=factor(sample(c("tested","not"),120,TRUE)),market=factor(sample(c("easy",
+#'  "hard"),120,TRUE)))
+#' if(requireNamespace("GDAtools",quietly=TRUE)) mca_between(d,c("irrig","soil",
+#'  "market"),"region")
 #' if(requireNamespace("GDAtools",quietly=TRUE))
 #'   mca_between(d, c("irrig","soil","market"), "region",
 #'               row_weights=rep(1,nrow(d)))
 #' if(requireNamespace("GDAtools",quietly=TRUE))
 #'   mca_between(form_data(d), c("irrig","soil","market"), "region")
 mca_between <- function(data,active,group,passive=NULL,row_weights=NULL) {
-  .aff_require("GDAtools","between-class MCA");d<-.aff_data(data);active<-intersect(as.character(active),names(d));group<-.aff_col(d,group)
+  x <- .aff_form(data); d <- x$data; active <- .aff_mca_names(d,active,"active"); group <- .aff_col(d,group)
   if(length(active)<2L).aff_abort("Between-class MCA requires at least two active categorical variables.")
   if(group%in%active).aff_abort("The grouping variable must not also be an active MCA variable.")
-  dd<-d[active];for(v in active)if(!is.factor(dd[[v]]))dd[[v]]<-factor(dd[[v]])
+  dd <- .aff_mca_data(d,active)
+  if(anyNA(d[[group]])) .aff_abort("Missing group values are not supported.")
   g<-factor(d[[group]]);if(nlevels(g)<2L).aff_abort("`group` requires at least two observed classes.")
-  excl<-if(length(passive))sub(":",".",passive,fixed=TRUE)else NULL
+  cmap <- .aff_mca_category_map(dd,active,passive,x$passive_categories %||% character())
+  passive <- cmap$label[cmap$role=="passive"]
+  if(anyDuplicated(cmap$backend_label)) .aff_abort("Ambiguous GDAtools category labels.")
+  row_weights <- .aff_mca_weights(row_weights,nrow(dd)); .aff_mca_design_guard(x,row_weights)
+  excl <- if(length(passive)) which(cmap$role=="passive") else NULL
+  .aff_require("GDAtools","between-class MCA")
   fit<-GDAtools::bcMCA(dd,class=g,excl=excl,row.w=row_weights)
   out<-list(call=match.call(),active=active,group=group,passive=passive %||% character(),data=dd,
             group_coord=as.matrix(fit$row$coord),category_coord=as.matrix(fit$col$coord),
-            eigen=as.matrix(fit$eig),between_ratio=as.numeric(fit$ratio),backend_fit=fit,engine="GDAtools::bcMCA")
+            eigen=as.matrix(fit$eig),between_ratio=as.numeric(fit$ratio),backend_fit=fit,engine="GDAtools::bcMCA",category_map=cmap,row_weights=row_weights,design_inference=FALSE)
   class(out)<-"agri_mca_between";out
 }
 
@@ -578,7 +629,8 @@ mca_between <- function(data,active,group,passive=NULL,row_weights=NULL) {
 #'   form_replicate_design(des, type="bootstrap", replicates=10)
 #' }
 #' if(requireNamespace("survey",quietly=TRUE)) {
-#'   d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w"); form_replicate_design(des,type="JK1")
+#'  d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w");
+#'  form_replicate_design(des,type="JK1")
 #' }
 form_replicate_design <- function(design,type=c("auto","JK1","JKn","BRR","bootstrap","subbootstrap","mrbbootstrap","Fay"),fay_rho=0,...) {
   type<-match.arg(type);.aff_require("survey","replicate-weight survey design");u<-.aff_unwrap_design(design);des<-u$design
@@ -591,12 +643,16 @@ form_replicate_design <- function(design,type=c("auto","JK1","JKn","BRR","bootst
 #' Flag or explicitly collapse sparse categorical levels
 #'
 #' @param data A data frame or `agri_form_data`.
-#' @param variables Categorical variables inspected; defaults to all categorical variables.
+#' @param variables Categorical variables inspected; defaults to all categorical
+#'  variables.
 #' @param min_n Minimum count before a category is flagged.
 #' @param min_prop Minimum proportion before a category is flagged.
 #' @param action `flag` or `collapse`. Collapsing is never automatic.
-#' @param mapping Named list of named vectors `old_level = new_level`, required for `collapse`.
-#' @return An `agri_sparse_categories` object with diagnostics and an updated `agri_form_data` object.
+#' @param mapping Named list of named vectors `old_level = new_level`, required for
+#'  `collapse`.
+#' @return An `agri_sparse_categories` object with diagnostics and an updated
+#'  `agri_form_data` object.
+#' @details Collapsing cannot change protected missingness or passive categories.
 #' @export
 #' @examples
 #' d <- data.frame(
@@ -604,7 +660,8 @@ form_replicate_design <- function(design,type=c("auto","JK1","JKn","BRR","bootst
 #'   soil=factor(rep(c("tested","not"), length.out=19)))
 #' form_sparse_categories(d,min_n=3)
 #' form_sparse_categories(d,variables="irrig",min_prop=.10)
-#' form_sparse_categories(d,action="collapse",mapping=list(irrig=c(other="rainfed")),min_n=3)
+#' form_sparse_categories(d,action="collapse",mapping=list(irrig=c(other="rainfed")),
+#'  min_n=3)
 form_sparse_categories <- function(data,variables=NULL,min_n=10,min_prop=.02,action=c("flag","collapse"),mapping=NULL) {
   action<-match.arg(action);x<-.aff_form(data);d<-x$data;vars<-intersect(variables %||% names(d)[vapply(d,.aff_is_cat,logical(1))],names(d));if(!length(vars)).aff_abort("No categorical variables were selected.")
   diag<-do.call(rbind,lapply(vars,function(v){tt<-table(d[[v]],useNA="no");n<-sum(tt);data.frame(variable=v,category=names(tt),n=as.integer(tt),proportion=as.numeric(tt)/max(1,n),flag=as.integer(tt)<min_n | as.numeric(tt)/max(1,n)<min_prop,stringsAsFactors=FALSE)}))
@@ -612,7 +669,7 @@ form_sparse_categories <- function(data,variables=NULL,min_n=10,min_prop=.02,act
   if(action=="collapse") {
     if(is.null(mapping)||!length(mapping)).aff_abort("`mapping` is required for action='collapse'; sparse categories are never collapsed automatically.")
     for(v in intersect(names(mapping),vars)){mp<-mapping[[v]];if(is.null(names(mp))).aff_abort("Each mapping must be a named vector with old levels as names.");z<-as.character(d[[v]]);hit<-match(z,names(mp));chg<-!is.na(hit);z[chg]<-unname(mp[hit[chg]]);d[[v]]<-if(is.ordered(d[[v]]))ordered(z,levels=unique(c(levels(d[[v]]),unname(mp))))else factor(z);applied<-rbind(applied,data.frame(variable=v,old=names(mp),new=unname(mp),stringsAsFactors=FALSE))}
-    x$data<-d;x$dictionary<-form_dictionary(d);x$audit_log<-c(x$audit_log,list(list(time=Sys.time(),action="form_sparse_categories",mapping=applied)))
+     .aff_protect_recodes(x,d);x$dictionary<-.aff_refresh_dictionary(x,d);x$data<-d;x$audit_log<-c(x$audit_log,list(list(time=Sys.time(),action="form_sparse_categories",mapping=applied)))
   }
   out<-list(data=x,diagnostics=diag,flagged=diag[diag$flag,,drop=FALSE],action=action,mapping=applied,min_n=min_n,min_prop=min_prop);class(out)<-"agri_sparse_categories";out
 }

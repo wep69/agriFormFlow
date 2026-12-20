@@ -1,3 +1,66 @@
+# Internal metadata contracts. New maps are indexed by current row names and columns.
+.aff_missing_map <- function(x) {
+  d <- x$data
+  if (anyDuplicated(names(d))) .aff_abort("Form metadata requires unique column names.")
+  m <- x$missing_map
+  if (is.null(m)) return(matrix(NA_character_, nrow(d), ncol(d),
+    dimnames=list(rownames(d), names(d))))
+  if (!is.matrix(m) || !is.character(m) || !identical(dim(m), dim(d)) ||
+      !identical(colnames(m), names(d)) ||
+      (!is.null(rownames(m)) && !identical(rownames(m), rownames(d))))
+    .aff_abort("Missingness metadata is not aligned with the data; reconstruct it explicitly.")
+  dimnames(m) <- list(rownames(d), names(d))
+  m
+}
+
+.aff_refresh_dictionary <- function(x, d) {
+  old <- x$dictionary
+  fresh <- form_dictionary(d)
+  if (is.null(old)) return(fresh)
+  if (!is.data.frame(old) || !"variable" %in% names(old) || anyNA(old$variable) ||
+      anyDuplicated(old$variable) || !setequal(old$variable, names(d)))
+    .aff_abort("Dictionary variables do not match the data.")
+  old <- old[match(names(d), old$variable), , drop=FALSE]
+  for (v in c("type", "n_levels")) old[[v]] <- fresh[[v]]
+  for (v in setdiff(names(fresh), names(old))) old[[v]] <- fresh[[v]]
+  rownames(old) <- NULL
+  old
+}
+
+.aff_guard_design_change <- function(x, d) {
+  des <- x$design
+  materialized <- inherits(des,c("survey.design","survey.design2","svyrep.design")) ||
+    (inherits(des,"agri_form_design") && !is.null(des$survey_design))
+  if (materialized && !identical(x$data,d))
+    .aff_abort("Prepare form data before constructing a survey design; rebuild the design after recoding.")
+  invisible(NULL)
+}
+
+.aff_protect_recodes <- function(x, d) {
+  .aff_guard_design_change(x,d)
+  m <- .aff_missing_map(x)
+  for (v in names(d)) {
+    hit <- !is.na(m[,v])
+    if (any(hit) && !identical(as.character(x$data[[v]][hit]), as.character(d[[v]][hit])))
+      .aff_abort("Recoding would change protected missingness in '", v, "'.")
+    passive <- x$passive_categories %||% character()
+    old <- as.character(x$data[[v]])
+    hit <- !is.na(old) & paste(v, old, sep=":") %in% passive
+    new <- as.character(d[[v]])
+    new_passive <- !is.na(new) & paste(v,new,sep=":") %in% passive
+    if (!identical(hit,new_passive) || (any(hit) && !identical(old[hit], new[hit])))
+      .aff_abort("Recoding would change a passive category in '", v, "'.")
+  }
+  invisible(NULL)
+}
+
+.aff_check_named_list <- function(z, allowed, label) {
+  if (!is.list(z) || (length(z) && (is.null(names(z)) || anyNA(names(z)) ||
+      any(!nzchar(names(z))) || anyDuplicated(names(z)) || any(!names(z) %in% allowed))))
+    .aff_abort("Invalid or unknown names in ", label, ".")
+  invisible(NULL)
+}
+
 #' Create a metadata-aware agricultural form object
 #'
 #' @param data A data frame.
@@ -62,7 +125,8 @@ form_import <- function(path, sheet = 1, ...) {
 #' d <- data.frame(region=c("A","B"), yield=c(2.1,3.0))
 #' form_dictionary(d)
 #' form_dictionary(d, questions=c(region="Farm region", yield="Yield"))
-#' form_dictionary(d, blocks=c(region="profile", yield="production"), units=c(yield="t/ha"))
+#' form_dictionary(d, blocks=c(region="profile", yield="production"),
+#'  units=c(yield="t/ha"))
 form_dictionary <- function(data, questions = NULL, blocks = NULL, units = NULL) {
   dat <- if (inherits(data, "agri_form_data")) data$data else data
   if (!is.data.frame(dat)) .aff_abort("`data` must be a data.frame.")
@@ -88,6 +152,8 @@ form_dictionary <- function(data, questions = NULL, blocks = NULL, units = NULL)
 #' @param recode Named list of named vectors, one per variable.
 #' @param trim Logical; trim surrounding white space in character columns.
 #' @return Updated `agri_form_data`.
+#' @details Protected cells and passive categories cannot be changed. Rebuild a
+#'   materialized survey design after preparation.
 #' @export
 #' @examples
 #' d <- data.frame(size=c("small","large"), use=c("Y","N"))
@@ -104,10 +170,8 @@ form_prepare <- function(data, factors = NULL, ordered = list(), numeric = NULL,
     map <- recode[[j]]; old <- as.character(d[[j]]); hit <- match(old, names(map)); old[!is.na(hit)] <- unname(map[hit[!is.na(hit)]])
     d[[j]] <- if (is.factor(d[[j]])) factor(old) else old
   }
-  x$data <- d; x$dictionary <- form_dictionary(d,
-    questions=stats::setNames(x$dictionary$question, x$dictionary$variable),
-    blocks=stats::setNames(x$dictionary$block, x$dictionary$variable),
-    units=stats::setNames(x$dictionary$unit, x$dictionary$variable))
+  .aff_protect_recodes(x, d)
+  x$dictionary <- .aff_refresh_dictionary(x, d); x$data <- d
   x$audit_log <- c(x$audit_log, list(list(time=Sys.time(), action="form_prepare")))
   x
 }
@@ -119,7 +183,13 @@ form_prepare <- function(data, factors = NULL, ordered = list(), numeric = NULL,
 #'   as `dont_know`, `not_applicable`, `refused`, or `not_recorded`.
 #' @param strategy `metadata` converts codes to `NA` and records reasons;
 #'   `passive` keeps labelled categories for passive/specific MCA; `missing`
-#'   converts to `NA` without retaining reason labels.
+#'   converts to `NA`, retaining a generic protection flag for nonstructural
+#'   codes and the original reason for recognized structural codes.
+#' @param structural Named list of logical masks (one per row) declaring
+#'   structural skips in already missing cells. Observed values are conflicts.
+#' @details Reasons accumulate across calls. All recorded reasons and passive
+#'   categories are protected from MCA imputation. Unlabelled NA values are
+#'   not assumed to be structural. Masks must follow the original row order.
 #' @return Updated `agri_form_data`.
 #' @export
 #' @examples
@@ -127,28 +197,61 @@ form_prepare <- function(data, factors = NULL, ordered = list(), numeric = NULL,
 #' form_missing(d, list(advice=list(dont_know="DK", not_applicable="NAp")))
 #' form_missing(d, list(advice=list(dont_know="DK")), strategy="passive")
 #' form_missing(d, list(advice=list(dont_know="DK")), strategy="missing")
-form_missing <- function(data, rules, strategy = c("metadata","passive","missing")) {
+form_missing <- function(data, rules = list(), strategy = c("metadata","passive","missing"), structural = list()) {
   strategy <- match.arg(strategy); x <- .aff_form(data); d <- x$data
-  reason <- matrix(NA_character_, nrow(d), ncol(d), dimnames=list(NULL,names(d)))
+  reason <- .aff_missing_map(x)
+  .aff_check_named_list(rules, names(d), "rules")
+  .aff_check_named_list(structural, names(d), "structural")
   passive <- x$passive_categories %||% character()
-  for (j in intersect(names(rules), names(d))) {
-    z <- as.character(d[[j]])
-    for (kind in names(rules[[j]])) {
-      vals <- as.character(rules[[j]][[kind]])
-      hit <- !is.na(z) & z %in% vals
-      reason[hit, j] <- kind
+  structural_names <- c("not_applicable", "structural", "structural_skip", "not_asked", "skip", "ineligible")
+  for (j in names(rules)) {
+    rule <- rules[[j]]
+    if (!is.list(rule) || (length(rule) && (is.null(names(rule)) || anyNA(names(rule)) ||
+        any(!nzchar(names(rule))) || anyDuplicated(names(rule))))) .aff_abort("Invalid reasons for '",j,"'.")
+    if (any(vapply(rule, function(z) !is.atomic(z) || anyNA(z), logical(1))))
+      .aff_abort("Missing codes must be explicit non-NA values; use structural masks for existing NA cells.")
+    codes <- unlist(lapply(rule, as.character), use.names=FALSE)
+    if (anyDuplicated(codes)) .aff_abort("Overlapping missing codes in '",j,"'.")
+    old <- d[[j]]; z <- as.character(old); changed <- rep(FALSE,length(z)); labels <- character()
+    for (kind in names(rule)) {
+      hit <- !is.na(z) & as.character(old) %in% as.character(rule[[kind]])
+      if (!any(hit)) next
+      if (any(!is.na(reason[hit,j]))) .aff_abort("Cannot overwrite a recorded missingness reason in '",j,"'.")
+      changed <- changed | hit
+      # The legacy missing strategy drops detailed nonstructural labels, not protection.
+      reason[hit,j] <- if (strategy == "missing" && !kind %in% structural_names) "semantic_missing" else kind
       if (strategy == "passive") {
-        lab <- paste0("[", kind, "]")
-        z[hit] <- lab
-        passive <- unique(c(passive, paste(j, lab, sep=":")))
+        lab <- paste0("[",kind,"]")
+        if (lab %in% as.character(old[!hit]) && !paste(j,lab,sep=":") %in% passive) .aff_abort("Passive label collides with an existing category in '",j,"'.")
+        z[hit] <- lab; labels <- c(labels,lab)
+        passive <- unique(c(passive,paste(j,lab,sep=":")))
       } else z[hit] <- NA_character_
     }
-    d[[j]] <- if (strategy == "passive") factor(z) else if (is.factor(d[[j]])) factor(z) else z
+    if (any(changed)) {
+      if (strategy == "passive") {
+        lev <- if (is.factor(old)) unique(c(levels(old),labels)) else unique(c(as.character(old[!changed]),labels))
+        lev <- lev[!is.na(lev) & lev %in% z]
+        d[[j]] <- factor(z,levels=lev,ordered=is.ordered(old))
+      } else {
+        old[changed] <- NA
+        d[[j]] <- if (is.factor(old)) droplevels(old) else old
+      }
+    }
   }
-  x$data <- d
-  if (strategy != "missing") x$missing_map <- reason
-  x$passive_categories <- passive
-  x$audit_log <- c(x$audit_log, list(list(time=Sys.time(), action="form_missing", strategy=strategy)))
+  for (j in names(structural)) {
+    hit <- structural[[j]]
+    if (!is.logical(hit) || length(hit)!=nrow(d) || anyNA(hit) ||
+        (!is.null(names(hit)) && !identical(names(hit),rownames(d))))
+      .aff_abort("Structural mask for '",j,"' must be one aligned TRUE/FALSE value per row.")
+    if (any(!is.na(d[[j]][hit]))) .aff_abort("Structural mask conflicts with an observed value in '",j,"'; resolve explicitly.")
+    # A declared skip takes precedence over a prior semantic nonresponse reason.
+    reason[hit,j] <- "structural_skip"
+  }
+  .aff_guard_design_change(x,d)
+  x$dictionary <- .aff_refresh_dictionary(x,d)
+  x$data <- d; x$missing_map <- reason; x$passive_categories <- passive
+  x$audit_log <- c(x$audit_log, list(list(time=Sys.time(), action="form_missing", strategy=strategy,
+    structural_n=vapply(structural,function(z) as.integer(sum(z)),integer(1)))))
   x
 }
 
@@ -160,35 +263,64 @@ form_missing <- function(data, rules, strategy = c("metadata","passive","missing
 #' @param sep Separator used in `variable`.
 #' @return An `agri_multiselect` object containing binary matrix, respondent
 #'   frequencies, selection frequencies, co-occurrence, and Jaccard similarity.
+#' @details NA and protected cells remain unknown, not unchecked. An explicit
+#'   empty string represents no selections. Checkbox columns must contain 0/1
+#'   or logical values. Co-occurrence and Jaccard use pairwise observed rows;
+#'   `pair_n` and `n_observed` give the corresponding denominators.
 #' @export
 #' @examples
 #' d <- data.frame(src=c("extension;coop","coop","web;extension"))
 #' form_multiselect(d, variable="src")
 #' form_multiselect(d, variable="src", sep=";")
-#' b <- data.frame(ext=c(1,0,1), coop=c(1,1,0)); form_multiselect(b, columns=c("ext","coop"))
+#' b <- data.frame(ext=c(1,0,1), coop=c(1,1,0)); form_multiselect(b, columns=c("ext",
+#'  "coop"))
 form_multiselect <- function(data, variable = NULL, columns = NULL, sep = ";") {
-  d <- .aff_data(data)
+  x <- .aff_form(data); d <- x$data; m <- .aff_missing_map(x)
+  if (!is.null(variable) && !is.null(columns)) .aff_abort("Supply only one of `variable` or `columns`.")
+  protected <- function(j) !is.na(m[,j]) | (!is.na(d[[j]]) &
+    paste(j,as.character(d[[j]]),sep=":") %in% (x$passive_categories %||% character()))
   if (!is.null(variable)) {
-    j <- .aff_col(d, variable); spl <- strsplit(as.character(d[[j]]), split=sep, fixed=TRUE)
+    j <- .aff_col(d, variable)
+    z <- as.character(d[[j]]); z[protected(j)] <- NA_character_
+    known <- !is.na(z)
+    spl <- strsplit(z[known], split=sep, fixed=TRUE)
     spl <- lapply(spl, function(z) unique(trimws(z[nzchar(trimws(z))])))
-    lev <- sort(unique(unlist(spl)))
-    mat <- matrix(0L, nrow(d), length(lev), dimnames=list(NULL,lev))
-    for (i in seq_along(spl)) if (length(spl[[i]])) mat[i, match(spl[[i]], lev)] <- 1L
+    lev <- sort(unique(as.character(unlist(spl))))
+    mat <- matrix(0L,nrow(d),length(lev),dimnames=list(rownames(d),lev))
+    mat[!known,] <- NA_integer_
+    for (i in seq_along(spl)) if (length(spl[[i]])) mat[which(known)[i],match(spl[[i]],lev)] <- 1L
+    n_answered <- sum(known)
   } else {
     if (is.null(columns)) .aff_abort("Supply `variable` or `columns`.")
-    cols <- intersect(columns, names(d)); if (!length(cols)) .aff_abort("No checkbox columns were found.")
-    mat <- as.matrix(data.frame(lapply(d[cols], function(z) as.integer(as.numeric(as.character(z)) > 0))))
-    colnames(mat) <- cols
+    cols <- .aff_mca_names(d,columns,"checkbox")
+    if (!length(cols)) .aff_abort("No checkbox columns were found.")
+    mat <- vapply(cols,function(j) {
+      z <- d[[j]]; z[protected(j)] <- NA
+      if (is.logical(z)) return(as.integer(z))
+      z <- as.character(z)
+      if (any(!is.na(z) & !z %in% c("0","1"))) .aff_abort("Checkbox values must be explicitly coded 0/1 or logical: '",j,"'.")
+      as.integer(z)
+    },integer(nrow(d)))
+    mat <- matrix(mat,nrow=nrow(d),ncol=length(cols),dimnames=list(rownames(d),cols))
+    n_answered <- sum(rowSums(!is.na(mat))>0L)
   }
   freq_resp <- colSums(mat > 0, na.rm=TRUE)
-  freq_sel <- freq_resp / max(1, sum(freq_resp))
-  co <- crossprod(mat)
-  jac <- matrix(0, ncol(mat), ncol(mat), dimnames=list(colnames(mat),colnames(mat)))
+  n_observed <- colSums(!is.na(mat))
+  n_selected <- sum(freq_resp)
+  freq_sel <- if (n_selected>0) freq_resp/n_selected else rep(NA_real_,length(freq_resp))
+  names(freq_sel) <- colnames(mat)
+  co <- jac <- pair_n <- matrix(NA_real_,ncol(mat),ncol(mat),dimnames=list(colnames(mat),colnames(mat)))
   for (a in seq_len(ncol(mat))) for (b in seq_len(ncol(mat))) {
-    inter <- sum(mat[,a] > 0 & mat[,b] > 0); uni <- sum(mat[,a] > 0 | mat[,b] > 0); jac[a,b] <- if (uni) inter/uni else NA_real_
+    ok <- !is.na(mat[,a]) & !is.na(mat[,b]); pair_n[a,b] <- sum(ok)
+    if (!any(ok)) next
+    aa <- mat[ok,a]>0; bb <- mat[ok,b]>0
+    co[a,b] <- sum(aa & bb); uni <- sum(aa | bb)
+    if (uni>0) jac[a,b] <- co[a,b]/uni
   }
   out <- list(matrix=mat, respondent_frequency=freq_resp, selection_proportion=freq_sel,
-              cooccurrence=co, jaccard=jac, n_respondents=nrow(mat), n_selections=sum(freq_resp))
+    cooccurrence=co,jaccard=jac,n_respondents=nrow(mat),n_selections=n_selected,
+    n_answered=n_answered,n_observed=n_observed,
+    respondent_proportion=ifelse(n_observed>0,freq_resp/n_observed,NA_real_),pair_n=pair_n)
   class(out) <- "agri_multiselect"; out
 }
 
@@ -232,9 +364,10 @@ form_design <- function(data, weights = NULL, strata = NULL, cluster = NULL, fpc
 #' form_capabilities()[c("feature","backend","available")]
 form_capabilities <- function() {
   x <- data.frame(
-    feature=c("CA/MCA/JCA/subset","FAMD/MFA","specific/between-class MCA","ordered MCA","multiple-response inference","stratified/ordinal association","categorical graphics","complex surveys","MCA imputation","permutation tests","effect sizes","CA bootstrap","mixed categorical/quantitative","scale reliability","Google Sheets","Qualtrics","REDCap","ODK Central","KoboToolbox","LimeSurvey","interactive app","interactive tables"),
-    backend=c("ca","FactoMineR","GDAtools","MCAvariants","MRCV","DescTools","vcd","survey","missMDA","coin","effectsize","cabootcrs","PCAmixdata","psych","googlesheets4","qualtRics","REDCapR","ruODK","robotoolbox","limonaid","shiny","DT"),
+    feature=c("CA/MCA/JCA/subset","FAMD/MFA","specific/between-class MCA","ordered MCA","multiple-response inference","stratified/ordinal association","categorical graphics","complex surveys","MCA imputation","permutation tests","effect sizes","CA bootstrap","mixed categorical/quantitative","scale reliability","Google Sheets","Qualtrics","REDCap","ODK Central","KoboToolbox","LimeSurvey","interactive app","interactive tables","categorical PCA","interactive graphics","HTML widget export","sparse indicator spectrum","nonprobability inference"),
+    backend=c("ca","FactoMineR","GDAtools","MCAvariants","MRCV","DescTools","vcd","survey","missMDA","coin","effectsize","cabootcrs","PCAmixdata","psych","googlesheets4","qualtRics","REDCapR","ruODK","robotoolbox","limonaid","shiny","DT","Gifi","plotly","htmlwidgets","Matrix","nonprobsvy"),
     stringsAsFactors=FALSE)
   x$available <- vapply(x$backend, requireNamespace, logical(1), quietly=TRUE)
+  if (any(x$backend=="nonprobsvy" & x$available)) x$available[x$backend=="nonprobsvy"] <- utils::packageVersion("nonprobsvy") >= "0.3.0"
   x
 }

@@ -26,11 +26,14 @@ form_audit <- function(data, rare_threshold = 0.05, high_cardinality = 20) {
   dup <- duplicated(d)
   constant <- info$variable[info$unique_n <= 1]
   high <- info$variable[info$unique_n > high_cardinality & info$type %in% c("nominal","binary","ordinal")]
-  reasons <- NULL
-  if (!is.null(x$missing_map)) {
-    rr <- as.data.frame(as.table(x$missing_map), stringsAsFactors=FALSE); names(rr) <- c("row","variable","reason")
-    reasons <- rr[!is.na(rr$reason) & nzchar(rr$reason), c("variable","reason")]
-    if (nrow(reasons)) reasons <- as.data.frame(table(reasons), stringsAsFactors=FALSE)
+  m <- .aff_missing_map(x)
+  info$protected_n <- as.integer(colSums(!is.na(m)))
+  info$unlabelled_na_n <- vapply(names(d),function(v) sum(is.na(d[[v]]) & is.na(m[,v])),integer(1))
+  ix <- which(!is.na(m),arr.ind=TRUE)
+  reasons <- data.frame(variable=names(d)[ix[,2]],reason=m[ix],stringsAsFactors=FALSE)
+  if (nrow(reasons)) {
+    reasons <- as.data.frame(table(reasons),stringsAsFactors=FALSE)
+    reasons <- reasons[reasons$Freq>0L,,drop=FALSE]
   }
   out <- list(n=nrow(d), p=ncol(d), variables=info, rare_categories=rare %||% data.frame(),
               duplicate_rows=sum(dup), constant_variables=constant, high_cardinality=high,

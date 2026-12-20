@@ -52,7 +52,8 @@ assoc_table <- function(data, x, y, design = NULL, na_action = c("omit","explici
 #' @param x An `agri_assoc_table` object.
 #' @param type `adjusted` or `pearson` residuals.
 #' @param p_adjust Multiplicity correction for cell-wise two-sided normal tests.
-#' @return Data frame of cells, observed/expected values, residuals, contributions, and adjusted p-values.
+#' @return Data frame of cells, observed/expected values, residuals, contributions, and
+#'  adjusted p-values.
 #' @export
 #' @examples
 #' z <- assoc_table(data.frame(a=c("x","x","y","y"),b=c("m","m","n","m")),"a","b")
@@ -72,9 +73,11 @@ assoc_residuals <- function(x, type = c("adjusted","pearson"), p_adjust = "BH") 
 
 #' Test association between two questionnaire variables
 #'
-#' @param data A data frame, `agri_form_data`, `agri_form_design`, `agri_assoc_table`, or a two-way matrix/table.
+#' @param data A data frame, `agri_form_data`, `agri_form_design`, `agri_assoc_table`,
+#'  or a two-way matrix/table.
 #' @param x,y Variable names when `data` is not already a table object.
-#' @param method `auto`, `chisq`, `fisher`, `montecarlo`, `rao_scott`, `kendall`, `mcnemar`, `stuart_maxwell`, or `mantelhaen`.
+#' @param method `auto`, `chisq`, `fisher`, `montecarlo`, `rao_scott`, `kendall`,
+#'  `mcnemar`, `stuart_maxwell`, or `mantelhaen`.
 #' @param design Optional survey design.
 #' @param paired Logical; observations are paired/repeated.
 #' @param strata Optional stratifying variable for Mantel-Haenszel tests.
@@ -82,7 +85,8 @@ assoc_residuals <- function(x, type = c("adjusted","pearson"), p_adjust = "BH") 
 #' @return An `agri_assoc_test` object with method rationale and `htest` backend result.
 #' @export
 #' @examples
-#' d <- data.frame(a=factor(c("x","x","y","y","x","y")), b=factor(c("m","m","n","m","n","n")))
+#' d <- data.frame(a=factor(c("x","x","y","y","x","y")), b=factor(c("m","m","n","m","n",
+#'  "n")))
 #' assoc_test(d,"a","b")
 #' assoc_test(d,"a","b",method="chisq")
 #' paired <- matrix(c(35,10,4,31), 2); assoc_test(paired, method="mcnemar", paired=TRUE)
@@ -192,7 +196,7 @@ assoc_effect <- function(x, conf_level = 0.95, B = 999, seed = 123, bias_correct
   }
   out <- list(cramers_v=v, cramers_v_confint=ci, phi=phi, tschuprow_t=tsch,
               odds_ratio=orci[1], odds_ratio_confint=orci[2:3], n=n, chisq=chisq,
-              conf_level=conf_level, B=B, bias_correct=bias_correct,survey=survey_mode,ci_method=ci_method,
+              conf_level=conf_level, B=B, seed=seed, bias_correct=bias_correct,survey=survey_mode,ci_method=ci_method,
               ordinal_measures=ord,directional_measures=dir)
   class(out) <- "agri_assoc_effect"; out
 }
@@ -202,8 +206,10 @@ assoc_effect <- function(x, conf_level = 0.95, B = 999, seed = 123, bias_correct
 #' @param data A data frame or `agri_form_data`.
 #' @param variables Variables to include.
 #' @param p_adjust Multiplicity correction across pairs.
-#' @param design Optional complex survey design. Categorical pairs use weighted tables and Rao-Scott p-values.
-#' @return An `agri_assoc_matrix` object containing effect, p-value, measure, and sample-size matrices.
+#' @param design Optional complex survey design. Categorical pairs use weighted tables
+#'  and Rao-Scott p-values.
+#' @return An `agri_assoc_matrix` object containing effect, p-value, measure, and
+#'  sample-size matrices.
 #' @export
 #' @examples
 #' d <- data.frame(
@@ -242,7 +248,8 @@ assoc_matrix <- function(data, variables = NULL, p_adjust = "BH", design = NULL)
 #' @param x An `agri_assoc_matrix` or raw data.
 #' @param var1,var2 Variable names.
 #' @param ... Passed to `assoc_test`.
-#' @return List containing contingency table, test, effect, and residuals for categorical pairs.
+#' @return List containing contingency table, test, effect, and residuals for
+#'  categorical pairs.
 #' @export
 #' @examples
 #' d <- data.frame(a=factor(c("x","x","y","y")),b=factor(c("m","n","m","n")))

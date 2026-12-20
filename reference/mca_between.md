@@ -41,8 +41,10 @@ between-class inertia ratio.
 ``` r
 set.seed(302); d<-data.frame(region=factor(sample(c("N","S","C"),120,TRUE)),
   irrig=factor(sample(c("drip","sprinkler","rainfed"),120,TRUE)),
-  soil=factor(sample(c("tested","not"),120,TRUE)),market=factor(sample(c("easy","hard"),120,TRUE)))
-if(requireNamespace("GDAtools",quietly=TRUE)) mca_between(d,c("irrig","soil","market"),"region")
+  soil=factor(sample(c("tested","not"),120,TRUE)),market=factor(sample(c("easy","hard"),
+    120,TRUE)))
+if(requireNamespace("GDAtools",quietly=TRUE)) mca_between(d,c("irrig","soil","market"),
+  "region")
 #> Between-class MCA | GDAtools::bcMCA 
 #> Group: region | Between-class inertia ratio: 8.07% 
 if(requireNamespace("GDAtools",quietly=TRUE))

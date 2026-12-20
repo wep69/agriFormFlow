@@ -34,7 +34,8 @@ An \`agri_form_data\` object with connector provenance.
 ## Examples
 
 ``` r
-if(FALSE) form_import_connector("sheets",ss="https://docs.google.com/spreadsheets/d/...",sheet=1)
+if(FALSE) form_import_connector("sheets",
+  ss="https://docs.google.com/spreadsheets/d/...",sheet=1)
 if(FALSE) form_import_connector("qualtrics",surveyID="SV_xxxxx")
 if (FALSE) form_import_connector("redcap",
   redcap_uri="https://example.org/redcap/api/",

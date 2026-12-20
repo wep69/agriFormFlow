@@ -39,6 +39,11 @@ form_capabilities()
 #> 20                     LimeSurvey      limonaid      TRUE
 #> 21                interactive app         shiny      TRUE
 #> 22             interactive tables            DT      TRUE
+#> 23                categorical PCA          Gifi      TRUE
+#> 24           interactive graphics        plotly      TRUE
+#> 25             HTML widget export   htmlwidgets      TRUE
+#> 26      sparse indicator spectrum        Matrix      TRUE
+#> 27       nonprobability inference    nonprobsvy      TRUE
 subset(form_capabilities(), available)
 #>                           feature       backend available
 #> 1               CA/MCA/JCA/subset            ca      TRUE
@@ -62,6 +67,11 @@ subset(form_capabilities(), available)
 #> 20                     LimeSurvey      limonaid      TRUE
 #> 21                interactive app         shiny      TRUE
 #> 22             interactive tables            DT      TRUE
+#> 23                categorical PCA          Gifi      TRUE
+#> 24           interactive graphics        plotly      TRUE
+#> 25             HTML widget export   htmlwidgets      TRUE
+#> 26      sparse indicator spectrum        Matrix      TRUE
+#> 27       nonprobability inference    nonprobsvy      TRUE
 form_capabilities()[c("feature","backend","available")]
 #>                           feature       backend available
 #> 1               CA/MCA/JCA/subset            ca      TRUE
@@ -86,4 +96,9 @@ form_capabilities()[c("feature","backend","available")]
 #> 20                     LimeSurvey      limonaid      TRUE
 #> 21                interactive app         shiny      TRUE
 #> 22             interactive tables            DT      TRUE
+#> 23                categorical PCA          Gifi      TRUE
+#> 24           interactive graphics        plotly      TRUE
+#> 25             HTML widget export   htmlwidgets      TRUE
+#> 26      sparse indicator spectrum        Matrix      TRUE
+#> 27       nonprobability inference    nonprobsvy      TRUE
 ```

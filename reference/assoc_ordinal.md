@@ -42,7 +42,8 @@ paired observations are available.
 
 ``` r
 lev <- c("low","medium","high")
-d <- data.frame(farm_size=ordered(c("low","medium","high","medium","high","low"),levels=lev),
+d <- data.frame(farm_size=ordered(c("low","medium","high","medium","high","low"),
+  levels=lev),
   adoption=ordered(c("low","medium","high","high","high","medium"),levels=lev))
 assoc_ordinal(d,"farm_size","adoption")
 #> Ordinal association measures

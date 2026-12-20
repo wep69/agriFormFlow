@@ -16,7 +16,11 @@ form_report(
   effect_B = 199,
   plots = TRUE,
   keep_md = TRUE,
-  extras = list()
+  extras = list(),
+  language = c("en", "pt-BR"),
+  interpretation = TRUE,
+  top_n = 5L,
+  adjusted_inertia = TRUE
 )
 ```
 
@@ -67,6 +71,27 @@ form_report(
   Optional named list of advanced agriFormFlow result objects to append
   to the report.
 
+- language:
+
+  Narrative language, English or Brazilian Portuguese. Technical column
+  identifiers, original labels and backend messages are preserved.
+
+- interpretation:
+
+  Include deterministic narrative in addition to numerical tables.
+  Methodological cautions remain when false.
+
+- top_n:
+
+  Maximum number of entries per axis in rankings computed for fitted
+  objects. Precomputed diagnostic objects retain their stored filters
+  and rankings.
+
+- adjusted_inertia:
+
+  Include full ordinary MCA spectrum when eligible (requires an
+  additional SVD).
+
 ## Value
 
 Invisibly returns the normalized report path.
@@ -78,12 +103,16 @@ set.seed(21)
 d <- data.frame(region=factor(sample(c("N","S","C"),50,TRUE)),
   adopt=factor(sample(c("yes","no"),50,TRUE)),
   soil=factor(sample(c("tested","not"),50,TRUE)), area=rlnorm(50))
-f1<-tempfile(fileext=".md"); form_report(d,f1,format="md",outcome="adopt",effect_B=9,plots=FALSE)
+f1<-tempfile(fileext=".md"); form_report(d,f1,format="md",outcome="adopt",effect_B=9,
+  plots=FALSE)
+#> Warning: Requested 5 dimensions; retained 2 positive dimensions.
 a <- form_analysis(d, outcome="adopt", mca_method="indicator", effect_B=0)
+#> Warning: Requested 5 dimensions; retained 4 positive dimensions.
 f2 <- tempfile(fileext=".md")
 form_report(a, f2, format="md", plots=FALSE)
 f3 <- tempfile(fileext=".md")
 form_report(d, f3, format="md",
   variables=c("region","adopt","soil"),
   mca_method="indicator", effect_B=0)
+#> Warning: Requested 5 dimensions; retained 4 positive dimensions.
 ```

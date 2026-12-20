@@ -30,6 +30,13 @@ mca_ordered(data, active = NULL, nd = 2)
 An \`agri_mca_ordered\` object preserving the \`MCAvariants\` backend
 fit.
 
+## Details
+
+The output preserves the backend-specific adjusted inertia table,
+category map, requested and retained dimension counts, and engine
+version. Ordinary indicator corrections are not applied to this
+geometry.
+
 ## Examples
 
 ``` r

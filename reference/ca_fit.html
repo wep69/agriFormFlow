@@ -79,17 +79,29 @@
 
 
 <dt id="arg-suprow-supcol">suprow, supcol<a class="anchor" aria-label="anchor" href="#arg-suprow-supcol"></a></dt>
-<dd><p>Supplementary row/column indices.</p></dd>
+<dd><p>Supplementary row/column indices or names. Supplementary points
+  are projected without contributing to the active geometry.</p></dd>
 
 
 <dt id="arg-subsetrow-subsetcol">subsetrow, subsetcol<a class="anchor" aria-label="anchor" href="#arg-subsetrow-subsetcol"></a></dt>
-<dd><p>Active subset indices for subset CA.</p></dd>
+<dd><p>Active subset indices or names for subset CA (ca backend
+  only; cannot be combined with supplementary points).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_ca` object containing profiles, masses, chi-square geometry,
 coordinates, contributions, cos-squared values, inertia, and the backend fit.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The reference table excludes supplementary and zero-mass margins. <code>n</code>,
+  <code>expected</code> and <code>chisq</code> refer to that table; <code>table</code> preserves the input
+  with generated labels if needed.
+Subset CA retains reference masses without renormalization. The full spectrum includes
+  numerical zero eigenvalues, but coordinates are only available for retained positive
+  axes. Zero-distance cos2 is undefined. Fractional frequencies are permitted for
+  descriptive geometry, not count inference.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -119,7 +131,7 @@ Nenadic O, Greenacre M (2007). Journal of Statistical Software 20(3), 1-13.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Correspondence analysis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Backend: ca | n: 40 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Dimension Eigenvalue Percent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1          0     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1          0      NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Total inertia 0.000000 | chi-square/n 0.000000</span>
 </code></pre></div>
     </div>

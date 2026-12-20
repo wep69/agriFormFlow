@@ -78,30 +78,48 @@ compatible backend objects and otherwise describes the stored individual coordin
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_mca_dimdesc` object.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Native summaries share the diagnostic definitions in <code>mca_diagnostics</code>.
+The legacy p_value column is NA because axes are selected on the same data.
+Explicit GDAtools output is preserved and its significance is exploratory.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">103</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>irrig<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drip"</span>,<span class="st">"sprinkler"</span>,<span class="st">"rainfed"</span><span class="op">)</span>,<span class="fl">100</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  advice<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yes"</span>,<span class="st">"no"</span><span class="op">)</span>,<span class="fl">100</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,market<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"easy"</span>,<span class="st">"hard"</span><span class="op">)</span>,<span class="fl">100</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  advice<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yes"</span>,<span class="st">"no"</span><span class="op">)</span>,<span class="fl">100</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,market<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"easy"</span>,<span class="st">"hard"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">100</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ca"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span><span class="va">m</span><span class="op">&lt;-</span><span class="fu"><a href="mca_fit.html">mca_fit</a></span><span class="op">(</span><span class="va">d</span>,method<span class="op">=</span><span class="st">"indicator"</span><span class="op">)</span>;<span class="fu">mca_dimdesc</span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCA dimension description | coordinate-based description </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension variable      eta2      p_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1   market 0.5662938 1.770185e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1   advice 0.4057422 1.046442e-12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1    irrig 0.1699899 1.189993e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2    irrig 0.8306979 3.891578e-38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2   advice 0.1736933 1.609072e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          2   market 0.0134720 2.501486e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension variable   role active_categories contribution      eta2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1   market active                 2   0.49586773 0.5662938</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1   advice active                 2   0.35528286 0.4057422</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1    irrig active                 3   0.14884940 0.1699899</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          2    irrig active                 3   0.81611943 0.8306979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          2   advice active                 2   0.17064500 0.1736933</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          2   market active                 2   0.01323557 0.0134720</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  category_count_reference above_average p_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143          TRUE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143          TRUE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.4285714         FALSE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.4285714          TRUE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143         FALSE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143         FALSE      NA</span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ca"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="mca_fit.html">mca_fit</a></span><span class="op">(</span><span class="va">d</span>, method<span class="op">=</span><span class="st">"indicator"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">mca_dimdesc</span><span class="op">(</span><span class="va">m</span>, axes<span class="op">=</span><span class="fl">1</span>, top<span class="op">=</span><span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCA dimension description | coordinate-based description </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension variable      eta2      p_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1   market 0.5662938 1.770185e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1   advice 0.4057422 1.046442e-12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          1    irrig 0.1699899 1.189993e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  dimension variable   role active_categories contribution      eta2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1   market active                 2    0.4958677 0.5662938</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1   advice active                 2    0.3552829 0.4057422</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1    irrig active                 3    0.1488494 0.1699899</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  category_count_reference above_average p_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143          TRUE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.2857143          TRUE      NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 0.4285714         FALSE      NA</span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"GDAtools"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="mca_fit.html">mca_fit</a></span><span class="op">(</span><span class="va">d</span>, method<span class="op">=</span><span class="st">"specific"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu">mca_dimdesc</span><span class="op">(</span><span class="va">m</span>, engine<span class="op">=</span><span class="st">"GDAtools"</span><span class="op">)</span></span></span>

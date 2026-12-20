@@ -96,6 +96,11 @@ tests one single-response variable against the multiple-response set.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_multiselect_assoc` object.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Explicit 0/1 or logical checkbox coding is required. Protected semantic cells
+  are masked before complete-case selection.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -108,7 +113,8 @@ tests one single-response variable against the multiple-response set.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rao-Scott adjusted chi-square = 5.536, df = 5.72, p = 0.443</span>
 <span class="r-in"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">d</span>,credit<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">80</span>,<span class="fl">1</span>,<span class="fl">.4</span><span class="op">)</span>,labor<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">80</span>,<span class="fl">1</span>,<span class="fl">.5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"MRCV"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu">form_multiselect_assoc</span><span class="op">(</span><span class="va">d2</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mulch"</span>,<span class="st">"cover"</span>,<span class="st">"compost"</span><span class="op">)</span>,responses2<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"credit"</span>,<span class="st">"labor"</span><span class="op">)</span>,B<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">form_multiselect_assoc</span><span class="op">(</span><span class="va">d2</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mulch"</span>,<span class="st">"cover"</span>,<span class="st">"compost"</span><span class="op">)</span>,responses2<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"credit"</span>,<span class="st">"labor"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    B<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Multiple-response association | multiple_vs_multiple </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Rao-Scott adjusted chi-square = 4.869, df = 5.61, p = 0.512</span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"MRCV"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>

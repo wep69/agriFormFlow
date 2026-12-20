@@ -58,7 +58,8 @@ backend result.
 ## Examples
 
 ``` r
-d <- data.frame(a=factor(c("x","x","y","y","x","y")), b=factor(c("m","m","n","m","n","n")))
+d <- data.frame(a=factor(c("x","x","y","y","x","y")), b=factor(c("m","m","n","m","n",
+  "n")))
 assoc_test(d,"a","b")
 #> Association test: fisher 
 #> Reason: Small expected/observed counts in a 2 x 2 table. 

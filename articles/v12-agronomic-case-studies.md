@@ -107,6 +107,14 @@ form_audit(soil_practices)
 #>          cover_crop  binary          220         0           0        2
 #>             no_till  binary          220         0           0        2
 #>  erosion_perception ordinal          220         0           0        3
+#>  protected_n unlabelled_na_n
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
 form_summary(
   soil_practices,
   variables = c("soil_testing", "fertilizer_plan", "region")
@@ -296,6 +304,15 @@ form_audit(farmer_adoption)
 #>  irrigation      nominal          240         0           0        3
 #>     area_ha quantitative          240         0           0      163
 #>  yield_t_ha quantitative          240         0           0      153
+#>  protected_n unlabelled_na_n
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
 form_sparse_categories(
   farmer_adoption,
   variables = vars,
@@ -364,7 +381,7 @@ d2 <- mca_diagnostics(m2, axes = 1:2)
 d2$eigen
 #> NULL
 d2$category_contrib
-#>                               [,1]         [,2]
+#>                               Dim1         Dim2
 #> region:Coastal zone   0.0006297297 1.101646e-01
 #> region:Highland       0.0051380806 1.155620e-03
 #> region:Interior       0.0109545481 8.115701e-02
@@ -383,7 +400,7 @@ d2$category_contrib
 #> irrigation:rainfed    0.0281829978 9.031917e-05
 #> irrigation:sprinkler  0.0285334200 8.395913e-02
 d2$category_cos2
-#>                               [,1]         [,2]
+#>                               Dim1         Dim2
 #> region:Coastal zone   0.0086277784 0.6053666494
 #> region:Highland       0.1477681632 0.0133298958
 #> region:Interior       0.1785767138 0.5306256507
@@ -422,37 +439,84 @@ desc2 <- mca_dimdesc(
 )
 
 desc2$variables
-#>     dimension   variable        eta2      p_value
-#> 1.5         1  soil_test 0.465008818 3.553491e-34
-#> 1.3         1  extension 0.427208108 2.244648e-28
-#> 1.2         1  farm_size 0.329125142 2.864308e-21
-#> 1.4         1   adoption 0.211875472 5.475843e-14
-#> 1.6         1 irrigation 0.098995847 4.316433e-06
-#> 1.1         1     region 0.026057972 4.376966e-02
-#> 2.3         2  extension 0.524036208 8.031989e-38
-#> 2.6         2 irrigation 0.319799304 1.470595e-20
-#> 2.1         2     region 0.260529129 2.931885e-16
-#> 2.2         2  farm_size 0.201678627 2.558964e-12
-#> 2.5         2  soil_test 0.045967002 8.285512e-04
-#> 2.4         2   adoption 0.001548212 5.441040e-01
+#>    dimension   variable   role active_categories contribution        eta2
+#> 1          1  soil_test active                 2  0.298413248 0.465008818
+#> 2          1  extension active                 4  0.274155143 0.427208108
+#> 3          1  farm_size active                 3  0.211211700 0.329125142
+#> 4          1   adoption active                 2  0.135968277 0.211875472
+#> 5          1 irrigation active                 3  0.063529273 0.098995847
+#> 6          1     region active                 3  0.016722358 0.026057972
+#> 7          2  extension active                 4  0.387154464 0.524036208
+#> 8          2 irrigation active                 3  0.236265598 0.319799304
+#> 9          2     region active                 3  0.192477187 0.260529129
+#> 10         2  farm_size active                 3  0.148998828 0.201678627
+#> 11         2  soil_test active                 2  0.033960115 0.045967002
+#> 12         2   adoption active                 2  0.001143809 0.001548212
+#>    category_count_reference above_average p_value
+#> 1                 0.1176471          TRUE      NA
+#> 2                 0.2352941          TRUE      NA
+#> 3                 0.1764706          TRUE      NA
+#> 4                 0.1176471         FALSE      NA
+#> 5                 0.1764706         FALSE      NA
+#> 6                 0.1764706         FALSE      NA
+#> 7                 0.2352941          TRUE      NA
+#> 8                 0.1764706          TRUE      NA
+#> 9                 0.1764706          TRUE      NA
+#> 10                0.1764706         FALSE      NA
+#> 11                0.1176471         FALSE      NA
+#> 12                0.1176471         FALSE      NA
 desc2$categories
-#>      dimension   variable     category   n mean_coordinate     v_test
-#> 1.14         1  soil_test          yes 168       0.2275035  10.520173
-#> 1.13         1  soil_test           no  72      -0.5308415 -10.520173
-#> 1.8          1  extension         none  49      -0.6173125  -9.465265
-#> 1.6          1  farm_size        large  39       0.6453164   8.605049
-#> 1.11         1   adoption           no 110      -0.2550126  -7.101214
-#> 1.12         1   adoption          yes 130       0.2157799   7.101214
-#> 1.4          1  farm_size        small 129      -0.1810413  -5.908231
-#> 1.7          1  extension  cooperative  54       0.3331976   5.434863
-#> 2.9          2  extension      private  50       0.6584473  10.971313
-#> 2.15         2 irrigation         drip  41       0.5216095   7.690246
-#> 2.1          2     region Coastal zone  71      -0.3372087  -7.099275
-#> 2.4          2  farm_size        small 129       0.1858848   6.508884
-#> 2.5          2  farm_size       medium  72      -0.2951178  -6.275328
-#> 2.3          2     region     Interior  75       0.2816044   6.166766
-#> 2.17         2 irrigation    sprinkler  68      -0.3008060  -6.143363
-#> 2.7          2  extension  cooperative  54      -0.2552441  -4.467098
+#>    dimension   variable     category                 label   role   n
+#> 1          1  soil_test           no          soil_test:no active  72
+#> 2          1  soil_test          yes         soil_test:yes active 168
+#> 3          1  extension         none        extension:none active  49
+#> 4          1  farm_size        large       farm_size:large active  39
+#> 5          1   adoption           no           adoption:no active 110
+#> 6          1   adoption          yes          adoption:yes active 130
+#> 7          1  farm_size        small       farm_size:small active 129
+#> 8          1  extension  cooperative extension:cooperative active  54
+#> 9          2  extension      private     extension:private active  50
+#> 10         2 irrigation         drip       irrigation:drip active  41
+#> 11         2     region Coastal zone   region:Coastal zone active  71
+#> 12         2  farm_size        small       farm_size:small active 129
+#> 13         2  farm_size       medium      farm_size:medium active  72
+#> 14         2     region     Interior       region:Interior active  75
+#> 15         2 irrigation    sprinkler  irrigation:sprinkler active  68
+#> 16         2  extension  cooperative extension:cooperative active  54
+#>    proportion       mass  coordinate contribution      cos2 cos2_selected
+#> 1   0.3000000 0.05000000 -0.22821722   0.20888927 0.6288357            NA
+#> 2   0.7000000 0.11666667  0.09780738   0.08952397 0.6288357            NA
+#> 3   0.2041667 0.03402778 -0.26539244   0.19224719 0.6915725            NA
+#> 4   0.1625000 0.02708333  0.27743180   0.16721063 0.7598337            NA
+#> 5   0.4583333 0.07638889 -0.10963396   0.07364948 0.8690091            NA
+#> 6   0.5416667 0.09027778  0.09276720   0.06231879 0.8690091            NA
+#> 7   0.5375000 0.08958333 -0.07783255   0.04353104 0.4473620            NA
+#> 8   0.2250000 0.03750000  0.14324693   0.06172359 0.5157729            NA
+#> 9   0.2083333 0.03472222  0.20638897   0.29579985 0.6306911            NA
+#> 10  0.1708333 0.02847222  0.16349743   0.15221615 0.5348279            NA
+#> 11  0.2958333 0.04930556 -0.10569739   0.11016455 0.6053666            NA
+#> 12  0.5375000 0.08958333  0.05826520   0.06082235 0.2507004            NA
+#> 13  0.3000000 0.05000000 -0.09250409   0.08556760 0.7592421            NA
+#> 14  0.3125000 0.05208333  0.08826833   0.08115701 0.5306257            NA
+#> 15  0.2833333 0.04722222 -0.09428704   0.08395913 0.3839499            NA
+#> 16  0.2250000 0.03750000 -0.08000574   0.04800550 0.1608904            NA
+#>    distance2_full mean_coordinate     v_test sparse above_average
+#> 1              NA      -0.5308415 -10.542159  FALSE          TRUE
+#> 2              NA       0.2275035  10.542159  FALSE          TRUE
+#> 3              NA      -0.6173125  -9.485046  FALSE          TRUE
+#> 4              NA       0.6453164   8.623033  FALSE          TRUE
+#> 5              NA      -0.2550126  -7.116055  FALSE          TRUE
+#> 6              NA       0.2157799   7.116055  FALSE          TRUE
+#> 7              NA      -0.1810413  -5.920579  FALSE         FALSE
+#> 8              NA       0.3331976   5.446221  FALSE          TRUE
+#> 9              NA       0.6584473  10.994241  FALSE          TRUE
+#> 10             NA       0.5216095   7.706318  FALSE          TRUE
+#> 11             NA      -0.3372087  -7.114112  FALSE          TRUE
+#> 12             NA       0.1858848   6.522487  FALSE          TRUE
+#> 13             NA      -0.2951178  -6.288443  FALSE          TRUE
+#> 14             NA       0.2816044   6.179654  FALSE          TRUE
+#> 15             NA      -0.3008060  -6.156202  FALSE          TRUE
+#> 16             NA      -0.2552441  -4.476433  FALSE         FALSE
 ```
 
 This helps prevent an axis from being named solely from one visually
@@ -484,28 +548,21 @@ st2 <- mca_stability(
 )
 
 head(st2$summary)
-#>              category dimension         mean        se      lower     upper
-#> 1 region:Coastal zone         1 -0.073619120 0.3599027 -0.6690798 0.4677798
-#> 2 region:Coastal zone         2 -0.473100368 0.3109643 -0.8547967 0.1541406
-#> 3     region:Highland         1 -0.087539488 0.2009571 -0.3933150 0.3396453
-#> 4     region:Highland         2 -0.004544933 0.3217030 -0.5457781 0.5833595
-#> 5     region:Interior         1  0.179792746 0.3743989 -0.4653633 0.6814089
-#> 6     region:Interior         2  0.467561626 0.3698133 -0.2940855 0.9385641
+#>              category dimension        mean        se      lower     upper  n
+#> 1 region:Coastal zone         1 -0.07361912 0.3599027 -0.6690798 0.4677798 49
+#> 2 region:Coastal zone         2 -0.46952526 0.3164475 -0.8547967 0.1541406 49
+#> 3     region:Highland         1 -0.08753949 0.2009571 -0.3933150 0.3396453 49
+#> 4     region:Highland         2 -0.01165357 0.3215203 -0.5457781 0.5833595 49
+#> 5     region:Interior         1  0.17979275 0.3743989 -0.4653633 0.6814089 49
+#> 6     region:Interior         2  0.47325490 0.3623451 -0.2940855 0.9385641 49
 head(st2$regions)
-#>                 point  n      center1      center2     axis1     axis2
-#> 1 region:Coastal zone 49 -0.073619120 -0.473100368 0.9171769 0.7170972
-#> 2     region:Highland 49 -0.087539488 -0.004544933 0.7875676 0.4916998
-#> 3     region:Interior 49  0.179792746  0.467561626 1.0074541 0.8026774
-#> 4     farm_size:small 49  0.348546437  0.337150674 0.6639736 0.3180021
-#> 5    farm_size:medium 49  0.005323363 -0.489244359 0.8757669 0.6946918
-#> 6     farm_size:large 49 -1.206968396 -0.194158845 1.5364731 0.5376051
-#>       angle
-#> 1 153.49148
-#> 2  91.28087
-#> 3 136.58106
-#> 4 115.15368
-#> 5 118.18593
-#> 6  93.75205
+#>                 point  n      center1     center2     axis1     axis2     angle
+#> 1 region:Coastal zone 49 -0.073619120 -0.46952526 0.9153876 0.7335660 152.98441
+#> 2     region:Highland 49 -0.087539488 -0.01165357 0.7870628 0.4917920  89.07472
+#> 3     region:Interior 49  0.179792746  0.47325490 1.0004585 0.7909342 139.07480
+#> 4     farm_size:small 49  0.348546437  0.34688800 0.6339148 0.3152768 117.17931
+#> 5    farm_size:medium 49  0.005323363 -0.49540565 0.8587097 0.6892577 121.34109
+#> 6     farm_size:large 49 -1.206968396 -0.21197604 1.5217471 0.5383269  93.62420
 ```
 
 If a rare category has a broad bootstrap region, avoid making a
@@ -923,13 +980,9 @@ form_audit(meta5)$semantic_missing
 #> 2    credit_access      dont_know   14
 #> 3  irrigation_need      dont_know   19
 #> 4      soil_advice      dont_know   16
-#> 5  climate_concern not_applicable    0
-#> 6    credit_access not_applicable    0
 #> 7  irrigation_need not_applicable   14
 #> 8      soil_advice not_applicable   12
-#> 9  climate_concern        refused    0
 #> 10   credit_access        refused   10
-#> 11 irrigation_need        refused    0
 #> 12     soil_advice        refused    6
 ```
 
@@ -1285,12 +1338,29 @@ cat(paste(interpret(all8), collapse = "\n"))
 #> quality: form_audit. Rationale: Audit missingness, duplicates, rare categories, class consistency, and semantic nonresponse before inferential analysis.
 #> association: Pearson/exact/permutation selected by table diagnostics. Rationale: Association tests should depend on expected counts, ordinality, pairing, and stratification rather than p-value selection.
 #> dimension: FAMD / PCAmix. Rationale: The selected form contains both categorical and quantitative variables.
-#> A pairwise effect-size association map was computed for the selected variables.
-#> The MCA method is indicator using ca::mjca.
-#> Dimension 1 accounts for 14.2% of the method-specific total inertia. Largest category contributors: soil_test:no, extension:none, farm_size:large, soil_test:yes, adoption:no.
-#> Categories with cos-squared below 0.10 on dimension 1 should not be strongly interpreted on that axis: region:Coastal zone, region:Highland, region:Interior, farm_size:medium, extension:private, extension:public, irrigation:drip, irrigation:rainfed.
-#> Dimension 2 accounts for 12.3% of the method-specific total inertia. Largest category contributors: extension:private, irrigation:drip, region:Coastal zone, farm_size:medium, irrigation:sprinkler.
-#> Categories with cos-squared below 0.10 on dimension 2 should not be strongly interpreted on that axis: region:Highland, farm_size:large, extension:cooperative, extension:none, extension:public, adoption:no, adoption:yes, soil_test:no.
+#> A pairwise effect-size map was computed.
+#> MCA engine: ca::mjca.
+#> MCA method: indicator.
+#> Dimension 1: 14.2% of method-specific inertia.
+#> Dimension 1, largest active category contributors: soil_test:no (CTR 20.9%; cos² 0.465); extension:none (CTR 19.2%; cos² 0.376); farm_size:large (CTR 16.7%; cos² 0.311); soil_test:yes (CTR 9.0%; cos² 0.465); adoption:no (CTR 7.4%; cos² 0.212).
+#> Possible descriptive axis contrast (not a confirmed construct): soil_test:no, extension:none, adoption:no versus farm_size:large, soil_test:yes.
+#> Dimension 1, largest variable contributions: soil_test (CTR 29.8%); extension (CTR 27.4%); farm_size (CTR 21.1%); adoption (CTR 13.6%); irrigation (CTR 6.4%).
+#> Dimension 1, largest absolute descriptive v-tests: soil_test:no (10.542); soil_test:yes (-10.542); extension:none (9.485); farm_size:large (-8.623); adoption:no (7.116).
+#> Dimension 1, largest individual contribution share: 2.3% (cos-squared 0.746); descriptive only.
+#> Dimension 1, strongest descriptive eta-squared associations: soil_test (η² 0.465; active); extension (η² 0.427; active); farm_size (η² 0.329; active); adoption (η² 0.212; active); irrigation (η² 0.099; active).
+#> Dimension 2: 12.3% of method-specific inertia.
+#> Dimension 2, largest active category contributors: extension:private (CTR 29.6%; cos² 0.506); irrigation:drip (CTR 15.2%; cos² 0.248); region:Coastal zone (CTR 11.0%; cos² 0.212); farm_size:medium (CTR 8.6%; cos² 0.165); irrigation:sprinkler (CTR 8.4%; cos² 0.159).
+#> Dimension 2: some listed contributors have cos-squared below 0.20; interpret positions cautiously.
+#> Possible descriptive axis contrast (not a confirmed construct): extension:private, irrigation:drip versus region:Coastal zone.
+#> Dimension 2, largest variable contributions: extension (CTR 38.7%); irrigation (CTR 23.6%); region (CTR 19.2%); farm_size (CTR 14.9%); soil_test (CTR 3.4%).
+#> Dimension 2, largest absolute descriptive v-tests: extension:private (10.994); irrigation:drip (7.706); region:Coastal zone (-7.114); farm_size:small (6.522); farm_size:medium (-6.288).
+#> Dimension 2, largest individual contribution share: 3.0% (cos-squared 0.756); descriptive only.
+#> Dimension 2, strongest descriptive eta-squared associations: extension (η² 0.524; active); irrigation (η² 0.320; active); region (η² 0.261; active); farm_size (η² 0.202; active); soil_test (η² 0.046; active).
+#> Raw indicator inertia may understate cross-variable structure; adjusted inertia uses different denominators.
+#> V-tests describe standardized group means; axes were estimated from the data, so these are not confirmatory p-values.
+#> 6 respondents were flagged by selected-axis distance; this is descriptive and removes no observations.
+#> Rankings reflect the stored filters. Use contribution and cos-squared jointly. Inspect rare categories and possible arch effects; axis names are tentative hypotheses, not confirmed constructs.
+#> Exploratory structure is not causal evidence; population generalization depends on sampling design.
 ```
 
 The integrated object stores the audit, planning information, summaries,

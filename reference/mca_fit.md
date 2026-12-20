@@ -44,11 +44,19 @@ mca_fit(
 
 - row_weights:
 
-  Optional row weights for specific MCA.
+  Optional strictly positive finite row weights for specific MCA.
 
 ## Value
 
 An \`agri_mca\` object preserving the backend fit.
+
+## Details
+
+Missing values, unused levels and unvalidated combinations are rejected
+explicitly. Weighted geometry is descriptive, not design-based
+inference. JCA reports a global fit fraction; ordinary per-axis
+contributions and cos2 are unavailable in the standardized output. See
+`category_map` and `geometry`.
 
 ## References
 
@@ -77,7 +85,8 @@ if(requireNamespace("ca",quietly=TRUE)) mca_fit(d,method="indicator",nd=1)
 #> 3         3 0.3252046 19.51228
 #> 4         4 0.3126924 18.76155
 #> 5         5 0.2887023 17.32214
-if(requireNamespace("GDAtools",quietly=TRUE)) mca_fit(d,method="specific",passive="soil:DK",nd=2)
+if(requireNamespace("GDAtools",quietly=TRUE)) mca_fit(d,method="specific",
+  passive="soil:DK",nd=2)
 #> Multiple correspondence analysis
 #> Method: specific | Engine: GDAtools::speMCA 
 #>   Dimension        Value      Percent

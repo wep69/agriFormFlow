@@ -42,7 +42,8 @@ if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region+adopt+extens
 #> Hierarchical log-linear model
 #>  ~region + adopt + extension 
 #> Likelihood-ratio G2 = 2.760, df = 4, p = 0.599
-if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,fit=FALSE)
+if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,
+  fit=FALSE)
 #> Hierarchical log-linear model
 #>  ~region * adopt * extension 
 ```

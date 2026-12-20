@@ -52,7 +52,11 @@
 <span>  B <span class="op">=</span> <span class="fl">199</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">123</span>,</span>
-<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"native"</span>, <span class="st">"GDAtools"</span>, <span class="st">"cabootcrs"</span><span class="op">)</span></span>
+<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"native"</span>, <span class="st">"GDAtools"</span>, <span class="st">"cabootcrs"</span><span class="op">)</span>,</span>
+<span>  nd <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"total"</span>, <span class="st">"partial"</span><span class="op">)</span>,</span>
+<span>  alignment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sign"</span>, <span class="st">"procrustes"</span><span class="op">)</span>,</span>
+<span>  min_success <span class="op">=</span> <span class="fl">0.8</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -85,12 +89,37 @@
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
-<dd><p>`native`, `GDAtools`, or `cabootcrs`.</p></dd>
+<dd><p><code>native</code>, <code>GDAtools</code>, or <code>cabootcrs</code>. External engines
+  retain their own contracts.</p></dd>
+
+<dt id="arg-nd">nd<a class="anchor" aria-label="anchor" href="#arg-nd"></a></dt>
+<dd><p>Number of axes; NULL uses fitted dimensions or two for raw data.</p></dd>
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>Total refit or partial projection on fixed axes.</p></dd>
+
+<dt id="arg-alignment">alignment<a class="anchor" aria-label="anchor" href="#arg-alignment"></a></dt>
+<dd><p>Sign or Procrustes for native total bootstrap; GDAtools defaults to
+  total3.</p></dd>
+
+<dt id="arg-min-success">min_success<a class="anchor" aria-label="anchor" href="#arg-min-success"></a></dt>
+<dd><p>Minimum successful fraction for native summaries.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_mca_stability` object with aligned coordinate draws or trusted backend output.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Independent respondent rows only. Weighted and complex-design fits are blocked.
+  Native partial bootstrap is limited to indicator MCA and checks the centroid identity.
+  GDAtools returns raw draws for two axes of specific MCA. cabootcrs requires Burt or
+  adjusted MCA without supplementary or passive categories. Failures and absent
+  categories are recorded in native draws. Percentile intervals condition on successful
+  draws; first-plane ellipses are not coverage-calibrated. Procrustes coordinates are
+  aligned maps rather than replicate eigenaxes. A fixed seed preserves caller RNG
+  state.</p>
     </div>
 
     <div class="section level2">
@@ -111,9 +140,11 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCA bootstrap stability</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Backend: native | B: 9 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Successful: 9 </span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"cabootcrs"</span>, quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu">mca_stability</span><span class="op">(</span><span class="va">d</span>, B<span class="op">=</span><span class="fl">1000</span>, backend<span class="op">=</span><span class="st">"cabootcrs"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"cabootcrs"</span>, quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">mca_stability</span><span class="op">(</span><span class="va">d</span>, method<span class="op">=</span><span class="st">"Burt"</span>, B<span class="op">=</span><span class="fl">1000</span>, backend<span class="op">=</span><span class="st">"cabootcrs"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MCA bootstrap stability</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Backend: cabootcrs | B: 1000 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

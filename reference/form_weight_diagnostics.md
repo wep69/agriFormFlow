@@ -27,7 +27,8 @@ An \`agri_weight_diagnostics\` object.
 
 ``` r
 if(requireNamespace("survey",quietly=TRUE)) {
-  d<-data.frame(y=1:8,w=c(1,1,1,2,2,4,7,10)); form_weight_diagnostics(form_design(d,weights="w"))
+  d<-data.frame(y=1:8,w=c(1,1,1,2,2,4,7,10)); form_weight_diagnostics(form_design(d,
+    weights="w"))
 }
 #> Survey-weight diagnostics
 #>  raw_n sum_weights min q1 median mean   q3 max cv_weights kish_ess ess_ratio

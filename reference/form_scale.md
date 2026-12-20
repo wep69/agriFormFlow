@@ -30,7 +30,8 @@ items form a scientifically valid construct.
 ## Examples
 
 ``` r
-set.seed(2); d<-data.frame(q1=sample(1:5,40,TRUE),q2=sample(1:5,40,TRUE),q3=sample(1:5,40,TRUE))
+set.seed(2); d<-data.frame(q1=sample(1:5,40,TRUE),q2=sample(1:5,40,TRUE),q3=sample(1:5,
+  40,TRUE))
 if(requireNamespace("psych",quietly=TRUE)) form_scale(d,c("q1","q2","q3"))
 #> Scale reliability diagnostics (psych::alpha)
 #> Raw alpha: 0.169 | Standardized alpha: 0.165

@@ -24,7 +24,11 @@ autoplot_form(object, type = NULL, axes = c(1, 2), ...)
 
 - ...:
 
-  Additional arguments.
+  Additional arguments, forwarded to
+  [`form_plot_ca()`](https://wep69.github.io/agriFormFlow/reference/form_plot_ca.md)
+  or
+  [`form_plot_mca()`](https://wep69.github.io/agriFormFlow/reference/form_plot_mca.md)
+  for current correspondence objects.
 
 ## Value
 

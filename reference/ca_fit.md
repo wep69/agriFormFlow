@@ -38,17 +38,29 @@ ca_fit(
 
 - suprow, supcol:
 
-  Supplementary row/column indices.
+  Supplementary row/column indices or names. Supplementary points are
+  projected without contributing to the active geometry.
 
 - subsetrow, subsetcol:
 
-  Active subset indices for subset CA.
+  Active subset indices or names for subset CA (ca backend only; cannot
+  be combined with supplementary points).
 
 ## Value
 
 An \`agri_ca\` object containing profiles, masses, chi-square geometry,
 coordinates, contributions, cos-squared values, inertia, and the backend
 fit.
+
+## Details
+
+The reference table excludes supplementary and zero-mass margins. `n`,
+`expected` and `chisq` refer to that table; `table` preserves the input
+with generated labels if needed. Subset CA retains reference masses
+without renormalization. The full spectrum includes numerical zero
+eigenvalues, but coordinates are only available for retained positive
+axes. Zero-distance cos2 is undefined. Fractional frequencies are
+permitted for descriptive geometry, not count inference.
 
 ## References
 
@@ -79,6 +91,6 @@ ca_fit(d, "region", "adopt")
 #> Correspondence analysis
 #> Backend: ca | n: 40 
 #>   Dimension Eigenvalue Percent
-#> 1         1          0     NaN
+#> 1         1          0      NA
 #> Total inertia 0.000000 | chi-square/n 0.000000
 ```

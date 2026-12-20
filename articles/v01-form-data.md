@@ -777,11 +777,11 @@ str(prepared$data)
 #>  $ area       : num  4.2 10.1 22 7.5 12.3
 #>  $ region_code: Factor w/ 3 levels "Central","Coastal",..: 3 1 2 3 1
 prepared$dictionary
-#>                variable question         type n_levels block unit
-#> size               size     <NA>      ordinal        3  <NA> <NA>
-#> soil_test     soil_test     <NA>       binary        2  <NA> <NA>
-#> area               area     <NA> quantitative       NA  <NA> <NA>
-#> region_code region_code     <NA>      nominal        3  <NA> <NA>
+#>      variable question         type n_levels block unit
+#> 1        size     <NA>      ordinal        3  <NA> <NA>
+#> 2   soil_test     <NA>       binary        2  <NA> <NA>
+#> 3        area     <NA> quantitative       NA  <NA> <NA>
+#> 4 region_code     <NA>      nominal        3  <NA> <NA>
 ```
 
 The important point is not that the package can change classes. Base R
@@ -861,10 +861,10 @@ utils::write.csv(farmer_adoption[1:12, ], tmp_csv, row.names = FALSE)
 f_csv <- form_import(tmp_csv)
 f_csv$provenance
 #> $path
-#> [1] "/tmp/RtmpYVjoXn/file23b0da7eb8c.csv"
+#> [1] "/tmp/Rtmp4dyTA4/file27e27fbf4d3e.csv"
 #> 
 #> $imported
-#> [1] "2026-12-20 15:47:20 UTC"
+#> [1] "2026-12-20 15:51:20 UTC"
 head(f_csv$data)
 #>         region farm_size   extension adoption soil_test irrigation area_ha
 #> 1 Coastal zone     small        none      yes       yes    rainfed    27.2
@@ -895,10 +895,10 @@ saveRDS(farmer_adoption[1:12, ], tmp_rds)
 f_rds <- form_import(tmp_rds)
 f_rds$provenance
 #> $path
-#> [1] "/tmp/RtmpYVjoXn/file23b04ca0fcb7.rds"
+#> [1] "/tmp/Rtmp4dyTA4/file27e2669349b4.rds"
 #> 
 #> $imported
-#> [1] "2026-12-20 15:47:20 UTC"
+#> [1] "2026-12-20 15:51:20 UTC"
 ```
 
 RDS preserves R classes more faithfully than CSV, which can be useful

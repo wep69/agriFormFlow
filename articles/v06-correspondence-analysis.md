@@ -230,7 +230,7 @@ diag_ca$total_inertia
 diag_ca$chisq_over_n
 #> [1] 0.03510681
 diag_ca$inertia_difference
-#> [1] 1.387779e-17
+#> [1] 0
 ```
 
 The near-zero difference is a useful software-validation identity and
@@ -358,10 +358,13 @@ together.
 ``` r
 
 cat(paste(interpret(ca0), collapse = "\n"))
-#> Correspondence analysis used the native backend. Total inertia is 0.0351.
-#> For ordinary CA, total inertia equals chi-square/n within numerical tolerance: 0.0351 versus 0.0351.
-#> Dimension 1 accounts for 100.0% of total inertia. Main row contributors: Transition, Dry interior, Humid upland. Main column contributors: fixed_or_empirical, soil_based.
-#> Interpret distances according to the selected CA scaling and use contribution and cos-squared quality before assigning substantive meaning to apparent proximity.
+#> Correspondence analysis used the native backend.
+#> Total inertia: 0.0351.
+#> Ordinary CA: chi-square/n = 0.0351; numerical inertia difference = 0.00000000.
+#> Dimension 1: 100.0% of total inertia.
+#> Rows, largest contributors: Transition (CTR 65.4%; cos² 1.000); Dry interior (CTR 28.0%; cos² 1.000); Humid upland (CTR 6.6%; cos² 1.000).
+#> Columns, largest contributors: fixed_or_empirical (CTR 51.4%; cos² 1.000); soil_based (CTR 48.6%; cos² 1.000).
+#> Rankings reflect the stored filters. Contribution measures axis formation; cos-squared measures representation quality. Distances depend on scaling. Axis signs are arbitrary; any substantive axis label is a hypothesis, not a fact.
 ```
 
 [`interpret()`](https://wep69.github.io/agriFormFlow/reference/interpret.md)
@@ -461,10 +464,9 @@ ca_subset <- subset_ca(
 ca_subset
 #> Correspondence analysis
 #> Backend: ca | n: 220 
-#>   Dimension   Eigenvalue      Percent
-#> 1         1 1.213288e-02 1.000000e+02
-#> 2         2 3.392250e-36 2.795916e-32
-#> Total inertia 0.012133 | chi-square/n 0.035107
+#>   Dimension Eigenvalue Percent
+#> 1         1 0.01213288     100
+#> Total inertia 0.012133 | reference chi-square/n 0.035107
 ```
 
 A subset analysis answers a new focused geometric question. It should
@@ -518,10 +520,10 @@ stab
 #> Backend: native | B: 99 
 #> Successful: 99
 head(stab$row)
-#>          point dimension        mean        se       lower     upper
-#> 1 Dry interior         1 -0.16399104 0.1000425 -0.34745930 0.0305667
-#> 2 Humid upland         1 -0.08399261 0.1042739 -0.25220281 0.1148281
-#> 3   Transition         1  0.27220596 0.1105118  0.06667054 0.4615267
+#>          point dimension        mean        se       lower     upper  n
+#> 1 Dry interior         1 -0.16399104 0.1000425 -0.34745930 0.0305667 99
+#> 2 Humid upland         1 -0.08399261 0.1042739 -0.25220281 0.1148281 99
+#> 3   Transition         1  0.27220596 0.1105118  0.06667054 0.4615267 99
 ```
 
 Bootstrap resampling asks how the estimated geometry changes under

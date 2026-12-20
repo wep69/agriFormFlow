@@ -279,7 +279,7 @@ Pearson chi-squared statistic for independence <span class="citation">(<a href="
 <span><span class="va">diag_ca</span><span class="op">$</span><span class="va">chisq_over_n</span></span>
 <span><span class="co">#&gt; [1] 0.03510681</span></span>
 <span><span class="va">diag_ca</span><span class="op">$</span><span class="va">inertia_difference</span></span>
-<span><span class="co">#&gt; [1] 1.387779e-17</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <p>The near-zero difference is a useful software-validation identity and
 also provides an intuitive bridge from classical contingency analysis to
 CA.</p>
@@ -408,10 +408,13 @@ representation together.</p>
 </h2>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpret.html">interpret</a></span><span class="op">(</span><span class="va">ca0</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Correspondence analysis used the native backend. Total inertia is 0.0351.</span></span>
-<span><span class="co">#&gt; For ordinary CA, total inertia equals chi-square/n within numerical tolerance: 0.0351 versus 0.0351.</span></span>
-<span><span class="co">#&gt; Dimension 1 accounts for 100.0% of total inertia. Main row contributors: Transition, Dry interior, Humid upland. Main column contributors: fixed_or_empirical, soil_based.</span></span>
-<span><span class="co">#&gt; Interpret distances according to the selected CA scaling and use contribution and cos-squared quality before assigning substantive meaning to apparent proximity.</span></span></code></pre></div>
+<span><span class="co">#&gt; Correspondence analysis used the native backend.</span></span>
+<span><span class="co">#&gt; Total inertia: 0.0351.</span></span>
+<span><span class="co">#&gt; Ordinary CA: chi-square/n = 0.0351; numerical inertia difference = 0.00000000.</span></span>
+<span><span class="co">#&gt; Dimension 1: 100.0% of total inertia.</span></span>
+<span><span class="co">#&gt; Rows, largest contributors: Transition (CTR 65.4%; cos² 1.000); Dry interior (CTR 28.0%; cos² 1.000); Humid upland (CTR 6.6%; cos² 1.000).</span></span>
+<span><span class="co">#&gt; Columns, largest contributors: fixed_or_empirical (CTR 51.4%; cos² 1.000); soil_based (CTR 48.6%; cos² 1.000).</span></span>
+<span><span class="co">#&gt; Rankings reflect the stored filters. Contribution measures axis formation; cos-squared measures representation quality. Distances depend on scaling. Axis signs are arbitrary; any substantive axis label is a hypothesis, not a fact.</span></span></code></pre></div>
 <p><code><a href="../reference/interpret.html">interpret()</a></code> summarizes stored numerical diagnostics. It
 does not replace the analyst’s responsibility to connect the geometry
 with the questionnaire and agronomic context.</p>
@@ -499,10 +502,9 @@ column subsets.</p>
 <span><span class="va">ca_subset</span></span>
 <span><span class="co">#&gt; Correspondence analysis</span></span>
 <span><span class="co">#&gt; Backend: ca | n: 220 </span></span>
-<span><span class="co">#&gt;   Dimension   Eigenvalue      Percent</span></span>
-<span><span class="co">#&gt; 1         1 1.213288e-02 1.000000e+02</span></span>
-<span><span class="co">#&gt; 2         2 3.392250e-36 2.795916e-32</span></span>
-<span><span class="co">#&gt; Total inertia 0.012133 | chi-square/n 0.035107</span></span></code></pre></div>
+<span><span class="co">#&gt;   Dimension Eigenvalue Percent</span></span>
+<span><span class="co">#&gt; 1         1 0.01213288     100</span></span>
+<span><span class="co">#&gt; Total inertia 0.012133 | reference chi-square/n 0.035107</span></span></code></pre></div>
 <p>A subset analysis answers a new focused geometric question. It should
 not be presented as if the omitted categories never existed in the
 original survey.</p>
@@ -553,10 +555,10 @@ structure is stronger than expected under the null randomization.</p>
 <span><span class="co">#&gt; Backend: native | B: 99 </span></span>
 <span><span class="co">#&gt; Successful: 99</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stab</span><span class="op">$</span><span class="va">row</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          point dimension        mean        se       lower     upper</span></span>
-<span><span class="co">#&gt; 1 Dry interior         1 -0.16399104 0.1000425 -0.34745930 0.0305667</span></span>
-<span><span class="co">#&gt; 2 Humid upland         1 -0.08399261 0.1042739 -0.25220281 0.1148281</span></span>
-<span><span class="co">#&gt; 3   Transition         1  0.27220596 0.1105118  0.06667054 0.4615267</span></span></code></pre></div>
+<span><span class="co">#&gt;          point dimension        mean        se       lower     upper  n</span></span>
+<span><span class="co">#&gt; 1 Dry interior         1 -0.16399104 0.1000425 -0.34745930 0.0305667 99</span></span>
+<span><span class="co">#&gt; 2 Humid upland         1 -0.08399261 0.1042739 -0.25220281 0.1148281 99</span></span>
+<span><span class="co">#&gt; 3   Transition         1  0.27220596 0.1105118  0.06667054 0.4615267 99</span></span></code></pre></div>
 <p>Bootstrap resampling asks how the estimated geometry changes under
 repeated samples from the empirical distribution.</p>
 <p>A category whose coordinate changes substantially across bootstrap

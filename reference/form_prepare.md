@@ -45,6 +45,11 @@ form_prepare(
 
 Updated \`agri_form_data\`.
 
+## Details
+
+Protected cells and passive categories cannot be changed. Rebuild a
+materialized survey design after preparation.
+
 ## Examples
 
 ``` r
@@ -56,9 +61,9 @@ form_prepare(d, factors="use")
 #> 2 large   N
 #> 
 #> $dictionary
-#>      variable question   type n_levels block unit
-#> size     size     <NA> binary        2  <NA> <NA>
-#> use       use     <NA> binary        2  <NA> <NA>
+#>   variable question   type n_levels block unit
+#> 1     size     <NA> binary        2  <NA> <NA>
+#> 2      use     <NA> binary        2  <NA> <NA>
 #> 
 #> $design
 #> NULL
@@ -75,7 +80,7 @@ form_prepare(d, factors="use")
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:55 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_prepare"
@@ -91,9 +96,9 @@ form_prepare(d, ordered=list(size=c("small","large")))
 #> 2 large   N
 #> 
 #> $dictionary
-#>      variable question    type n_levels block unit
-#> size     size     <NA> ordinal        2  <NA> <NA>
-#> use       use     <NA>  binary        2  <NA> <NA>
+#>   variable question    type n_levels block unit
+#> 1     size     <NA> ordinal        2  <NA> <NA>
+#> 2      use     <NA>  binary        2  <NA> <NA>
 #> 
 #> $design
 #> NULL
@@ -110,7 +115,7 @@ form_prepare(d, ordered=list(size=c("small","large")))
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:55 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_prepare"
@@ -126,9 +131,9 @@ form_prepare(d, recode=list(use=c(Y="yes",N="no")))
 #> 2 large  no
 #> 
 #> $dictionary
-#>      variable question   type n_levels block unit
-#> size     size     <NA> binary        2  <NA> <NA>
-#> use       use     <NA> binary        2  <NA> <NA>
+#>   variable question   type n_levels block unit
+#> 1     size     <NA> binary        2  <NA> <NA>
+#> 2      use     <NA> binary        2  <NA> <NA>
 #> 
 #> $design
 #> NULL
@@ -145,7 +150,7 @@ form_prepare(d, recode=list(use=c(Y="yes",N="no")))
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:55 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_prepare"

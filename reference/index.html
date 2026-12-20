@@ -38,9 +38,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="data-import-and-preparation">Data Import and Preparation<a class="anchor" aria-label="anchor" href="#data-import-and-preparation"></a></h2>
+      <h2 id="import-and-data-quality">Import and data quality<a class="anchor" aria-label="anchor" href="#import-and-data-quality"></a></h2>
 
-      <div class="section-desc"><p>Functions for importing, preparing, and auditing form data</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -110,9 +110,9 @@
         </dt>
         <dd>Flag or explicitly collapse sparse categorical levels</dd>
       </dl></div><div class="section level2">
-      <h2 id="analysis-planning">Analysis Planning<a class="anchor" aria-label="anchor" href="#analysis-planning"></a></h2>
+      <h2 id="analysis-planning">Analysis planning<a class="anchor" aria-label="anchor" href="#analysis-planning"></a></h2>
 
-      <div class="section-desc"><p>Functions for planning and orchestrating analyses</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -140,9 +140,9 @@
         </dt>
         <dd>Inspect backend capabilities</dd>
       </dl></div><div class="section level2">
-      <h2 id="categorical-association">Categorical Association<a class="anchor" aria-label="anchor" href="#categorical-association"></a></h2>
+      <h2 id="categorical-associations">Categorical associations<a class="anchor" aria-label="anchor" href="#categorical-associations"></a></h2>
 
-      <div class="section-desc"><p>Functions for contingency tables, tests, and effect sizes</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -186,6 +186,13 @@
 
         <dt>
 
+          <code><a href="form_assoc_batch.html">form_assoc_batch()</a></code>
+
+        </dt>
+        <dd>Batch nominal association with a declared multiplicity family</dd>
+
+        <dt>
+
           <code><a href="assoc_mosaic.html">assoc_mosaic()</a></code>
 
         </dt>
@@ -226,9 +233,9 @@
         </dt>
         <dd>Drill down from an association map to one pair</dd>
       </dl></div><div class="section level2">
-      <h2 id="correspondence-analysis">Correspondence Analysis<a class="anchor" aria-label="anchor" href="#correspondence-analysis"></a></h2>
+      <h2 id="correspondence-analysis-ca-">Correspondence analysis (CA)<a class="anchor" aria-label="anchor" href="#correspondence-analysis-ca-"></a></h2>
 
-      <div class="section-desc"><p>Functions for simple and multiple correspondence analysis</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -265,6 +272,36 @@
 
         <dt>
 
+          <code><a href="form_boot_metrics.html">form_boot_metrics()</a></code>
+
+        </dt>
+        <dd>Bootstrap uncertainty of correspondence-analysis metrics</dd>
+
+        <dt>
+
+          <code><a href="form_arch.html">form_arch()</a></code>
+
+        </dt>
+        <dd>Descriptive arch diagnostic for correspondence maps</dd>
+
+        <dt>
+
+          <code><a href="subset_ca.html">subset_ca()</a></code>
+
+        </dt>
+        <dd>Subset correspondence analysis</dd>
+      </dl></div><div class="section level2">
+      <h2 id="multiple-correspondence-analysis-mca-">Multiple correspondence analysis (MCA)<a class="anchor" aria-label="anchor" href="#multiple-correspondence-analysis-mca-"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
           <code><a href="mca_fit.html">mca_fit()</a></code>
 
         </dt>
@@ -276,6 +313,20 @@
 
         </dt>
         <dd>Diagnose an MCA solution</dd>
+
+        <dt>
+
+          <code><a href="mca_inertia.html">mca_inertia()</a></code>
+
+        </dt>
+        <dd>Full ordinary MCA spectrum and adjusted inertia</dd>
+
+        <dt>
+
+          <code><a href="form_indicator.html">form_indicator()</a></code>
+
+        </dt>
+        <dd>Sparse or dense indicator matrix for complete categorical blocks</dd>
 
         <dt>
 
@@ -311,17 +362,10 @@
 
         </dt>
         <dd>Between-class multiple correspondence analysis</dd>
-
-        <dt>
-
-          <code><a href="subset_ca.html">subset_ca()</a></code>
-
-        </dt>
-        <dd>Subset correspondence analysis</dd>
       </dl></div><div class="section level2">
-      <h2 id="mixed-data-methods">Mixed Data Methods<a class="anchor" aria-label="anchor" href="#mixed-data-methods"></a></h2>
+      <h2 id="mixed-data-and-latent-classes">Mixed data and latent classes<a class="anchor" aria-label="anchor" href="#mixed-data-and-latent-classes"></a></h2>
 
-      <div class="section-desc"><p>Functions for mixed-data factor analysis and typologies</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -337,6 +381,13 @@
 
         <dt>
 
+          <code><a href="form_catpca.html">form_catpca()</a></code>
+
+        </dt>
+        <dd>Categorical PCA by optimal scaling</dd>
+
+        <dt>
+
           <code><a href="mfa_fit.html">mfa_fit()</a></code>
 
         </dt>
@@ -348,10 +399,52 @@
 
         </dt>
         <dd>Create exploratory farmer or farm typologies</dd>
-      </dl></div><div class="section level2">
-      <h2 id="survey-design">Survey Design<a class="anchor" aria-label="anchor" href="#survey-design"></a></h2>
 
-      <div class="section-desc"><p>Functions for complex survey designs and calibration</p></div>
+        <dt>
+
+          <code><a href="form_lca.html">form_lca()</a></code>
+
+        </dt>
+        <dd>Fit nominal latent class or latent class regression models</dd>
+
+        <dt>
+
+          <code><a href="form_lca_compare.html">form_lca_compare()</a></code>
+
+        </dt>
+        <dd>Compare latent class counts on identical respondents</dd>
+
+        <dt>
+
+          <code><a href="form_lca_diagnostics.html">form_lca_diagnostics()</a></code>
+
+        </dt>
+        <dd>Descriptive local independence and classification diagnostics</dd>
+
+        <dt>
+
+          <code><a href="form_lca_boot.html">form_lca_boot()</a></code>
+
+        </dt>
+        <dd>Bootstrap a fixed latent class solution</dd>
+
+        <dt>
+
+          <code><a href="form_lca_typology.html">form_lca_typology()</a></code>
+
+        </dt>
+        <dd>Compare modal LCA classification with explicitly aligned typologies</dd>
+
+        <dt>
+
+          <code><a href="form_plot_lca.html">form_plot_lca()</a></code>
+
+        </dt>
+        <dd>Plot latent class profiles, selection criteria or bootstrap uncertainty</dd>
+      </dl></div><div class="section level2">
+      <h2 id="probability-survey-designs">Probability survey designs<a class="anchor" aria-label="anchor" href="#probability-survey-designs"></a></h2>
+
+
 
       <dl></dl></div><div class="section level2">
 
@@ -400,9 +493,148 @@
         </dt>
         <dd>Convert a survey design to replicate weights</dd>
       </dl></div><div class="section level2">
-      <h2 id="multiple-response-and-likert">Multiple Response and Likert<a class="anchor" aria-label="anchor" href="#multiple-response-and-likert"></a></h2>
+      <h2 id="voluntary-and-nonprobability-samples">Voluntary and nonprobability samples<a class="anchor" aria-label="anchor" href="#voluntary-and-nonprobability-samples"></a></h2>
 
-      <div class="section-desc"><p>Functions for multiple-response items and Likert scales</p></div>
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_nonprob_poststrat.html">form_nonprob_poststrat()</a></code>
+
+        </dt>
+        <dd>Post-stratify voluntary survey responses to known cell totals</dd>
+
+        <dt>
+
+          <code><a href="form_nonprob_calibrate.html">form_nonprob_calibrate()</a></code>
+
+        </dt>
+        <dd>Calibrate voluntary survey weights to known auxiliary totals</dd>
+
+        <dt>
+
+          <code><a href="form_nonprob.html">form_nonprob()</a></code>
+
+        </dt>
+        <dd>Integrate a voluntary sample with a probability reference survey</dd>
+
+        <dt>
+
+          <code><a href="form_plot_nonprob.html">form_plot_nonprob()</a></code>
+
+        </dt>
+        <dd>Plot voluntary-sample adjustment diagnostics</dd>
+      </dl></div><div class="section level2">
+      <h2 id="small-samples-and-simulation">Small samples and simulation<a class="anchor" aria-label="anchor" href="#small-samples-and-simulation"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_effective_n.html">form_effective_n()</a></code>
+
+        </dt>
+        <dd>Kish effective sample size from nonnegative weights</dd>
+
+        <dt>
+
+          <code><a href="form_sample_adequacy.html">form_sample_adequacy()</a></code>
+
+        </dt>
+        <dd>Screen sample information for a declared analysis block</dd>
+
+        <dt>
+
+          <code><a href="form_small_exact.html">form_small_exact()</a></code>
+
+        </dt>
+        <dd>Conditional exact or Monte Carlo independence test for integer counts</dd>
+
+        <dt>
+
+          <code><a href="form_power_simulation.html">form_power_simulation()</a></code>
+
+        </dt>
+        <dd>Prospective simulation of precision, rejection, coverage and recovery</dd>
+
+        <dt>
+
+          <code><a href="form_plot_sample.html">form_plot_sample()</a></code>
+
+        </dt>
+        <dd>Plot scenario-specific simulation performance</dd>
+      </dl></div><div class="section level2">
+      <h2 id="missingness-and-multiple-imputation">Missingness and multiple imputation<a class="anchor" aria-label="anchor" href="#missingness-and-multiple-imputation"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_missing_diagnostics.html">form_missing_diagnostics()</a></code>
+
+        </dt>
+        <dd>Describe observed and protected missingness</dd>
+
+        <dt>
+
+          <code><a href="form_impute_multiple.html">form_impute_multiple()</a></code>
+
+        </dt>
+        <dd>Multiple imputation of a declared substantive block</dd>
+
+        <dt>
+
+          <code><a href="form_mi_complete.html">form_mi_complete()</a></code>
+
+        </dt>
+        <dd>Recover a completed dataset without changing protected or unselected cells</dd>
+
+        <dt>
+
+          <code><a href="form_mi_regression.html">form_mi_regression()</a></code>
+
+        </dt>
+        <dd>Pool independent categorical ML regression estimates across imputations</dd>
+
+        <dt>
+
+          <code><a href="form_missing_sensitivity.html">form_missing_sensitivity()</a></code>
+
+        </dt>
+        <dd>Evaluate matched continuous delta sensitivity scenarios</dd>
+
+        <dt>
+
+          <code><a href="form_plot_missing.html">form_plot_missing()</a></code>
+
+        </dt>
+        <dd>Plot missingness, chain traces or delta sensitivity</dd>
+
+        <dt>
+
+          <code><a href="form_impute_mca.html">form_impute_mca()</a></code>
+
+        </dt>
+        <dd>Impute incomplete categorical questionnaire data by regularized MCA</dd>
+      </dl></div><div class="section level2">
+      <h2 id="multiple-responses-and-scale-quality">Multiple responses and scale quality<a class="anchor" aria-label="anchor" href="#multiple-responses-and-scale-quality"></a></h2>
+
+
 
       <dl></dl></div><div class="section level2">
 
@@ -439,14 +671,462 @@
 
         <dt>
 
-          <code><a href="form_impute_mca.html">form_impute_mca()</a></code>
+          <code><a href="form_reliability.html">form_reliability()</a></code>
 
         </dt>
-        <dd>Impute incomplete categorical questionnaire data by regularized MCA</dd>
-      </dl></div><div class="section level2">
-      <h2 id="reporting-and-interface">Reporting and Interface<a class="anchor" aria-label="anchor" href="#reporting-and-interface"></a></h2>
+        <dd>Reliability diagnostics for explicitly scored questionnaire scales</dd>
 
-      <div class="section-desc"><p>Functions for reports and interactive applications</p></div>
+        <dt>
+
+          <code><a href="form_composite_reliability.html">form_composite_reliability()</a></code>
+
+        </dt>
+        <dd>Composite reliability from an already fitted CFA model</dd>
+
+        <dt>
+
+          <code><a href="form_plot_reliability.html">form_plot_reliability()</a></code>
+
+        </dt>
+        <dd>Plot reliability coefficients or corrected item-total correlations</dd>
+
+        <dt>
+
+          <code><a href="form_response_quality.html">form_response_quality()</a></code>
+
+        </dt>
+        <dd>Descriptive questionnaire response quality diagnostics</dd>
+
+        <dt>
+
+          <code><a href="form_response_style.html">form_response_style()</a></code>
+
+        </dt>
+        <dd>Describe raw agreement and extreme response styles</dd>
+
+        <dt>
+
+          <code><a href="form_consistency.html">form_consistency()</a></code>
+
+        </dt>
+        <dd>Evaluate explicitly declared logical consistency rules</dd>
+
+        <dt>
+
+          <code><a href="form_quality_sensitivity.html">form_quality_sensitivity()</a></code>
+
+        </dt>
+        <dd>Compare full and explicitly reviewed subsets</dd>
+      </dl></div><div class="section level2">
+      <h2 id="factor-analysis-and-item-response-theory">Factor analysis and item response theory<a class="anchor" aria-label="anchor" href="#factor-analysis-and-item-response-theory"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_efa.html">form_efa()</a></code>
+
+        </dt>
+        <dd>Exploratory factor analysis and permutation parallel analysis</dd>
+
+        <dt>
+
+          <code><a href="form_cfa.html">form_cfa()</a></code>
+
+        </dt>
+        <dd>Confirmatory factor analysis for explicitly ordered indicators</dd>
+
+        <dt>
+
+          <code><a href="form_invariance.html">form_invariance()</a></code>
+
+        </dt>
+        <dd>Sequential ordinal measurement invariance</dd>
+
+        <dt>
+
+          <code><a href="form_plot_factor.html">form_plot_factor()</a></code>
+
+        </dt>
+        <dd>Factor loadings, CFA diagram and parallel analysis plots</dd>
+
+        <dt>
+
+          <code><a href="form_irt.html">form_irt()</a></code>
+
+        </dt>
+        <dd>Fit item response theory models</dd>
+
+        <dt>
+
+          <code><a href="form_rasch.html">form_rasch()</a></code>
+
+        </dt>
+        <dd>Rasch or partial credit model convenience interface</dd>
+
+        <dt>
+
+          <code><a href="form_itemfit.html">form_itemfit()</a></code>
+
+        </dt>
+        <dd>IRT item fit and local dependence diagnostics</dd>
+
+        <dt>
+
+          <code><a href="form_irt_scores.html">form_irt_scores()</a></code>
+
+        </dt>
+        <dd>Latent trait scores and conditional uncertainty</dd>
+
+        <dt>
+
+          <code><a href="form_dif.html">form_dif()</a></code>
+
+        </dt>
+        <dd>Differential item functioning with explicit anchors</dd>
+
+        <dt>
+
+          <code><a href="form_plot_irt.html">form_plot_irt()</a></code>
+
+        </dt>
+        <dd>Item characteristic and information curves</dd>
+      </dl></div><div class="section level2">
+      <h2 id="open-response-text-analysis">Open response text analysis<a class="anchor" aria-label="anchor" href="#open-response-text-analysis"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_text.html">form_text()</a></code>
+
+        </dt>
+        <dd>Prepare a sparse document-feature matrix from open responses</dd>
+
+        <dt>
+
+          <code><a href="form_text_summary.html">form_text_summary()</a></code>
+
+        </dt>
+        <dd>Summarize term frequencies and document cooccurrences</dd>
+
+        <dt>
+
+          <code><a href="form_text_ca.html">form_text_ca()</a></code>
+
+        </dt>
+        <dd>Explore lexical correspondence between respondent groups</dd>
+
+        <dt>
+
+          <code><a href="form_text_cluster.html">form_text_cluster()</a></code>
+
+        </dt>
+        <dd>Cluster documents using cosine distance and average linkage</dd>
+
+        <dt>
+
+          <code><a href="form_text_topics.html">form_text_topics()</a></code>
+
+        </dt>
+        <dd>Fit exploratory latent topics with LDA or STM</dd>
+
+        <dt>
+
+          <code><a href="form_plot_text.html">form_plot_text()</a></code>
+
+        </dt>
+        <dd>Plot aggregate text analysis results</dd>
+      </dl></div><div class="section level2">
+      <h2 id="psychometric-networks-and-ega">Psychometric networks and EGA<a class="anchor" aria-label="anchor" href="#psychometric-networks-and-ega"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_network.html">form_network()</a></code>
+
+        </dt>
+        <dd>Fit a psychometric conditional association network</dd>
+
+        <dt>
+
+          <code><a href="form_network_boot.html">form_network_boot()</a></code>
+
+        </dt>
+        <dd>Bootstrap edge accuracy and case-deletion centrality stability</dd>
+
+        <dt>
+
+          <code><a href="form_ega.html">form_ega()</a></code>
+
+        </dt>
+        <dd>Exploratory graph analysis with explicit correlation estimation</dd>
+
+        <dt>
+
+          <code><a href="form_ega_boot.html">form_ega_boot()</a></code>
+
+        </dt>
+        <dd>Assess EGA dimensional stability with respondent bootstrap</dd>
+
+        <dt>
+
+          <code><a href="form_ega_compare.html">form_ega_compare()</a></code>
+
+        </dt>
+        <dd>Compare EGA and EFA item allocations descriptively</dd>
+
+        <dt>
+
+          <code><a href="form_plot_network.html">form_plot_network()</a></code>
+
+        </dt>
+        <dd>Plot psychometric networks and their diagnostics</dd>
+      </dl></div><div class="section level2">
+      <h2 id="categorical-regression">Categorical regression<a class="anchor" aria-label="anchor" href="#categorical-regression"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_regression.html">form_regression()</a></code>
+
+        </dt>
+        <dd>Fit categorical questionnaire regression models</dd>
+
+        <dt>
+
+          <code><a href="form_predict.html">form_predict()</a></code>
+
+        </dt>
+        <dd>Predict categorical response probabilities</dd>
+
+        <dt>
+
+          <code><a href="form_marginal_effects.html">form_marginal_effects()</a></code>
+
+        </dt>
+        <dd>Average discrete probability contrasts between explicit paired scenarios</dd>
+
+        <dt>
+
+          <code><a href="form_regression_validate.html">form_regression_validate()</a></code>
+
+        </dt>
+        <dd>Evaluate probabilities on explicitly supplied assessment data</dd>
+
+        <dt>
+
+          <code><a href="form_plot_regression.html">form_plot_regression()</a></code>
+
+        </dt>
+        <dd>Plot regression calibration or scenario contrasts</dd>
+      </dl></div><div class="section level2">
+      <h2 id="discrete-choice-and-preferences">Discrete choice and preferences<a class="anchor" aria-label="anchor" href="#discrete-choice-and-preferences"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_choice_design.html">form_choice_design()</a></code>
+
+        </dt>
+        <dd>Audit a discrete choice design</dd>
+
+        <dt>
+
+          <code><a href="form_choice.html">form_choice()</a></code>
+
+        </dt>
+        <dd>Fit choice models</dd>
+
+        <dt>
+
+          <code><a href="form_choice_predict.html">form_choice_predict()</a></code>
+
+        </dt>
+        <dd>Conditional scenario probabilities</dd>
+
+        <dt>
+
+          <code><a href="form_choice_value.html">form_choice_value()</a></code>
+
+        </dt>
+        <dd>Willingness to pay and utility range importance</dd>
+
+        <dt>
+
+          <code><a href="form_bws.html">form_bws()</a></code>
+
+        </dt>
+        <dd>Object-case best-worst scaling</dd>
+
+        <dt>
+
+          <code><a href="form_rank_preference.html">form_rank_preference()</a></code>
+
+        </dt>
+        <dd>Bradley-Terry and Plackett-Luce preferences</dd>
+
+        <dt>
+
+          <code><a href="form_plot_preference.html">form_plot_preference()</a></code>
+
+        </dt>
+        <dd>Preference plots</dd>
+      </dl></div><div class="section level2">
+      <h2 id="longitudinal-questionnaires">Longitudinal questionnaires<a class="anchor" aria-label="anchor" href="#longitudinal-questionnaires"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_longitudinal_audit.html">form_longitudinal_audit()</a></code>
+
+        </dt>
+        <dd>Audit repeated questionnaire visits</dd>
+
+        <dt>
+
+          <code><a href="form_transitions.html">form_transitions()</a></code>
+
+        </dt>
+        <dd>Observed adjacent-wave transitions</dd>
+
+        <dt>
+
+          <code><a href="form_markov.html">form_markov()</a></code>
+
+        </dt>
+        <dd>Homogeneous first-order Markov scenario</dd>
+
+        <dt>
+
+          <code><a href="form_longitudinal_fit.html">form_longitudinal_fit()</a></code>
+
+        </dt>
+        <dd>Longitudinal marginal and mixed regression</dd>
+
+        <dt>
+
+          <code><a href="form_latent_transition.html">form_latent_transition()</a></code>
+
+        </dt>
+        <dd>Basic categorical latent Markov model</dd>
+
+        <dt>
+
+          <code><a href="form_longitudinal_invariance.html">form_longitudinal_invariance()</a></code>
+
+        </dt>
+        <dd>Stagewise ordinal longitudinal invariance</dd>
+
+        <dt>
+
+          <code><a href="form_plot_longitudinal.html">form_plot_longitudinal()</a></code>
+
+        </dt>
+        <dd>Plot longitudinal summaries</dd>
+      </dl></div><div class="section level2">
+      <h2 id="prediction-and-machine-learning">Prediction and machine learning<a class="anchor" aria-label="anchor" href="#prediction-and-machine-learning"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="form_ml_fit.html">form_ml_fit()</a></code>
+
+        </dt>
+        <dd>Fit binary prediction models</dd>
+
+        <dt>
+
+          <code><a href="form_ml_predict.html">form_ml_predict()</a></code>
+
+        </dt>
+        <dd>Predict event probabilities</dd>
+
+        <dt>
+
+          <code><a href="form_ml_validate.html">form_ml_validate()</a></code>
+
+        </dt>
+        <dd>Assess binary predictions</dd>
+
+        <dt>
+
+          <code><a href="form_ml_folds.html">form_ml_folds()</a></code>
+
+        </dt>
+        <dd>Construct assessment folds</dd>
+
+        <dt>
+
+          <code><a href="form_ml_cv.html">form_ml_cv()</a></code>
+
+        </dt>
+        <dd>Compare fixed or nested prediction procedures</dd>
+
+        <dt>
+
+          <code><a href="form_ml_importance.html">form_ml_importance()</a></code>
+
+        </dt>
+        <dd>Held-out permutation importance</dd>
+
+        <dt>
+
+          <code><a href="form_ml_shap.html">form_ml_shap()</a></code>
+
+        </dt>
+        <dd>Summarize tree SHAP contributions</dd>
+
+        <dt>
+
+          <code><a href="form_plot_ml.html">form_plot_ml()</a></code>
+
+        </dt>
+        <dd>Visualize predictive assessment</dd>
+      </dl></div><div class="section level2">
+      <h2 id="reporting-and-visualization">Reporting and visualization<a class="anchor" aria-label="anchor" href="#reporting-and-visualization"></a></h2>
+
+
 
       <dl></dl></div><div class="section level2">
 
@@ -476,6 +1156,20 @@
 
         <dt>
 
+          <code><a href="form_table.html">form_table()</a></code>
+
+        </dt>
+        <dd>Prepare scientific publication tables from existing results</dd>
+
+        <dt>
+
+          <code><a href="form_export_table.html">form_export_table()</a></code>
+
+        </dt>
+        <dd>Export standardized scientific tables</dd>
+
+        <dt>
+
           <code><a href="form_summary.html">form_summary()</a></code>
 
         </dt>
@@ -497,6 +1191,50 @@
 
         <dt>
 
+          <code><a href="form_plot_ca.html">form_plot_ca()</a></code>
+
+        </dt>
+        <dd>Publication graphics for correspondence analysis</dd>
+
+        <dt>
+
+          <code><a href="form_plot_mca.html">form_plot_mca()</a></code>
+
+        </dt>
+        <dd>Publication graphics for multiple correspondence analysis</dd>
+
+        <dt>
+
+          <code><a href="form_export_figure.html">form_export_figure()</a></code>
+
+        </dt>
+        <dd>Export a publication figure</dd>
+
+        <dt>
+
+          <code><a href="form_plot_interactive.html">form_plot_interactive()</a></code>
+
+        </dt>
+        <dd>Interactive CA and MCA graphics with a static alternative</dd>
+
+        <dt>
+
+          <code><a href="form_export_html.html">form_export_html()</a></code>
+
+        </dt>
+        <dd>Save an interactive plot as a self-contained HTML file</dd>
+      </dl></div><div class="section level2">
+      <h2 id="documented-s-methods">Documented S3 methods<a class="anchor" aria-label="anchor" href="#documented-s-methods"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
           <code><a href="print.agri_form_analysis.html">print(<i>&lt;agri_form_analysis&gt;</i>)</a></code>
 
         </dt>
@@ -504,7 +1242,7 @@
       </dl></div><div class="section level2">
       <h2 id="datasets">Datasets<a class="anchor" aria-label="anchor" href="#datasets"></a></h2>
 
-      <div class="section-desc"><p>Example datasets for teaching and validation</p></div>
+
 
       <dl></dl></div><div class="section level2">
 

@@ -37,30 +37,49 @@ mca_dimdesc(
 
 An \`agri_mca_dimdesc\` object.
 
+## Details
+
+Native summaries share the diagnostic definitions in `mca_diagnostics`.
+The legacy p_value column is NA because axes are selected on the same
+data. Explicit GDAtools output is preserved and its significance is
+exploratory.
+
 ## Examples
 
 ``` r
 set.seed(103)
 d<-data.frame(irrig=factor(sample(c("drip","sprinkler","rainfed"),100,TRUE)),
-  advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy","hard"),100,TRUE)))
+  advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy","hard"),
+    100,TRUE)))
 if(requireNamespace("ca",quietly=TRUE)){m<-mca_fit(d,method="indicator");mca_dimdesc(m)}
 #> MCA dimension description | coordinate-based description 
-#>  dimension variable      eta2      p_value
-#>          1   market 0.5662938 1.770185e-19
-#>          1   advice 0.4057422 1.046442e-12
-#>          1    irrig 0.1699899 1.189993e-04
-#>          2    irrig 0.8306979 3.891578e-38
-#>          2   advice 0.1736933 1.609072e-05
-#>          2   market 0.0134720 2.501486e-01
+#>  dimension variable   role active_categories contribution      eta2
+#>          1   market active                 2   0.49586773 0.5662938
+#>          1   advice active                 2   0.35528286 0.4057422
+#>          1    irrig active                 3   0.14884940 0.1699899
+#>          2    irrig active                 3   0.81611943 0.8306979
+#>          2   advice active                 2   0.17064500 0.1736933
+#>          2   market active                 2   0.01323557 0.0134720
+#>  category_count_reference above_average p_value
+#>                 0.2857143          TRUE      NA
+#>                 0.2857143          TRUE      NA
+#>                 0.4285714         FALSE      NA
+#>                 0.4285714          TRUE      NA
+#>                 0.2857143         FALSE      NA
+#>                 0.2857143         FALSE      NA
 if(requireNamespace("ca",quietly=TRUE)) {
   m <- mca_fit(d, method="indicator")
   mca_dimdesc(m, axes=1, top=4)
 }
 #> MCA dimension description | coordinate-based description 
-#>  dimension variable      eta2      p_value
-#>          1   market 0.5662938 1.770185e-19
-#>          1   advice 0.4057422 1.046442e-12
-#>          1    irrig 0.1699899 1.189993e-04
+#>  dimension variable   role active_categories contribution      eta2
+#>          1   market active                 2    0.4958677 0.5662938
+#>          1   advice active                 2    0.3552829 0.4057422
+#>          1    irrig active                 3    0.1488494 0.1699899
+#>  category_count_reference above_average p_value
+#>                 0.2857143          TRUE      NA
+#>                 0.2857143          TRUE      NA
+#>                 0.4285714         FALSE      NA
 if(requireNamespace("GDAtools",quietly=TRUE)) {
   m <- mca_fit(d, method="specific")
   mca_dimdesc(m, engine="GDAtools")

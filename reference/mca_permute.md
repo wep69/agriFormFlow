@@ -32,11 +32,19 @@ mca_permute(x, active = NULL, method = "adjusted", B = 199, seed = 123, nd = 2)
 
 - nd:
 
-  Number of tested dimensions.
+  Number of tested dimensions; omitted uses fitted retained dimensions.
 
 ## Value
 
 An \`agri_mca_permutation\` object.
+
+## Details
+
+Permutes active variables independently under exchangeable independent
+respondent rows, preserving margins. Ordered eigenvalue tests concern
+global independence, not sequential nulls. Holm adjustment is supplied
+separately. Any failed replicate withholds p-values. JCA, weighted and
+complex-design fits are blocked.
 
 ## Examples
 

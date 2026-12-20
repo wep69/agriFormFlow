@@ -50,7 +50,12 @@
 <span>  B <span class="op">=</span> <span class="fl">999</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">123</span>,</span>
-<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"native"</span>, <span class="st">"cabootcrs"</span><span class="op">)</span></span>
+<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"native"</span>, <span class="st">"cabootcrs"</span><span class="op">)</span>,</span>
+<span>  nd <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"total"</span>, <span class="st">"partial"</span><span class="op">)</span>,</span>
+<span>  alignment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sign"</span>, <span class="st">"procrustes"</span><span class="op">)</span>,</span>
+<span>  resampling <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_success <span class="op">=</span> <span class="fl">0.8</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -63,7 +68,7 @@
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
-<dd><p>Bootstrap replicates.</p></dd>
+<dd><p>Bootstrap replicates (at least two).</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
@@ -71,16 +76,40 @@
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Random seed.</p></dd>
+<dd><p>Nonnegative integer seed; NULL uses the current random stream.</p></dd>
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>`native` or `cabootcrs`. The latter returns the trusted backend object.</p></dd>
 
+<dt id="arg-nd">nd<a class="anchor" aria-label="anchor" href="#arg-nd"></a></dt>
+<dd><p>Number of dimensions; defaults to the fitted request or two for a table.</p></dd>
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>Total refits CA; partial projects resampled profiles on fixed reference axes.</p></dd>
+
+<dt id="arg-alignment">alignment<a class="anchor" aria-label="anchor" href="#arg-alignment"></a></dt>
+<dd><p>Sign reflects ordered axes; Procrustes rotates or reflects the retained
+  map jointly.</p></dd>
+
+<dt id="arg-resampling">resampling<a class="anchor" aria-label="anchor" href="#arg-resampling"></a></dt>
+<dd><p>NULL uses whole-table multinomial (native) or Poisson (cabootcrs).
+  Options: multinomial, poisson, rowsfixed, columnsfixed.</p></dd>
+
+<dt id="arg-min-success">min_success<a class="anchor" aria-label="anchor" href="#arg-min-success"></a></dt>
+<dd><p>Minimum successful fraction required to publish native summaries.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_ca_stability` object.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Only ordinary CA of independent integer counts is supported. Partial bootstrap omits
+  axis estimation uncertainty. Procrustes coordinates are aligned map coordinates, not
+  replicate eigenaxes. Native ellipses approximate bootstrap dispersion and are not
+  calibrated population confidence regions. A fixed seed preserves the caller RNG state.</p>
     </div>
 
     <div class="section level2">

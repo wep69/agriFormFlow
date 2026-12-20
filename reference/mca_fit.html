@@ -85,12 +85,19 @@
 
 
 <dt id="arg-row-weights">row_weights<a class="anchor" aria-label="anchor" href="#arg-row-weights"></a></dt>
-<dd><p>Optional row weights for specific MCA.</p></dd>
+<dd><p>Optional strictly positive finite row weights for specific MCA.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_mca` object preserving the backend fit.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Missing values, unused levels and unvalidated combinations are rejected explicitly.
+Weighted geometry is descriptive, not design-based inference.
+JCA reports a global fit fraction; ordinary per-axis contributions and cos2
+are unavailable in the standardized output. See <code>category_map</code> and <code>geometry</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -118,7 +125,8 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3         3 0.3252046 19.51228</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4         4 0.3126924 18.76155</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         5 0.2887023 17.32214</span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"GDAtools"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu">mca_fit</span><span class="op">(</span><span class="va">d</span>,method<span class="op">=</span><span class="st">"specific"</span>,passive<span class="op">=</span><span class="st">"soil:DK"</span>,nd<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"GDAtools"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu">mca_fit</span><span class="op">(</span><span class="va">d</span>,method<span class="op">=</span><span class="st">"specific"</span>,</span></span>
+<span class="r-in"><span>  passive<span class="op">=</span><span class="st">"soil:DK"</span>,nd<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Multiple correspondence analysis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Method: specific | Engine: GDAtools::speMCA </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Dimension        Value      Percent</span>

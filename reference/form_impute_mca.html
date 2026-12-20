@@ -72,6 +72,13 @@
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_form_data` object with imputed active columns and provenance.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Only unlabelled missing cells in substantive categorical blocks are eligible.
+  Blocks containing protected reasons or passive categories, entirely missing rows, and
+  attached survey designs are rejected. This is single reconstruction, not multiple
+  imputation or design-aware inference.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -87,9 +94,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dictionary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variable question   type n_levels block unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> c        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
@@ -105,6 +112,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$ncp</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -112,16 +122,74 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:55 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$ncp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$action</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "form_impute_mca"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "agri_form_data"</span>
-<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"missMDA"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu">form_impute_mca</span><span class="op">(</span><span class="va">d</span>,variables<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>,<span class="st">"b"</span>,<span class="st">"c"</span><span class="op">)</span>,ncp<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"missMDA"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu">form_impute_mca</span><span class="op">(</span><span class="va">d</span>,variables<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>,<span class="st">"b"</span>,<span class="st">"c"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  ncp<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $data</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   a b c</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 x m u</span>
@@ -131,9 +199,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dictionary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variable question   type n_levels block unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> c        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
@@ -149,6 +217,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$ncp</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -156,12 +227,69 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:55 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$ncp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$action</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "form_impute_mca"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "agri_form_data"</span>
@@ -176,9 +304,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $dictionary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variable question   type n_levels block unit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> b        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> c        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        a     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        b     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        c     &lt;NA&gt; binary        2  &lt;NA&gt; &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $design</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
@@ -194,6 +322,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$ncp</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -201,12 +332,69 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:55 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "missMDA::imputeMCA"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$engine_version</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1.23"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$ncp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Regularized"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a" "b" "c"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   row variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2        a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   3        b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $provenance$imputation_history[[1]]$inference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "single reconstruction; does not propagate imputation uncertainty"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:30 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$action</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "form_impute_mca"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $audit_log[[1]]$n_imputed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "agri_form_data"</span>

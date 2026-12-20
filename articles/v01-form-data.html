@@ -936,11 +936,11 @@ hoping that a downstream function guesses correctly.</p>
 <span><span class="co">#&gt;  $ area       : num  4.2 10.1 22 7.5 12.3</span></span>
 <span><span class="co">#&gt;  $ region_code: Factor w/ 3 levels "Central","Coastal",..: 3 1 2 3 1</span></span>
 <span><span class="va">prepared</span><span class="op">$</span><span class="va">dictionary</span></span>
-<span><span class="co">#&gt;                variable question         type n_levels block unit</span></span>
-<span><span class="co">#&gt; size               size     &lt;NA&gt;      ordinal        3  &lt;NA&gt; &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; soil_test     soil_test     &lt;NA&gt;       binary        2  &lt;NA&gt; &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; area               area     &lt;NA&gt; quantitative       NA  &lt;NA&gt; &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; region_code region_code     &lt;NA&gt;      nominal        3  &lt;NA&gt; &lt;NA&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt;      variable question         type n_levels block unit</span></span>
+<span><span class="co">#&gt; 1        size     &lt;NA&gt;      ordinal        3  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2   soil_test     &lt;NA&gt;       binary        2  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3        area     &lt;NA&gt; quantitative       NA  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4 region_code     &lt;NA&gt;      nominal        3  &lt;NA&gt; &lt;NA&gt;</span></span></code></pre></div>
 <p>The important point is not that the package can change classes. Base
 R can do that. The value is that the preparation is centralized and
 visible.</p>
@@ -1055,10 +1055,10 @@ types.</p>
 <span><span class="va">f_csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_import.html">form_import</a></span><span class="op">(</span><span class="va">tmp_csv</span><span class="op">)</span></span>
 <span><span class="va">f_csv</span><span class="op">$</span><span class="va">provenance</span></span>
 <span><span class="co">#&gt; $path</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpYVjoXn/file23b0da7eb8c.csv"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/Rtmp4dyTA4/file27e27fbf4d3e.csv"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $imported</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:47:20 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:51:20 UTC"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">f_csv</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         region farm_size   extension adoption soil_test irrigation area_ha</span></span>
 <span><span class="co">#&gt; 1 Coastal zone     small        none      yes       yes    rainfed    27.2</span></span>
@@ -1087,10 +1087,10 @@ well. Always keep the external codebook when CSV is used.</p>
 <span><span class="va">f_rds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_import.html">form_import</a></span><span class="op">(</span><span class="va">tmp_rds</span><span class="op">)</span></span>
 <span><span class="va">f_rds</span><span class="op">$</span><span class="va">provenance</span></span>
 <span><span class="co">#&gt; $path</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpYVjoXn/file23b04ca0fcb7.rds"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/Rtmp4dyTA4/file27e2669349b4.rds"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $imported</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:47:20 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2026-12-20 15:51:20 UTC"</span></span></code></pre></div>
 <p>RDS preserves R classes more faithfully than CSV, which can be useful
 after an explicit preparation step.</p>
 </div>

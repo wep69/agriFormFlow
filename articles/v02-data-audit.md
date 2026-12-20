@@ -116,6 +116,12 @@ raw_audit
 #>  irrigation_need nominal          180         0           0        5
 #>    credit_access nominal          180         0           0        4
 #>  climate_concern nominal          180         0           0        4
+#>  protected_n unlabelled_na_n
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
 #> 
 #> Rare categories:
 #>         variable category proportion
@@ -137,12 +143,12 @@ raw_audit$variables
 #> irrigation_need irrigation_need nominal          180         0           0
 #> credit_access     credit_access nominal          180         0           0
 #> climate_concern climate_concern nominal          180         0           0
-#>                 unique_n
-#> region                 3
-#> soil_advice            5
-#> irrigation_need        5
-#> credit_access          4
-#> climate_concern        4
+#>                 unique_n protected_n unlabelled_na_n
+#> region                 3           0               0
+#> soil_advice            5           0               0
+#> irrigation_need        5           0               0
+#> credit_access          4           0               0
+#> climate_concern        4           0               0
 ```
 
 The output should be read diagnostically. A category appearing in fewer
@@ -384,198 +390,198 @@ f_meta
 #> 180      C         yes            high          <NA>        moderate
 #> 
 #> $dictionary
-#>                        variable question    type n_levels block unit
-#> region                   region     <NA> nominal        3  <NA> <NA>
-#> soil_advice         soil_advice     <NA> nominal        5  <NA> <NA>
-#> irrigation_need irrigation_need     <NA> nominal        5  <NA> <NA>
-#> credit_access     credit_access     <NA> nominal        4  <NA> <NA>
-#> climate_concern climate_concern     <NA> nominal        4  <NA> <NA>
+#>          variable question    type n_levels block unit
+#> 1          region     <NA> nominal        3  <NA> <NA>
+#> 2     soil_advice     <NA>  binary        2  <NA> <NA>
+#> 3 irrigation_need     <NA> nominal        3  <NA> <NA>
+#> 4   credit_access     <NA>  binary        2  <NA> <NA>
+#> 5 climate_concern     <NA> nominal        3  <NA> <NA>
 #> 
 #> $design
 #> NULL
 #> 
 #> $missing_map
-#>        region soil_advice      irrigation_need  credit_access climate_concern
-#>   [1,] NA     NA               NA               NA            NA             
-#>   [2,] NA     NA               NA               NA            NA             
-#>   [3,] NA     NA               NA               NA            NA             
-#>   [4,] NA     "refused"        NA               NA            NA             
-#>   [5,] NA     NA               NA               NA            NA             
-#>   [6,] NA     NA               NA               NA            NA             
-#>   [7,] NA     NA               NA               NA            NA             
-#>   [8,] NA     NA               NA               "dont_know"   NA             
-#>   [9,] NA     NA               NA               NA            NA             
-#>  [10,] NA     NA               NA               NA            NA             
-#>  [11,] NA     NA               NA               NA            NA             
-#>  [12,] NA     NA               "not_applicable" NA            NA             
-#>  [13,] NA     NA               NA               NA            "dont_know"    
-#>  [14,] NA     NA               "not_applicable" NA            NA             
-#>  [15,] NA     NA               NA               NA            NA             
-#>  [16,] NA     "dont_know"      NA               NA            NA             
-#>  [17,] NA     "dont_know"      NA               NA            NA             
-#>  [18,] NA     NA               NA               NA            NA             
-#>  [19,] NA     NA               NA               NA            NA             
-#>  [20,] NA     "not_applicable" "not_applicable" NA            NA             
-#>  [21,] NA     "refused"        NA               NA            NA             
-#>  [22,] NA     NA               NA               NA            NA             
-#>  [23,] NA     NA               NA               NA            NA             
-#>  [24,] NA     NA               NA               NA            NA             
-#>  [25,] NA     NA               NA               NA            NA             
-#>  [26,] NA     NA               NA               NA            NA             
-#>  [27,] NA     NA               "not_applicable" NA            NA             
-#>  [28,] NA     NA               NA               NA            NA             
-#>  [29,] NA     "refused"        NA               NA            NA             
-#>  [30,] NA     NA               NA               NA            NA             
-#>  [31,] NA     NA               NA               NA            NA             
-#>  [32,] NA     NA               NA               "dont_know"   NA             
-#>  [33,] NA     NA               NA               NA            NA             
-#>  [34,] NA     NA               NA               NA            NA             
-#>  [35,] NA     NA               NA               NA            NA             
-#>  [36,] NA     NA               NA               NA            NA             
-#>  [37,] NA     "dont_know"      NA               "refused"     "dont_know"    
-#>  [38,] NA     NA               NA               NA            NA             
-#>  [39,] NA     NA               NA               NA            NA             
-#>  [40,] NA     NA               "dont_know"      NA            NA             
-#>  [41,] NA     NA               NA               NA            NA             
-#>  [42,] NA     NA               "dont_know"      NA            NA             
-#>  [43,] NA     "not_applicable" NA               "refused"     NA             
-#>  [44,] NA     NA               NA               NA            NA             
-#>  [45,] NA     NA               "not_applicable" NA            NA             
-#>  [46,] NA     NA               "dont_know"      NA            "dont_know"    
-#>  [47,] NA     NA               NA               NA            NA             
-#>  [48,] NA     NA               NA               NA            NA             
-#>  [49,] NA     NA               NA               "dont_know"   NA             
-#>  [50,] NA     NA               NA               "refused"     NA             
-#>  [51,] NA     "not_applicable" NA               NA            NA             
-#>  [52,] NA     NA               NA               NA            "dont_know"    
-#>  [53,] NA     NA               NA               NA            NA             
-#>  [54,] NA     NA               NA               NA            NA             
-#>  [55,] NA     NA               NA               NA            NA             
-#>  [56,] NA     NA               NA               NA            NA             
-#>  [57,] NA     NA               NA               NA            "dont_know"    
-#>  [58,] NA     "dont_know"      NA               NA            NA             
-#>  [59,] NA     NA               NA               NA            NA             
-#>  [60,] NA     NA               NA               NA            NA             
-#>  [61,] NA     NA               NA               NA            "dont_know"    
-#>  [62,] NA     NA               NA               NA            NA             
-#>  [63,] NA     NA               NA               NA            NA             
-#>  [64,] NA     NA               NA               NA            NA             
-#>  [65,] NA     NA               NA               NA            NA             
-#>  [66,] NA     NA               "not_applicable" NA            NA             
-#>  [67,] NA     NA               NA               "dont_know"   NA             
-#>  [68,] NA     "not_applicable" NA               NA            NA             
-#>  [69,] NA     "not_applicable" NA               NA            NA             
-#>  [70,] NA     NA               NA               NA            NA             
-#>  [71,] NA     "dont_know"      NA               NA            NA             
-#>  [72,] NA     NA               NA               NA            "dont_know"    
-#>  [73,] NA     NA               NA               NA            NA             
-#>  [74,] NA     NA               NA               NA            NA             
-#>  [75,] NA     NA               NA               NA            NA             
-#>  [76,] NA     NA               NA               "dont_know"   "dont_know"    
-#>  [77,] NA     NA               NA               NA            NA             
-#>  [78,] NA     "not_applicable" NA               NA            "dont_know"    
-#>  [79,] NA     NA               "not_applicable" NA            NA             
-#>  [80,] NA     "dont_know"      "dont_know"      NA            NA             
-#>  [81,] NA     NA               NA               NA            NA             
-#>  [82,] NA     NA               NA               NA            NA             
-#>  [83,] NA     NA               NA               NA            NA             
-#>  [84,] NA     NA               NA               NA            NA             
-#>  [85,] NA     "not_applicable" NA               "refused"     NA             
-#>  [86,] NA     "not_applicable" NA               NA            NA             
-#>  [87,] NA     NA               NA               NA            NA             
-#>  [88,] NA     NA               NA               NA            NA             
-#>  [89,] NA     NA               NA               NA            NA             
-#>  [90,] NA     NA               NA               NA            NA             
-#>  [91,] NA     NA               NA               NA            NA             
-#>  [92,] NA     "dont_know"      NA               NA            NA             
-#>  [93,] NA     NA               NA               NA            "dont_know"    
-#>  [94,] NA     NA               NA               NA            NA             
-#>  [95,] NA     NA               NA               NA            NA             
-#>  [96,] NA     NA               NA               NA            NA             
-#>  [97,] NA     NA               NA               "dont_know"   NA             
-#>  [98,] NA     NA               NA               NA            NA             
-#>  [99,] NA     "dont_know"      NA               NA            "dont_know"    
-#> [100,] NA     NA               NA               NA            NA             
-#> [101,] NA     NA               NA               NA            NA             
-#> [102,] NA     NA               NA               NA            NA             
-#> [103,] NA     NA               "dont_know"      NA            NA             
-#> [104,] NA     NA               NA               "dont_know"   NA             
-#> [105,] NA     NA               NA               NA            "dont_know"    
-#> [106,] NA     "not_applicable" NA               NA            NA             
-#> [107,] NA     NA               NA               NA            NA             
-#> [108,] NA     NA               NA               "refused"     NA             
-#> [109,] NA     NA               "not_applicable" NA            NA             
-#> [110,] NA     NA               NA               NA            NA             
-#> [111,] NA     NA               NA               NA            NA             
-#> [112,] NA     NA               NA               NA            NA             
-#> [113,] NA     "dont_know"      NA               NA            NA             
-#> [114,] NA     NA               NA               "dont_know"   NA             
-#> [115,] NA     NA               NA               NA            NA             
-#> [116,] NA     "not_applicable" NA               NA            NA             
-#> [117,] NA     NA               NA               NA            NA             
-#> [118,] NA     NA               "not_applicable" NA            NA             
-#> [119,] NA     "refused"        NA               NA            NA             
-#> [120,] NA     NA               NA               "dont_know"   NA             
-#> [121,] NA     NA               NA               NA            NA             
-#> [122,] NA     NA               NA               NA            NA             
-#> [123,] NA     NA               NA               NA            "dont_know"    
-#> [124,] NA     NA               NA               NA            NA             
-#> [125,] NA     NA               NA               NA            NA             
-#> [126,] NA     NA               "dont_know"      NA            "dont_know"    
-#> [127,] NA     NA               NA               NA            NA             
-#> [128,] NA     NA               NA               NA            "dont_know"    
-#> [129,] NA     NA               NA               NA            "dont_know"    
-#> [130,] NA     NA               NA               NA            NA             
-#> [131,] NA     NA               "dont_know"      NA            NA             
-#> [132,] NA     NA               "not_applicable" "dont_know"   NA             
-#> [133,] NA     "refused"        NA               "dont_know"   NA             
-#> [134,] NA     NA               NA               NA            NA             
-#> [135,] NA     "not_applicable" NA               "refused"     NA             
-#> [136,] NA     NA               NA               NA            NA             
-#> [137,] NA     NA               "dont_know"      NA            NA             
-#> [138,] NA     "dont_know"      NA               NA            NA             
-#> [139,] NA     NA               NA               "refused"     NA             
-#> [140,] NA     NA               NA               NA            NA             
-#> [141,] NA     NA               NA               NA            NA             
-#> [142,] NA     NA               "dont_know"      NA            NA             
-#> [143,] NA     NA               NA               NA            NA             
-#> [144,] NA     NA               NA               NA            NA             
-#> [145,] NA     NA               "dont_know"      NA            NA             
-#> [146,] NA     "dont_know"      NA               NA            NA             
-#> [147,] NA     NA               "not_applicable" NA            NA             
-#> [148,] NA     NA               "dont_know"      NA            NA             
-#> [149,] NA     NA               NA               NA            NA             
-#> [150,] NA     NA               NA               NA            NA             
-#> [151,] NA     "dont_know"      NA               NA            NA             
-#> [152,] NA     NA               "dont_know"      NA            NA             
-#> [153,] NA     NA               NA               NA            NA             
-#> [154,] NA     NA               NA               NA            "dont_know"    
-#> [155,] NA     "dont_know"      "dont_know"      NA            NA             
-#> [156,] NA     "dont_know"      "dont_know"      NA            NA             
-#> [157,] NA     NA               NA               "refused"     "dont_know"    
-#> [158,] NA     NA               "dont_know"      NA            NA             
-#> [159,] NA     "dont_know"      NA               NA            NA             
-#> [160,] NA     "dont_know"      NA               NA            NA             
-#> [161,] NA     NA               "dont_know"      NA            NA             
-#> [162,] NA     "refused"        NA               "dont_know"   NA             
-#> [163,] NA     NA               NA               NA            "dont_know"    
-#> [164,] NA     NA               "not_applicable" NA            NA             
-#> [165,] NA     NA               NA               NA            NA             
-#> [166,] NA     NA               NA               NA            "dont_know"    
-#> [167,] NA     "not_applicable" "not_applicable" NA            NA             
-#> [168,] NA     NA               "dont_know"      NA            "dont_know"    
-#> [169,] NA     NA               NA               NA            NA             
-#> [170,] NA     NA               NA               NA            NA             
-#> [171,] NA     NA               "not_applicable" NA            NA             
-#> [172,] NA     NA               NA               NA            NA             
-#> [173,] NA     NA               "dont_know"      NA            NA             
-#> [174,] NA     NA               "dont_know"      NA            NA             
-#> [175,] NA     NA               NA               NA            NA             
-#> [176,] NA     NA               NA               "refused"     NA             
-#> [177,] NA     NA               NA               "dont_know"   NA             
-#> [178,] NA     NA               NA               NA            NA             
-#> [179,] NA     NA               NA               "dont_know"   NA             
-#> [180,] NA     NA               NA               "refused"     NA             
+#>     region soil_advice      irrigation_need  credit_access climate_concern
+#> 1   NA     NA               NA               NA            NA             
+#> 2   NA     NA               NA               NA            NA             
+#> 3   NA     NA               NA               NA            NA             
+#> 4   NA     "refused"        NA               NA            NA             
+#> 5   NA     NA               NA               NA            NA             
+#> 6   NA     NA               NA               NA            NA             
+#> 7   NA     NA               NA               NA            NA             
+#> 8   NA     NA               NA               "dont_know"   NA             
+#> 9   NA     NA               NA               NA            NA             
+#> 10  NA     NA               NA               NA            NA             
+#> 11  NA     NA               NA               NA            NA             
+#> 12  NA     NA               "not_applicable" NA            NA             
+#> 13  NA     NA               NA               NA            "dont_know"    
+#> 14  NA     NA               "not_applicable" NA            NA             
+#> 15  NA     NA               NA               NA            NA             
+#> 16  NA     "dont_know"      NA               NA            NA             
+#> 17  NA     "dont_know"      NA               NA            NA             
+#> 18  NA     NA               NA               NA            NA             
+#> 19  NA     NA               NA               NA            NA             
+#> 20  NA     "not_applicable" "not_applicable" NA            NA             
+#> 21  NA     "refused"        NA               NA            NA             
+#> 22  NA     NA               NA               NA            NA             
+#> 23  NA     NA               NA               NA            NA             
+#> 24  NA     NA               NA               NA            NA             
+#> 25  NA     NA               NA               NA            NA             
+#> 26  NA     NA               NA               NA            NA             
+#> 27  NA     NA               "not_applicable" NA            NA             
+#> 28  NA     NA               NA               NA            NA             
+#> 29  NA     "refused"        NA               NA            NA             
+#> 30  NA     NA               NA               NA            NA             
+#> 31  NA     NA               NA               NA            NA             
+#> 32  NA     NA               NA               "dont_know"   NA             
+#> 33  NA     NA               NA               NA            NA             
+#> 34  NA     NA               NA               NA            NA             
+#> 35  NA     NA               NA               NA            NA             
+#> 36  NA     NA               NA               NA            NA             
+#> 37  NA     "dont_know"      NA               "refused"     "dont_know"    
+#> 38  NA     NA               NA               NA            NA             
+#> 39  NA     NA               NA               NA            NA             
+#> 40  NA     NA               "dont_know"      NA            NA             
+#> 41  NA     NA               NA               NA            NA             
+#> 42  NA     NA               "dont_know"      NA            NA             
+#> 43  NA     "not_applicable" NA               "refused"     NA             
+#> 44  NA     NA               NA               NA            NA             
+#> 45  NA     NA               "not_applicable" NA            NA             
+#> 46  NA     NA               "dont_know"      NA            "dont_know"    
+#> 47  NA     NA               NA               NA            NA             
+#> 48  NA     NA               NA               NA            NA             
+#> 49  NA     NA               NA               "dont_know"   NA             
+#> 50  NA     NA               NA               "refused"     NA             
+#> 51  NA     "not_applicable" NA               NA            NA             
+#> 52  NA     NA               NA               NA            "dont_know"    
+#> 53  NA     NA               NA               NA            NA             
+#> 54  NA     NA               NA               NA            NA             
+#> 55  NA     NA               NA               NA            NA             
+#> 56  NA     NA               NA               NA            NA             
+#> 57  NA     NA               NA               NA            "dont_know"    
+#> 58  NA     "dont_know"      NA               NA            NA             
+#> 59  NA     NA               NA               NA            NA             
+#> 60  NA     NA               NA               NA            NA             
+#> 61  NA     NA               NA               NA            "dont_know"    
+#> 62  NA     NA               NA               NA            NA             
+#> 63  NA     NA               NA               NA            NA             
+#> 64  NA     NA               NA               NA            NA             
+#> 65  NA     NA               NA               NA            NA             
+#> 66  NA     NA               "not_applicable" NA            NA             
+#> 67  NA     NA               NA               "dont_know"   NA             
+#> 68  NA     "not_applicable" NA               NA            NA             
+#> 69  NA     "not_applicable" NA               NA            NA             
+#> 70  NA     NA               NA               NA            NA             
+#> 71  NA     "dont_know"      NA               NA            NA             
+#> 72  NA     NA               NA               NA            "dont_know"    
+#> 73  NA     NA               NA               NA            NA             
+#> 74  NA     NA               NA               NA            NA             
+#> 75  NA     NA               NA               NA            NA             
+#> 76  NA     NA               NA               "dont_know"   "dont_know"    
+#> 77  NA     NA               NA               NA            NA             
+#> 78  NA     "not_applicable" NA               NA            "dont_know"    
+#> 79  NA     NA               "not_applicable" NA            NA             
+#> 80  NA     "dont_know"      "dont_know"      NA            NA             
+#> 81  NA     NA               NA               NA            NA             
+#> 82  NA     NA               NA               NA            NA             
+#> 83  NA     NA               NA               NA            NA             
+#> 84  NA     NA               NA               NA            NA             
+#> 85  NA     "not_applicable" NA               "refused"     NA             
+#> 86  NA     "not_applicable" NA               NA            NA             
+#> 87  NA     NA               NA               NA            NA             
+#> 88  NA     NA               NA               NA            NA             
+#> 89  NA     NA               NA               NA            NA             
+#> 90  NA     NA               NA               NA            NA             
+#> 91  NA     NA               NA               NA            NA             
+#> 92  NA     "dont_know"      NA               NA            NA             
+#> 93  NA     NA               NA               NA            "dont_know"    
+#> 94  NA     NA               NA               NA            NA             
+#> 95  NA     NA               NA               NA            NA             
+#> 96  NA     NA               NA               NA            NA             
+#> 97  NA     NA               NA               "dont_know"   NA             
+#> 98  NA     NA               NA               NA            NA             
+#> 99  NA     "dont_know"      NA               NA            "dont_know"    
+#> 100 NA     NA               NA               NA            NA             
+#> 101 NA     NA               NA               NA            NA             
+#> 102 NA     NA               NA               NA            NA             
+#> 103 NA     NA               "dont_know"      NA            NA             
+#> 104 NA     NA               NA               "dont_know"   NA             
+#> 105 NA     NA               NA               NA            "dont_know"    
+#> 106 NA     "not_applicable" NA               NA            NA             
+#> 107 NA     NA               NA               NA            NA             
+#> 108 NA     NA               NA               "refused"     NA             
+#> 109 NA     NA               "not_applicable" NA            NA             
+#> 110 NA     NA               NA               NA            NA             
+#> 111 NA     NA               NA               NA            NA             
+#> 112 NA     NA               NA               NA            NA             
+#> 113 NA     "dont_know"      NA               NA            NA             
+#> 114 NA     NA               NA               "dont_know"   NA             
+#> 115 NA     NA               NA               NA            NA             
+#> 116 NA     "not_applicable" NA               NA            NA             
+#> 117 NA     NA               NA               NA            NA             
+#> 118 NA     NA               "not_applicable" NA            NA             
+#> 119 NA     "refused"        NA               NA            NA             
+#> 120 NA     NA               NA               "dont_know"   NA             
+#> 121 NA     NA               NA               NA            NA             
+#> 122 NA     NA               NA               NA            NA             
+#> 123 NA     NA               NA               NA            "dont_know"    
+#> 124 NA     NA               NA               NA            NA             
+#> 125 NA     NA               NA               NA            NA             
+#> 126 NA     NA               "dont_know"      NA            "dont_know"    
+#> 127 NA     NA               NA               NA            NA             
+#> 128 NA     NA               NA               NA            "dont_know"    
+#> 129 NA     NA               NA               NA            "dont_know"    
+#> 130 NA     NA               NA               NA            NA             
+#> 131 NA     NA               "dont_know"      NA            NA             
+#> 132 NA     NA               "not_applicable" "dont_know"   NA             
+#> 133 NA     "refused"        NA               "dont_know"   NA             
+#> 134 NA     NA               NA               NA            NA             
+#> 135 NA     "not_applicable" NA               "refused"     NA             
+#> 136 NA     NA               NA               NA            NA             
+#> 137 NA     NA               "dont_know"      NA            NA             
+#> 138 NA     "dont_know"      NA               NA            NA             
+#> 139 NA     NA               NA               "refused"     NA             
+#> 140 NA     NA               NA               NA            NA             
+#> 141 NA     NA               NA               NA            NA             
+#> 142 NA     NA               "dont_know"      NA            NA             
+#> 143 NA     NA               NA               NA            NA             
+#> 144 NA     NA               NA               NA            NA             
+#> 145 NA     NA               "dont_know"      NA            NA             
+#> 146 NA     "dont_know"      NA               NA            NA             
+#> 147 NA     NA               "not_applicable" NA            NA             
+#> 148 NA     NA               "dont_know"      NA            NA             
+#> 149 NA     NA               NA               NA            NA             
+#> 150 NA     NA               NA               NA            NA             
+#> 151 NA     "dont_know"      NA               NA            NA             
+#> 152 NA     NA               "dont_know"      NA            NA             
+#> 153 NA     NA               NA               NA            NA             
+#> 154 NA     NA               NA               NA            "dont_know"    
+#> 155 NA     "dont_know"      "dont_know"      NA            NA             
+#> 156 NA     "dont_know"      "dont_know"      NA            NA             
+#> 157 NA     NA               NA               "refused"     "dont_know"    
+#> 158 NA     NA               "dont_know"      NA            NA             
+#> 159 NA     "dont_know"      NA               NA            NA             
+#> 160 NA     "dont_know"      NA               NA            NA             
+#> 161 NA     NA               "dont_know"      NA            NA             
+#> 162 NA     "refused"        NA               "dont_know"   NA             
+#> 163 NA     NA               NA               NA            "dont_know"    
+#> 164 NA     NA               "not_applicable" NA            NA             
+#> 165 NA     NA               NA               NA            NA             
+#> 166 NA     NA               NA               NA            "dont_know"    
+#> 167 NA     "not_applicable" "not_applicable" NA            NA             
+#> 168 NA     NA               "dont_know"      NA            "dont_know"    
+#> 169 NA     NA               NA               NA            NA             
+#> 170 NA     NA               NA               NA            NA             
+#> 171 NA     NA               "not_applicable" NA            NA             
+#> 172 NA     NA               NA               NA            NA             
+#> 173 NA     NA               "dont_know"      NA            NA             
+#> 174 NA     NA               "dont_know"      NA            NA             
+#> 175 NA     NA               NA               NA            NA             
+#> 176 NA     NA               NA               "refused"     NA             
+#> 177 NA     NA               NA               "dont_know"   NA             
+#> 178 NA     NA               NA               NA            NA             
+#> 179 NA     NA               NA               "dont_know"   NA             
+#> 180 NA     NA               NA               "refused"     NA             
 #> 
 #> $passive_categories
 #> character(0)
@@ -586,13 +592,16 @@ f_meta
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:47:27 UTC"
+#> [1] "2026-12-20 15:51:26 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_missing"
 #> 
 #> $audit_log[[1]]$strategy
 #> [1] "metadata"
+#> 
+#> $audit_log[[1]]$structural_n
+#> integer(0)
 #> 
 #> 
 #> 
@@ -604,13 +613,9 @@ form_audit(f_meta)$semantic_missing
 #> 2    credit_access      dont_know   14
 #> 3  irrigation_need      dont_know   19
 #> 4      soil_advice      dont_know   16
-#> 5  climate_concern not_applicable    0
-#> 6    credit_access not_applicable    0
 #> 7  irrigation_need not_applicable   14
 #> 8      soil_advice not_applicable   12
-#> 9  climate_concern        refused    0
 #> 10   credit_access        refused   10
-#> 11 irrigation_need        refused    0
 #> 12     soil_advice        refused    6
 ```
 

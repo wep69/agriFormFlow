@@ -68,7 +68,7 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> NULL
 #> 
 #> $replicate_design$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:58 UTC"
 #> 
 #> 
 #> survey.design object created.
@@ -101,12 +101,13 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> NULL
 #> 
 #> $replicate_design$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:58 UTC"
 #> 
 #> 
 #> survey.design object created.
 if(requireNamespace("survey",quietly=TRUE)) {
-  d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w"); form_replicate_design(des,type="JK1")
+  d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w"); form_replicate_design(des,
+    type="JK1")
 }
 #> agriFormFlow survey design
 #> $weights
@@ -132,7 +133,7 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> NULL
 #> 
 #> $replicate_design$time
-#> [1] "2026-12-20 15:46:56 UTC"
+#> [1] "2026-12-20 15:50:58 UTC"
 #> 
 #> 
 #> survey.design object created.

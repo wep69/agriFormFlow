@@ -20,16 +20,27 @@ ca_permute(x, B = 999, seed = 123, nd = 2)
 
 - seed:
 
-  Random seed.
+  Nonnegative integer seed; NULL uses the current random stream.
 
 - nd:
 
-  Number of dimensions tested.
+  Number of dimensions tested; defaults to the fitted request for a
+  fitted object.
 
 ## Value
 
 An \`agri_ca_permutation\` object with axis-wise and total-inertia
 p-values.
+
+## Details
+
+Only ordinary CA of finite nonnegative integer count tables is
+supported. Subset, supplementary, fractional and survey-weighted tables
+require different resampling contracts. Axis tests compare ordered
+eigenvalues under global independence, not sequential nulls. If any
+replicate fails, p-values are withheld. Holm-adjusted axis p-values are
+provided separately from the total test. A fixed seed preserves the
+caller RNG state.
 
 ## Examples
 

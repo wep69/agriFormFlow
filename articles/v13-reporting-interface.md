@@ -104,12 +104,29 @@ cat(paste(interpret(analysis), collapse = "\n"))
 #> quality: form_audit. Rationale: Audit missingness, duplicates, rare categories, class consistency, and semantic nonresponse before inferential analysis.
 #> association: Pearson/exact/permutation selected by table diagnostics. Rationale: Association tests should depend on expected counts, ordinality, pairing, and stratification rather than p-value selection.
 #> dimension: FAMD / PCAmix. Rationale: The selected form contains both categorical and quantitative variables.
-#> A pairwise effect-size association map was computed for the selected variables.
-#> The MCA method is indicator using ca::mjca.
-#> Dimension 1 accounts for 14.2% of the method-specific total inertia. Largest category contributors: soil_test:no, extension:none, farm_size:large, soil_test:yes, adoption:no.
-#> Categories with cos-squared below 0.10 on dimension 1 should not be strongly interpreted on that axis: region:Coastal zone, region:Highland, region:Interior, farm_size:medium, extension:private, extension:public, irrigation:drip, irrigation:rainfed.
-#> Dimension 2 accounts for 12.3% of the method-specific total inertia. Largest category contributors: extension:private, irrigation:drip, region:Coastal zone, farm_size:medium, irrigation:sprinkler.
-#> Categories with cos-squared below 0.10 on dimension 2 should not be strongly interpreted on that axis: region:Highland, farm_size:large, extension:cooperative, extension:none, extension:public, adoption:no, adoption:yes, soil_test:no.
+#> A pairwise effect-size map was computed.
+#> MCA engine: ca::mjca.
+#> MCA method: indicator.
+#> Dimension 1: 14.2% of method-specific inertia.
+#> Dimension 1, largest active category contributors: soil_test:no (CTR 20.9%; cos² 0.465); extension:none (CTR 19.2%; cos² 0.376); farm_size:large (CTR 16.7%; cos² 0.311); soil_test:yes (CTR 9.0%; cos² 0.465); adoption:no (CTR 7.4%; cos² 0.212).
+#> Possible descriptive axis contrast (not a confirmed construct): soil_test:no, extension:none, adoption:no versus farm_size:large, soil_test:yes.
+#> Dimension 1, largest variable contributions: soil_test (CTR 29.8%); extension (CTR 27.4%); farm_size (CTR 21.1%); adoption (CTR 13.6%); irrigation (CTR 6.4%).
+#> Dimension 1, largest absolute descriptive v-tests: soil_test:no (10.542); soil_test:yes (-10.542); extension:none (9.485); farm_size:large (-8.623); adoption:no (7.116).
+#> Dimension 1, largest individual contribution share: 2.3% (cos-squared 0.746); descriptive only.
+#> Dimension 1, strongest descriptive eta-squared associations: soil_test (η² 0.465; active); extension (η² 0.427; active); farm_size (η² 0.329; active); adoption (η² 0.212; active); irrigation (η² 0.099; active).
+#> Dimension 2: 12.3% of method-specific inertia.
+#> Dimension 2, largest active category contributors: extension:private (CTR 29.6%; cos² 0.506); irrigation:drip (CTR 15.2%; cos² 0.248); region:Coastal zone (CTR 11.0%; cos² 0.212); farm_size:medium (CTR 8.6%; cos² 0.165); irrigation:sprinkler (CTR 8.4%; cos² 0.159).
+#> Dimension 2: some listed contributors have cos-squared below 0.20; interpret positions cautiously.
+#> Possible descriptive axis contrast (not a confirmed construct): extension:private, irrigation:drip versus region:Coastal zone.
+#> Dimension 2, largest variable contributions: extension (CTR 38.7%); irrigation (CTR 23.6%); region (CTR 19.2%); farm_size (CTR 14.9%); soil_test (CTR 3.4%).
+#> Dimension 2, largest absolute descriptive v-tests: extension:private (10.994); irrigation:drip (7.706); region:Coastal zone (-7.114); farm_size:small (6.522); farm_size:medium (-6.288).
+#> Dimension 2, largest individual contribution share: 3.0% (cos-squared 0.756); descriptive only.
+#> Dimension 2, strongest descriptive eta-squared associations: extension (η² 0.524; active); irrigation (η² 0.320; active); region (η² 0.261; active); farm_size (η² 0.202; active); soil_test (η² 0.046; active).
+#> Raw indicator inertia may understate cross-variable structure; adjusted inertia uses different denominators.
+#> V-tests describe standardized group means; axes were estimated from the data, so these are not confirmatory p-values.
+#> 6 respondents were flagged by selected-axis distance; this is descriptive and removes no observations.
+#> Rankings reflect the stored filters. Use contribution and cos-squared jointly. Inspect rare categories and possible arch effects; axis names are tentative hypotheses, not confirmed constructs.
+#> Exploratory structure is not causal evidence; population generalization depends on sampling design.
 ```
 
 “Deterministic” means that the text is derived from stored numerical
@@ -158,7 +175,7 @@ Article-style text:
 cat(report_text(test, style = "article"), "\n")
 #> Method: chisq. Expected counts are adequate for the Pearson chi-square approximation. p = 0.692. The data do not provide strong evidence against the null association model at the 0.05 level. Statistical association alone should not be interpreted as causation.
 cat(report_text(effect, style = "article"), "\n")
-#> Bias-corrected Cramer's V is 0.000 with a 95% bootstrap interval from 0.000 to 0.187. Directional nominal measures are available; interpret their direction relative to the row/column prediction target.
+#> Bias-corrected Cramer's V is 0.000 with a 95% interval from 0.000 to 0.187. Directional nominal measures are available; interpret their direction relative to the row/column prediction target.
 ```
 
 Plain style:

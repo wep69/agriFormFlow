@@ -31,7 +31,8 @@ An \`agri_form_design\` retaining the parent survey design structure.
 
 ``` r
 if(requireNamespace("survey",quietly=TRUE)) {
-  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=c(1,2,1,2))
+  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,
+    w=c(1,2,1,2))
   des<-form_design(d,weights="w"); form_domain(des,~system=="irrigated")
 }
 #> agriFormFlow survey design
@@ -58,13 +59,14 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> [1] 2
 #> 
 #> $domain$time
-#> [1] "2026-12-20 15:46:54 UTC"
+#> [1] "2026-12-20 15:50:26 UTC"
 #> 
 #> 
 #> survey.design object created.
 if(requireNamespace("survey",quietly=TRUE)) {
   d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=1)
-  des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",label="Rainfed farms")
+  des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",
+    label="Rainfed farms")
 }
 #> agriFormFlow survey design
 #> $weights
@@ -90,7 +92,7 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> [1] 2
 #> 
 #> $domain$time
-#> [1] "2026-12-20 15:46:54 UTC"
+#> [1] "2026-12-20 15:50:26 UTC"
 #> 
 #> 
 #> survey.design object created.
@@ -122,7 +124,7 @@ if(requireNamespace("survey",quietly=TRUE)) {
 #> [1] 2
 #> 
 #> $domain$time
-#> [1] "2026-12-20 15:46:54 UTC"
+#> [1] "2026-12-20 15:50:26 UTC"
 #> 
 #> 
 #> survey.design object created.

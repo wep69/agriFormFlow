@@ -48,6 +48,10 @@ form_sparse_categories(
 An \`agri_sparse_categories\` object with diagnostics and an updated
 \`agri_form_data\` object.
 
+## Details
+
+Collapsing cannot change protected missingness or passive categories.
+
 ## Examples
 
 ``` r

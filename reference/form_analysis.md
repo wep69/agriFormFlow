@@ -64,6 +64,7 @@ d <- data.frame(region=factor(sample(c("N","S","C"),60,TRUE)),
   adopt=factor(sample(c("yes","no"),60,TRUE)),
   soil=factor(sample(c("tested","not"),60,TRUE)), area=rlnorm(60))
 form_analysis(d,outcome="adopt",effect_B=19)
+#> Warning: Requested 5 dimensions; retained 2 positive dimensions.
 #> agriFormFlow integrated analysis
 #> Variables: region, adopt, soil, area 
 #> agriFormFlow analysis plan
@@ -84,6 +85,7 @@ form_analysis(d,outcome="adopt",effect_B=19)
 #> 1         1 1.576552e-02 84.9332273
 #> 2         2 7.743984e-05  0.4171899
 form_analysis(d,variables=c("region","adopt","soil"),mca_method="indicator",effect_B=9)
+#> Warning: Requested 5 dimensions; retained 4 positive dimensions.
 #> agriFormFlow integrated analysis
 #> Variables: region, adopt, soil 
 #> agriFormFlow analysis plan
@@ -104,7 +106,9 @@ form_analysis(d,variables=c("region","adopt","soil"),mca_method="indicator",effe
 #> 2         2 0.3392000 25.44000
 #> 3         3 0.3142542 23.56906
 #> 4         4 0.2628386 19.71290
-form_analysis(form_data(d),outcome="adopt",mca_variables=c("region","adopt","soil"),effect_B=0)
+form_analysis(form_data(d),outcome="adopt",mca_variables=c("region","adopt","soil"),
+  effect_B=0)
+#> Warning: Requested 5 dimensions; retained 2 positive dimensions.
 #> agriFormFlow integrated analysis
 #> Variables: region, adopt, soil, area 
 #> agriFormFlow analysis plan

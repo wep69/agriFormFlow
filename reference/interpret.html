@@ -57,12 +57,20 @@
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments for class-specific methods.</p></dd>
+<dd><p>Additional arguments for class-specific methods, including named
+  <code>language</code> (<code>"en"</code> or <code>"pt-BR"</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Character vector containing a reproducible interpretation.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>CA and MCA narratives use contribution and representation-quality diagnostics.
+  Diagnostic results from <code><a href="ca_diagnostics.html">ca_diagnostics()</a></code>, <code><a href="mca_diagnostics.html">mca_diagnostics()</a></code>,
+  <code><a href="mca_inertia.html">mca_inertia()</a></code>, <code><a href="form_arch.html">form_arch()</a></code> and <code><a href="form_catpca.html">form_catpca()</a></code> are also supported.
+  Interpretations are exploratory, not tests of causal or confirmatory claims.</p>
     </div>
 
     <div class="section level2">
@@ -73,7 +81,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "p = 0.1. The data do not provide strong evidence against the null association model at the 0.05 level."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3] "Statistical association alone should not be interpreted as causation."                                 </span>
 <span class="r-in"><span><span class="fu">interpret</span><span class="op">(</span><span class="fu"><a href="assoc_effect.html">assoc_effect</a></span><span class="op">(</span><span class="fu"><a href="assoc_table.html">assoc_table</a></span><span class="op">(</span><span class="va">d</span>,<span class="st">"a"</span>,<span class="st">"b"</span><span class="op">)</span>,B<span class="op">=</span><span class="fl">19</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Bias-corrected Cramer's V is 1.000 with a 95% bootstrap interval from 1.000 to 1.000."                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Bias-corrected Cramer's V is 1.000 with a 95% interval from 1.000 to 1.000."                                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "Directional nominal measures are available; interpret their direction relative to the row/column prediction target."</span>
 <span class="r-in"><span><span class="fu">interpret</span><span class="op">(</span><span class="fu"><a href="form_plan.html">form_plan</a></span><span class="op">(</span><span class="va">d</span>,outcome<span class="op">=</span><span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "The analysis goal is 'explore'."                                                                                                                                                                            </span>

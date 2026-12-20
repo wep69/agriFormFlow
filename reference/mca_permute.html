@@ -73,12 +73,19 @@
 
 
 <dt id="arg-nd">nd<a class="anchor" aria-label="anchor" href="#arg-nd"></a></dt>
-<dd><p>Number of tested dimensions.</p></dd>
+<dd><p>Number of tested dimensions; omitted uses fitted retained dimensions.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An `agri_mca_permutation` object.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Permutes active variables independently under exchangeable independent
+  respondent rows, preserving margins. Ordered eigenvalue tests concern global
+  independence, not sequential nulls. Holm adjustment is supplied separately. Any failed
+  replicate withholds p-values. JCA, weighted and complex-design fits are blocked.</p>
     </div>
 
     <div class="section level2">

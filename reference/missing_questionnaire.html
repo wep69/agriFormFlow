@@ -50,9 +50,61 @@
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with 120 rows.</p>
+    <p>A data frame with 180 rows.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example 1: semantic nonresponse codes are kept as text</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">missing_questionnaire</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">missing_questionnaire</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   region soil_advice irrigation_need credit_access climate_concern</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      B         yes            high            no            high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      B         yes             low           yes            high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      B         yes             low           yes            high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      C         REF        moderate           yes            high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      C         yes        moderate           yes             low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      B         yes        moderate            no        moderate</span>
+<span class="r-in"><span><span class="co"># Example 2: frequency of each response code</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">missing_questionnaire</span><span class="op">$</span><span class="va">soil_advice</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  DK NAP REF  no yes </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  16  12   6  53  93 </span>
+<span class="r-in"><span><span class="co"># Example 3: missingness diagnostics</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="form_missing_diagnostics.html">form_missing_diagnostics</a></span><span class="op">(</span><span class="va">missing_questionnaire</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $summary</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          variable   n observed unclassified protected unclassified_prop</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          region 180      180            0         0                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     soil_advice 180      180            0         0                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 irrigation_need 180      180            0         0                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   credit_access 180      180            0         0                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 climate_concern 180      180            0         0                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $reasons</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] variable Freq    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $patterns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   pattern   n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   OOOOO 180</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $variables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "region"          "soil_advice"     "irrigation_need" "credit_access"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "climate_concern"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $metadata</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $metadata$pattern_order</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "region"          "soil_advice"     "irrigation_need" "credit_access"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "climate_concern"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $metadata$legend</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "O observed; M unclassified NA; P protected"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "agri_missing_diagnostics"</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

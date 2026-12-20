@@ -53,6 +53,11 @@ form_multiselect_assoc(
 
 An \`agri_multiselect_assoc\` object.
 
+## Details
+
+Explicit 0/1 or logical checkbox coding is required. Protected semantic
+cells are masked before complete-case selection.
+
 ## Examples
 
 ``` r
@@ -65,7 +70,8 @@ if(requireNamespace("MRCV",quietly=TRUE))
 #> Rao-Scott adjusted chi-square = 5.536, df = 5.72, p = 0.443
 d2 <- transform(d,credit=rbinom(80,1,.4),labor=rbinom(80,1,.5))
 if(requireNamespace("MRCV",quietly=TRUE))
-  form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit","labor"),B=19)
+  form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit","labor"),
+    B=19)
 #> Multiple-response association | multiple_vs_multiple 
 #> Rao-Scott adjusted chi-square = 4.869, df = 5.61, p = 0.512
 if(requireNamespace("MRCV",quietly=TRUE))

@@ -10,7 +10,12 @@ ca_stability(
   B = 999,
   conf_level = 0.95,
   seed = 123,
-  backend = c("native", "cabootcrs")
+  backend = c("native", "cabootcrs"),
+  nd = NULL,
+  type = c("total", "partial"),
+  alignment = c("sign", "procrustes"),
+  resampling = NULL,
+  min_success = 0.8
 )
 ```
 
@@ -22,7 +27,7 @@ ca_stability(
 
 - B:
 
-  Bootstrap replicates.
+  Bootstrap replicates (at least two).
 
 - conf_level:
 
@@ -30,16 +35,48 @@ ca_stability(
 
 - seed:
 
-  Random seed.
+  Nonnegative integer seed; NULL uses the current random stream.
 
 - backend:
 
   \`native\` or \`cabootcrs\`. The latter returns the trusted backend
   object.
 
+- nd:
+
+  Number of dimensions; defaults to the fitted request or two for a
+  table.
+
+- type:
+
+  Total refits CA; partial projects resampled profiles on fixed
+  reference axes.
+
+- alignment:
+
+  Sign reflects ordered axes; Procrustes rotates or reflects the
+  retained map jointly.
+
+- resampling:
+
+  NULL uses whole-table multinomial (native) or Poisson (cabootcrs).
+  Options: multinomial, poisson, rowsfixed, columnsfixed.
+
+- min_success:
+
+  Minimum successful fraction required to publish native summaries.
+
 ## Value
 
 An \`agri_ca_stability\` object.
+
+## Details
+
+Only ordinary CA of independent integer counts is supported. Partial
+bootstrap omits axis estimation uncertainty. Procrustes coordinates are
+aligned map coordinates, not replicate eigenaxes. Native ellipses
+approximate bootstrap dispersion and are not calibrated population
+confidence regions. A fixed seed preserves the caller RNG state.
 
 ## Examples
 

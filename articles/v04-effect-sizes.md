@@ -118,7 +118,7 @@ eff
 #> Cramer's V = 0.218 (95.0% CI 0.077 to 0.346; multinomial bootstrap)
 #> Odds ratio = 0.397
 cat(paste(interpret(eff), collapse = "\n"))
-#> Bias-corrected Cramer's V is 0.218 with a 95% bootstrap interval from 0.077 to 0.346.
+#> Bias-corrected Cramer's V is 0.218 with a 95% interval from 0.077 to 0.346.
 #> For this 2 x 2 table, the odds ratio is 0.397; its meaning depends on the row/column reference coding.
 #> Directional nominal measures are available; interpret their direction relative to the row/column prediction target.
 ```
@@ -436,7 +436,7 @@ e2
 #> Cramer's V = 0.171 (95.0% CI 0.014 to 0.300; multinomial bootstrap)
 #> Odds ratio = 2.228
 cat(paste(interpret(e2), collapse = "\n"))
-#> Bias-corrected Cramer's V is 0.171 with a 95% bootstrap interval from 0.014 to 0.300.
+#> Bias-corrected Cramer's V is 0.171 with a 95% interval from 0.014 to 0.300.
 #> For this 2 x 2 table, the odds ratio is 2.228; its meaning depends on the row/column reference coding.
 #> Directional nominal measures are available; interpret their direction relative to the row/column prediction target.
 ```

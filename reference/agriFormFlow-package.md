@@ -36,3 +36,14 @@ Authors:
 
 - Magali Haidee Pereira Martinez
   ([ORCID](https://orcid.org/0009-0009-5419-959X))
+
+## Examples
+
+``` r
+# Example 1: installed version and teaching datasets
+packageVersion("agriFormFlow")
+#> [1] ‘0.3.0’
+data(package = "agriFormFlow")$results[, "Item"]
+#> [1] "farmer_adoption"       "missing_questionnaire" "mixed_farm_survey"    
+#> [4] "soil_practices"        "weighted_extension"   
+```

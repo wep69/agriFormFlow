@@ -32,6 +32,13 @@ An \`agri_multiselect\` object containing binary matrix, respondent
 frequencies, selection frequencies, co-occurrence, and Jaccard
 similarity.
 
+## Details
+
+NA and protected cells remain unknown, not unchecked. An explicit empty
+string represents no selections. Checkbox columns must contain 0/1 or
+logical values. Co-occurrence and Jaccard use pairwise observed rows;
+`pair_n` and `n_observed` give the corresponding denominators.
+
 ## Examples
 
 ``` r

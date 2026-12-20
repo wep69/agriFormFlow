@@ -53,9 +53,35 @@ weights for design-aware examples. It is not a probability sample from a real po
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with 240 rows.</p>
+    <p>A data frame with 360 rows.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example 1: complex-survey teaching data with weights</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">weighted_extension</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">weighted_extension</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 'data.frame':	360 obs. of  8 variables:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ stratum          : Factor w/ 3 levels "commercial","medium",..: 3 2 1 3 3 3 3 2 3 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ psu              : Factor w/ 54 levels "commercial.1",..: 3 53 28 30 48 30 42 5 39 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ weight           : num  1.63 1.09 0.6 1.67 1.65 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ region           : Factor w/ 3 levels "Central","East",..: 1 2 1 1 3 3 2 1 3 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ extension_contact: Factor w/ 2 levels "no","yes": 2 2 2 2 2 2 2 2 1 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ soil_test        : Factor w/ 2 levels "no","yes": 1 2 1 1 2 2 1 2 2 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ adoption         : Factor w/ 2 levels "no","yes": 2 2 1 2 2 2 2 1 1 2 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ area_ha          : num  8.5 23.2 61.2 3.7 3.7 4.1 7.8 21.5 6.7 8.1 ...</span>
+<span class="r-in"><span><span class="co"># Example 2: unweighted adoption counts (descriptive only)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">weighted_extension</span><span class="op">$</span><span class="va">extension_contact</span>, <span class="va">weighted_extension</span><span class="op">$</span><span class="va">adoption</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        no yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   no   93  50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   yes  82 135</span>
+<span class="r-in"><span><span class="co"># Example 3: weight distribution</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">weighted_extension</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5410  0.9818  1.3985  1.3011  1.6230  2.0060 </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

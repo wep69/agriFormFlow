@@ -73,7 +73,8 @@ evaluated in the survey variables.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survey"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">d</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>system<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"irrigated"</span>,<span class="st">"rainfed"</span>,<span class="st">"irrigated"</span>,<span class="st">"rainfed"</span><span class="op">)</span><span class="op">)</span>,y<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,w<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>system<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"irrigated"</span>,<span class="st">"rainfed"</span>,<span class="st">"irrigated"</span>,<span class="st">"rainfed"</span><span class="op">)</span><span class="op">)</span>,y<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span></span>
+<span class="r-in"><span>    w<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">des</span><span class="op">&lt;-</span><span class="fu"><a href="form_design.html">form_design</a></span><span class="op">(</span><span class="va">d</span>,weights<span class="op">=</span><span class="st">"w"</span><span class="op">)</span>; <span class="fu">form_domain</span><span class="op">(</span><span class="va">des</span>,<span class="op">~</span><span class="va">system</span><span class="op">==</span><span class="st">"irrigated"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> agriFormFlow survey design</span>
@@ -100,13 +101,14 @@ evaluated in the survey variables.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $domain$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:54 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:26 UTC"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> survey.design object created.</span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survey"</span>,quietly<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">d</span><span class="op">&lt;-</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>system<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"irrigated"</span>,<span class="st">"rainfed"</span>,<span class="st">"irrigated"</span>,<span class="st">"rainfed"</span><span class="op">)</span><span class="op">)</span>,y<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,w<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="va">des</span><span class="op">&lt;-</span><span class="fu"><a href="form_design.html">form_design</a></span><span class="op">(</span><span class="va">d</span>,weights<span class="op">=</span><span class="st">"w"</span><span class="op">)</span>; <span class="fu">form_domain</span><span class="op">(</span><span class="va">des</span>,<span class="va">d</span><span class="op">$</span><span class="va">system</span><span class="op">==</span><span class="st">"rainfed"</span>,label<span class="op">=</span><span class="st">"Rainfed farms"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">des</span><span class="op">&lt;-</span><span class="fu"><a href="form_design.html">form_design</a></span><span class="op">(</span><span class="va">d</span>,weights<span class="op">=</span><span class="st">"w"</span><span class="op">)</span>; <span class="fu">form_domain</span><span class="op">(</span><span class="va">des</span>,<span class="va">d</span><span class="op">$</span><span class="va">system</span><span class="op">==</span><span class="st">"rainfed"</span>,</span></span>
+<span class="r-in"><span>    label<span class="op">=</span><span class="st">"Rainfed farms"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> agriFormFlow survey design</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $weights</span>
@@ -132,7 +134,7 @@ evaluated in the survey variables.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $domain$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:54 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:26 UTC"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> survey.design object created.</span>
@@ -164,7 +166,7 @@ evaluated in the survey variables.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $domain$time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:46:54 UTC"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2026-12-20 15:50:26 UTC"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> survey.design object created.</span>

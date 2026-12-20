@@ -1,11 +1,13 @@
 # Multiple factor analysis for thematic questionnaire blocks
 
-Multiple factor analysis for thematic questionnaire blocks
+Multiple factor analysis for thematic questionnaire blocks. Groups must
+be named, disjoint and complete; missing, passive and survey-design data
+are rejected.
 
 ## Usage
 
 ``` r
-mfa_fit(data, groups, types = NULL, nd = 5)
+mfa_fit(data, groups, types = NULL, nd = 5, allow_mixed = FALSE)
 ```
 
 ## Arguments
@@ -26,6 +28,10 @@ mfa_fit(data, groups, types = NULL, nd = 5)
 - nd:
 
   Number of dimensions.
+
+- allow_mixed:
+
+  Explicitly enable mixed groups (type m) in FactoMineR.
 
 ## Value
 

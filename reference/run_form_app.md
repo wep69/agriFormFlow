@@ -30,6 +30,13 @@ run_form_app(data = NULL, launch = TRUE, launch.browser = interactive(), ...)
 
 A Shiny app object when \`launch=FALSE\`; otherwise launches the app.
 
+## Details
+
+The Interactive / Bootstrap tab provides display filters, axis
+selection, explicit bootstrap execution and HTML, PNG and table
+downloads. HTML export requires optional plotly, htmlwidgets and local
+Pandoc. Static plots require ggplot2.
+
 ## Examples
 
 ``` r

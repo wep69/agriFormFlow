@@ -95,9 +95,11 @@ See the phase records in `validation/` (`FASE2_ENGINES.md`, `FASE2_SIMULATION.md
 
 ## Worked examples
 
-Ten self-contained examples, executed against the bundled synthetic
-teaching data (Examples 1--3, 5 and 7) or against seeded simulations
-with known truth (Examples 4, 6 and 8--10). Numbers below are the executed output;
+Fifteen self-contained examples, executed against the bundled synthetic
+teaching data (Examples 1--3, 5, 7 and 11) or against seeded simulations
+with known truth (Examples 4, 6, 8--10 and 12--15). Examples 7--15
+cover the 0.4.0 modules (design-based inference, response quality,
+nonresponse, categorical power and MI diagnostics). Numbers below are the executed output;
 the generation script is kept with the project records. Bundled data are
 synthetic: they teach the workflow, they are not empirical evidence.
 
@@ -426,6 +428,180 @@ on a simulated MAR dataset (n = 300, 33.7% missing in `y`),
 FMI = 0.122 for mean(y) with recommended m = 13, and flags the
 imputed-vs-observed plausibility gap (SMD 0.59) as *review* -- expected
 under MAR, declared as such, not silently passed.
+
+
+### Example 11 -- DEFF by domain and a multiplicity-aware contrast
+
+```r
+data(weighted_extension)
+des <- form_design(weighted_extension, weights = "weight",
+                   strata = "stratum", cluster = "psu")
+form_design_deff(des, "adoption", by = "soil_test")$table
+form_domain_contrast(des, "adoption", "extension_contact",
+                     adjust = "holm", n_contrasts = 3)$table
+```
+
+| domain (soil_test) | adoption = yes | se | deff | n | n_eff |
+|---|---|---|---|---|---|
+| no | 0.412 | 0.045 | 1.618 | 191 | 118.1 |
+| yes | 0.598 | 0.039 | 1.061 | 169 | 159.3 |
+
+![DEFF by domain](man/figures/ex11-deff-domain.svg)
+
+The same outcome carries very different precision in the two domains:
+clustering costs far more among non-testers (DEFF 1.62, effective n
+118 of 191) than among testers (DEFF 1.06). Reporting one survey-level
+DEFF would misstate both. The extension-contact contrast is large and
+survives the declared multiplicity handling: adoption 32.7% without
+contact vs 62.0% with it, +29.4 percentage points (95% CI 13.4--45.3;
+Holm-adjusted p = 0.0001 over a declared family of 3 contrasts; OR
+3.37, 95% CI 1.65--6.86). It is still descriptive -- contact is not
+randomised. Declared limitation: a single-sample DEFF is itself noisy
+(median relative error 13.7% in the package's confirmatory simulation),
+so treat n_eff as a yardstick, not a headcount.
+
+### Example 12 -- Quality rule with design-based sensitivity (simulated)
+
+```r
+# 600 respondents, 12 ordinal items (q9--q12 reverse-worded), 60 PSUs,
+# weights; 10% planted careless (straight / random / speeder), seed
+# 20261221; full generating code in the project records
+idx <- form_quality_indices(d, list(scale = paste0("q", 1:12)),
+  list(scale = 1:5),
+  synonyms = list(c("q1","q5"), c("q2","q6"), c("q3","q7"), c("q4","q8")),
+  antonyms = list(c("q1","q9"), c("q2","q10"), c("q3","q11"), c("q4","q12")),
+  duration = "seconds")
+rules <- form_quality_rules(idx, thresholds = list(
+  even_odd_mad_above = 0.5, synonym_mad_above = 0.625,
+  antonym_mad_above = 0.625, mahalanobis_p_below = 0.001,
+  speeding_ratio_below = 0.4, near_duplicate = TRUE,
+  longstring_prop_at_least = 0.9, irv_normalized_at_most = 0.05),
+  min_signals = 2)
+flagged <- rules$review$flagged_for_review
+desq <- form_design(d, weights = "weight", cluster = "psu")
+form_quality_sensitivity_design(desq, flagged, "adopted",
+  reason = ">=2 declared quality signals; review set")$estimates
+```
+
+| planted type | flagged for review |
+|---|---|
+| genuine | 0.020 |
+| random | 0.000 |
+| speeder | 0.200 |
+| straight | 1.000 |
+
+![Quality rule by planted type](man/figures/ex12-quality-sensitivity.svg)
+
+35 of 600 respondents accumulate at least two declared signals. The
+rule catches every straightliner and almost no genuine respondent, but
+random responders pass through -- the declared weak point of a specific
+two-signal rule. Nobody is excluded automatically; instead the
+sensitivity object asks how far the headline estimate moves if the
+reviewed set is removed: design-based adoption is 46.7% in the full
+sample and 47.4% in the retained domain, a displacement of +0.71
+percentage points (95% CI -0.28--1.69). The retained domain is a
+different population, weights are not recalibrated, and flagging
+uncertainty is not propagated -- all printed on the object. The
+decision to exclude stays with the analyst, with the displacement on
+record either way.
+
+### Example 13 -- Partial R-indicators and the AAPOR metadata block (simulated)
+
+```r
+# Frame of 4,000 farms; response depends on tenure/region/area (MAR,
+# seed 20261222). Realised response rate 61.1%.
+aud <- form_nonresponse_audit(frame, responded, c("region", "tenure", "area"))
+ri <- form_r_indicator(aud, partial = "both")
+md <- form_survey_metadata(
+  target_population = "Family farms in the study region",
+  frame = "Extension registry", design_type = "probability",
+  mode = "face-to-face", n_invited = 4000, n_respondents = 2442,
+  response_rate = 0.611, response_rate_definition = "AAPOR RR2",
+  weighting = "Base weights; nonresponse adjustment by tenure/region",
+  deff = 1.38, n_eff = 1770)
+form_metadata_block(md)   # markdown block for form_report()/form_table()
+```
+
+R = 0.617, standardised bias bound CV(propensity) = 0.313. The
+partials localise the loss:
+
+| variable | partial_unconditional | partial_conditional | share_of_sd |
+|---|---|---|---|
+| region | 0.041 | 0.045 | 0.216 |
+| tenure | 0.185 | 0.186 | 0.967 |
+| area | 0.020 | 0.021 | 0.103 |
+
+![Partial R-indicators](man/figures/ex13-partial-r.svg)
+
+Tenure carries 97% of the propensity spread: adjusting or weighting by
+tenure is where representativeness is won or lost, and the conditional
+partials confirm region and area add little once tenure is in. The
+metadata block renders frame, mode, response rate *with its AAPOR
+definition*, weighting, DEFF and effective n into the report, printing
+"Not reported" for field period, margin source, AI use and coders
+instead of omitting them -- absence is declared, never silently
+dropped, and the rate is never recomputed from the n's. Declared
+limitation: R only sees declared auxiliaries; under planted MNAR in
+validation R = 0.979 coexisted with about 0.47 SD of bias.
+
+### Example 14 -- Power: multiplicity and the inflation chain
+
+```r
+form_power_categorical("cluster_proportion", list(p1 = 0.30, p2 = 0.45),
+                       icc = 0.05, cluster_size = 20, nonresponse = 0.15)
+form_power_categorical("cluster_proportion", list(p1 = 0.30, p2 = 0.45),
+                       icc = 0.05, cluster_size = 20, nonresponse = 0.15,
+                       multiplicity = 3)
+```
+
+| multiplicity | alpha_adjusted | n_analysable | n_field | clusters | achieved_power |
+|---|---|---|---|---|---|
+| 1 | 0.050 | 325 | 760 | 38 | 0.808 |
+| 3 | 0.017 | 434 | 1000 | 50 | 0.803 |
+
+![Power curves by multiplicity](man/figures/ex14-power-multiplicity.svg)
+
+Declaring three primary outcomes instead of one raises the field
+requirement from 760 to 1,000 farms (38 to 50 clusters) at the same
+effect, ICC and nonresponse -- multiplicity is a sample-size decision,
+made before fieldwork, not a correction discovered afterwards. The
+object also reports the minimum detectable effect at the planned n
+(0.150 on the proportion-difference scale at n_field = 1,000) and the
+full power-by-n curve. The effect must be declared, post hoc power is
+refused, and the inflation chain (cluster DEFF 1.95, then nonresponse,
+then multiplicity) is reported in declared order. Planning
+approximations can mislead with few clusters or sparse cells; the
+object says so and offers `simulate = TRUE` with a seed.
+
+### Example 15 -- MI diagnostics under MAR (simulated)
+
+```r
+set.seed(20261223); n <- 300
+sim <- data.frame(x = rnorm(n), grp = factor(sample(c("A", "B"), n, TRUE)))
+sim$y <- 2 + 0.8 * sim$x + 0.6 * (sim$grp == "B") + rnorm(n)
+sim$y[runif(n) < plogis(-0.6 + 0.9 * sim$x)] <- NA   # 36.3% missing, MAR
+imp <- form_impute_multiple(sim, c("x", "grp", "y"), m = 20,
+                            seed = 20261223)
+dg <- form_mi_diagnostics(imp, overimpute = TRUE, seed = 20261223)
+```
+
+| diagnostic | value | reading |
+|---|---|---|
+| R-hat (mean / var) | 0.986 / 1.006 | no chain disagreement at threshold 1.1 |
+| FMI for mean(y) | 0.141 | recommended m = 15; m = 20 used |
+| observed vs imputed mean | 2.159 vs 2.785 (SMD 0.494) | expected under MAR, flagged for review |
+| overimputation (19 held out) | bias -0.127, RMSE 1.025, coverage 1.00 | model predicts observed cells well |
+
+![Observed vs imputed y](man/figures/ex15-mi-diagnostics.svg)
+
+The imputed mean sits above the observed mean because missingness was
+planted to increase with x, and y increases with x: under MAR that gap
+is the correction working, not a failure -- the plausibility flag means
+*review*, and the object declares why. Overimputation (masking observed
+cells and re-imputing them) checks the imputation model, not MAR
+itself; MNAR departures need the delta sensitivity in
+`form_missing_sensitivity()`. FMI here refers to mean(y); supply
+`formula` when the estimand is a substantive coefficient.
 
 
 ## Main workflow

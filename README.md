@@ -48,6 +48,196 @@ See the phase records in `validation/` (`FASE2_ENGINES.md`, `FASE2_SIMULATION.md
   build, or measured build time).
 - Bundled datasets are synthetic teaching data, not empirical evidence.
 
+## Worked examples
+
+Six self-contained examples, executed against the bundled synthetic
+teaching data (Examples 1--3 and 5) or against seeded simulations with
+known truth (Examples 4 and 6). Numbers below are the executed output;
+the generation script is kept with the project records. Bundled data are
+synthetic: they teach the workflow, they are not empirical evidence.
+
+### Example 1 -- Audit and categorical association
+
+```r
+library(agriFormFlow)
+data(farmer_adoption)          # 240 farms, 8 variables
+form_audit(farmer_adoption)    # 0 missing, 0 duplicate rows
+assoc_test(farmer_adoption, "extension", "adoption")
+assoc_test(farmer_adoption, "soil_test", "adoption")
+assoc_effect(table(farmer_adoption$soil_test, farmer_adoption$adoption))
+```
+
+| association | chi2 | df | p_value | cramers_v | v_lower | v_upper |
+|---|---|---|---|---|---|---|
+| extension x adoption | 1.456 | 3 | 0.692 | 0.000 | 0.000 | 0.195 |
+| soil_test x adoption | 7.992 | 1 | 0.005 | 0.171 | 0.000 | 0.302 |
+
+![Adoption by extension source](man/figures/ex1-association.svg)
+
+Adoption rates are similar across extension sources (47--58%), and the
+bias-corrected Cramer's V is 0.000: in this teaching data the extension
+channel carries no detectable association with adoption. Soil testing
+does (V = 0.171, p = 0.005), a small-to-moderate association. The audit
+runs first by design: semantic missingness and rare categories are
+declared before any test, never silently dropped. *Unofficial
+frequentist equivalence:* `assoc_test()` delegates to the classical
+Pearson chi-square (`stats::chisq.test`) when expected counts allow;
+the added value is the declared reason, the effect size with bootstrap
+interval, and the audit trail -- not a different p-value.
+
+### Example 2 -- Multiple correspondence analysis
+
+```r
+mca <- mca_fit(farmer_adoption,
+               active = c("region", "farm_size", "extension", "adoption",
+                          "soil_test", "irrigation"),
+               method = "adjusted")
+mca_dimdesc(mca)
+```
+
+Adjusted inertia: Dim 1 = 47.7%, Dim 2 = 19.1%.
+
+| dimension | variable | contribution | eta2 |
+|---|---|---|---|
+| 1 | soil_test | 0.298 | 0.465 |
+| 1 | extension | 0.274 | 0.427 |
+| 1 | farm_size | 0.211 | 0.329 |
+| 1 | adoption | 0.136 | 0.212 |
+| 1 | irrigation | 0.064 | 0.099 |
+| 1 | region | 0.017 | 0.026 |
+| 2 | extension | 0.387 | 0.524 |
+| 2 | irrigation | 0.236 | 0.320 |
+| 2 | region | 0.192 | 0.261 |
+| 2 | farm_size | 0.149 | 0.202 |
+| 2 | soil_test | 0.034 | 0.046 |
+| 2 | adoption | 0.001 | 0.002 |
+
+![MCA category map](man/figures/ex2-mca.svg)
+
+Dimension 1 is a technology-and-support gradient (soil test, extension,
+farm size); dimension 2 separates extension channel and irrigation
+type, with adoption almost absent from it (eta2 = 0.002). MCA is
+descriptive geometry, not a causal model: proximity of categories is
+association in the indicator space. Declared limitation: percentile
+bootstrap regions for MCA eigenvalues undercover in the package's
+confirmatory simulation (0.89--0.92 against nominal 0.95), so
+`mca_stability()` regions are stability regions, not calibrated
+intervals.
+
+### Example 3 -- Farmer typology on the MCA space
+
+```r
+ty <- form_typology(mca, dims = 1:2, k = 3, method = "ward", seed = 701)
+ty$profiles
+```
+
+| cluster | n | adoption_yes | soil_test_yes | extension_none | farm_small |
+|---|---|---|---|---|---|
+| 1 | 57 | 0.351 | 0.193 | 0.702 | 0.649 |
+| 2 | 106 | 0.698 | 0.858 | 0.075 | 0.264 |
+| 3 | 77 | 0.468 | 0.857 | 0.013 | 0.831 |
+
+![Typology profiles](man/figures/ex3-typology.svg)
+
+Mean silhouette is highest at k = 3 (0.391, against 0.313 at k = 2 and
+0.360 at k = 4), but the package reports the whole candidate range
+instead of auto-selecting. Cluster 2 (larger farms, soil testing,
+adoption 70%) and cluster 1 (small farms, no extension, adoption 35%)
+bracket cluster 3 (small farms that soil-test but adopt less). A
+typology is an exploratory partition under declared choices; it does
+not prove the population contains three true classes.
+
+### Example 4 -- Likert reliability and ordinal CFA (simulated, known loadings)
+
+```r
+set.seed(42); n <- 300; f <- rnorm(n)
+true_load <- c(.80, .75, .70, .65, .60)
+mk <- function(l) ordered(cut(l * f + rnorm(n, 0, sqrt(1 - l^2)),
+                              c(-Inf, -1.2, -.4, .4, 1.2, Inf), labels = 1:5))
+lik <- as.data.frame(lapply(true_load, mk)); names(lik) <- paste0("q", 1:5)
+form_reliability(lik, names(lik), correlation = "polychoric",
+                 omega = TRUE, B = 199, seed = 42)
+form_cfa(lik, list(attitude = names(lik)))   # WLSMV via lavaan
+```
+
+| coefficient | estimate | lower | upper |
+|---|---|---|---|
+| alpha_raw | 0.787 | 0.743 | 0.824 |
+| alpha_standardized | 0.788 | 0.745 | 0.824 |
+| alpha_latent | 0.811 | 0.771 | 0.845 |
+| omega_latent_standardized | 0.815 | 0.777 | 0.848 |
+
+![CFA loadings vs truth](man/figures/ex4-loadings.svg)
+
+Ordinal CFA (scaled chi-square p = 0.585, CFI = 1.000, RMSEA = 0.000,
+SRMR = 0.018) recovers loadings 0.77/0.73/0.71/0.67/0.52 against the
+generating 0.80/0.75/0.70/0.65/0.60. Latent alpha and omega exceed raw
+alpha because polychoric correlations do not attenuate ordinal items
+the way Pearson correlations do. Declared limitation: percentile
+bootstrap intervals for alpha/omega undercover in the confirmatory
+simulation (about 0.92 against nominal 0.95).
+
+### Example 5 -- Form regression for adoption
+
+```r
+reg <- form_regression(farmer_adoption,
+                       adoption ~ extension + soil_test + farm_size,
+                       family = "binary")
+```
+
+| term | odds_ratio | lower | upper | p_value |
+|---|---|---|---|---|
+| (Intercept) | 0.736 | 0.359 | 1.509 | 0.403 |
+| extensionnone | 1.038 | 0.452 | 2.383 | 0.931 |
+| extensionprivate | 1.077 | 0.483 | 2.400 | 0.856 |
+| extensionpublic | 1.142 | 0.563 | 2.317 | 0.713 |
+| soil_testyes | 2.099 | 1.147 | 3.842 | 0.016 |
+| farm_size.L | 1.525 | 0.880 | 2.643 | 0.133 |
+| farm_size.Q | 1.010 | 0.612 | 1.666 | 0.970 |
+
+![Odds ratios](man/figures/ex5-regression.svg)
+
+Adjusting for the other variables, soil testing doubles the odds of
+adoption (OR = 2.10, 95% CI 1.15--3.84), while extension source remains
+undetectable -- consistent with Example 1, now conditional. AIC =
+334.3. *Unofficial frequentist equivalence:* with `engine = "ML"` this
+is the classical binomial `glm`; the package layer adds declared
+missing-data handling, separation checks, and auditable coefficient
+tables. Odds ratios are not risk ratios and not causal effects.
+
+### Example 6 -- Longitudinal GEE (simulated panel, known effect)
+
+```r
+set.seed(7); np <- 120
+panel <- data.frame(id = rep(1:np, each = 3), wave = rep(0:2, np),
+                    treat = factor(rep(rbinom(np, 1, .5), each = 3),
+                                   labels = c("control", "extension")))
+eta <- -.8 + .5 * panel$wave + .45 * (panel$treat == "extension") * panel$wave +
+  rep(rnorm(np, 0, .7), each = 3)
+panel$adopt <- factor(ifelse(runif(nrow(panel)) < plogis(eta), "yes", "no"),
+                      levels = c("no", "yes"))
+form_longitudinal_fit(panel, "id", "wave", 0:2, adopt ~ wave * treat,
+                      family = "binary", engine = "gee")
+```
+
+| term | estimate | se | lower | upper | p_value |
+|---|---|---|---|---|---|
+| (Intercept) | -0.485 | 0.232 | -0.940 | -0.031 | 0.036 |
+| wave | 0.519 | 0.159 | 0.208 | 0.831 | 0.001 |
+| treatextension | -0.368 | 0.357 | -1.067 | 0.331 | 0.302 |
+| wave:treatextension | 0.625 | 0.258 | 0.120 | 1.130 | 0.015 |
+
+![Adoption trajectories](man/figures/ex6-longitudinal.svg)
+
+The generating wave effect (0.50) and wave-by-arm interaction (0.45)
+are recovered as 0.52 and 0.63, the latter with a wide interval: 120
+farms over 3 waves pin down the direction, not the exact size. GEE
+estimates population-averaged effects with robust standard errors;
+`engine = "mixed"` answers the subject-specific question instead, and
+the package makes that choice explicit rather than interchangeable.
+Any of these results can be rendered into the auditable HTML report
+with `form_report()` and narrated deterministically with `interpret()`.
+
 ## Main workflow
 
 ```r

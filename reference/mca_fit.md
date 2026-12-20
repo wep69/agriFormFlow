@@ -86,7 +86,7 @@ if(requireNamespace("GDAtools",quietly=TRUE)) mca_fit(d,method="specific",passiv
 #> 3         3 3.251384e-01 2.369430e+01
 #> 4         4 3.027840e-01 2.206523e+01
 #> 5         5 3.824320e-02 2.786954e+00
-#> 6         6 8.341185e-33 6.078596e-31
-#> 7         7 2.828171e-33 2.061015e-31
+#> 6         6 7.338228e-33 5.347697e-31
+#> 7         7 3.378791e-33 2.462277e-31
 #> Passive categories: soil:DK 
 ```

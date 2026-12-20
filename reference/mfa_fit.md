@@ -40,21 +40,24 @@ d <- data.frame(area=rnorm(50), yield=rnorm(50),
   irrig=factor(sample(c("rain","drip"),50,TRUE)))
 g<-list(production=c("area","yield"),management=c("soil","irrig"))
 if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,nd=2)
+#> Warning: did not converge--results might be invalid!; try increasing maxit or work
 #> Multiple factor analysis
 #> Groups: production, management 
 #>        eigenvalue percentage of variance cumulative percentage of variance
 #> comp 1   1.215634               32.25767                          32.25767
-#> comp 2   1.063638               28.22435                          60.48202
+#> comp 2   1.060442               28.13955                          60.39723
 if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(form_data(d),g,nd=2)
+#> Warning: did not converge--results might be invalid!; try increasing maxit or work
 #> Multiple factor analysis
 #> Groups: production, management 
 #>        eigenvalue percentage of variance cumulative percentage of variance
 #> comp 1   1.215634               32.25767                          32.25767
-#> comp 2   1.063638               28.22435                          60.48202
+#> comp 2   1.063548               28.22198                          60.47965
 if(requireNamespace("FactoMineR",quietly=TRUE)) mfa_fit(d,g,types=c("s","n"),nd=2)
+#> Warning: did not converge--results might be invalid!; try increasing maxit or work
 #> Multiple factor analysis
 #> Groups: production, management 
 #>        eigenvalue percentage of variance cumulative percentage of variance
 #> comp 1   1.215634               32.25767                          32.25767
-#> comp 2   1.063638               28.22435                          60.48202
+#> comp 2   1.063292               28.21517                          60.47285
 ```

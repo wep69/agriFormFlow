@@ -15,12 +15,12 @@ Source:
 
 Pereira W, Pereira Martinez M (2026). *agriFormFlow: Guided Analysis of
 Form and Categorical Survey Data for Agricultural Sciences*. R package
-version 0.2.0, <https://wep69.github.io/agriFormFlow/>.
+version 0.3.0, <https://wep69.github.io/agriFormFlow/>.
 
     @Manual{,
       title = {agriFormFlow: Guided Analysis of Form and Categorical Survey Data for Agricultural Sciences},
       author = {Walter Esfrain Pereira and Magali Haidee {Pereira Martinez}},
       year = {2026},
-      note = {R package version 0.2.0},
+      note = {R package version 0.3.0},
       url = {https://wep69.github.io/agriFormFlow/},
     }

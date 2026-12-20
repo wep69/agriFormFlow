@@ -70,7 +70,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,ncp=1)
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-08-23 14:53:49 UTC"
+#> [1] "2026-12-20 15:46:55 UTC"
 #> 
 #> 
 #> 
@@ -114,7 +114,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-08-23 14:53:49 UTC"
+#> [1] "2026-12-20 15:46:55 UTC"
 #> 
 #> 
 #> 
@@ -159,7 +159,7 @@ if (requireNamespace("missMDA", quietly=TRUE))
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-08-23 14:53:49 UTC"
+#> [1] "2026-12-20 15:46:55 UTC"
 #> 
 #> 
 #> 

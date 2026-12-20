@@ -861,10 +861,10 @@ utils::write.csv(farmer_adoption[1:12, ], tmp_csv, row.names = FALSE)
 f_csv <- form_import(tmp_csv)
 f_csv$provenance
 #> $path
-#> [1] "/tmp/RtmpcDZKlD/file2b254f737334.csv"
+#> [1] "/tmp/RtmpYVjoXn/file23b0da7eb8c.csv"
 #> 
 #> $imported
-#> [1] "2026-08-23 14:54:16 UTC"
+#> [1] "2026-12-20 15:47:20 UTC"
 head(f_csv$data)
 #>         region farm_size   extension adoption soil_test irrigation area_ha
 #> 1 Coastal zone     small        none      yes       yes    rainfed    27.2
@@ -895,10 +895,10 @@ saveRDS(farmer_adoption[1:12, ], tmp_rds)
 f_rds <- form_import(tmp_rds)
 f_rds$provenance
 #> $path
-#> [1] "/tmp/RtmpcDZKlD/file2b254c049275.rds"
+#> [1] "/tmp/RtmpYVjoXn/file23b04ca0fcb7.rds"
 #> 
 #> $imported
-#> [1] "2026-08-23 14:54:16 UTC"
+#> [1] "2026-12-20 15:47:20 UTC"
 ```
 
 RDS preserves R classes more faithfully than CSV, which can be useful

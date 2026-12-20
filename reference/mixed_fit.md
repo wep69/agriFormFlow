@@ -43,6 +43,7 @@ d <- data.frame(area=rlnorm(40), yield=rnorm(40,4,1),
   region=factor(sample(c("N","S"),40,TRUE)),
   irrig=factor(sample(c("rain","drip"),40,TRUE)))
 if(requireNamespace("FactoMineR",quietly=TRUE)) mixed_fit(d,nd=2)
+#> Warning: did not converge--results might be invalid!; try increasing maxit or work
 #> Mixed-data factor analysis
 #> Engine: FactoMineR::FAMD 
 #> Quantitative: area, yield 

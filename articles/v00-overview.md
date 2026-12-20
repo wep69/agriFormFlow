@@ -1364,12 +1364,12 @@ desc$variables
 #> 2.4         2   adoption 0.001548212 5.441040e-01
 desc$categories
 #>      dimension   variable     category   n mean_coordinate     v_test
-#> 1.13         1  soil_test           no  72       0.5308415  10.520173
-#> 1.14         1  soil_test          yes 168      -0.2275035 -10.520173
-#> 1.8          1  extension         none  49       0.6173125   9.465265
-#> 1.6          1  farm_size        large  39      -0.6453164  -8.605049
-#> 1.11         1   adoption           no 110       0.2550126   7.101214
-#> 1.12         1   adoption          yes 130      -0.2157799  -7.101214
+#> 1.14         1  soil_test          yes 168       0.2275035  10.520173
+#> 1.13         1  soil_test           no  72      -0.5308415 -10.520173
+#> 1.8          1  extension         none  49      -0.6173125  -9.465265
+#> 1.6          1  farm_size        large  39       0.6453164   8.605049
+#> 1.11         1   adoption           no 110      -0.2550126  -7.101214
+#> 1.12         1   adoption          yes 130       0.2157799   7.101214
 #> 2.9          2  extension      private  50       0.6584473  10.971313
 #> 2.15         2 irrigation         drip  41       0.5216095   7.690246
 #> 2.1          2     region Coastal zone  71      -0.3372087  -7.099275

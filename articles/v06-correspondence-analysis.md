@@ -230,7 +230,7 @@ diag_ca$total_inertia
 diag_ca$chisq_over_n
 #> [1] 0.03510681
 diag_ca$inertia_difference
-#> [1] -6.938894e-18
+#> [1] 1.387779e-17
 ```
 
 The near-zero difference is a useful software-validation identity and
@@ -461,9 +461,9 @@ ca_subset <- subset_ca(
 ca_subset
 #> Correspondence analysis
 #> Backend: ca | n: 220 
-#>   Dimension Eigenvalue Percent
-#> 1         1 0.01213288     100
-#> 2         2 0.00000000       0
+#>   Dimension   Eigenvalue      Percent
+#> 1         1 1.213288e-02 1.000000e+02
+#> 2         2 3.392250e-36 2.795916e-32
 #> Total inertia 0.012133 | chi-square/n 0.035107
 ```
 

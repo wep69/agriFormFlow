@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/wep69/agriFormFlow/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/wep69/agriFormFlow/blob/v0.3.0/inst/CITATION)
 
 Pereira W, Pereira Martinez M (2026). *agriFormFlow: Guided Analysis of
 Form and Categorical Survey Data for Agricultural Sciences*. R package

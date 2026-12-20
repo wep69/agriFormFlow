@@ -81,7 +81,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,ncp=1)
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation$variables
 #> [1] "a" "b" "c"
@@ -113,7 +113,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,ncp=1)
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation_history[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation_history[[1]]$variables
 #> [1] "a" "b" "c"
@@ -135,7 +135,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,ncp=1)
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_impute_mca"
@@ -186,7 +186,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation$variables
 #> [1] "a" "b" "c"
@@ -218,7 +218,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation_history[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation_history[[1]]$variables
 #> [1] "a" "b" "c"
@@ -240,7 +240,7 @@ if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_impute_mca"
@@ -291,7 +291,7 @@ if (requireNamespace("missMDA", quietly=TRUE))
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation$variables
 #> [1] "a" "b" "c"
@@ -323,7 +323,7 @@ if (requireNamespace("missMDA", quietly=TRUE))
 #> [1] "Regularized"
 #> 
 #> $provenance$imputation_history[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $provenance$imputation_history[[1]]$variables
 #> [1] "a" "b" "c"
@@ -345,7 +345,7 @@ if (requireNamespace("missMDA", quietly=TRUE))
 #> $audit_log
 #> $audit_log[[1]]
 #> $audit_log[[1]]$time
-#> [1] "2026-12-20 15:54:12 UTC"
+#> [1] "2026-12-20 15:55:01 UTC"
 #> 
 #> $audit_log[[1]]$action
 #> [1] "form_impute_mca"

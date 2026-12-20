@@ -468,7 +468,7 @@ cal
 #> [1] "~region"
 #> 
 #> $calibration$time
-#> [1] "2026-12-20 16:08:36 UTC"
+#> [1] "2026-12-20 16:35:04 UTC"
 #> 
 #> 
 #> survey.design object created.
@@ -663,7 +663,7 @@ east
 #> [1] "~region"
 #> 
 #> $calibration$time
-#> [1] "2026-12-20 16:08:36 UTC"
+#> [1] "2026-12-20 16:35:04 UTC"
 #> 
 #> 
 #> $domain
@@ -674,7 +674,7 @@ east
 #> [1] 116
 #> 
 #> $domain$time
-#> [1] "2026-12-20 16:08:36 UTC"
+#> [1] "2026-12-20 16:35:04 UTC"
 #> 
 #> 
 #> survey.design object created.

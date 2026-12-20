@@ -298,7 +298,7 @@ fit
 #> 
 #> $formula
 #> adoption ~ extension + area
-#> <environment: 0x5563efcceaf8>
+#> <environment: 0x564ef4a0b398>
 #> 
 #> $nominal
 #> NULL
@@ -546,7 +546,7 @@ form_regression(d, practice ~ extension + area, family = "ordinal")
 #> 
 #> $formula
 #> practice ~ extension + area
-#> <environment: 0x5563efcceaf8>
+#> <environment: 0x564ef4a0b398>
 #> 
 #> $nominal
 #> NULL
@@ -800,7 +800,7 @@ if (requireNamespace("nnet", quietly = TRUE)) {
 #> 
 #> $formula
 #> plan ~ extension + area
-#> <environment: 0x5563efcceaf8>
+#> <environment: 0x564ef4a0b398>
 #> 
 #> $nominal
 #> NULL

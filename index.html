@@ -108,9 +108,398 @@
 </ul>
 </div>
 <div class="section level2">
+<h2 id="worked-examples">Worked examples<a class="anchor" aria-label="anchor" href="#worked-examples"></a>
+</h2>
+<p>Six self-contained examples, executed against the bundled synthetic teaching data (Examples 1–3 and 5) or against seeded simulations with known truth (Examples 4 and 6). Numbers below are the executed output; the generation script is kept with the project records. Bundled data are synthetic: they teach the workflow, they are not empirical evidence.</p>
+<div class="section level3">
+<h3 id="example-1--audit-and-categorical-association">Example 1 – Audit and categorical association<a class="anchor" aria-label="anchor" href="#example-1--audit-and-categorical-association"></a>
+</h3>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wep69.github.io/agriFormFlow/">agriFormFlow</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">)</span>          <span class="co"># 240 farms, 8 variables</span></span>
+<span><span class="fu"><a href="reference/form_audit.html">form_audit</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">)</span>    <span class="co"># 0 missing, 0 duplicate rows</span></span>
+<span><span class="fu"><a href="reference/assoc_test.html">assoc_test</a></span><span class="op">(</span><span class="va">farmer_adoption</span>, <span class="st">"extension"</span>, <span class="st">"adoption"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/assoc_test.html">assoc_test</a></span><span class="op">(</span><span class="va">farmer_adoption</span>, <span class="st">"soil_test"</span>, <span class="st">"adoption"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/assoc_effect.html">assoc_effect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">$</span><span class="va">soil_test</span>, <span class="va">farmer_adoption</span><span class="op">$</span><span class="va">adoption</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr>
+<th>association</th>
+<th>chi2</th>
+<th>df</th>
+<th>p_value</th>
+<th>cramers_v</th>
+<th>v_lower</th>
+<th>v_upper</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>extension x adoption</td>
+<td>1.456</td>
+<td>3</td>
+<td>0.692</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.195</td>
+</tr>
+<tr>
+<td>soil_test x adoption</td>
+<td>7.992</td>
+<td>1</td>
+<td>0.005</td>
+<td>0.171</td>
+<td>0.000</td>
+<td>0.302</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex1-association.svg" alt="Adoption by extension source"><div class="figcaption">Adoption by extension source</div>
+</div>
+<p>Adoption rates are similar across extension sources (47–58%), and the bias-corrected Cramer’s V is 0.000: in this teaching data the extension channel carries no detectable association with adoption. Soil testing does (V = 0.171, p = 0.005), a small-to-moderate association. The audit runs first by design: semantic missingness and rare categories are declared before any test, never silently dropped. <em>Unofficial frequentist equivalence:</em> <code><a href="reference/assoc_test.html">assoc_test()</a></code> delegates to the classical Pearson chi-square (<code><a href="https://rdrr.io/r/stats/chisq.test.html" class="external-link">stats::chisq.test</a></code>) when expected counts allow; the added value is the declared reason, the effect size with bootstrap interval, and the audit trail – not a different p-value.</p>
+</div>
+<div class="section level3">
+<h3 id="example-2--multiple-correspondence-analysis">Example 2 – Multiple correspondence analysis<a class="anchor" aria-label="anchor" href="#example-2--multiple-correspondence-analysis"></a>
+</h3>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mca</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/mca_fit.html">mca_fit</a></span><span class="op">(</span><span class="va">farmer_adoption</span>,</span>
+<span>               active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"farm_size"</span>, <span class="st">"extension"</span>, <span class="st">"adoption"</span>,</span>
+<span>                          <span class="st">"soil_test"</span>, <span class="st">"irrigation"</span><span class="op">)</span>,</span>
+<span>               method <span class="op">=</span> <span class="st">"adjusted"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/mca_dimdesc.html">mca_dimdesc</a></span><span class="op">(</span><span class="va">mca</span><span class="op">)</span></span></code></pre></div>
+<p>Adjusted inertia: Dim 1 = 47.7%, Dim 2 = 19.1%.</p>
+<table class="table">
+<thead><tr>
+<th>dimension</th>
+<th>variable</th>
+<th>contribution</th>
+<th>eta2</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>soil_test</td>
+<td>0.298</td>
+<td>0.465</td>
+</tr>
+<tr>
+<td>1</td>
+<td>extension</td>
+<td>0.274</td>
+<td>0.427</td>
+</tr>
+<tr>
+<td>1</td>
+<td>farm_size</td>
+<td>0.211</td>
+<td>0.329</td>
+</tr>
+<tr>
+<td>1</td>
+<td>adoption</td>
+<td>0.136</td>
+<td>0.212</td>
+</tr>
+<tr>
+<td>1</td>
+<td>irrigation</td>
+<td>0.064</td>
+<td>0.099</td>
+</tr>
+<tr>
+<td>1</td>
+<td>region</td>
+<td>0.017</td>
+<td>0.026</td>
+</tr>
+<tr>
+<td>2</td>
+<td>extension</td>
+<td>0.387</td>
+<td>0.524</td>
+</tr>
+<tr>
+<td>2</td>
+<td>irrigation</td>
+<td>0.236</td>
+<td>0.320</td>
+</tr>
+<tr>
+<td>2</td>
+<td>region</td>
+<td>0.192</td>
+<td>0.261</td>
+</tr>
+<tr>
+<td>2</td>
+<td>farm_size</td>
+<td>0.149</td>
+<td>0.202</td>
+</tr>
+<tr>
+<td>2</td>
+<td>soil_test</td>
+<td>0.034</td>
+<td>0.046</td>
+</tr>
+<tr>
+<td>2</td>
+<td>adoption</td>
+<td>0.001</td>
+<td>0.002</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex2-mca.svg" alt="MCA category map"><div class="figcaption">MCA category map</div>
+</div>
+<p>Dimension 1 is a technology-and-support gradient (soil test, extension, farm size); dimension 2 separates extension channel and irrigation type, with adoption almost absent from it (eta2 = 0.002). MCA is descriptive geometry, not a causal model: proximity of categories is association in the indicator space. Declared limitation: percentile bootstrap regions for MCA eigenvalues undercover in the package’s confirmatory simulation (0.89–0.92 against nominal 0.95), so <code><a href="reference/mca_stability.html">mca_stability()</a></code> regions are stability regions, not calibrated intervals.</p>
+</div>
+<div class="section level3">
+<h3 id="example-3--farmer-typology-on-the-mca-space">Example 3 – Farmer typology on the MCA space<a class="anchor" aria-label="anchor" href="#example-3--farmer-typology-on-the-mca-space"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ty</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/form_typology.html">form_typology</a></span><span class="op">(</span><span class="va">mca</span>, dims <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, k <span class="op">=</span> <span class="fl">3</span>, method <span class="op">=</span> <span class="st">"ward"</span>, seed <span class="op">=</span> <span class="fl">701</span><span class="op">)</span></span>
+<span><span class="va">ty</span><span class="op">$</span><span class="va">profiles</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+</colgroup>
+<thead><tr>
+<th>cluster</th>
+<th>n</th>
+<th>adoption_yes</th>
+<th>soil_test_yes</th>
+<th>extension_none</th>
+<th>farm_small</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>57</td>
+<td>0.351</td>
+<td>0.193</td>
+<td>0.702</td>
+<td>0.649</td>
+</tr>
+<tr>
+<td>2</td>
+<td>106</td>
+<td>0.698</td>
+<td>0.858</td>
+<td>0.075</td>
+<td>0.264</td>
+</tr>
+<tr>
+<td>3</td>
+<td>77</td>
+<td>0.468</td>
+<td>0.857</td>
+<td>0.013</td>
+<td>0.831</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex3-typology.svg" alt="Typology profiles"><div class="figcaption">Typology profiles</div>
+</div>
+<p>Mean silhouette is highest at k = 3 (0.391, against 0.313 at k = 2 and 0.360 at k = 4), but the package reports the whole candidate range instead of auto-selecting. Cluster 2 (larger farms, soil testing, adoption 70%) and cluster 1 (small farms, no extension, adoption 35%) bracket cluster 3 (small farms that soil-test but adopt less). A typology is an exploratory partition under declared choices; it does not prove the population contains three true classes.</p>
+</div>
+<div class="section level3">
+<h3 id="example-4--likert-reliability-and-ordinal-cfa-simulated-known-loadings">Example 4 – Likert reliability and ordinal CFA (simulated, known loadings)<a class="anchor" aria-label="anchor" href="#example-4--likert-reliability-and-ordinal-cfa-simulated-known-loadings"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span>; <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">true_load</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.80</span>, <span class="fl">.75</span>, <span class="fl">.70</span>, <span class="fl">.65</span>, <span class="fl">.60</span><span class="op">)</span></span>
+<span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">l</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">l</span> <span class="op">*</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">l</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">.4</span>, <span class="fl">.4</span>, <span class="fl">1.2</span>, <span class="cn">Inf</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lik</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">true_load</span>, <span class="va">mk</span><span class="op">)</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lik</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/form_reliability.html">form_reliability</a></span><span class="op">(</span><span class="va">lik</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lik</span><span class="op">)</span>, correlation <span class="op">=</span> <span class="st">"polychoric"</span>,</span>
+<span>                 omega <span class="op">=</span> <span class="cn">TRUE</span>, B <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/form_cfa.html">form_cfa</a></span><span class="op">(</span><span class="va">lik</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lik</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>   <span class="co"># WLSMV via lavaan</span></span></code></pre></div>
+<table class="table">
+<thead><tr>
+<th>coefficient</th>
+<th>estimate</th>
+<th>lower</th>
+<th>upper</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>alpha_raw</td>
+<td>0.787</td>
+<td>0.743</td>
+<td>0.824</td>
+</tr>
+<tr>
+<td>alpha_standardized</td>
+<td>0.788</td>
+<td>0.745</td>
+<td>0.824</td>
+</tr>
+<tr>
+<td>alpha_latent</td>
+<td>0.811</td>
+<td>0.771</td>
+<td>0.845</td>
+</tr>
+<tr>
+<td>omega_latent_standardized</td>
+<td>0.815</td>
+<td>0.777</td>
+<td>0.848</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex4-loadings.svg" alt="CFA loadings vs truth"><div class="figcaption">CFA loadings vs truth</div>
+</div>
+<p>Ordinal CFA (scaled chi-square p = 0.585, CFI = 1.000, RMSEA = 0.000, SRMR = 0.018) recovers loadings 0.77/0.73/0.71/0.67/0.52 against the generating 0.80/0.75/0.70/0.65/0.60. Latent alpha and omega exceed raw alpha because polychoric correlations do not attenuate ordinal items the way Pearson correlations do. Declared limitation: percentile bootstrap intervals for alpha/omega undercover in the confirmatory simulation (about 0.92 against nominal 0.95).</p>
+</div>
+<div class="section level3">
+<h3 id="example-5--form-regression-for-adoption">Example 5 – Form regression for adoption<a class="anchor" aria-label="anchor" href="#example-5--form-regression-for-adoption"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/form_regression.html">form_regression</a></span><span class="op">(</span><span class="va">farmer_adoption</span>,</span>
+<span>                       <span class="va">adoption</span> <span class="op">~</span> <span class="va">extension</span> <span class="op">+</span> <span class="va">soil_test</span> <span class="op">+</span> <span class="va">farm_size</span>,</span>
+<span>                       family <span class="op">=</span> <span class="st">"binary"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr>
+<th>term</th>
+<th>odds_ratio</th>
+<th>lower</th>
+<th>upper</th>
+<th>p_value</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>(Intercept)</td>
+<td>0.736</td>
+<td>0.359</td>
+<td>1.509</td>
+<td>0.403</td>
+</tr>
+<tr>
+<td>extensionnone</td>
+<td>1.038</td>
+<td>0.452</td>
+<td>2.383</td>
+<td>0.931</td>
+</tr>
+<tr>
+<td>extensionprivate</td>
+<td>1.077</td>
+<td>0.483</td>
+<td>2.400</td>
+<td>0.856</td>
+</tr>
+<tr>
+<td>extensionpublic</td>
+<td>1.142</td>
+<td>0.563</td>
+<td>2.317</td>
+<td>0.713</td>
+</tr>
+<tr>
+<td>soil_testyes</td>
+<td>2.099</td>
+<td>1.147</td>
+<td>3.842</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>farm_size.L</td>
+<td>1.525</td>
+<td>0.880</td>
+<td>2.643</td>
+<td>0.133</td>
+</tr>
+<tr>
+<td>farm_size.Q</td>
+<td>1.010</td>
+<td>0.612</td>
+<td>1.666</td>
+<td>0.970</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex5-regression.svg" alt="Odds ratios"><div class="figcaption">Odds ratios</div>
+</div>
+<p>Adjusting for the other variables, soil testing doubles the odds of adoption (OR = 2.10, 95% CI 1.15–3.84), while extension source remains undetectable – consistent with Example 1, now conditional. AIC = 334.3. <em>Unofficial frequentist equivalence:</em> with <code>engine = "ML"</code> this is the classical binomial <code>glm</code>; the package layer adds declared missing-data handling, separation checks, and auditable coefficient tables. Odds ratios are not risk ratios and not causal effects.</p>
+</div>
+<div class="section level3">
+<h3 id="example-6--longitudinal-gee-simulated-panel-known-effect">Example 6 – Longitudinal GEE (simulated panel, known effect)<a class="anchor" aria-label="anchor" href="#example-6--longitudinal-gee-simulated-panel-known-effect"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span>; <span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">np</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, wave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, <span class="va">np</span><span class="op">)</span>,</span>
+<span>                    treat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">1</span>, <span class="fl">.5</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>                                   labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"extension"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">.8</span> <span class="op">+</span> <span class="fl">.5</span> <span class="op">*</span> <span class="va">panel</span><span class="op">$</span><span class="va">wave</span> <span class="op">+</span> <span class="fl">.45</span> <span class="op">*</span> <span class="op">(</span><span class="va">panel</span><span class="op">$</span><span class="va">treat</span> <span class="op">==</span> <span class="st">"extension"</span><span class="op">)</span> <span class="op">*</span> <span class="va">panel</span><span class="op">$</span><span class="va">wave</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">0</span>, <span class="fl">.7</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">panel</span><span class="op">$</span><span class="va">adopt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span>,</span>
+<span>                      levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/form_longitudinal_fit.html">form_longitudinal_fit</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"id"</span>, <span class="st">"wave"</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, <span class="va">adopt</span> <span class="op">~</span> <span class="va">wave</span> <span class="op">*</span> <span class="va">treat</span>,</span>
+<span>                      family <span class="op">=</span> <span class="st">"binary"</span>, engine <span class="op">=</span> <span class="st">"gee"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr>
+<th>term</th>
+<th>estimate</th>
+<th>se</th>
+<th>lower</th>
+<th>upper</th>
+<th>p_value</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>(Intercept)</td>
+<td>-0.485</td>
+<td>0.232</td>
+<td>-0.940</td>
+<td>-0.031</td>
+<td>0.036</td>
+</tr>
+<tr>
+<td>wave</td>
+<td>0.519</td>
+<td>0.159</td>
+<td>0.208</td>
+<td>0.831</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>treatextension</td>
+<td>-0.368</td>
+<td>0.357</td>
+<td>-1.067</td>
+<td>0.331</td>
+<td>0.302</td>
+</tr>
+<tr>
+<td>wave:treatextension</td>
+<td>0.625</td>
+<td>0.258</td>
+<td>0.120</td>
+<td>1.130</td>
+<td>0.015</td>
+</tr>
+</tbody>
+</table>
+<div class="float">
+<img src="reference/figures/ex6-longitudinal.svg" alt="Adoption trajectories"><div class="figcaption">Adoption trajectories</div>
+</div>
+<p>The generating wave effect (0.50) and wave-by-arm interaction (0.45) are recovered as 0.52 and 0.63, the latter with a wide interval: 120 farms over 3 waves pin down the direction, not the exact size. GEE estimates population-averaged effects with robust standard errors; <code>engine = "mixed"</code> answers the subject-specific question instead, and the package makes that choice explicit rather than interchangeable. Any of these results can be rendered into the auditable HTML report with <code><a href="reference/form_report.html">form_report()</a></code> and narrated deterministically with <code><a href="reference/interpret.html">interpret()</a></code>.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="main-workflow">Main workflow<a class="anchor" aria-label="anchor" href="#main-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wep69.github.io/agriFormFlow/">agriFormFlow</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">)</span></span>
 <span></span>
@@ -130,7 +519,7 @@
 <div class="section level2">
 <h2 id="advanced-categorical-association">Advanced categorical association<a class="anchor" aria-label="anchor" href="#advanced-categorical-association"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Stratified association</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -156,7 +545,7 @@
 <div class="section level2">
 <h2 id="complex-survey-designs">Complex survey designs<a class="anchor" aria-label="anchor" href="#complex-survey-designs"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">weighted_extension</span><span class="op">)</span></span>
 <span><span class="va">des</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/form_design.html">form_design</a></span><span class="op">(</span></span>
 <span>  <span class="va">weighted_extension</span>,</span>
@@ -180,7 +569,7 @@
 <div class="section level2">
 <h2 id="ca-and-mca">CA and MCA<a class="anchor" aria-label="anchor" href="#ca-and-mca"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ca</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">$</span><span class="va">extension</span>, <span class="va">farmer_adoption</span><span class="op">$</span><span class="va">adoption</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/ca_diagnostics.html">ca_diagnostics</a></span><span class="op">(</span><span class="va">ca</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/ca_stability.html">ca_stability</a></span><span class="op">(</span><span class="va">ca</span>, B <span class="op">=</span> <span class="fl">199</span><span class="op">)</span></span>
@@ -198,7 +587,7 @@
 <h2 id="data-semantics-and-questionnaire-evolution">Data semantics and questionnaire evolution<a class="anchor" aria-label="anchor" href="#data-semantics-and-questionnaire-evolution"></a>
 </h2>
 <p><code><a href="reference/form_missing.html">form_missing()</a></code> distinguishes semantic nonresponse; <code><a href="reference/form_sparse_categories.html">form_sparse_categories()</a></code> flags rare levels and collapses only through an explicit mapping; and <code><a href="reference/form_schema_diff.html">form_schema_diff()</a></code> compares questionnaire versions before waves are pooled.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>irrigation<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drip"</span>,<span class="st">"rainfed"</span><span class="op">)</span><span class="op">)</span>, area_ha<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>irrigation<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drip"</span>,<span class="st">"sprinkler"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                  area_ha<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>, digital_record<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yes"</span>,<span class="st">"no"</span><span class="op">)</span><span class="op">)</span></span>
@@ -213,7 +602,7 @@
 <div class="section level2">
 <h2 id="reporting-and-interactive-analysis">Reporting and interactive analysis<a class="anchor" aria-label="anchor" href="#reporting-and-interactive-analysis"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/form_report.html">form_report</a></span><span class="op">(</span><span class="va">analysis</span>, <span class="st">"farmer_survey_report.html"</span>, format <span class="op">=</span> <span class="st">"html"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/run_form_app.html">run_form_app</a></span><span class="op">(</span><span class="va">farmer_adoption</span><span class="op">)</span></span></code></pre></div>
 <p><code>form_report(extras = ...)</code> can append specialized ordinal, stratified, survey, and advanced MCA results to the same reproducible report. <code><a href="reference/interpret.html">interpret()</a></code> and <code><a href="reference/report_text.html">report_text()</a></code> are deterministic and never infer causality from statistical association.</p>

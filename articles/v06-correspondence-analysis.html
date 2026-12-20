@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Correspondence Analysis in Practice: Profiles, Inertia, Contributions, Stability, and Interpretation • agriFormFlow</title>
+<title>Correspondence Analysis in Practice with Profiles, Inertia, Contributions, Stability, and Interpretation • agriFormFlow</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Correspondence Analysis in Practice: Profiles, Inertia, Contributions, Stability, and Interpretation">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Correspondence Analysis in Practice with Profiles, Inertia, Contributions, Stability, and Interpretation">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -57,7 +57,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Correspondence Analysis in Practice: Profiles, Inertia, Contributions, Stability, and Interpretation</h1>
+      <h1>Correspondence Analysis in Practice with Profiles, Inertia, Contributions, Stability, and Interpretation</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/wep69/agriFormFlow/blob/main/vignettes/v06-correspondence-analysis.Rmd" class="external-link"><code>vignettes/v06-correspondence-analysis.Rmd</code></a></small>
@@ -472,7 +472,11 @@ align axis signs before comparing coordinates.</p>
 <h2 id="supplementary-rows-and-columns">19. Supplementary rows and columns<a class="anchor" aria-label="anchor" href="#supplementary-rows-and-columns"></a>
 </h2>
 <p>Contextual categories can be projected without determining the active
-solution when the backend supports supplementary points.</p>
+solution with either the native or ca backend. The active reference
+table excludes supplementary rows and columns; their masses and
+contributions are undefined (NA). Profiles with no positive mass on the
+active opposite margin cannot be projected and are flagged as
+unprojectable.</p>
 <p>A schematic use is:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ca_sup</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span></span>
@@ -505,9 +509,21 @@ column subsets.</p>
 <span><span class="co">#&gt;   Dimension Eigenvalue Percent</span></span>
 <span><span class="co">#&gt; 1         1 0.01213288     100</span></span>
 <span><span class="co">#&gt; Total inertia 0.012133 | reference chi-square/n 0.035107</span></span></code></pre></div>
-<p>A subset analysis answers a new focused geometric question. It should
-not be presented as if the omitted categories never existed in the
-original survey.</p>
+<p>A subset analysis answers a new focused geometric question. The
+subset uses the selected block of the standardized residual matrix with
+reference masses, rather than renormalizing a smaller contingency table.
+Its inertia is not the chi-square divided by n of the reference table.
+The ca backend is required; simultaneous subset and supplementary
+analysis is not supported in the current adapter.</p>
+<p>For ordinary CA, <code>n</code>, <code>expected</code> and
+<code>chisq</code> describe the active reference table, while
+<code>table</code> and <code>original_n</code> preserve the input and
+its total. Zero active margins are recorded in <code>excluded</code>.
+Fractional frequencies are permitted for descriptive CA, but not for
+count-table permutation or bootstrap. The full spectrum is stored in
+<code>eigen</code>; coordinate matrices contain only retained positive
+axes (<code>nd_retained</code>). When rank is zero, no axes are
+available and percentages of zero total inertia are undefined.</p>
 </div>
 <div class="section level2">
 <h2 id="permutation-inference-is-the-structure-stronger-than-a-null-table">21. Permutation inference: is the structure stronger than a null
@@ -525,9 +541,11 @@ table?<a class="anchor" aria-label="anchor" href="#permutation-inference-is-the-
 <span><span class="co">#&gt; Total inertia p = 0.05 </span></span>
 <span><span class="co">#&gt;   axis    p</span></span>
 <span><span class="co">#&gt; 1    1 0.05</span></span></code></pre></div>
-<p>The permutation procedure asks whether observed inertia/dimension
-structure is unusually large under the implemented null
-randomization.</p>
+<p>The permutation procedure compares the total inertia and ordered
+eigenvalues under global independence conditional on both margins. It is
+not a sequential test of dimensionality. <code>p_axis_holm</code>
+adjusts the selected axis family; the global test is separate. If any
+replicate fails, p-values are withheld.</p>
 <p>For teaching, <code>B=99</code> is sufficient to demonstrate the
 workflow. A final analysis should use more permutations so that the
 Monte Carlo resolution of the p-value is adequate.</p>
@@ -572,11 +590,15 @@ is clearly non-null.</p>
 summarize a bootstrap cloud using region parameters such as center,
 semi-axis lengths, and orientation.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stab</span><span class="op">$</span><span class="va">regions</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stab</span><span class="op">$</span><span class="va">row_regions</span><span class="op">)</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stab</span><span class="op">$</span><span class="va">col_regions</span><span class="op">)</span></span>
 <span><span class="co">#&gt; NULL</span></span></code></pre></div>
-<p>Large regions indicate positional uncertainty. Overlapping regions
-are not automatically a formal test of equality between categories; they
-are uncertainty summaries for the estimated map locations.</p>
+<p>Native regions approximate bootstrap dispersion on the first two
+retained axes; their population coverage has not been calibrated. Large
+regions indicate positional uncertainty. Overlapping regions are not
+automatically a formal test of equality between categories; they are
+uncertainty summaries for the estimated map locations.</p>
 </div>
 <div class="section level2">
 <h2 id="optional-cabootcrs-backend">25. Optional <code>cabootcrs</code> backend<a class="anchor" aria-label="anchor" href="#optional-cabootcrs-backend"></a>
@@ -586,14 +608,61 @@ regions for correspondence-analysis coordinates.
 <code>agriFormFlow</code> can delegate stability calculations when that
 backend is installed.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span></span>
-<span>  <span class="va">tab</span>,</span>
+<code class="sourceCode R"><span><span class="co"># The cabootcrs adapter requires at least a 3 x 3 table with two</span></span>
+<span><span class="co"># positive axes, so use an explicit 4 x 4 teaching table here.</span></span>
+<span><span class="va">tab44</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">52</span>, <span class="fl">12</span>, <span class="fl">8</span>, <span class="fl">4</span>, <span class="fl">11</span>, <span class="fl">46</span>, <span class="fl">13</span>, <span class="fl">7</span>,</span>
+<span>                  <span class="fl">7</span>, <span class="fl">9</span>, <span class="fl">48</span>, <span class="fl">13</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">39</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>                dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span></span>
+<span>  <span class="va">tab44</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">999</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">18</span>,</span>
 <span>  backend <span class="op">=</span> <span class="st">"cabootcrs"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; CA bootstrap stability</span></span>
+<span><span class="co">#&gt; Backend: cabootcrs | B: 999</span></span></code></pre></div>
 <p>Because backend conventions can differ, report which backend
-generated the stability result.</p>
+generated the stability result. The optional engine receives the
+requested confidence level (90, 95 or 99 percent), seed and explicit
+sampling scheme. Its own alignment and region calculations are not
+substituted by native estimates.</p>
+<div class="section level3">
+<h3 id="total-and-partial-bootstrap">Total and partial bootstrap<a class="anchor" aria-label="anchor" href="#total-and-partial-bootstrap"></a>
+</h3>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">partial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span><span class="va">tab</span>, B <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">18</span>, type <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">partial</span><span class="op">$</span><span class="va">row</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          point dimension        mean        se       lower      upper  n</span></span>
+<span><span class="co">#&gt; 1 Dry interior         1 -0.16300099 0.1190299 -0.38481913 0.06479683 99</span></span>
+<span><span class="co">#&gt; 2 Humid upland         1 -0.08315022 0.1161498 -0.27921740 0.17267643 99</span></span>
+<span><span class="co">#&gt; 3   Transition         1  0.27221599 0.1325801  0.05162109 0.50292314 99</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stab</span><span class="op">$</span><span class="va">replicate_log</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   replicate success error warning</span></span>
+<span><span class="co">#&gt; 1         1    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2         2    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3         3    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4         4    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 5         5    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 6         6    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span></code></pre></div>
+<p>Total bootstrap refits the geometry. Partial bootstrap projects
+resampled profiles onto fixed reference axes and omits uncertainty in
+the estimated axes. The two answer different questions. For total
+bootstrap, <code>alignment = "procrustes"</code> uses one orthogonal
+transformation for both clouds; these coordinates are not replicate
+eigenaxes. Ordered eigenvalue draws remain separate. If the retained
+eigenvalues are close, interpret the joint map rather than individual
+axis intervals. Inspect the eigengaps and the failure log. Native
+summaries are conditional on successful replicates and withheld below
+<code>min_success</code>. Choose multinomial, Poisson, rowsfixed or
+columnsfixed sampling only when the sampling design justifies it.
+Count-table methods are not appropriate for survey weights, paired
+observations or clusters.</p>
+<p>Em português, o bootstrap total reajusta a geometria, enquanto o
+parcial projeta os perfis reamostrados nos eixos fixos. Os resumos
+dependem das réplicas bem-sucedidas e não garantem cobertura
+populacional nominal. A escolha da reamostragem deve respeitar o
+delineamento.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="permutation-and-bootstrap-answer-different-questions">26. Permutation and bootstrap answer different questions<a class="anchor" aria-label="anchor" href="#permutation-and-bootstrap-answer-different-questions"></a>
@@ -649,7 +718,7 @@ coefficient.</li>
 <div class="section level2">
 <h2 id="a-full-ca-script">28. A full CA script<a class="anchor" aria-label="anchor" href="#a-full-ca-script"></a>
 </h2>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wep69.github.io/agriFormFlow/">agriFormFlow</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">soil_practices</span><span class="op">)</span></span>
 <span></span>
@@ -665,17 +734,337 @@ coefficient.</li>
 <span><span class="va">effect</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assoc_effect.html">assoc_effect</a></span><span class="op">(</span><span class="va">tab</span>, B <span class="op">=</span> <span class="fl">1999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. CA geometry.</span></span>
-<span><span class="va">ca_fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">observed</span>, backend <span class="op">=</span> <span class="st">"native"</span>, nd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">ca_fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">table</span>, backend <span class="op">=</span> <span class="st">"native"</span>, nd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_diagnostics.html">ca_diagnostics</a></span><span class="op">(</span><span class="va">ca_fit1</span>, axes <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 4. Statistical strength and coordinate stability.</span></span>
-<span><span class="va">perm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_permute.html">ca_permute</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">observed</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
-<span><span class="va">stab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">observed</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
+<span><span class="va">perm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_permute.html">ca_permute</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">table</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
+<span><span class="va">stab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">table</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 5. Plot and interpret.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">diag</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/autoplot_form.html">autoplot_form</a></span><span class="op">(</span><span class="va">ca_fit1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpret.html">interpret</a></span><span class="op">(</span><span class="va">ca_fit1</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co">#&gt; $eigen</span></span>
+<span><span class="co">#&gt;   dimension eigenvalue percent cumulative</span></span>
+<span><span class="co">#&gt; 1         1 0.03510681     100        100</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $total_inertia</span></span>
+<span><span class="co">#&gt; [1] 0.03510681</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $chisq_over_n</span></span>
+<span><span class="co">#&gt; [1] 0.03510681</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $inertia_difference</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_contrib</span></span>
+<span><span class="co">#&gt;                    Dim1</span></span>
+<span><span class="co">#&gt; Dry interior 0.28002565</span></span>
+<span><span class="co">#&gt; Humid upland 0.06557336</span></span>
+<span><span class="co">#&gt; Transition   0.65440099</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_cos2</span></span>
+<span><span class="co">#&gt;              Dim1</span></span>
+<span><span class="co">#&gt; Dry interior    1</span></span>
+<span><span class="co">#&gt; Humid upland    1</span></span>
+<span><span class="co">#&gt; Transition      1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_contrib</span></span>
+<span><span class="co">#&gt;                         Dim1</span></span>
+<span><span class="co">#&gt; fixed_or_empirical 0.5136364</span></span>
+<span><span class="co">#&gt; soil_based         0.4863636</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_cos2</span></span>
+<span><span class="co">#&gt;                    Dim1</span></span>
+<span><span class="co">#&gt; fixed_or_empirical    1</span></span>
+<span><span class="co">#&gt; soil_based            1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_points</span></span>
+<span><span class="co">#&gt;                     point status      mass   distance2     inertia</span></span>
+<span><span class="co">#&gt; Dry interior Dry interior active 0.3500000 0.028088020 0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland Humid upland active 0.3272727 0.007034107 0.002302071</span></span>
+<span><span class="co">#&gt; Transition     Transition active 0.3227273 0.071186825 0.022973930</span></span>
+<span><span class="co">#&gt;              inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; Dry interior    0.28002565      0.009830807      0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland    0.06557336      0.002302071      0.002302071</span></span>
+<span><span class="co">#&gt; Transition      0.65440099      0.022973930      0.022973930</span></span>
+<span><span class="co">#&gt;              contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; Dry interior            0.28002565             1             1</span></span>
+<span><span class="co">#&gt; Humid upland            0.06557336             1             1</span></span>
+<span><span class="co">#&gt; Transition              0.65440099             1             1</span></span>
+<span><span class="co">#&gt;              mean_contribution above_mean_inertia low_mass</span></span>
+<span><span class="co">#&gt; Dry interior         0.3333333              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; Humid upland         0.3333333              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; Transition           0.3333333               TRUE    FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_points</span></span>
+<span><span class="co">#&gt;                                 point status      mass  distance2    inertia</span></span>
+<span><span class="co">#&gt; fixed_or_empirical fixed_or_empirical active 0.4863636 0.03707541 0.01803213</span></span>
+<span><span class="co">#&gt; soil_based                 soil_based active 0.5136364 0.03324273 0.01707467</span></span>
+<span><span class="co">#&gt;                    inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical     0.5136364       0.01803213       0.01803213</span></span>
+<span><span class="co">#&gt; soil_based             0.4863636       0.01707467       0.01707467</span></span>
+<span><span class="co">#&gt;                    contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical             0.5136364             1             1</span></span>
+<span><span class="co">#&gt; soil_based                     0.4863636             1             1</span></span>
+<span><span class="co">#&gt;                    mean_contribution above_mean_inertia low_mass</span></span>
+<span><span class="co">#&gt; fixed_or_empirical               0.5               TRUE    FALSE</span></span>
+<span><span class="co">#&gt; soil_based                       0.5              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_axes</span></span>
+<span><span class="co">#&gt;          point axis status      mass  coordinate contribution cos2</span></span>
+<span><span class="co">#&gt; 1 Dry interior    1 active 0.3500000 -0.16759481   0.28002565    1</span></span>
+<span><span class="co">#&gt; 2 Humid upland    1 active 0.3272727 -0.08386958   0.06557336    1</span></span>
+<span><span class="co">#&gt; 3   Transition    1 active 0.3227273  0.26680859   0.65440099    1</span></span>
+<span><span class="co">#&gt;   mean_contribution low_mass above_mean     side</span></span>
+<span><span class="co">#&gt; 1         0.3333333    FALSE      FALSE negative</span></span>
+<span><span class="co">#&gt; 2         0.3333333    FALSE      FALSE negative</span></span>
+<span><span class="co">#&gt; 3         0.3333333    FALSE       TRUE positive</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_axes</span></span>
+<span><span class="co">#&gt;                point axis status      mass coordinate contribution cos2</span></span>
+<span><span class="co">#&gt; 1 fixed_or_empirical    1 active 0.4863636  0.1925498    0.5136364    1</span></span>
+<span><span class="co">#&gt; 2         soil_based    1 active 0.5136364 -0.1823259    0.4863636    1</span></span>
+<span><span class="co">#&gt;   mean_contribution low_mass above_mean     side</span></span>
+<span><span class="co">#&gt; 1               0.5    FALSE       TRUE positive</span></span>
+<span><span class="co">#&gt; 2               0.5    FALSE      FALSE negative</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_top_axes</span></span>
+<span><span class="co">#&gt;          point axis status      mass  coordinate contribution cos2</span></span>
+<span><span class="co">#&gt; 3   Transition    1 active 0.3227273  0.26680859   0.65440099    1</span></span>
+<span><span class="co">#&gt; 1 Dry interior    1 active 0.3500000 -0.16759481   0.28002565    1</span></span>
+<span><span class="co">#&gt; 2 Humid upland    1 active 0.3272727 -0.08386958   0.06557336    1</span></span>
+<span><span class="co">#&gt;   mean_contribution low_mass above_mean     side rank</span></span>
+<span><span class="co">#&gt; 3         0.3333333    FALSE       TRUE positive    1</span></span>
+<span><span class="co">#&gt; 1         0.3333333    FALSE      FALSE negative    2</span></span>
+<span><span class="co">#&gt; 2         0.3333333    FALSE      FALSE negative    3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_top_axes</span></span>
+<span><span class="co">#&gt;                point axis status      mass coordinate contribution cos2</span></span>
+<span><span class="co">#&gt; 1 fixed_or_empirical    1 active 0.4863636  0.1925498    0.5136364    1</span></span>
+<span><span class="co">#&gt; 2         soil_based    1 active 0.5136364 -0.1823259    0.4863636    1</span></span>
+<span><span class="co">#&gt;   mean_contribution low_mass above_mean     side rank</span></span>
+<span><span class="co">#&gt; 1               0.5    FALSE       TRUE positive    1</span></span>
+<span><span class="co">#&gt; 2               0.5    FALSE      FALSE negative    2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_top_total</span></span>
+<span><span class="co">#&gt;                     point status      mass   distance2     inertia</span></span>
+<span><span class="co">#&gt; Transition     Transition active 0.3227273 0.071186825 0.022973930</span></span>
+<span><span class="co">#&gt; Dry interior Dry interior active 0.3500000 0.028088020 0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland Humid upland active 0.3272727 0.007034107 0.002302071</span></span>
+<span><span class="co">#&gt;              inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; Transition      0.65440099      0.022973930      0.022973930</span></span>
+<span><span class="co">#&gt; Dry interior    0.28002565      0.009830807      0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland    0.06557336      0.002302071      0.002302071</span></span>
+<span><span class="co">#&gt;              contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; Transition              0.65440099             1             1</span></span>
+<span><span class="co">#&gt; Dry interior            0.28002565             1             1</span></span>
+<span><span class="co">#&gt; Humid upland            0.06557336             1             1</span></span>
+<span><span class="co">#&gt;              mean_contribution above_mean_inertia low_mass rank</span></span>
+<span><span class="co">#&gt; Transition           0.3333333               TRUE    FALSE    1</span></span>
+<span><span class="co">#&gt; Dry interior         0.3333333              FALSE    FALSE    2</span></span>
+<span><span class="co">#&gt; Humid upland         0.3333333              FALSE    FALSE    3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_top_total</span></span>
+<span><span class="co">#&gt;                                 point status      mass  distance2    inertia</span></span>
+<span><span class="co">#&gt; fixed_or_empirical fixed_or_empirical active 0.4863636 0.03707541 0.01803213</span></span>
+<span><span class="co">#&gt; soil_based                 soil_based active 0.5136364 0.03324273 0.01707467</span></span>
+<span><span class="co">#&gt;                    inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical     0.5136364       0.01803213       0.01803213</span></span>
+<span><span class="co">#&gt; soil_based             0.4863636       0.01707467       0.01707467</span></span>
+<span><span class="co">#&gt;                    contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical             0.5136364             1             1</span></span>
+<span><span class="co">#&gt; soil_based                     0.4863636             1             1</span></span>
+<span><span class="co">#&gt;                    mean_contribution above_mean_inertia low_mass rank</span></span>
+<span><span class="co">#&gt; fixed_or_empirical               0.5               TRUE    FALSE    1</span></span>
+<span><span class="co">#&gt; soil_based                       0.5              FALSE    FALSE    2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $row_top_selected</span></span>
+<span><span class="co">#&gt;                     point status      mass   distance2     inertia</span></span>
+<span><span class="co">#&gt; Transition     Transition active 0.3227273 0.071186825 0.022973930</span></span>
+<span><span class="co">#&gt; Dry interior Dry interior active 0.3500000 0.028088020 0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland Humid upland active 0.3272727 0.007034107 0.002302071</span></span>
+<span><span class="co">#&gt;              inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; Transition      0.65440099      0.022973930      0.022973930</span></span>
+<span><span class="co">#&gt; Dry interior    0.28002565      0.009830807      0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland    0.06557336      0.002302071      0.002302071</span></span>
+<span><span class="co">#&gt;              contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; Transition              0.65440099             1             1</span></span>
+<span><span class="co">#&gt; Dry interior            0.28002565             1             1</span></span>
+<span><span class="co">#&gt; Humid upland            0.06557336             1             1</span></span>
+<span><span class="co">#&gt;              mean_contribution above_mean_inertia low_mass rank</span></span>
+<span><span class="co">#&gt; Transition           0.3333333               TRUE    FALSE    1</span></span>
+<span><span class="co">#&gt; Dry interior         0.3333333              FALSE    FALSE    2</span></span>
+<span><span class="co">#&gt; Humid upland         0.3333333              FALSE    FALSE    3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $col_top_selected</span></span>
+<span><span class="co">#&gt;                                 point status      mass  distance2    inertia</span></span>
+<span><span class="co">#&gt; fixed_or_empirical fixed_or_empirical active 0.4863636 0.03707541 0.01803213</span></span>
+<span><span class="co">#&gt; soil_based                 soil_based active 0.5136364 0.03324273 0.01707467</span></span>
+<span><span class="co">#&gt;                    inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical     0.5136364       0.01803213       0.01803213</span></span>
+<span><span class="co">#&gt; soil_based             0.4863636       0.01707467       0.01707467</span></span>
+<span><span class="co">#&gt;                    contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical             0.5136364             1             1</span></span>
+<span><span class="co">#&gt; soil_based                     0.4863636             1             1</span></span>
+<span><span class="co">#&gt;                    mean_contribution above_mean_inertia low_mass rank</span></span>
+<span><span class="co">#&gt; fixed_or_empirical               0.5               TRUE    FALSE    1</span></span>
+<span><span class="co">#&gt; soil_based                       0.5              FALSE    FALSE    2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $cells</span></span>
+<span><span class="co">#&gt;            row             column observed expected pearson_residual</span></span>
+<span><span class="co">#&gt; 1 Dry interior fixed_or_empirical       31 37.45000       -1.0539835</span></span>
+<span><span class="co">#&gt; 2 Humid upland fixed_or_empirical       32 35.01818       -0.5100334</span></span>
+<span><span class="co">#&gt; 3   Transition fixed_or_empirical       44 34.53182        1.6112275</span></span>
+<span><span class="co">#&gt; 4 Dry interior         soil_based       46 39.55000        1.0256200</span></span>
+<span><span class="co">#&gt; 5 Humid upland         soil_based       40 36.98182        0.4963080</span></span>
+<span><span class="co">#&gt; 6   Transition         soil_based       27 36.46818       -1.5678681</span></span>
+<span><span class="co">#&gt;   chisq_component     inertia reference_share selected selected_share</span></span>
+<span><span class="co">#&gt; 1       1.1108812 0.005049460      0.14383136     TRUE     0.14383136</span></span>
+<span><span class="co">#&gt; 2       0.2601341 0.001182428      0.03368086     TRUE     0.03368086</span></span>
+<span><span class="co">#&gt; 3       2.5960541 0.011800246      0.33612414     TRUE     0.33612414</span></span>
+<span><span class="co">#&gt; 4       1.0518963 0.004781347      0.13619430     TRUE     0.13619430</span></span>
+<span><span class="co">#&gt; 5       0.2463216 0.001119644      0.03189250     TRUE     0.03189250</span></span>
+<span><span class="co">#&gt; 6       2.4582105 0.011173684      0.31827684     TRUE     0.31827684</span></span>
+<span><span class="co">#&gt;   low_expected</span></span>
+<span><span class="co">#&gt; 1        FALSE</span></span>
+<span><span class="co">#&gt; 2        FALSE</span></span>
+<span><span class="co">#&gt; 3        FALSE</span></span>
+<span><span class="co">#&gt; 4        FALSE</span></span>
+<span><span class="co">#&gt; 5        FALSE</span></span>
+<span><span class="co">#&gt; 6        FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $cell_top_reference</span></span>
+<span><span class="co">#&gt;            row             column observed expected pearson_residual</span></span>
+<span><span class="co">#&gt; 3   Transition fixed_or_empirical       44 34.53182        1.6112275</span></span>
+<span><span class="co">#&gt; 6   Transition         soil_based       27 36.46818       -1.5678681</span></span>
+<span><span class="co">#&gt; 1 Dry interior fixed_or_empirical       31 37.45000       -1.0539835</span></span>
+<span><span class="co">#&gt; 4 Dry interior         soil_based       46 39.55000        1.0256200</span></span>
+<span><span class="co">#&gt; 2 Humid upland fixed_or_empirical       32 35.01818       -0.5100334</span></span>
+<span><span class="co">#&gt; 5 Humid upland         soil_based       40 36.98182        0.4963080</span></span>
+<span><span class="co">#&gt;   chisq_component     inertia reference_share selected selected_share</span></span>
+<span><span class="co">#&gt; 3       2.5960541 0.011800246      0.33612414     TRUE     0.33612414</span></span>
+<span><span class="co">#&gt; 6       2.4582105 0.011173684      0.31827684     TRUE     0.31827684</span></span>
+<span><span class="co">#&gt; 1       1.1108812 0.005049460      0.14383136     TRUE     0.14383136</span></span>
+<span><span class="co">#&gt; 4       1.0518963 0.004781347      0.13619430     TRUE     0.13619430</span></span>
+<span><span class="co">#&gt; 2       0.2601341 0.001182428      0.03368086     TRUE     0.03368086</span></span>
+<span><span class="co">#&gt; 5       0.2463216 0.001119644      0.03189250     TRUE     0.03189250</span></span>
+<span><span class="co">#&gt;   low_expected rank</span></span>
+<span><span class="co">#&gt; 3        FALSE    1</span></span>
+<span><span class="co">#&gt; 6        FALSE    2</span></span>
+<span><span class="co">#&gt; 1        FALSE    3</span></span>
+<span><span class="co">#&gt; 4        FALSE    4</span></span>
+<span><span class="co">#&gt; 2        FALSE    5</span></span>
+<span><span class="co">#&gt; 5        FALSE    6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $cell_top_selected</span></span>
+<span><span class="co">#&gt;            row             column observed expected pearson_residual</span></span>
+<span><span class="co">#&gt; 3   Transition fixed_or_empirical       44 34.53182        1.6112275</span></span>
+<span><span class="co">#&gt; 6   Transition         soil_based       27 36.46818       -1.5678681</span></span>
+<span><span class="co">#&gt; 1 Dry interior fixed_or_empirical       31 37.45000       -1.0539835</span></span>
+<span><span class="co">#&gt; 4 Dry interior         soil_based       46 39.55000        1.0256200</span></span>
+<span><span class="co">#&gt; 2 Humid upland fixed_or_empirical       32 35.01818       -0.5100334</span></span>
+<span><span class="co">#&gt; 5 Humid upland         soil_based       40 36.98182        0.4963080</span></span>
+<span><span class="co">#&gt;   chisq_component     inertia reference_share selected selected_share</span></span>
+<span><span class="co">#&gt; 3       2.5960541 0.011800246      0.33612414     TRUE     0.33612414</span></span>
+<span><span class="co">#&gt; 6       2.4582105 0.011173684      0.31827684     TRUE     0.31827684</span></span>
+<span><span class="co">#&gt; 1       1.1108812 0.005049460      0.14383136     TRUE     0.14383136</span></span>
+<span><span class="co">#&gt; 4       1.0518963 0.004781347      0.13619430     TRUE     0.13619430</span></span>
+<span><span class="co">#&gt; 2       0.2601341 0.001182428      0.03368086     TRUE     0.03368086</span></span>
+<span><span class="co">#&gt; 5       0.2463216 0.001119644      0.03189250     TRUE     0.03189250</span></span>
+<span><span class="co">#&gt;   low_expected rank</span></span>
+<span><span class="co">#&gt; 3        FALSE    1</span></span>
+<span><span class="co">#&gt; 6        FALSE    2</span></span>
+<span><span class="co">#&gt; 1        FALSE    3</span></span>
+<span><span class="co">#&gt; 4        FALSE    4</span></span>
+<span><span class="co">#&gt; 2        FALSE    5</span></span>
+<span><span class="co">#&gt; 5        FALSE    6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$method</span></span>
+<span><span class="co">#&gt; [1] "CA"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$engine</span></span>
+<span><span class="co">#&gt; [1] "native"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$n_reference</span></span>
+<span><span class="co">#&gt; [1] 220</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$survey_table</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$axes</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$retained_axes</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$top_n</span></span>
+<span><span class="co">#&gt; [1] 10</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$min_mass</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$min_cos2</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$min_contribution</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sparse_mass</span></span>
+<span><span class="co">#&gt; [1] 0.01</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$expected_cutoff</span></span>
+<span><span class="co">#&gt; [1] 5</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$frequency_type</span></span>
+<span><span class="co">#&gt; [1] "integer"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$is_subset</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$reference_inertia</span></span>
+<span><span class="co">#&gt; [1] 0.03510681</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$selected_residual_inertia</span></span>
+<span><span class="co">#&gt; [1] 0.03510681</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$numerical_inertia_difference</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$excluded</span></span>
+<span><span class="co">#&gt; $metadata$excluded$rows</span></span>
+<span><span class="co">#&gt; character(0)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$excluded$cols</span></span>
+<span><span class="co">#&gt; character(0)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$scale</span></span>
+<span><span class="co">#&gt; [1] "fraction"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$thresholds</span></span>
+<span><span class="co">#&gt; [1] "descriptive only"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$inference</span></span>
+<span><span class="co">#&gt; [1] "not performed"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$orientation</span></span>
+<span><span class="co">#&gt; [1] "sign arbitrary; tied axes may rotate"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_ca_diagnostics" "list"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/autoplot_form.html">autoplot_form</a></span><span class="op">(</span><span class="va">ca_fit1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v06-correspondence-analysis_files/figure-html/full-workflow-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpret.html">interpret</a></span><span class="op">(</span><span class="va">ca_fit1</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Correspondence analysis used the native backend.</span></span>
+<span><span class="co">#&gt; Total inertia: 0.0351.</span></span>
+<span><span class="co">#&gt; Ordinary CA: chi-square/n = 0.0351; numerical inertia difference = 0.00000000.</span></span>
+<span><span class="co">#&gt; Dimension 1: 100.0% of total inertia.</span></span>
+<span><span class="co">#&gt; Rows, largest contributors: Transition (CTR 65.4%; cos² 1.000); Dry interior (CTR 28.0%; cos² 1.000); Humid upland (CTR 6.6%; cos² 1.000).</span></span>
+<span><span class="co">#&gt; Columns, largest contributors: fixed_or_empirical (CTR 51.4%; cos² 1.000); soil_based (CTR 48.6%; cos² 1.000).</span></span>
+<span><span class="co">#&gt; Rankings reflect the stored filters. Contribution measures axis formation; cos-squared measures representation quality. Distances depend on scaling. Axis signs are arbitrary; any substantive axis label is a hypothesis, not a fact.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="common-mistakes">29. Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
@@ -904,7 +1293,7 @@ list of visual proximities. CA is strongest when the map summarizes a
 table whose numerical structure remains visible to the reader.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">32. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">39. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Correspondence analysis is most defensible when the map is treated as
 the end of a chain of reasoning rather than the beginning. The analysis
@@ -920,6 +1309,1217 @@ bootstrap stability -&gt; scientific interpretation.</strong></p>
 correspondence analysis, where several questionnaire variables generate
 a much richer category space and where coding, rare categories, passive
 information, and axis interpretation become even more consequential.</p>
+</div>
+<div class="section level2">
+<h2 id="extended-diagnostics-and-ranking">Extended diagnostics and ranking<a class="anchor" aria-label="anchor" href="#extended-diagnostics-and-ranking"></a>
+</h2>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">diag_ca</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_diagnostics.html">ca_diagnostics</a></span><span class="op">(</span><span class="va">ca0</span>, top_n <span class="op">=</span> <span class="fl">5</span>, min_cos2 <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="va">diag_ca</span><span class="op">$</span><span class="va">row_points</span></span>
+<span><span class="co">#&gt;                     point status      mass   distance2     inertia</span></span>
+<span><span class="co">#&gt; Dry interior Dry interior active 0.3500000 0.028088020 0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland Humid upland active 0.3272727 0.007034107 0.002302071</span></span>
+<span><span class="co">#&gt; Transition     Transition active 0.3227273 0.071186825 0.022973930</span></span>
+<span><span class="co">#&gt;              inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; Dry interior    0.28002565      0.009830807      0.009830807</span></span>
+<span><span class="co">#&gt; Humid upland    0.06557336      0.002302071      0.002302071</span></span>
+<span><span class="co">#&gt; Transition      0.65440099      0.022973930      0.022973930</span></span>
+<span><span class="co">#&gt;              contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; Dry interior            0.28002565             1             1</span></span>
+<span><span class="co">#&gt; Humid upland            0.06557336             1             1</span></span>
+<span><span class="co">#&gt; Transition              0.65440099             1             1</span></span>
+<span><span class="co">#&gt;              mean_contribution above_mean_inertia low_mass</span></span>
+<span><span class="co">#&gt; Dry interior         0.3333333              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; Humid upland         0.3333333              FALSE    FALSE</span></span>
+<span><span class="co">#&gt; Transition           0.3333333               TRUE    FALSE</span></span>
+<span><span class="va">diag_ca</span><span class="op">$</span><span class="va">row_top_axes</span></span>
+<span><span class="co">#&gt;          point axis status      mass  coordinate contribution cos2</span></span>
+<span><span class="co">#&gt; 3   Transition    1 active 0.3227273  0.26680859   0.65440099    1</span></span>
+<span><span class="co">#&gt; 1 Dry interior    1 active 0.3500000 -0.16759481   0.28002565    1</span></span>
+<span><span class="co">#&gt; 2 Humid upland    1 active 0.3272727 -0.08386958   0.06557336    1</span></span>
+<span><span class="co">#&gt;   mean_contribution low_mass above_mean     side rank</span></span>
+<span><span class="co">#&gt; 3         0.3333333    FALSE       TRUE positive    1</span></span>
+<span><span class="co">#&gt; 1         0.3333333    FALSE      FALSE negative    2</span></span>
+<span><span class="co">#&gt; 2         0.3333333    FALSE      FALSE negative    3</span></span>
+<span><span class="va">diag_ca</span><span class="op">$</span><span class="va">col_top_total</span></span>
+<span><span class="co">#&gt;                                 point status      mass  distance2    inertia</span></span>
+<span><span class="co">#&gt; fixed_or_empirical fixed_or_empirical active 0.4863636 0.03707541 0.01803213</span></span>
+<span><span class="co">#&gt; soil_based                 soil_based active 0.5136364 0.03324273 0.01707467</span></span>
+<span><span class="co">#&gt;                    inertia_share inertia_retained inertia_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical     0.5136364       0.01803213       0.01803213</span></span>
+<span><span class="co">#&gt; soil_based             0.4863636       0.01707467       0.01707467</span></span>
+<span><span class="co">#&gt;                    contribution_selected cos2_retained cos2_selected</span></span>
+<span><span class="co">#&gt; fixed_or_empirical             0.5136364             1             1</span></span>
+<span><span class="co">#&gt; soil_based                     0.4863636             1             1</span></span>
+<span><span class="co">#&gt;                    mean_contribution above_mean_inertia low_mass rank</span></span>
+<span><span class="co">#&gt; fixed_or_empirical               0.5               TRUE    FALSE    1</span></span>
+<span><span class="co">#&gt; soil_based                       0.5              FALSE    FALSE    2</span></span>
+<span><span class="va">diag_ca</span><span class="op">$</span><span class="va">cell_top_reference</span></span>
+<span><span class="co">#&gt;            row             column observed expected pearson_residual</span></span>
+<span><span class="co">#&gt; 3   Transition fixed_or_empirical       44 34.53182        1.6112275</span></span>
+<span><span class="co">#&gt; 6   Transition         soil_based       27 36.46818       -1.5678681</span></span>
+<span><span class="co">#&gt; 1 Dry interior fixed_or_empirical       31 37.45000       -1.0539835</span></span>
+<span><span class="co">#&gt; 4 Dry interior         soil_based       46 39.55000        1.0256200</span></span>
+<span><span class="co">#&gt; 2 Humid upland fixed_or_empirical       32 35.01818       -0.5100334</span></span>
+<span><span class="co">#&gt;   chisq_component     inertia reference_share selected selected_share</span></span>
+<span><span class="co">#&gt; 3       2.5960541 0.011800246      0.33612414     TRUE     0.33612414</span></span>
+<span><span class="co">#&gt; 6       2.4582105 0.011173684      0.31827684     TRUE     0.31827684</span></span>
+<span><span class="co">#&gt; 1       1.1108812 0.005049460      0.14383136     TRUE     0.14383136</span></span>
+<span><span class="co">#&gt; 4       1.0518963 0.004781347      0.13619430     TRUE     0.13619430</span></span>
+<span><span class="co">#&gt; 2       0.2601341 0.001182428      0.03368086     TRUE     0.03368086</span></span>
+<span><span class="co">#&gt;   low_expected rank</span></span>
+<span><span class="co">#&gt; 3        FALSE    1</span></span>
+<span><span class="co">#&gt; 6        FALSE    2</span></span>
+<span><span class="co">#&gt; 1        FALSE    3</span></span>
+<span><span class="co">#&gt; 4        FALSE    4</span></span>
+<span><span class="co">#&gt; 2        FALSE    5</span></span></code></pre></div>
+<p>For an active point with mass
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>,
+squared distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">d_i^2</annotation></semantics></math>
+and principal coordinate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow></msub><annotation encoding="application/x-tex">f_{i\alpha}</annotation></semantics></math>,
+its inertia is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">m_i d_i^2</annotation></semantics></math>.
+Its contribution to axis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>i</mi></msub><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msub><mi>λ</mi><mi>α</mi></msub></mrow><annotation encoding="application/x-tex">m_i f_{i\alpha}^2/\lambda_\alpha</annotation></semantics></math>,
+while its squared cosine is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup><mi>/</mi><msubsup><mi>d</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">f_{i\alpha}^2/d_i^2</annotation></semantics></math>.
+The denominator for the latter is the full squared distance, not just
+the distance visible in the retained map. For selected axes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+the joint contribution is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><msub><mi>m</mi><mi>i</mi></msub><munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mi>A</mi></mrow></munder><msubsup><mi>f</mi><mrow><mi>i</mi><mi>α</mi></mrow><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mi>A</mi></mrow></munder><msub><mi>λ</mi><mi>α</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{m_i\sum_{\alpha\in A} f_{i\alpha}^2}{\sum_{\alpha\in A}\lambda_\alpha}.
+</annotation></semantics></math></p>
+<p>All contribution and cos2 columns are fractions. The equal-share
+reference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>K</mi></mrow><annotation encoding="application/x-tex">1/K</annotation></semantics></math>
+(where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+counts active points in that cloud) is descriptive. A large contribution
+does not guarantee good representation; a small mass does not
+necessarily imply a large contribution. Rankings do not change the fit
+or the unfiltered tables. Supplementary points can have coordinates and
+cos2 but no active contribution. The positive or negative side of an
+axis is relative to its orientation in this fit.</p>
+<p>For each cell, the Pearson component is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>E</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">(O-E)^2/E</annotation></semantics></math>.
+<code>reference_share</code> divides that component by the reference
+Pearson statistic; <code>selected_share</code> uses only the chosen
+residual block in subset CA, without recomputing expected counts.
+Fractional frequencies describe geometry and do not by themselves
+justify count-based inference. Low expected frequencies and low masses
+are flags, not tests or recoding decisions.</p>
+<p><strong>Leitura em português.</strong> <code>row_points</code> e
+<code>col_points</code> descrevem massa, inércia total do ponto e
+qualidade de representação. <code>row_top_axes</code> e
+<code>col_top_axes</code> ordenam as contribuições por eixo, após os
+filtros escolhidos. <code>cos2_retained</code> considera todos os eixos
+disponíveis, e <code>cos2_selected</code>, apenas os solicitados.
+<code>cells</code> apresenta a contribuição de cada célula ao
+qui-quadrado de referência. Na CA de subconjuntos,
+<code>selected_share</code> usa exclusivamente o bloco selecionado. Os
+limites de massa e frequência esperada são sinais descritivos; não
+indicam significância nem autorizam exclusão automática de
+categorias.</p>
+<div class="section level3">
+<h3 id="bootstrap-uncertainty-of-contributions">Bootstrap uncertainty of contributions<a class="anchor" aria-label="anchor" href="#bootstrap-uncertainty-of-contributions"></a>
+</h3>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>,<span class="fl">15</span>,<span class="fl">10</span>,<span class="fl">20</span>,<span class="fl">45</span>,<span class="fl">15</span>,<span class="fl">10</span>,<span class="fl">20</span>,<span class="fl">65</span><span class="op">)</span>,<span class="fl">3</span><span class="op">)</span>,backend<span class="op">=</span><span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_boot_metrics.html">form_boot_metrics</a></span><span class="op">(</span><span class="va">f</span>,B<span class="op">=</span><span class="fl">999</span>,seed<span class="op">=</span><span class="fl">42</span>,top_n<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">summary</span>,<span class="va">metric</span><span class="op">==</span><span class="st">"contribution"</span> <span class="op">&amp;</span> <span class="va">dimension</span><span class="op">==</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    cloud point dimension       metric     estimate sparse threshold   role</span></span>
+<span><span class="co">#&gt; 1    row  Row1         1 contribution 4.984552e-01  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt; 2    row  Row2         1 contribution 5.351173e-06  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt; 3    row  Row3         1 contribution 5.015395e-01  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt; 16   col  Col1         1 contribution 4.766510e-01  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt; 17   col  Col2         1 contribution 5.285315e-03  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt; 18   col  Col3         1 contribution 5.180637e-01  FALSE 0.3333333 active</span></span>
+<span><span class="co">#&gt;    n_valid valid_fraction prob_above_reference     upper        lower</span></span>
+<span><span class="co">#&gt; 1      999              1          0.937937938 0.6468825 2.671175e-01</span></span>
+<span><span class="co">#&gt; 2      999              1          0.001001001 0.1229124 3.913267e-05</span></span>
+<span><span class="co">#&gt; 3      999              1          0.922922923 0.6429856 2.582455e-01</span></span>
+<span><span class="co">#&gt; 16     999              1          0.886886887 0.6469407 2.479873e-01</span></span>
+<span><span class="co">#&gt; 17     999              1          0.003003003 0.1390221 4.338832e-05</span></span>
+<span><span class="co">#&gt; 18     999              1          0.951951952 0.6440516 2.983873e-01</span></span>
+<span><span class="co">#&gt;            se       mean prob_top_n rank_upper rank_lower rank_median</span></span>
+<span><span class="co">#&gt; 1  0.09946911 0.48692805          1          2          1           2</span></span>
+<span><span class="co">#&gt; 2  0.03807194 0.02539071          1          3          3           3</span></span>
+<span><span class="co">#&gt; 3  0.09999872 0.48768124          1          2          1           1</span></span>
+<span><span class="co">#&gt; 16 0.10970800 0.46653085          1          2          1           2</span></span>
+<span><span class="co">#&gt; 17 0.04319897 0.03011510          1          3          3           3</span></span>
+<span><span class="co">#&gt; 18 0.09073158 0.50335406          1          2          1           1</span></span>
+<span><span class="co">#&gt;    rank_point prob_top_n_without_sparse rank_without_sparse</span></span>
+<span><span class="co">#&gt; 1           2                         1                   2</span></span>
+<span><span class="co">#&gt; 2           3                         1                   3</span></span>
+<span><span class="co">#&gt; 3           1                         1                   1</span></span>
+<span><span class="co">#&gt; 16          2                         1                   2</span></span>
+<span><span class="co">#&gt; 17          3                         1                   3</span></span>
+<span><span class="co">#&gt; 18          1                         1                   1</span></span>
+<span><span class="co">#&gt;    n_rank_without_sparse_valid n_rank_valid</span></span>
+<span><span class="co">#&gt; 1                          999          999</span></span>
+<span><span class="co">#&gt; 2                          999          999</span></span>
+<span><span class="co">#&gt; 3                          999          999</span></span>
+<span><span class="co">#&gt; 16                         999          999</span></span>
+<span><span class="co">#&gt; 17                         999          999</span></span>
+<span><span class="co">#&gt; 18                         999          999</span></span>
+<span><span class="va">b</span><span class="op">$</span><span class="va">axis_diagnostics</span></span>
+<span><span class="co">#&gt;   dimension reference_near_tie mean_abs_alignment ambiguous_fraction</span></span>
+<span><span class="co">#&gt; 1         1              FALSE          0.9802013                  0</span></span>
+<span><span class="co">#&gt; 2         2              FALSE          0.9789143                  0</span></span>
+<span><span class="va">b</span><span class="op">$</span><span class="va">replicate_log</span></span>
+<span><span class="co">#&gt;     replicate success error warning</span></span>
+<span><span class="co">#&gt; 1           1    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2           2    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3           3    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4           4    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 5           5    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 6           6    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 7           7    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 8           8    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 9           9    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 10         10    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 11         11    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 12         12    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 13         13    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 14         14    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 15         15    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 16         16    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 17         17    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 18         18    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 19         19    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 20         20    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 21         21    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 22         22    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 23         23    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 24         24    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 25         25    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 26         26    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 27         27    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 28         28    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 29         29    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 30         30    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 31         31    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 32         32    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 33         33    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 34         34    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 35         35    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 36         36    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 37         37    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 38         38    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 39         39    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 40         40    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 41         41    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 42         42    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 43         43    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 44         44    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 45         45    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 46         46    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 47         47    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 48         48    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 49         49    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 50         50    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 51         51    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 52         52    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 53         53    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 54         54    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 55         55    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 56         56    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 57         57    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 58         58    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 59         59    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 60         60    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 61         61    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 62         62    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 63         63    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 64         64    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 65         65    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 66         66    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 67         67    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 68         68    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 69         69    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 70         70    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 71         71    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 72         72    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 73         73    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 74         74    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 75         75    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 76         76    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 77         77    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 78         78    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 79         79    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 80         80    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 81         81    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 82         82    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 83         83    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 84         84    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 85         85    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 86         86    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 87         87    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 88         88    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 89         89    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 90         90    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 91         91    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 92         92    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 93         93    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 94         94    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 95         95    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 96         96    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 97         97    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 98         98    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 99         99    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 100       100    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 101       101    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 102       102    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 103       103    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 104       104    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 105       105    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 106       106    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 107       107    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 108       108    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 109       109    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 110       110    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 111       111    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 112       112    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 113       113    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 114       114    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 115       115    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 116       116    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 117       117    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 118       118    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 119       119    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 120       120    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 121       121    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 122       122    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 123       123    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 124       124    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 125       125    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 126       126    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 127       127    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 128       128    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 129       129    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 130       130    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 131       131    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 132       132    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 133       133    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 134       134    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 135       135    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 136       136    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 137       137    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 138       138    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 139       139    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 140       140    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 141       141    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 142       142    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 143       143    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 144       144    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 145       145    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 146       146    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 147       147    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 148       148    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 149       149    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 150       150    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 151       151    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 152       152    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 153       153    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 154       154    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 155       155    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 156       156    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 157       157    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 158       158    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 159       159    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 160       160    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 161       161    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 162       162    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 163       163    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 164       164    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 165       165    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 166       166    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 167       167    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 168       168    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 169       169    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 170       170    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 171       171    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 172       172    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 173       173    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 174       174    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 175       175    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 176       176    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 177       177    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 178       178    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 179       179    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 180       180    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 181       181    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 182       182    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 183       183    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 184       184    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 185       185    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 186       186    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 187       187    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 188       188    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 189       189    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 190       190    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 191       191    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 192       192    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 193       193    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 194       194    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 195       195    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 196       196    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 197       197    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 198       198    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 199       199    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 200       200    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 201       201    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 202       202    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 203       203    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 204       204    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 205       205    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 206       206    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 207       207    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 208       208    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 209       209    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 210       210    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 211       211    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 212       212    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 213       213    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 214       214    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 215       215    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 216       216    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 217       217    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 218       218    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 219       219    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 220       220    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 221       221    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 222       222    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 223       223    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 224       224    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 225       225    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 226       226    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 227       227    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 228       228    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 229       229    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 230       230    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 231       231    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 232       232    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 233       233    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 234       234    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 235       235    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 236       236    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 237       237    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 238       238    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 239       239    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 240       240    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 241       241    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 242       242    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 243       243    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 244       244    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 245       245    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 246       246    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 247       247    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 248       248    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 249       249    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 250       250    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 251       251    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 252       252    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 253       253    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 254       254    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 255       255    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 256       256    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 257       257    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 258       258    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 259       259    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 260       260    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 261       261    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 262       262    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 263       263    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 264       264    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 265       265    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 266       266    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 267       267    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 268       268    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 269       269    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 270       270    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 271       271    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 272       272    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 273       273    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 274       274    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 275       275    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 276       276    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 277       277    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 278       278    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 279       279    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 280       280    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 281       281    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 282       282    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 283       283    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 284       284    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 285       285    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 286       286    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 287       287    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 288       288    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 289       289    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 290       290    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 291       291    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 292       292    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 293       293    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 294       294    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 295       295    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 296       296    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 297       297    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 298       298    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 299       299    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 300       300    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 301       301    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 302       302    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 303       303    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 304       304    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 305       305    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 306       306    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 307       307    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 308       308    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 309       309    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 310       310    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 311       311    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 312       312    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 313       313    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 314       314    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 315       315    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 316       316    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 317       317    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 318       318    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 319       319    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 320       320    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 321       321    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 322       322    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 323       323    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 324       324    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 325       325    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 326       326    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 327       327    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 328       328    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 329       329    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 330       330    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 331       331    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 332       332    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 333       333    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 334       334    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 335       335    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 336       336    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 337       337    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 338       338    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 339       339    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 340       340    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 341       341    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 342       342    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 343       343    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 344       344    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 345       345    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 346       346    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 347       347    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 348       348    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 349       349    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 350       350    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 351       351    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 352       352    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 353       353    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 354       354    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 355       355    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 356       356    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 357       357    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 358       358    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 359       359    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 360       360    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 361       361    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 362       362    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 363       363    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 364       364    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 365       365    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 366       366    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 367       367    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 368       368    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 369       369    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 370       370    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 371       371    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 372       372    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 373       373    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 374       374    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 375       375    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 376       376    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 377       377    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 378       378    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 379       379    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 380       380    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 381       381    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 382       382    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 383       383    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 384       384    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 385       385    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 386       386    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 387       387    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 388       388    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 389       389    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 390       390    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 391       391    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 392       392    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 393       393    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 394       394    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 395       395    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 396       396    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 397       397    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 398       398    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 399       399    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 400       400    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 401       401    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 402       402    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 403       403    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 404       404    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 405       405    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 406       406    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 407       407    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 408       408    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 409       409    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 410       410    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 411       411    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 412       412    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 413       413    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 414       414    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 415       415    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 416       416    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 417       417    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 418       418    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 419       419    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 420       420    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 421       421    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 422       422    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 423       423    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 424       424    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 425       425    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 426       426    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 427       427    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 428       428    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 429       429    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 430       430    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 431       431    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 432       432    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 433       433    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 434       434    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 435       435    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 436       436    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 437       437    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 438       438    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 439       439    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 440       440    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 441       441    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 442       442    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 443       443    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 444       444    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 445       445    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 446       446    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 447       447    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 448       448    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 449       449    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 450       450    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 451       451    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 452       452    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 453       453    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 454       454    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 455       455    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 456       456    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 457       457    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 458       458    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 459       459    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 460       460    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 461       461    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 462       462    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 463       463    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 464       464    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 465       465    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 466       466    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 467       467    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 468       468    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 469       469    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 470       470    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 471       471    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 472       472    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 473       473    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 474       474    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 475       475    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 476       476    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 477       477    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 478       478    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 479       479    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 480       480    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 481       481    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 482       482    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 483       483    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 484       484    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 485       485    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 486       486    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 487       487    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 488       488    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 489       489    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 490       490    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 491       491    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 492       492    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 493       493    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 494       494    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 495       495    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 496       496    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 497       497    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 498       498    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 499       499    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 500       500    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 501       501    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 502       502    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 503       503    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 504       504    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 505       505    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 506       506    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 507       507    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 508       508    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 509       509    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 510       510    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 511       511    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 512       512    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 513       513    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 514       514    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 515       515    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 516       516    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 517       517    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 518       518    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 519       519    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 520       520    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 521       521    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 522       522    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 523       523    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 524       524    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 525       525    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 526       526    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 527       527    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 528       528    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 529       529    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 530       530    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 531       531    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 532       532    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 533       533    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 534       534    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 535       535    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 536       536    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 537       537    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 538       538    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 539       539    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 540       540    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 541       541    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 542       542    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 543       543    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 544       544    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 545       545    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 546       546    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 547       547    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 548       548    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 549       549    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 550       550    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 551       551    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 552       552    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 553       553    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 554       554    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 555       555    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 556       556    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 557       557    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 558       558    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 559       559    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 560       560    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 561       561    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 562       562    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 563       563    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 564       564    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 565       565    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 566       566    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 567       567    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 568       568    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 569       569    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 570       570    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 571       571    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 572       572    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 573       573    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 574       574    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 575       575    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 576       576    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 577       577    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 578       578    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 579       579    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 580       580    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 581       581    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 582       582    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 583       583    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 584       584    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 585       585    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 586       586    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 587       587    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 588       588    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 589       589    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 590       590    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 591       591    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 592       592    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 593       593    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 594       594    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 595       595    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 596       596    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 597       597    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 598       598    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 599       599    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 600       600    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 601       601    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 602       602    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 603       603    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 604       604    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 605       605    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 606       606    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 607       607    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 608       608    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 609       609    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 610       610    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 611       611    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 612       612    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 613       613    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 614       614    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 615       615    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 616       616    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 617       617    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 618       618    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 619       619    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 620       620    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 621       621    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 622       622    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 623       623    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 624       624    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 625       625    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 626       626    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 627       627    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 628       628    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 629       629    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 630       630    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 631       631    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 632       632    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 633       633    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 634       634    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 635       635    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 636       636    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 637       637    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 638       638    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 639       639    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 640       640    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 641       641    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 642       642    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 643       643    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 644       644    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 645       645    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 646       646    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 647       647    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 648       648    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 649       649    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 650       650    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 651       651    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 652       652    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 653       653    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 654       654    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 655       655    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 656       656    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 657       657    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 658       658    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 659       659    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 660       660    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 661       661    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 662       662    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 663       663    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 664       664    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 665       665    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 666       666    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 667       667    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 668       668    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 669       669    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 670       670    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 671       671    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 672       672    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 673       673    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 674       674    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 675       675    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 676       676    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 677       677    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 678       678    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 679       679    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 680       680    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 681       681    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 682       682    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 683       683    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 684       684    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 685       685    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 686       686    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 687       687    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 688       688    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 689       689    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 690       690    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 691       691    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 692       692    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 693       693    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 694       694    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 695       695    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 696       696    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 697       697    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 698       698    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 699       699    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 700       700    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 701       701    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 702       702    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 703       703    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 704       704    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 705       705    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 706       706    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 707       707    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 708       708    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 709       709    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 710       710    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 711       711    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 712       712    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 713       713    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 714       714    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 715       715    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 716       716    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 717       717    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 718       718    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 719       719    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 720       720    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 721       721    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 722       722    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 723       723    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 724       724    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 725       725    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 726       726    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 727       727    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 728       728    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 729       729    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 730       730    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 731       731    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 732       732    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 733       733    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 734       734    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 735       735    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 736       736    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 737       737    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 738       738    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 739       739    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 740       740    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 741       741    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 742       742    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 743       743    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 744       744    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 745       745    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 746       746    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 747       747    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 748       748    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 749       749    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 750       750    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 751       751    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 752       752    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 753       753    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 754       754    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 755       755    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 756       756    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 757       757    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 758       758    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 759       759    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 760       760    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 761       761    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 762       762    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 763       763    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 764       764    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 765       765    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 766       766    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 767       767    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 768       768    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 769       769    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 770       770    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 771       771    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 772       772    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 773       773    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 774       774    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 775       775    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 776       776    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 777       777    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 778       778    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 779       779    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 780       780    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 781       781    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 782       782    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 783       783    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 784       784    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 785       785    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 786       786    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 787       787    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 788       788    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 789       789    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 790       790    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 791       791    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 792       792    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 793       793    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 794       794    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 795       795    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 796       796    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 797       797    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 798       798    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 799       799    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 800       800    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 801       801    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 802       802    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 803       803    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 804       804    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 805       805    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 806       806    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 807       807    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 808       808    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 809       809    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 810       810    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 811       811    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 812       812    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 813       813    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 814       814    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 815       815    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 816       816    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 817       817    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 818       818    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 819       819    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 820       820    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 821       821    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 822       822    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 823       823    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 824       824    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 825       825    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 826       826    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 827       827    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 828       828    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 829       829    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 830       830    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 831       831    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 832       832    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 833       833    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 834       834    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 835       835    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 836       836    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 837       837    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 838       838    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 839       839    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 840       840    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 841       841    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 842       842    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 843       843    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 844       844    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 845       845    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 846       846    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 847       847    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 848       848    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 849       849    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 850       850    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 851       851    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 852       852    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 853       853    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 854       854    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 855       855    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 856       856    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 857       857    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 858       858    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 859       859    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 860       860    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 861       861    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 862       862    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 863       863    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 864       864    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 865       865    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 866       866    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 867       867    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 868       868    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 869       869    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 870       870    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 871       871    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 872       872    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 873       873    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 874       874    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 875       875    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 876       876    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 877       877    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 878       878    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 879       879    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 880       880    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 881       881    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 882       882    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 883       883    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 884       884    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 885       885    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 886       886    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 887       887    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 888       888    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 889       889    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 890       890    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 891       891    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 892       892    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 893       893    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 894       894    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 895       895    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 896       896    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 897       897    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 898       898    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 899       899    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 900       900    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 901       901    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 902       902    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 903       903    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 904       904    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 905       905    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 906       906    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 907       907    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 908       908    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 909       909    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 910       910    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 911       911    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 912       912    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 913       913    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 914       914    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 915       915    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 916       916    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 917       917    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 918       918    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 919       919    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 920       920    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 921       921    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 922       922    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 923       923    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 924       924    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 925       925    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 926       926    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 927       927    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 928       928    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 929       929    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 930       930    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 931       931    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 932       932    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 933       933    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 934       934    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 935       935    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 936       936    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 937       937    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 938       938    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 939       939    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 940       940    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 941       941    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 942       942    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 943       943    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 944       944    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 945       945    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 946       946    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 947       947    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 948       948    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 949       949    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 950       950    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 951       951    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 952       952    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 953       953    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 954       954    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 955       955    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 956       956    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 957       957    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 958       958    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 959       959    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 960       960    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 961       961    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 962       962    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 963       963    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 964       964    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 965       965    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 966       966    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 967       967    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 968       968    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 969       969    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 970       970    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 971       971    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 972       972    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 973       973    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 974       974    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 975       975    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 976       976    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 977       977    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 978       978    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 979       979    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 980       980    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 981       981    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 982       982    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 983       983    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 984       984    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 985       985    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 986       986    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 987       987    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 988       988    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 989       989    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 990       990    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 991       991    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 992       992    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 993       993    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 994       994    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 995       995    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 996       996    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 997       997    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 998       998    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 999       999    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span></code></pre></div>
+<p>These total refits estimate ordered-axis contributions before any
+Procrustes rotation. A conditional percentile interval is reported only
+when the metric has enough valid draws. Ranking frequencies are not
+significance levels. Compare the full ranking with the ranking omitting
+reference-flagged rare points; the latter is a display sensitivity
+analysis, not a refitted CA.</p>
+<p><strong>Em português.</strong> Os reajustes totais permitem comparar
+a estimativa pontual, o intervalo percentil e a frequência de presença
+entre os maiores contribuidores. Consulte também as falhas e a
+estabilidade dos eixos. A exclusão de pontos raros do ranking não altera
+a geometria ajustada.</p>
+</div>
+<div class="section level3">
+<h3 id="publication-graphics">Publication graphics<a class="anchor" aria-label="anchor" href="#publication-graphics"></a>
+</h3>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">52</span>,<span class="fl">12</span>,<span class="fl">8</span>,<span class="fl">4</span>,<span class="fl">11</span>,<span class="fl">46</span>,<span class="fl">13</span>,<span class="fl">7</span>,<span class="fl">7</span>,<span class="fl">9</span>,<span class="fl">48</span>,<span class="fl">13</span>,<span class="fl">4</span>,<span class="fl">8</span>,<span class="fl">12</span>,<span class="fl">39</span><span class="op">)</span>,<span class="fl">4</span>,</span>
+<span>  dimnames<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>,<span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,backend<span class="op">=</span><span class="st">"native"</span>,nd<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"scree"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"rowprincipal"</span>,language<span class="op">=</span><span class="st">"pt-BR"</span>,top_n<span class="op">=</span><span class="fl">5</span>,repel<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"contribution_biplot"</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"contribution"</span>,axes<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,style<span class="op">=</span><span class="st">"lollipop"</span>,top_n<span class="op">=</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"cos2_heatmap"</span>,axes<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"residual"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">f</span>,<span class="st">"cell_contribution"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_stability.html">ca_stability</a></span><span class="op">(</span><span class="va">f</span>,B<span class="op">=</span><span class="fl">999</span>,seed<span class="op">=</span><span class="fl">42</span>,nd<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_ca.html">form_plot_ca</a></span><span class="op">(</span><span class="va">b</span>,<span class="st">"regions"</span>,axes<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_export_figure.html">form_export_figure</a></span><span class="op">(</span><span class="va">p</span>,<span class="st">"ca-biplot.pdf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_export_figure.html">form_export_figure</a></span><span class="op">(</span><span class="va">p</span>,<span class="st">"ca-biplot.tiff"</span>,dpi<span class="op">=</span><span class="fl">600</span><span class="op">)</span></span></code></pre></div>
+<p>Symmetric maps show both clouds in principal coordinates. Asymmetric
+maps show one cloud in principal coordinates and the other in standard
+coordinates. The contribution biplot uses standard coordinates
+multiplied by the square root of mass for the second cloud; their
+squares equal axis contributions. Do not interpret distances between
+clouds as chi-square distances. The plots use equal aspect ratios and
+keep label selection separate from model fitting. Native bootstrap
+regions are approximate dispersion ellipses conditional on successful
+draws. The full spectrum is used for scree plots. Alternate text and
+precise plot data are attached to the editable ggplot object.</p>
+<p><strong>Em português.</strong> Os mapas simétricos, assimétricos e de
+contribuição usam escalas distintas e explicitadas nas legendas. A
+seleção de rótulos não exclui pontos do ajuste. O gráfico de
+contribuições inclui a referência de participação média, que não é um
+teste de significância. As elipses bootstrap representam dispersão
+aproximada e não têm cobertura calibrada. A exportação PDF e SVG é
+vetorial; PNG e TIFF permitem controlar a resolução. Use painéis ou
+mapas separados de pares de eixos para examinar dimensões
+adicionais.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-greenacre2017" class="csl-entry">
 Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
@@ -930,6 +2530,7 @@ Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
 Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
 Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
 <a href="https://doi.org/10.18637/jss.v020.i03" class="external-link">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
 </div>
 </div>
 </div>

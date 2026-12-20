@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -157,8 +157,11 @@ reportable analysis.</li>
 <p>Before computing any effect size, inspect the observed and expected
 patterns.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tab</span><span class="op">$</span><span class="va">observed</span></span>
-<span><span class="co">#&gt; NULL</span></span>
+<code class="sourceCode R"><span><span class="va">tab</span><span class="op">$</span><span class="va">table</span></span>
+<span><span class="co">#&gt;                     uy</span></span>
+<span><span class="co">#&gt; ux                   fixed_or_empirical soil_based</span></span>
+<span><span class="co">#&gt;   annual_or_biennial                 40         68</span></span>
+<span><span class="co">#&gt;   rare_or_never                      67         45</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">expected</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                    fixed_or_empirical soil_based</span></span>
 <span><span class="co">#&gt; annual_or_biennial              52.53      55.47</span></span>
@@ -830,11 +833,15 @@ colorful association heatmap from replacing actual inference.</p>
 <span>  <span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/autoplot_form.html">autoplot_form</a></span><span class="op">(</span><span class="va">tab</span>, type <span class="op">=</span> <span class="st">"contribution"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p1</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p2</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><img src="v04-effect-sizes_files/figure-html/full-workflow-1.png" class="r-plt" alt="" width="672"><img src="v04-effect-sizes_files/figure-html/full-workflow-2.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
 <span><span class="co"># Reporting text.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co">#&gt; Method: chisq. Expected counts are adequate for the Pearson chi-square approximation. p = 0.0047. The association test was statistically significant at alpha = 0.05. Statistical association alone should not be interpreted as causation.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Bias-corrected Cramer's V is 0.171 with a 95% interval from 0.000 to 0.301. For this 2 x 2 table, the odds ratio is 2.228; its meaning depends on the row/column reference coding. Directional nominal measures are available; interpret their direction relative to the row/column prediction target.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-to-write-the-result">25. How to write the result<a class="anchor" aria-label="anchor" href="#how-to-write-the-result"></a>
@@ -1069,7 +1076,7 @@ rounding to scientific use and retain the full-precision object
 internally for reproducibility.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">29. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">34. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>The most informative categorical result is rarely “chi-squared = …, p
 = …”. A scientifically useful result describes <strong>whether</strong>

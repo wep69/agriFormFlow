@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Complex Agricultural Surveys: Weights, Calibration, Domains, and Replicate Designs • agriFormFlow</title>
+<title>Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs • agriFormFlow</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Complex Agricultural Surveys: Weights, Calibration, Domains, and Replicate Designs">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -57,7 +57,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Complex Agricultural Surveys: Weights, Calibration, Domains, and Replicate Designs</h1>
+      <h1>Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/wep69/agriFormFlow/blob/main/vignettes/v05-complex-surveys.Rmd" class="external-link"><code>vignettes/v05-complex-surveys.Rmd</code></a></small>
@@ -290,8 +290,8 @@ controls the standard error calculation.</p>
 design correspond to a probability sample and target population.</p>
 </div>
 <div class="section level2">
-<h2 id="raw-sample-summaries-are-still-usefulbut-answer-a-different-question">8. Raw sample summaries are still useful—but answer a different
-question<a class="anchor" aria-label="anchor" href="#raw-sample-summaries-are-still-usefulbut-answer-a-different-question"></a>
+<h2 id="raw-sample-summaries-are-still-useful-but-answer-a-different-question">8. Raw sample summaries are still useful, but answer a different
+question<a class="anchor" aria-label="anchor" href="#raw-sample-summaries-are-still-useful-but-answer-a-different-question"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/form_summary.html">form_summary</a></span><span class="op">(</span></span>
@@ -537,7 +537,7 @@ scientifically defensible.</p>
 <span><span class="co">#&gt; [1] "~region"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $calibration$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:53:23 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:12 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; survey.design object created.</span></span></code></pre></div>
@@ -579,9 +579,9 @@ should come from an external population source:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>General calibration methods (<code>linear</code>,
 <code>raking</code>, <code>logit</code>) expose the corresponding
-<code><a href="https://rdrr.io/pkg/survey/man/calibrate.html" class="external-link">survey::calibrate()</a></code> logic <span class="citation">(<a href="#ref-survey2026">Lumley et al. 2026</a>)</span>. Use bounds when
-needed to prevent implausibly extreme calibrated weights, but report
-those bounds because they change the calibration solution.</p>
+<code><a href="https://rdrr.io/pkg/survey/man/calibrate.html" class="external-link">survey::calibrate()</a></code> logic <span class="citation">(<a href="#ref-survey2026">Lumley 2026</a>)</span>. Use bounds when needed
+to prevent implausibly extreme calibrated weights, but report those
+bounds because they change the calibration solution.</p>
 </div>
 <div class="section level2">
 <h2 id="compare-weight-distributions-before-and-after-calibration">17. Compare weight distributions before and after calibration<a class="anchor" aria-label="anchor" href="#compare-weight-distributions-before-and-after-calibration"></a>
@@ -712,7 +712,7 @@ remains available for variance estimation.</p>
 <span><span class="co">#&gt; [1] "~region"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $calibration$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:53:23 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:12 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $domain</span></span>
@@ -723,7 +723,7 @@ remains available for variance estimation.</p>
 <span><span class="co">#&gt; [1] 116</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $domain$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:53:24 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:12 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; survey.design object created.</span></span>
@@ -785,7 +785,7 @@ represented within the parent survey design.</p>
 <p>Some survey files arrive with replicate weights, and some estimators
 are conveniently handled through a replicate-weight representation.
 <code>survey</code> supports jackknife, BRR, Fay, bootstrap, and related
-schemes <span class="citation">(<a href="#ref-survey2026">Lumley et al.
+schemes <span class="citation">(<a href="#ref-survey2026">Lumley
 2026</a>)</span>.</p>
 <p>Convert the design:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
@@ -864,6 +864,11 @@ reconstructing replicate weights generically.</p>
 <span><span class="co"># 2. Inspect original weights.</span></span>
 <span><span class="va">wd0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_weight_diagnostics.html">form_weight_diagnostics</a></span><span class="op">(</span><span class="va">des</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">wd0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Survey-weight diagnostics</span></span>
+<span><span class="co">#&gt;  raw_n sum_weights   min      q1 median     mean    q3   max cv_weights</span></span>
+<span><span class="co">#&gt;    360     468.395 0.541 0.98175 1.3985 1.301097 1.623 2.006  0.3206287</span></span>
+<span><span class="co">#&gt;  kish_ess ess_ratio kish_design_effect design_df</span></span>
+<span><span class="co">#&gt;  326.5255 0.9070153           1.102517        51</span></span>
 <span></span>
 <span><span class="co"># 3. Calibrate only to external population information.</span></span>
 <span><span class="va">region_pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -882,6 +887,11 @@ reconstructing replicate weights generically.</p>
 <span></span>
 <span><span class="co"># 4. Check consequences for weight dispersion.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/form_weight_diagnostics.html">form_weight_diagnostics</a></span><span class="op">(</span><span class="va">des_cal</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Survey-weight diagnostics</span></span>
+<span><span class="co">#&gt;  raw_n sum_weights      min       q1   median     mean       q3      max</span></span>
+<span><span class="co">#&gt;    360       40000 33.31576 74.31805 101.0293 111.1111 137.6089 240.8051</span></span>
+<span><span class="co">#&gt;  cv_weights kish_ess ess_ratio kish_design_effect design_df</span></span>
+<span><span class="co">#&gt;   0.4473545 300.1075  0.833632            1.19957        51</span></span>
 <span></span>
 <span><span class="co"># 5. Estimate population summaries.</span></span>
 <span><span class="va">summary_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_survey_summary.html">form_survey_summary</a></span><span class="op">(</span></span>
@@ -889,6 +899,15 @@ reconstructing replicate weights generically.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"extension_contact"</span>, <span class="st">"soil_test"</span>, <span class="st">"adoption"</span>, <span class="st">"area_ha"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">summary_all</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Design-aware survey summary</span></span>
+<span><span class="co">#&gt;           variable category   estimate         se   conf_low  conf_high</span></span>
+<span><span class="co">#&gt;  extension_contact       no  0.4186087 0.03560328  0.3488275  0.4883898</span></span>
+<span><span class="co">#&gt;  extension_contact      yes  0.5813913 0.03560328  0.5116102  0.6511725</span></span>
+<span><span class="co">#&gt;          soil_test       no  0.5381607 0.02706692  0.4851106  0.5912109</span></span>
+<span><span class="co">#&gt;          soil_test      yes  0.4618393 0.02706692  0.4087891  0.5148894</span></span>
+<span><span class="co">#&gt;           adoption       no  0.5014239 0.03148654  0.4397114  0.5631364</span></span>
+<span><span class="co">#&gt;           adoption      yes  0.4985761 0.03148654  0.4368636  0.5602886</span></span>
+<span><span class="co">#&gt;            area_ha     &lt;NA&gt; 15.3692587 0.85986618 13.6839519 17.0545654</span></span>
 <span></span>
 <span><span class="co"># 6. Focal categorical analysis.</span></span>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assoc_table.html">assoc_table</a></span><span class="op">(</span><span class="va">des_cal</span>, <span class="st">"extension_contact"</span>, <span class="st">"adoption"</span><span class="op">)</span></span>
@@ -896,11 +915,24 @@ reconstructing replicate weights generically.</p>
 <span><span class="va">effect</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assoc_effect.html">assoc_effect</a></span><span class="op">(</span><span class="va">tab</span>, B <span class="op">=</span> <span class="fl">999</span>, seed <span class="op">=</span> <span class="fl">260822</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Association test: rao_scott </span></span>
+<span><span class="co">#&gt; Reason: Complex survey design detected; second-order Rao-Scott F correction is used. </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Pearson's X^2: Rao &amp; Scott adjustment</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  survey::svychisq(stats::as.formula(paste0("~", at$x, "+", at$y)),     des, statistic = "F")</span></span>
+<span><span class="co">#&gt; F = 16.047, ndf = 1, ddf = 51, p-value = 0.0002013</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cramer's V = 0.284</span></span>
 <span></span>
 <span><span class="co"># 7. Domain analysis without rebuilding a filtered design.</span></span>
 <span><span class="va">east</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_domain.html">form_domain</a></span><span class="op">(</span><span class="va">des_cal</span>, <span class="op">~</span> <span class="va">region</span> <span class="op">==</span> <span class="st">"East"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/form_survey_summary.html">form_survey_summary</a></span><span class="op">(</span><span class="va">east</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"adoption"</span>, <span class="st">"area_ha"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="../reference/form_survey_summary.html">form_survey_summary</a></span><span class="op">(</span><span class="va">east</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"adoption"</span>, <span class="st">"area_ha"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Design-aware survey summary</span></span>
+<span><span class="co">#&gt;  variable category   estimate         se   conf_low  conf_high</span></span>
+<span><span class="co">#&gt;  adoption       no  0.4977159 0.04095644  0.4174427  0.5779890</span></span>
+<span><span class="co">#&gt;  adoption      yes  0.5022841 0.04095644  0.4220110  0.5825573</span></span>
+<span><span class="co">#&gt;   area_ha     &lt;NA&gt; 15.4765410 1.37632731 12.7789891 18.1740930</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="how-to-report-a-complex-survey-categorical-analysis">28. How to report a complex-survey categorical analysis<a class="anchor" aria-label="anchor" href="#how-to-report-a-complex-survey-categorical-analysis"></a>
@@ -1129,7 +1161,7 @@ represents and why its precision differs from an unweighted
 analysis.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">32. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">35. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Complex survey analysis is not an optional correction added at the
 end of a questionnaire workflow. The sampling design determines who each
@@ -1149,7 +1181,121 @@ geometric exploration of contingency tables, and to
 <code>v12-agronomic-case-studies.Rmd</code> for an integrated
 extension-survey example combining design-aware inference with
 substantive reporting.</p>
+</div>
+<div class="section level2">
+<h2 id="voluntary-samples-and-external-reference-information">36. Voluntary samples and external reference information<a class="anchor" aria-label="anchor" href="#voluntary-samples-and-external-reference-information"></a>
+</h2>
+<p>An opt-in questionnaire is not a probability survey. Document the
+target population, participation mechanism, reference source, timing and
+comparable measurement. For known joint cells, use
+<code><a href="../reference/form_nonprob_poststrat.html">form_nonprob_poststrat()</a></code>; for known auxiliary totals use
+<code><a href="../reference/form_nonprob_calibrate.html">form_nonprob_calibrate()</a></code>. Neither route reports
+design-based standard errors for voluntary responses.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>adoption<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span>, region<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"A"</span>,<span class="st">"A"</span>,<span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_nonprob_poststrat.html">form_nonprob_poststrat</a></span><span class="op">(</span><span class="va">d</span>,<span class="st">"adoption"</span>,<span class="st">"region"</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A<span class="op">=</span><span class="fl">30</span>,B<span class="op">=</span><span class="fl">70</span><span class="op">)</span>,caps<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>,<span class="fl">.9</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">np</span><span class="op">$</span><span class="va">estimates</span></span>
+<span><span class="co">#&gt;               method estimate se lower upper</span></span>
+<span><span class="co">#&gt; 1         unweighted      0.5 NA    NA    NA</span></span>
+<span><span class="co">#&gt; 2 poststratification      0.8 NA    NA    NA</span></span>
+<span><span class="va">np</span><span class="op">$</span><span class="va">balance</span></span>
+<span><span class="co">#&gt;   variable category        kind target  raw adjusted    raw_smd adjusted_smd</span></span>
+<span><span class="co">#&gt; 1   region        A categorical    0.3 0.75      0.3  0.9819805            0</span></span>
+<span><span class="co">#&gt; 2   region        B categorical    0.7 0.25      0.7 -0.9819805            0</span></span>
+<span><span class="co">#&gt;   target_outside_range</span></span>
+<span><span class="co">#&gt; 1                    0</span></span>
+<span><span class="co">#&gt; 2                    0</span></span>
+<span><span class="va">np</span><span class="op">$</span><span class="va">weight_summary</span></span>
+<span><span class="co">#&gt;   n n_positive n_zero kish_ess  fraction unequal_weighting_effect</span></span>
+<span><span class="co">#&gt; 1 4          4      0 1.923077 0.4807692                     2.08</span></span>
+<span><span class="co">#&gt;   max_weight_share</span></span>
+<span><span class="co">#&gt; 1              0.7</span></span>
+<span><span class="fu"><a href="../reference/form_effective_n.html">form_effective_n</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt;   n n_positive n_zero kish_ess  fraction unequal_weighting_effect</span></span>
+<span><span class="co">#&gt; 1 4          4      0 3.266667 0.8166667                  1.22449</span></span>
+<span><span class="co">#&gt;   max_weight_share</span></span>
+<span><span class="co">#&gt; 1        0.4285714</span></span></code></pre></div>
+<p>With known model-matrix totals, calibration can reproduce the same
+two cell totals. This optional example needs <code>survey</code>; it is
+not a probability design and reports no design-based standard error.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>adoption<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span>, region<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"A"</span>,<span class="st">"A"</span>,<span class="st">"B"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_nonprob_calibrate.html">form_nonprob_calibrate</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"adoption"</span>, <span class="op">~</span><span class="va">region</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(Intercept)"</span><span class="op">=</span><span class="fl">100</span>, regionB<span class="op">=</span><span class="fl">70</span><span class="op">)</span>, method<span class="op">=</span><span class="st">"raking"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $estimates</span></span>
+<span><span class="co">#&gt;               method estimate se lower upper</span></span>
+<span><span class="co">#&gt; 1         unweighted      0.5 NA    NA    NA</span></span>
+<span><span class="co">#&gt; 2 calibration_raking      0.8 NA    NA    NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $balance</span></span>
+<span><span class="co">#&gt;          term target raw adjusted      residual</span></span>
+<span><span class="co">#&gt; 1 (Intercept)    100 100      100  1.442423e-06</span></span>
+<span><span class="co">#&gt; 2     regionB     70  25       70 -1.421085e-14</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $weight_summary</span></span>
+<span><span class="co">#&gt;   n n_positive n_zero kish_ess  fraction unequal_weighting_effect</span></span>
+<span><span class="co">#&gt; 1 4          4      0 1.923077 0.4807692                     2.08</span></span>
+<span><span class="co">#&gt;   max_weight_share</span></span>
+<span><span class="co">#&gt; 1              0.7</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $sensitivity</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $weights</span></span>
+<span><span class="co">#&gt; [1] 10 10 10 70</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$method</span></span>
+<span><span class="co">#&gt; [1] "raking"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$outcome</span></span>
+<span><span class="co">#&gt; [1] "adoption"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$target_N</span></span>
+<span><span class="co">#&gt; [1] 100</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$tolerance</span></span>
+<span><span class="co">#&gt; [1] 1e-06</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$scope</span></span>
+<span><span class="co">#&gt; [1] "calibration point estimates; no design-based inference"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_nonprob"</span></span></code></pre></div>
+<p>These numbers are synthetic. The adjustment targets the declared cell
+totals, not unobserved selection within cells. Weight capping changes
+the estimator and need not preserve balance; it is a sensitivity
+exercise only.</p>
+<p>When a genuine probability reference design is available, the
+optional <code>nonprobsvy</code> engine (version 0.3.0 or newer)
+supplies IPW, mass imputation and doubly robust estimates. The latter
+requires the identification assumptions and correct specification of at
+least one of the two relevant nuisance models <span class="citation">(<a href="#ref-chen2020">Chen et al. 2020</a>)</span>. Marginal balance is
+not evidence of joint positivity. Inspect propensity distributions,
+reference support, coding and model adequacy. The optional engine’s
+intervals are not validated locally by this source update.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># ref is a genuine survey.design2 object with the target survey design.</span></span>
+<span><span class="co"># Both sources must have harmonized covariates and substantive complete values.</span></span>
+<span><span class="va">np_dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_nonprob.html">form_nonprob</a></span><span class="op">(</span><span class="va">voluntary</span>, <span class="va">ref</span>, <span class="st">"adoption"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"area"</span><span class="op">)</span>,</span>
+<span>                      method<span class="op">=</span><span class="st">"dr"</span>, family<span class="op">=</span><span class="st">"binomial"</span>, seed<span class="op">=</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">np_dr</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_nonprob.html">form_plot_nonprob</a></span><span class="op">(</span><span class="va">np_dr</span>, <span class="st">"balance"</span><span class="op">)</span></span></code></pre></div>
+<p>The specialized engine is described by <span class="citation">Chrostowski et al. (<a href="#ref-chrostowski2026">2026</a>)</span>.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-chen2020" class="csl-entry">
+Chen, Yilin, Pengfei Li, and Changbao Wu. 2020. <span>“<span>Doubly
+Robust Inference With Nonprobability Survey Samples</span>.”</span>
+<em>Journal of the American Statistical Association</em>, ahead of
+print. <a href="https://doi.org/10.1080/01621459.2019.1677241" class="external-link">https://doi.org/10.1080/01621459.2019.1677241</a>.
+</div>
+<div id="ref-chrostowski2026" class="csl-entry">
+Chrostowski, Łukasz, Piotr Chlebicki, and Maciej Beręsewicz. 2026.
+<span>“<span class="nocase">nonprobsvy: An R Package for Modern Methods
+for Non-Probability Surveys</span>.”</span> <em>Journal of Statistical
+Software</em>, ahead of print. <a href="https://doi.org/10.18637/jss.v117.i02" class="external-link">https://doi.org/10.18637/jss.v117.i02</a>.
+</div>
 <div id="ref-lumley2004" class="csl-entry">
 Lumley, Thomas. 2004. <span>“Analysis of Complex Survey Samples.”</span>
 <em>Journal of Statistical Software</em> 9 (8): 1–19. <a href="https://doi.org/10.18637/jss.v009.i08" class="external-link">https://doi.org/10.18637/jss.v009.i08</a>.
@@ -1159,8 +1305,8 @@ Lumley, Thomas. 2010. <em>Complex Surveys: A Guide to Analysis Using
 r</em>. John Wiley &amp; Sons. <a href="https://doi.org/10.1002/9780470580066" class="external-link">https://doi.org/10.1002/9780470580066</a>.
 </div>
 <div id="ref-survey2026" class="csl-entry">
-Lumley, Thomas, Peter Gao, Ben Schneider, and Stas Kolenkikov. 2026.
-<em>Survey: Analysis of Complex Survey Samples</em>. <a href="https://doi.org/10.32614/CRAN.package.survey" class="external-link">https://doi.org/10.32614/CRAN.package.survey</a>.
+Lumley, Thomas. 2026. <em>Survey: Analysis of Complex Survey
+Samples</em>. <a href="https://doi.org/10.32614/CRAN.package.survey" class="external-link">https://doi.org/10.32614/CRAN.package.survey</a>.
 </div>
 <div id="ref-raoScott1981" class="csl-entry">
 Rao, J. N. K., and A. J. Scott. 1981. <span>“The Analysis of Categorical

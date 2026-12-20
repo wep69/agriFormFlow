@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -139,7 +139,7 @@ validity.</li>
 <li>
 <code>REF</code> = refused.</li>
 </ul>
-<p>A fourth possibility—an ordinary <code>NA</code>—can represent an
+<p>A fourth possibility, an ordinary <code>NA</code>, can represent an
 accidental omission or unknown data loss.</p>
 <p>These mechanisms should not be pooled automatically.</p>
 </div>
@@ -597,7 +597,7 @@ codes as missing values while retaining the reason separately.</p>
 <span><span class="co">#&gt; $audit_log</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:53:59 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:58 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$action</span></span>
 <span><span class="co">#&gt; [1] "form_missing"</span></span>
@@ -666,9 +666,11 @@ one nonresponse code.</p>
 <div class="section level2">
 <h2 id="ordinary-missing-strategy">8. Ordinary missing strategy<a class="anchor" aria-label="anchor" href="#ordinary-missing-strategy"></a>
 </h2>
-<p>When a special code should become an ordinary missing value without
-preserving passive geometry, use the corresponding strategy
-deliberately.</p>
+<p>When a special code should become NA without preserving passive
+geometry, use the corresponding strategy deliberately. The missing
+strategy retains generic protection for semantic codes and retains
+recognized structural reasons. It does not make these cells eligible for
+MCA imputation.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f_na</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_missing.html">form_missing</a></span><span class="op">(</span></span>
 <span>  <span class="va">missing_questionnaire</span>,</span>
@@ -1243,7 +1245,7 @@ deliberately.</p>
 <span><span class="co">#&gt; $audit_log</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:54:00 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:58 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$action</span></span>
 <span><span class="co">#&gt; [1] "form_missing"</span></span>
@@ -1261,6 +1263,37 @@ deliberately.</p>
 <p>The choice between metadata and ordinary missingness concerns
 auditability and downstream handling. It does not establish a
 missing-data mechanism such as MCAR or MAR.</p>
+<div class="section level3">
+<h3 id="structural-skips-already-coded-as-na">8.1 Structural skips already coded as NA<a class="anchor" aria-label="anchor" href="#structural-skips-already-coded-as-na"></a>
+</h3>
+<p>Declare eligibility from the actual questionnaire routing, not from
+the observed NA pattern alone.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">skip_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>irrigates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"yes"</span><span class="op">)</span>,</span>
+<span>                        method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"drip"</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">skip_form</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_missing.html">form_missing</a></span><span class="op">(</span><span class="va">skip_data</span>,</span>
+<span>  structural <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="va">skip_data</span><span class="op">$</span><span class="va">irrigates</span> <span class="op">==</span> <span class="st">"no"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">skip_form</span><span class="op">$</span><span class="va">missing_map</span></span>
+<span><span class="co">#&gt;   irrigates method           </span></span>
+<span><span class="co">#&gt; 1 NA        "structural_skip"</span></span>
+<span><span class="co">#&gt; 2 NA        NA               </span></span>
+<span><span class="co">#&gt; 3 NA        NA</span></span>
+<span><span class="fu"><a href="../reference/form_audit.html">form_audit</a></span><span class="op">(</span><span class="va">skip_form</span><span class="op">)</span><span class="op">$</span><span class="va">variables</span></span>
+<span><span class="co">#&gt;            variable    type n_nonmissing missing_n missing_pct unique_n</span></span>
+<span><span class="co">#&gt; irrigates irrigates  binary            3         0     0.00000        2</span></span>
+<span><span class="co">#&gt; method       method nominal            1         2    66.66667        1</span></span>
+<span><span class="co">#&gt;           protected_n unlabelled_na_n</span></span>
+<span><span class="co">#&gt; irrigates           0               0</span></span>
+<span><span class="co">#&gt; method              1               1</span></span></code></pre></div>
+<p>The first missing method is structural; the third is an unlabelled
+missing response. A mask that conflicts with an observed answer is
+rejected. Repeated calls accumulate reasons. A selected imputation block
+with any protected cell is rejected before calling missMDA, rather than
+temporarily reconstructing inapplicable responses. Use a substantively
+eligible block or an explicitly defined applicable population; inference
+for complex samples or multiple imputation requires a different
+method.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="mca-imputation-reconstruction-not-data-cleaning">9. MCA imputation: reconstruction, not data cleaning<a class="anchor" aria-label="anchor" href="#mca-imputation-reconstruction-not-data-cleaning"></a>
@@ -1272,7 +1305,7 @@ incomplete multivariate data using iterative factorial reconstruction
 <span class="citation">(<a href="#ref-josse2016">Josse and Husson
 2016</a>)</span>.</p>
 <p>Create a small substantive example:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  soil <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"high"</span>, <span class="st">"medium"</span>, <span class="cn">NA</span>, <span class="st">"low"</span>,</span>
@@ -1304,7 +1337,7 @@ incomplete multivariate data using iterative factorial reconstruction
 <span><span class="co">#&gt; 10   high    rainfed    public</span></span>
 <span><span class="co">#&gt; 11    low       drip   private</span></span>
 <span><span class="co">#&gt; 12 medium    rainfed      none</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_impute_mca.html">form_impute_mca</a></span><span class="op">(</span></span>
 <span>  <span class="va">d</span>,</span>
 <span>  ncp <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -1338,7 +1371,7 @@ incomplete multivariate data using iterative factorial reconstruction
 <span><span class="co">#&gt; [1] "Regularized"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:54:00 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:53:58 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $variables</span></span>
 <span><span class="co">#&gt; [1] "soil"       "irrigation" "extension" </span></span>
@@ -1396,7 +1429,7 @@ apply.</p>
 Therefore the total number of selections can exceed the number of
 respondents.</p>
 <p>Create a delimited field:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sources</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"extension;cooperative"</span>,</span>
@@ -1418,7 +1451,7 @@ respondents.</p>
 <span><span class="co">#&gt; 6         cooperative;internet</span></span>
 <span><span class="co">#&gt; 7                    extension</span></span></code></pre></div>
 <p>Parse it:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ms</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_multiselect.html">form_multiselect</a></span><span class="op">(</span></span>
 <span>  <span class="va">sources</span>,</span>
 <span>  variable <span class="op">=</span> <span class="st">"source"</span>,</span>
@@ -1454,7 +1487,7 @@ respondents or selections.</p>
 <div class="section level2">
 <h2 id="co-occurrence-matrix">14. Co-occurrence matrix<a class="anchor" aria-label="anchor" href="#co-occurrence-matrix"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ms</span><span class="op">$</span><span class="va">cooccurrence</span></span>
 <span><span class="co">#&gt;                    cooperative extension internet private consultant</span></span>
 <span><span class="co">#&gt; cooperative                  3         1        1                  0</span></span>
@@ -1471,7 +1504,7 @@ will tend to co-occur frequently with many others.</p>
 <div class="section level2">
 <h2 id="jaccard-similarity">15. Jaccard similarity<a class="anchor" aria-label="anchor" href="#jaccard-similarity"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ms</span><span class="op">$</span><span class="va">jaccard</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                    cooperative extension internet private consultant</span></span>
 <span><span class="co">#&gt; cooperative               1.00      0.17     0.20               0.00</span></span>
@@ -1485,8 +1518,14 @@ coefficient, not a significance test.</p>
 <div class="section level2">
 <h2 id="pre-existing-checkbox-columns">16. Pre-existing checkbox columns<a class="anchor" aria-label="anchor" href="#pre-existing-checkbox-columns"></a>
 </h2>
+<p>An explicit empty delimited response means no selections; NA means
+unknown. For binary checkbox columns, use 0/1 or logical values.
+Protected cells are treated as unknown. <code>n_observed</code> gives
+per-option denominators, <code>pair_n</code> gives pairwise
+denominators, and <code>n_answered</code> counts respondents with at
+least one observed checkbox (or a known delimited response).</p>
 <p>Many data exports already create one binary column per option.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  extension <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">1</span>,<span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span>,</span>
 <span>  cooperative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">1</span>,<span class="fl">0</span>,<span class="fl">0</span>,<span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span>,</span>
@@ -1522,7 +1561,7 @@ that retain within-respondent dependence <span class="citation">(<a href="#ref-b
 <h2 id="multiple-response-inference-by-group">18. Multiple-response inference by group<a class="anchor" aria-label="anchor" href="#multiple-response-inference-by-group"></a>
 </h2>
 <p>Create an agronomic practice battery:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">72</span><span class="op">)</span></span>
 <span><span class="va">practices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
@@ -1542,7 +1581,7 @@ that retain within-respondent dependence <span class="citation">(<a href="#ref-b
 <span><span class="co">#&gt; 5   Coast        1          0       0               0</span></span>
 <span><span class="co">#&gt; 6 Plateau        0          0       0               1</span></span></code></pre></div>
 <p>Analyze the whole multiple-response block across regions:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_multiselect_assoc.html">form_multiselect_assoc</a></span><span class="op">(</span></span>
 <span>  <span class="va">practices</span>,</span>
 <span>  responses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1566,7 +1605,7 @@ that the four options were observed on independent samples.</p>
 </h2>
 <p>For settings where bootstrap inference is requested, the resampling
 unit remains the respondent rather than each checkbox independently.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/form_multiselect_assoc.html">form_multiselect_assoc</a></span><span class="op">(</span></span>
 <span>  <span class="va">practices</span>,</span>
 <span>  responses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1585,7 +1624,7 @@ unit remains the respondent rather than each checkbox independently.</p>
 </h2>
 <p>A second use case compares two select-all blocks, for example
 conservation practices and information sources.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/form_multiselect_assoc.html">form_multiselect_assoc</a></span><span class="op">(</span></span>
 <span>  <span class="va">survey</span>,</span>
 <span>  responses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mulching"</span>, <span class="st">"cover_crop"</span>, <span class="st">"compost"</span><span class="op">)</span>,</span>
@@ -1600,7 +1639,7 @@ grouping variable. State the inferential target clearly.</p>
 <h2 id="sparse-categories-flag-before-collapsing">21. Sparse categories: flag before collapsing<a class="anchor" aria-label="anchor" href="#sparse-categories-flag-before-collapsing"></a>
 </h2>
 <p>Create an irrigation example:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rare</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  irrigation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"drip"</span>, <span class="fl">35</span><span class="op">)</span>,</span>
@@ -1611,7 +1650,7 @@ grouping variable. State the inferential target clearly.</p>
 <span>  region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"North"</span>, <span class="st">"South"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Flag rare levels:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_sparse_categories.html">form_sparse_categories</a></span><span class="op">(</span></span>
 <span>  <span class="va">rare</span>,</span>
 <span>  min_n <span class="op">=</span> <span class="fl">5</span>,</span>
@@ -1635,7 +1674,7 @@ irrigation technologies. If the original codebook supports combining it
 with a broader “pressurized other” category, make that mapping
 explicit.</p>
 <p>For demonstration, create two related rare labels:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rare2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  irrigation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"drip"</span>, <span class="fl">35</span><span class="op">)</span>,</span>
@@ -1645,7 +1684,7 @@ explicit.</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"other_pressurized"</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sp2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_sparse_categories.html">form_sparse_categories</a></span><span class="op">(</span></span>
 <span>  <span class="va">rare2</span>,</span>
 <span>  variables <span class="op">=</span> <span class="st">"irrigation"</span>,</span>
@@ -1674,7 +1713,7 @@ audited.</p>
 <h2 id="likert-items-are-ordered-not-automatically-interval-scaled">23. Likert items are ordered, not automatically interval-scaled<a class="anchor" aria-label="anchor" href="#likert-items-are-ordered-not-automatically-interval-scaled"></a>
 </h2>
 <p>Create a five-point attitude scale:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">71</span><span class="op">)</span></span>
 <span><span class="va">lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"strongly disagree"</span>,</span>
@@ -1695,7 +1734,7 @@ audited.</p>
 <span><span class="co">#&gt;  $ q2: Ord.factor w/ 5 levels "strongly disagree"&lt;..: 3 4 4 1 4 4 3 5 2 4 ...</span></span>
 <span><span class="co">#&gt;  $ q3: Ord.factor w/ 5 levels "strongly disagree"&lt;..: 4 1 1 1 4 4 1 2 5 5 ...</span></span></code></pre></div>
 <p>Summarize:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_likert.html">form_likert</a></span><span class="op">(</span></span>
 <span>  <span class="va">att</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q1"</span>, <span class="st">"q2"</span>, <span class="st">"q3"</span><span class="op">)</span></span>
@@ -1734,10 +1773,10 @@ clearest primary description.</p>
 </h2>
 <p>Many form systems present several related items in a matrix.
 <code><a href="../reference/form_likert.html">form_likert()</a></code> accepts a named list of blocks.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">att</span><span class="op">$</span><span class="va">water1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">lev</span>, <span class="fl">80</span>, <span class="cn">TRUE</span><span class="op">)</span>, levels <span class="op">=</span> <span class="va">lev</span><span class="op">)</span></span>
 <span><span class="va">att</span><span class="op">$</span><span class="va">water2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">lev</span>, <span class="fl">80</span>, <span class="cn">TRUE</span><span class="op">)</span>, levels <span class="op">=</span> <span class="va">lev</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mat_lk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_likert.html">form_likert</a></span><span class="op">(</span></span>
 <span>  <span class="va">att</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -1770,7 +1809,7 @@ the items form one latent construct.</p>
 <p>If <code>q1</code>, <code>q2</code>, and <code>q3</code> were
 designed a priori as indicators of one construct, inspect internal
 consistency:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_scale.html">form_scale</a></span><span class="op">(</span></span>
 <span>  <span class="va">att</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q1"</span>, <span class="st">"q2"</span>, <span class="st">"q3"</span><span class="op">)</span></span>
@@ -1807,7 +1846,7 @@ already provides a substantive rationale for combining the items.</p>
 until a target threshold is reached. This turns reliability analysis
 into outcome-driven scale construction.</p>
 <p>Item removal should be based on content validity, prespecified
-measurement theory, and ideally independent validation—not only on the
+measurement theory, and ideally independent validation, not only on the
 coefficient in the current sample.</p>
 </div>
 <div class="section level2">
@@ -1823,7 +1862,7 @@ one construct.</p>
 <div class="section level2">
 <h2 id="an-integrated-questionnaire-special-structures-workflow">30. An integrated questionnaire-special-structures workflow<a class="anchor" aria-label="anchor" href="#an-integrated-questionnaire-special-structures-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wep69.github.io/agriFormFlow/">agriFormFlow</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># A. Preserve semantic missing codes.</span></span>
@@ -1840,6 +1879,20 @@ one construct.</p>
 <span></span>
 <span><span class="co"># B. Audit sparse substantive categories.</span></span>
 <span><span class="fu"><a href="../reference/form_audit.html">form_audit</a></span><span class="op">(</span><span class="va">meta</span><span class="op">)</span></span>
+<span><span class="co">#&gt; agriFormFlow data audit</span></span>
+<span><span class="co">#&gt;  Rows: 180 | Variables: 5 | Duplicate rows: 45</span></span>
+<span><span class="co">#&gt;         variable    type n_nonmissing missing_n missing_pct unique_n</span></span>
+<span><span class="co">#&gt;           region nominal          180         0     0.00000        3</span></span>
+<span><span class="co">#&gt;      soil_advice  binary          146        34    18.88889        2</span></span>
+<span><span class="co">#&gt;  irrigation_need nominal          147        33    18.33333        3</span></span>
+<span><span class="co">#&gt;    credit_access  binary          156        24    13.33333        2</span></span>
+<span><span class="co">#&gt;  climate_concern nominal          159        21    11.66667        3</span></span>
+<span><span class="co">#&gt;  protected_n unlabelled_na_n</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;           34               0</span></span>
+<span><span class="co">#&gt;           33               0</span></span>
+<span><span class="co">#&gt;           24               0</span></span>
+<span><span class="co">#&gt;           21               0</span></span>
 <span></span>
 <span><span class="co"># C. Parse multiple-response fields if present.</span></span>
 <span><span class="co"># ms &lt;- form_multiselect(mydata, variable = "sources", sep = ";")</span></span>
@@ -2079,7 +2132,7 @@ regional comparison.” This sentence makes both the denominator and
 dependence structure clear.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">34. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">40. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Special questionnaire structures become manageable once their
 semantics are made explicit.</p>
@@ -2093,15 +2146,1617 @@ only for a planned scale.</strong></p>
 <p>The next vignette integrates these principles with association
 analysis, MCA, survey design, and mixed-data methods in a series of
 realistic agronomic case studies.</p>
+</div>
+<div class="section level2">
+<h2 id="advanced-psychometric-and-text-analysis-extensions">Advanced psychometric and text-analysis extensions<a class="anchor" aria-label="anchor" href="#advanced-psychometric-and-text-analysis-extensions"></a>
+</h2>
+<div class="section level3">
+<h3 id="reliability-with-explicit-scoring">Reliability with explicit scoring<a class="anchor" aria-label="anchor" href="#reliability-with-explicit-scoring"></a>
+</h3>
+<p>For a prespecified scale, <code><a href="../reference/form_reliability.html">form_reliability()</a></code> masks
+semantic absences and uses complete respondents. Declare response order
+and reverse keys rather than inferring direction from item correlations.
+Raw and standardized alpha refer to scored responses; ordinal alpha and
+one-factor ordinal omega refer to latent standardized responses, not the
+observed sum. No universal alpha or sample-size threshold establishes
+validity. For the reliability of the observed ordinal composite from a
+fitted CFA, use <code><a href="../reference/form_composite_reliability.html">form_composite_reliability()</a></code> with
+<code>ordinal_scale = TRUE</code>.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">32</span><span class="op">)</span></span>
+<span><span class="va">trait</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="va">trait</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_reliability.html">form_reliability</a></span><span class="op">(</span><span class="va">items</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, B <span class="op">=</span> <span class="fl">19</span>, seed <span class="op">=</span> <span class="fl">32</span><span class="op">)</span></span>
+<span><span class="va">sc</span><span class="op">$</span><span class="va">coefficients</span></span>
+<span><span class="co">#&gt;               metric  estimate  conf_low conf_high successful adequate</span></span>
+<span><span class="co">#&gt; 1          alpha_raw 0.7689519 0.6617878 0.8398345         19     TRUE</span></span>
+<span><span class="co">#&gt; 2 alpha_standardized 0.7684683 0.6599484 0.8397580         19     TRUE</span></span>
+<span><span class="va">sc</span><span class="op">$</span><span class="va">item_stats</span></span>
+<span><span class="co">#&gt;   item item_total_corrected negative_item_total alpha_drop</span></span>
+<span><span class="co">#&gt; 1   q1            0.5910770               FALSE  0.7027497</span></span>
+<span><span class="co">#&gt; 2   q2            0.6151351               FALSE  0.6894435</span></span>
+<span><span class="co">#&gt; 3   q3            0.5775182               FALSE  0.7096481</span></span>
+<span><span class="co">#&gt; 4   q4            0.4988227               FALSE  0.7491163</span></span>
+<span><span class="co">#&gt;   alpha_standardized_drop missing reverse_key</span></span>
+<span><span class="co">#&gt; 1               0.7033950       0       FALSE</span></span>
+<span><span class="co">#&gt; 2               0.6893960       0       FALSE</span></span>
+<span><span class="co">#&gt; 3               0.7092635       0       FALSE</span></span>
+<span><span class="co">#&gt; 4               0.7490338       0       FALSE</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Uses sc from the preceding example; requires ggplot2.</span></span>
+<span><span class="fu"><a href="../reference/form_plot_reliability.html">form_plot_reliability</a></span><span class="op">(</span><span class="va">sc</span>, <span class="st">"items"</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/reliability-plot-11a-1.png" class="r-plt" alt="" width="700"></p>
+<p>Use more bootstrap replicates in substantive analyses and examine
+failure rates and category frequencies. The bootstrap assumes
+independent respondents and complete-case sampling; it does not correct
+selection bias or establish coverage. With
+<code>correlation = "polychoric"</code> or <code>"tetrachoric"</code>,
+install <code>psych</code> and supply explicit ordered levels (or
+ordered factors). Non-positive definite matrices are rejected by
+default; <code>npd = "smooth"</code> requires justification and returns
+both original and repaired matrices. Use sensitivity analysis rather
+than deleting items automatically.</p>
+<div class="section level4">
+<h4 id="confiabilidade-de-escalas">Confiabilidade de escalas<a class="anchor" aria-label="anchor" href="#confiabilidade-de-escalas"></a>
+</h4>
+<p>A função <code><a href="../reference/form_reliability.html">form_reliability()</a></code> exige codificação explícita
+para itens ordinais e registra o número de respondentes completos, as
+chaves de inversão e as frequências. Alfa ordinal e ômega ordinal
+referem-se às respostas latentes padronizadas. A confiabilidade da soma
+observada pode ser estimada a partir de uma AFC apropriada com
+<code><a href="../reference/form_composite_reliability.html">form_composite_reliability()</a></code>. Nenhum coeficiente isolado
+comprova validade ou unidimensionalidade. A reamostragem supõe
+independência e não corrige viés de seleção por ausência de dados. Não
+há exclusão automática de itens.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="exploratory-and-confirmatory-ordinal-factor-analysis">Exploratory and confirmatory ordinal factor analysis<a class="anchor" aria-label="anchor" href="#exploratory-and-confirmatory-ordinal-factor-analysis"></a>
+</h3>
+<p>Use <code><a href="../reference/form_efa.html">form_efa()</a></code> for a prespecified exploratory item block
+and <code><a href="../reference/form_cfa.html">form_cfa()</a></code> (using lavaan <span class="citation">(<a href="#ref-rosseel2012">Rosseel 2012</a>)</span>) for a theory-based,
+simple measurement structure. WLSMV and DWLS differ in uncertainty and
+fit tests; do not substitute one silently. A permutation parallel
+analysis based on the reduced correlation matrix uses squared multiple
+correlations and retains the marginal category frequencies. Its
+suggested factor count does not override the requested extraction. No
+fit index threshold establishes validity or measurement invariance.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Illustrative independent respondents, not observed agricultural data.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">98</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">knowledge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">practice</span> <span class="op">&lt;-</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">knowledge</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.4</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="kw">if</span> <span class="op">(</span><span class="va">j</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">)</span> <span class="va">knowledge</span> <span class="kw">else</span> <span class="va">practice</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">0.65</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">v</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">0.9</span>, <span class="fl">0</span>, <span class="fl">0.9</span>, <span class="cn">Inf</span><span class="op">)</span>, ordered_result <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">constructs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Knowledge <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>, Practice <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">efa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_efa.html">form_efa</a></span><span class="op">(</span><span class="va">items</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, nfactors <span class="op">=</span> <span class="fl">2</span>, parallel_B <span class="op">=</span> <span class="fl">199</span><span class="op">)</span></span>
+<span><span class="va">cfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_cfa.html">form_cfa</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">constructs</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">cfa</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co"># Only after inspecting convergence, admissibility and the measurement model:</span></span>
+<span><span class="fu"><a href="../reference/form_composite_reliability.html">form_composite_reliability</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">$</span><span class="va">fit</span>, ordinal_scale<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_factor.html">form_plot_factor</a></span><span class="op">(</span><span class="va">cfa</span>, <span class="st">"diagram"</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="va">items</span><span class="op">$</span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_invariance.html">form_invariance</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">constructs</span>, <span class="st">"region"</span><span class="op">)</span></span>
+<span><span class="va">mi</span><span class="op">$</span><span class="va">comparisons</span></span></code></pre></div>
+<p>The illustration needs optional <code>psych</code>,
+<code>GPArotation</code>, <code>lavaan</code>, <code>semTools</code> and
+<code>ggplot2</code>. Use independent data for confirmatory validation
+in real studies. The example reuses simulated data only to demonstrate
+the API. Ordinal invariance uses Wu and Estabrook identification, with
+cumulative threshold, loading and intercept constraints. For binary
+items, additional identification considerations apply; this interface
+does not fit their invariance sequence. The optional residual stage is
+not required automatically. Do not compare means without substantive
+evidence and appropriate measurement equivalence.</p>
+<div class="section level4">
+<h4 id="análise-fatorial-e-invariância">Análise fatorial e invariância<a class="anchor" aria-label="anchor" href="#an%C3%A1lise-fatorial-e-invari%C3%A2ncia"></a>
+</h4>
+<p>A AFE utiliza MINRES ou ULS, com rotação ortogonal ou oblíqua. A AFC
+ordinal utiliza WLSMV ou DWLS e apresenta separadamente os índices de
+ajuste convencionais, escalonados e corrigidos. AVE e HTMT2 são
+diagnósticos descritivos, não provas de validade. A análise paralela
+preserva as frequências marginais por permutação independente dos itens.
+A invariância ordinal utiliza a identificação de Wu e Estabrook. Não há
+seleção automática de itens, número de fatores ou invariância parcial. A
+ausência de categorias em algum grupo impede o ajuste. Para amostras
+pequenas, avaliar esparsidade, convergência, precisão e planejamento por
+simulação, sem tamanho mínimo universal.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="item-response-theory-and-differential-item-functioning">Item response theory and differential item functioning<a class="anchor" aria-label="anchor" href="#item-response-theory-and-differential-item-functioning"></a>
+</h3>
+<p>The optional <code>mirt</code> engine <span class="citation">(<a href="#ref-chalmers2012">Chalmers 2012</a>)</span> supports binary
+Rasch, 1PL, 2PL and 3PL, ordinal GRM, PCM and GPCM. The Rasch
+parameterization fixes slopes and estimates the latent variance; the 1PL
+specification is retained separately. The complete-case adapter requires
+explicitly ordered levels and every declared category observed. It does
+not silently collapse categories. Multidimensional 2PL, GRM and GPCM are
+exploratory; their orientation requires separate substantive
+interpretation. Small samples, sparse categories and complex models
+warrant simulation and sensitivity analysis, not a universal sample-size
+rule.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Simulated agricultural knowledge responses, not field observations.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">103</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">trait</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>, length.out<span class="op">=</span><span class="fl">6</span><span class="op">)</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">ordered</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">trait</span><span class="op">-</span><span class="va">b</span><span class="op">)</span><span class="op">)</span>, levels<span class="op">=</span><span class="fl">0</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_rasch.html">form_rasch</a></span><span class="op">(</span><span class="va">items</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">metadata</span></span>
+<span><span class="co">#&gt; $model</span></span>
+<span><span class="co">#&gt; [1] "Rasch"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $itemtype</span></span>
+<span><span class="co">#&gt; [1] "Rasch"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $dimensions</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $method</span></span>
+<span><span class="co">#&gt; [1] "EM"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $n_total</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $n_complete</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $n_items</span></span>
+<span><span class="co">#&gt; [1] 6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $items</span></span>
+<span><span class="co">#&gt; [1] "q1" "q2" "q3" "q4" "q5" "q6"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $cycles</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $SE</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $converged</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $admissible</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $sparse_categories</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $engine_version</span></span>
+<span><span class="co">#&gt; [1] "1.49"</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">fit</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$irt_parameters</span></span>
+<span><span class="co">#&gt;    group item class name parnum      value lbound ubound   est const nconst</span></span>
+<span><span class="co">#&gt; 1    all   q1  dich   a1      1  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 2    all   q1  dich    d      2  1.5032538   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 3    all   q1  dich    g      3  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 4    all   q1  dich    u      4  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 5    all   q2  dich   a1      5  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 6    all   q2  dich    d      6  0.8788965   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 7    all   q2  dich    g      7  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 8    all   q2  dich    u      8  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 9    all   q3  dich   a1      9  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 10   all   q3  dich    d     10  0.2409744   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 11   all   q3  dich    g     11  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 12   all   q3  dich    u     12  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 13   all   q4  dich   a1     13  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 14   all   q4  dich    d     14 -0.3758092   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 15   all   q4  dich    g     15  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 16   all   q4  dich    u     16  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 17   all   q5  dich   a1     17  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 18   all   q5  dich    d     18 -0.8680796   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 19   all   q5  dich    g     19  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 20   all   q5  dich    u     20  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 21   all   q6  dich   a1     21  1.0000000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 22   all   q6  dich    d     22 -1.4255244   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 23   all   q6  dich    g     23  0.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 24   all   q6  dich    u     24  1.0000000      0      1 FALSE  none   none</span></span>
+<span><span class="co">#&gt;    prior.type prior_1 prior_2</span></span>
+<span><span class="co">#&gt; 1        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 2        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 3        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 4        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 5        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 6        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 7        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 8        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 9        none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 10       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 11       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 12       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 13       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 14       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 15       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 16       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 17       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 18       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 19       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 20       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 21       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 22       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 23       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 24       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_latent_parameters</span></span>
+<span><span class="co">#&gt;    group  item     class   name parnum     value lbound ubound   est const</span></span>
+<span><span class="co">#&gt; 25   all GROUP GroupPars MEAN_1     25 0.0000000   -Inf    Inf FALSE  none</span></span>
+<span><span class="co">#&gt; 26   all GROUP GroupPars COV_11     26 0.9179572  1e-04    Inf  TRUE  none</span></span>
+<span><span class="co">#&gt;    nconst prior.type prior_1 prior_2</span></span>
+<span><span class="co">#&gt; 25   none       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; 26   none       none     NaN     NaN</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_categories</span></span>
+<span><span class="co">#&gt;    item score label   n proportion</span></span>
+<span><span class="co">#&gt; 1    q1     0     0 131  0.2183333</span></span>
+<span><span class="co">#&gt; 2    q1     1     1 469  0.7816667</span></span>
+<span><span class="co">#&gt; 3    q2     0     0 194  0.3233333</span></span>
+<span><span class="co">#&gt; 4    q2     1     1 406  0.6766667</span></span>
+<span><span class="co">#&gt; 5    q3     0     0 270  0.4500000</span></span>
+<span><span class="co">#&gt; 6    q3     1     1 330  0.5500000</span></span>
+<span><span class="co">#&gt; 7    q4     0     0 347  0.5783333</span></span>
+<span><span class="co">#&gt; 8    q4     1     1 253  0.4216667</span></span>
+<span><span class="co">#&gt; 9    q5     0     0 405  0.6750000</span></span>
+<span><span class="co">#&gt; 10   q5     1     1 195  0.3250000</span></span>
+<span><span class="co">#&gt; 11   q6     0     0 462  0.7700000</span></span>
+<span><span class="co">#&gt; 12   q6     1     1 138  0.2300000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1        fit    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$irt_parameters</span></span>
+<span><span class="co">#&gt;    group item class name parnum  value lbound ubound   est const nconst</span></span>
+<span><span class="co">#&gt; 1    all   q1  dich   a1      1  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 2    all   q1  dich    d      2  1,503   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 3    all   q1  dich    g      3  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 4    all   q1  dich    u      4  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 5    all   q2  dich   a1      5  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 6    all   q2  dich    d      6  0,879   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 7    all   q2  dich    g      7  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 8    all   q2  dich    u      8  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 9    all   q3  dich   a1      9  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 10   all   q3  dich    d     10  0,241   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 11   all   q3  dich    g     11  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 12   all   q3  dich    u     12  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 13   all   q4  dich   a1     13  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 14   all   q4  dich    d     14 -0,376   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 15   all   q4  dich    g     15  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 16   all   q4  dich    u     16  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 17   all   q5  dich   a1     17  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 18   all   q5  dich    d     18 -0,868   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 19   all   q5  dich    g     19  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 20   all   q5  dich    u     20  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 21   all   q6  dich   a1     21  1,000   -Inf    Inf FALSE  none   none</span></span>
+<span><span class="co">#&gt; 22   all   q6  dich    d     22 -1,426   -Inf    Inf  TRUE  none   none</span></span>
+<span><span class="co">#&gt; 23   all   q6  dich    g     23  0,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt; 24   all   q6  dich    u     24  1,000  0,000  1,000 FALSE  none   none</span></span>
+<span><span class="co">#&gt;    prior.type prior_1 prior_2</span></span>
+<span><span class="co">#&gt; 1        none      NA      NA</span></span>
+<span><span class="co">#&gt; 2        none      NA      NA</span></span>
+<span><span class="co">#&gt; 3        none      NA      NA</span></span>
+<span><span class="co">#&gt; 4        none      NA      NA</span></span>
+<span><span class="co">#&gt; 5        none      NA      NA</span></span>
+<span><span class="co">#&gt; 6        none      NA      NA</span></span>
+<span><span class="co">#&gt; 7        none      NA      NA</span></span>
+<span><span class="co">#&gt; 8        none      NA      NA</span></span>
+<span><span class="co">#&gt; 9        none      NA      NA</span></span>
+<span><span class="co">#&gt; 10       none      NA      NA</span></span>
+<span><span class="co">#&gt; 11       none      NA      NA</span></span>
+<span><span class="co">#&gt; 12       none      NA      NA</span></span>
+<span><span class="co">#&gt; 13       none      NA      NA</span></span>
+<span><span class="co">#&gt; 14       none      NA      NA</span></span>
+<span><span class="co">#&gt; 15       none      NA      NA</span></span>
+<span><span class="co">#&gt; 16       none      NA      NA</span></span>
+<span><span class="co">#&gt; 17       none      NA      NA</span></span>
+<span><span class="co">#&gt; 18       none      NA      NA</span></span>
+<span><span class="co">#&gt; 19       none      NA      NA</span></span>
+<span><span class="co">#&gt; 20       none      NA      NA</span></span>
+<span><span class="co">#&gt; 21       none      NA      NA</span></span>
+<span><span class="co">#&gt; 22       none      NA      NA</span></span>
+<span><span class="co">#&gt; 23       none      NA      NA</span></span>
+<span><span class="co">#&gt; 24       none      NA      NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_latent_parameters</span></span>
+<span><span class="co">#&gt;    group  item     class   name parnum value    lbound ubound   est const</span></span>
+<span><span class="co">#&gt; 25   all GROUP GroupPars MEAN_1     25 0,000      -Inf    Inf FALSE  none</span></span>
+<span><span class="co">#&gt; 26   all GROUP GroupPars COV_11     26 0,918 1,000e-04    Inf  TRUE  none</span></span>
+<span><span class="co">#&gt;    nconst prior.type prior_1 prior_2</span></span>
+<span><span class="co">#&gt; 25   none       none      NA      NA</span></span>
+<span><span class="co">#&gt; 26   none       none      NA      NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_categories</span></span>
+<span><span class="co">#&gt;    item score label   n proportion</span></span>
+<span><span class="co">#&gt; 1    q1     0     0 131      0,218</span></span>
+<span><span class="co">#&gt; 2    q1     1     1 469      0,782</span></span>
+<span><span class="co">#&gt; 3    q2     0     0 194      0,323</span></span>
+<span><span class="co">#&gt; 4    q2     1     1 406      0,677</span></span>
+<span><span class="co">#&gt; 5    q3     0     0 270      0,450</span></span>
+<span><span class="co">#&gt; 6    q3     1     1 330      0,550</span></span>
+<span><span class="co">#&gt; 7    q4     0     0 347      0,578</span></span>
+<span><span class="co">#&gt; 8    q4     1     1 253      0,422</span></span>
+<span><span class="co">#&gt; 9    q5     0     0 405      0,675</span></span>
+<span><span class="co">#&gt; 10   q5     1     1 195      0,325</span></span>
+<span><span class="co">#&gt; 11   q6     0     0 462      0,770</span></span>
+<span><span class="co">#&gt; 12   q6     1     1 138      0,230</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1        fit    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                                  irt_parameters </span></span>
+<span><span class="co">#&gt;                 "Parâmetros dos itens no motor" </span></span>
+<span><span class="co">#&gt;                           irt_latent_parameters </span></span>
+<span><span class="co">#&gt;            "Parâmetros da distribuição latente" </span></span>
+<span><span class="co">#&gt;                                  irt_categories </span></span>
+<span><span class="co">#&gt; "Frequências de categorias nos casos completos" </span></span>
+<span><span class="co">#&gt;                                         irt_log </span></span>
+<span><span class="co">#&gt;                            "Registro do ajuste" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "Convergência e parâmetros finitos constituem uma triagem preliminar, não validação."                                          </span></span>
+<span><span class="co">#&gt;  [2] "Identificadores técnicos preservados; NA indica indisponibilidade. O arredondamento de exibição não altera o resultado bruto."</span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_form_irt"                                                                                                 </span></span>
+<span><span class="co">#&gt;  [4] "irt.model = Rasch"                                                                                                            </span></span>
+<span><span class="co">#&gt;  [5] "irt.itemtype = Rasch"                                                                                                         </span></span>
+<span><span class="co">#&gt;  [6] "irt.dimensions = 1"                                                                                                           </span></span>
+<span><span class="co">#&gt;  [7] "irt.method = EM"                                                                                                              </span></span>
+<span><span class="co">#&gt;  [8] "irt.n_total = 600"                                                                                                            </span></span>
+<span><span class="co">#&gt;  [9] "irt.n_complete = 600"                                                                                                         </span></span>
+<span><span class="co">#&gt; [10] "irt.n_items = 6"                                                                                                              </span></span>
+<span><span class="co">#&gt; [11] "irt.items = q1, q2, q3, q4, q5, q6"                                                                                           </span></span>
+<span><span class="co">#&gt; [12] "irt.cycles = 1000"                                                                                                            </span></span>
+<span><span class="co">#&gt; [13] "irt.SE = FALSE"                                                                                                               </span></span>
+<span><span class="co">#&gt; [14] "irt.seed = 123"                                                                                                               </span></span>
+<span><span class="co">#&gt; [15] "irt.converged = TRUE"                                                                                                         </span></span>
+<span><span class="co">#&gt; [16] "irt.admissible = TRUE"                                                                                                        </span></span>
+<span><span class="co">#&gt; [17] "irt.sparse_categories = 0"                                                                                                    </span></span>
+<span><span class="co">#&gt; [18] "irt.engine_version = 1.49"                                                                                                    </span></span>
+<span><span class="co">#&gt; [19] "presentation.language = pt-BR"                                                                                                </span></span>
+<span><span class="co">#&gt; [20] "presentation.digits = 3"                                                                                                      </span></span>
+<span><span class="co">#&gt; [21] "presentation.decimal_mark = ,"                                                                                                </span></span>
+<span><span class="co">#&gt; [22] "presentation.include_individuals = FALSE"                                                                                     </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_form_irt"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt</span></span>
+<span><span class="co">#&gt; $metadata$irt$model</span></span>
+<span><span class="co">#&gt; [1] "Rasch"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$itemtype</span></span>
+<span><span class="co">#&gt; [1] "Rasch"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$dimensions</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$method</span></span>
+<span><span class="co">#&gt; [1] "EM"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_total</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_complete</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_items</span></span>
+<span><span class="co">#&gt; [1] 6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$items</span></span>
+<span><span class="co">#&gt; [1] "q1" "q2" "q3" "q4" "q5" "q6"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$cycles</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$SE</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$converged</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$admissible</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$sparse_categories</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$engine_version</span></span>
+<span><span class="co">#&gt; [1] "1.49"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "pt-BR"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] ","</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span>
+<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_irt.html">form_irt</a></span><span class="op">(</span><span class="va">items</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, model<span class="op">=</span><span class="st">"2PL"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_itemfit.html">form_itemfit</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $itemfit</span></span>
+<span><span class="co">#&gt;   item       S_X2 df.S_X2 RMSEA.S_X2      p.S_X2 p_adjusted</span></span>
+<span><span class="co">#&gt; 1   q1  2.0996640       3 0.00000000 0.551980737 1.00000000</span></span>
+<span><span class="co">#&gt; 2   q2  5.6339597       3 0.03828517 0.130842307 0.60611560</span></span>
+<span><span class="co">#&gt; 3   q3  0.8789024       3 0.00000000 0.830515931 1.00000000</span></span>
+<span><span class="co">#&gt; 4   q4  1.1024026       3 0.00000000 0.776494107 1.00000000</span></span>
+<span><span class="co">#&gt; 5   q5 13.0133804       3 0.07464768 0.004607759 0.02764655</span></span>
+<span><span class="co">#&gt; 6   q6  5.8101128       3 0.03954466 0.121223120 0.60611560</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $local_dependence</span></span>
+<span><span class="co">#&gt;    item1 item2          q3  centered_q3</span></span>
+<span><span class="co">#&gt; 1     q1    q2 -0.04759400  0.052030469</span></span>
+<span><span class="co">#&gt; 2     q1    q3 -0.13465047 -0.035025998</span></span>
+<span><span class="co">#&gt; 3     q2    q3 -0.08532735  0.014297119</span></span>
+<span><span class="co">#&gt; 4     q1    q4 -0.10228402 -0.002659548</span></span>
+<span><span class="co">#&gt; 5     q2    q4 -0.12225814 -0.022633662</span></span>
+<span><span class="co">#&gt; 6     q3    q4 -0.11794167 -0.018317197</span></span>
+<span><span class="co">#&gt; 7     q1    q5 -0.11217635 -0.012551878</span></span>
+<span><span class="co">#&gt; 8     q2    q5 -0.11445100 -0.014826527</span></span>
+<span><span class="co">#&gt; 9     q3    q5 -0.08411437  0.015510102</span></span>
+<span><span class="co">#&gt; 10    q4    q5 -0.08738415  0.012240322</span></span>
+<span><span class="co">#&gt; 11    q1    q6 -0.12579430 -0.026169832</span></span>
+<span><span class="co">#&gt; 12    q2    q6 -0.08937766  0.010246808</span></span>
+<span><span class="co">#&gt; 13    q3    q6 -0.07359125  0.026033221</span></span>
+<span><span class="co">#&gt; 14    q4    q6 -0.12513272 -0.025508245</span></span>
+<span><span class="co">#&gt; 15    q5    q6 -0.07228963  0.027334847</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $overall</span></span>
+<span><span class="co">#&gt;             M2 df         p RMSEA RMSEA_5  RMSEA_95      SRMSR      TLI CFI</span></span>
+<span><span class="co">#&gt; stats 6.360832  9 0.7033317     0       0 0.0351819 0.02309923 1.025262   1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $diagnostic_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1       S_X2    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2         Q3    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3         C2    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$model</span></span>
+<span><span class="co">#&gt; [1] "2PL"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$itemtype</span></span>
+<span><span class="co">#&gt; [1] "2PL"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$dimensions</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$method</span></span>
+<span><span class="co">#&gt; [1] "EM"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$n_total</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$n_complete</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$n_items</span></span>
+<span><span class="co">#&gt; [1] 6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$items</span></span>
+<span><span class="co">#&gt; [1] "q1" "q2" "q3" "q4" "q5" "q6"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$cycles</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$SE</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$converged</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$admissible</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sparse_categories</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$engine_version</span></span>
+<span><span class="co">#&gt; [1] "1.49"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$adjust</span></span>
+<span><span class="co">#&gt; [1] "holm"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_itemfit"</span></span>
+<span><span class="fu"><a href="../reference/form_plot_irt.html">form_plot_irt</a></span><span class="op">(</span><span class="va">fit2</span>, <span class="st">"trace"</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/irt-09e-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/form_plot_irt.html">form_plot_irt</a></span><span class="op">(</span><span class="va">fit2</span>, <span class="st">"test_information"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/irt-09e-2.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">score</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_irt_scores.html">form_irt_scores</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span>
+<span><span class="co"># Individual scores are not included by default in publication tables.</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">score</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$irt_score_count</span></span>
+<span><span class="co">#&gt;   n_complete</span></span>
+<span><span class="co">#&gt; 1        600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1     scores    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$irt_score_count</span></span>
+<span><span class="co">#&gt;   n_complete</span></span>
+<span><span class="co">#&gt; 1        600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1     scores    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                irt_score_count                        irt_log </span></span>
+<span><span class="co">#&gt; "Number of scored respondents"                  "Scoring log" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "Individual scores require explicit authorization. Score uncertainty excludes item calibration uncertainty." </span></span>
+<span><span class="co">#&gt;  [2] "Technical identifiers are preserved; NA means unavailable. Display rounding does not change the raw result."</span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_form_irt_scores"                                                                        </span></span>
+<span><span class="co">#&gt;  [4] "irt.model = 2PL"                                                                                            </span></span>
+<span><span class="co">#&gt;  [5] "irt.itemtype = 2PL"                                                                                         </span></span>
+<span><span class="co">#&gt;  [6] "irt.dimensions = 1"                                                                                         </span></span>
+<span><span class="co">#&gt;  [7] "irt.method = EM"                                                                                            </span></span>
+<span><span class="co">#&gt;  [8] "irt.n_total = 600"                                                                                          </span></span>
+<span><span class="co">#&gt;  [9] "irt.n_complete = 600"                                                                                       </span></span>
+<span><span class="co">#&gt; [10] "irt.n_items = 6"                                                                                            </span></span>
+<span><span class="co">#&gt; [11] "irt.items = q1, q2, q3, q4, q5, q6"                                                                         </span></span>
+<span><span class="co">#&gt; [12] "irt.cycles = 1000"                                                                                          </span></span>
+<span><span class="co">#&gt; [13] "irt.SE = FALSE"                                                                                             </span></span>
+<span><span class="co">#&gt; [14] "irt.seed = 123"                                                                                             </span></span>
+<span><span class="co">#&gt; [15] "irt.converged = TRUE"                                                                                       </span></span>
+<span><span class="co">#&gt; [16] "irt.admissible = TRUE"                                                                                      </span></span>
+<span><span class="co">#&gt; [17] "irt.sparse_categories = 0"                                                                                  </span></span>
+<span><span class="co">#&gt; [18] "irt.engine_version = 1.49"                                                                                  </span></span>
+<span><span class="co">#&gt; [19] "irt.score_method = EAP"                                                                                     </span></span>
+<span><span class="co">#&gt; [20] "presentation.language = en"                                                                                 </span></span>
+<span><span class="co">#&gt; [21] "presentation.digits = 3"                                                                                    </span></span>
+<span><span class="co">#&gt; [22] "presentation.decimal_mark = ."                                                                              </span></span>
+<span><span class="co">#&gt; [23] "presentation.include_individuals = FALSE"                                                                   </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_form_irt_scores"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt</span></span>
+<span><span class="co">#&gt; $metadata$irt$model</span></span>
+<span><span class="co">#&gt; [1] "2PL"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$itemtype</span></span>
+<span><span class="co">#&gt; [1] "2PL"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$dimensions</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$method</span></span>
+<span><span class="co">#&gt; [1] "EM"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_total</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_complete</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_items</span></span>
+<span><span class="co">#&gt; [1] 6</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$items</span></span>
+<span><span class="co">#&gt; [1] "q1" "q2" "q3" "q4" "q5" "q6"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$cycles</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$SE</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$converged</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$admissible</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$sparse_categories</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$engine_version</span></span>
+<span><span class="co">#&gt; [1] "1.49"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$score_method</span></span>
+<span><span class="co">#&gt; [1] "EAP"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "en"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] "."</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span>
+<span><span class="va">items</span><span class="op">$</span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, length.out<span class="op">=</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">dif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_dif.html">form_dif</a></span><span class="op">(</span><span class="va">items</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, group<span class="op">=</span><span class="st">"region"</span>,</span>
+<span>                anchors<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q1"</span>, <span class="st">"q2"</span>, <span class="st">"q3"</span><span class="op">)</span>, reference<span class="op">=</span><span class="st">"A"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">dif</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$irt_dif</span></span>
+<span><span class="co">#&gt;   item       LR df         p p_adjusted success</span></span>
+<span><span class="co">#&gt; 1   q4 3.734637  2 0.1545375  0.4636125    TRUE</span></span>
+<span><span class="co">#&gt; 2   q5 1.500293  2 0.4722974  0.9445948    TRUE</span></span>
+<span><span class="co">#&gt; 3   q6 1.101748  2 0.5764457  0.9445948    TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_groups</span></span>
+<span><span class="co">#&gt;   group   n</span></span>
+<span><span class="co">#&gt; 1     A 300</span></span>
+<span><span class="co">#&gt; 2     B 300</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_anchors</span></span>
+<span><span class="co">#&gt;   item</span></span>
+<span><span class="co">#&gt; 1   q1</span></span>
+<span><span class="co">#&gt; 2   q2</span></span>
+<span><span class="co">#&gt; 3   q3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1   baseline    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2         q4    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3         q5    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 4         q6    TRUE  &lt;NA&gt;    &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$irt_dif</span></span>
+<span><span class="co">#&gt;   item    LR    df     p p_adjusted success</span></span>
+<span><span class="co">#&gt; 1   q4 3.735 2.000 0.155      0.464    TRUE</span></span>
+<span><span class="co">#&gt; 2   q5 1.500 2.000 0.472      0.945    TRUE</span></span>
+<span><span class="co">#&gt; 3   q6 1.102 2.000 0.576      0.945    TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_groups</span></span>
+<span><span class="co">#&gt;   group   n</span></span>
+<span><span class="co">#&gt; 1     A 300</span></span>
+<span><span class="co">#&gt; 2     B 300</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_anchors</span></span>
+<span><span class="co">#&gt;   item</span></span>
+<span><span class="co">#&gt; 1   q1</span></span>
+<span><span class="co">#&gt; 2   q2</span></span>
+<span><span class="co">#&gt; 3   q3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$irt_log</span></span>
+<span><span class="co">#&gt;   diagnostic success error warning</span></span>
+<span><span class="co">#&gt; 1   baseline    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; 2         q4    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; 3         q5    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; 4         q6    TRUE    NA      NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                            irt_dif                         irt_groups </span></span>
+<span><span class="co">#&gt; "Joint DIF likelihood-ratio tests"    "Complete respondents by group" </span></span>
+<span><span class="co">#&gt;                        irt_anchors                            irt_log </span></span>
+<span><span class="co">#&gt;            "Declared anchor items"         "DIF model comparison log" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "DIF inference depends on anchors and asymptotic assumptions; no automatic bias classification."             </span></span>
+<span><span class="co">#&gt;  [2] "Technical identifiers are preserved; NA means unavailable. Display rounding does not change the raw result."</span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_form_dif"                                                                               </span></span>
+<span><span class="co">#&gt;  [4] "irt.model = 2PL"                                                                                            </span></span>
+<span><span class="co">#&gt;  [5] "irt.reference = A"                                                                                          </span></span>
+<span><span class="co">#&gt;  [6] "irt.anchors = q1, q2, q3"                                                                                   </span></span>
+<span><span class="co">#&gt;  [7] "irt.adjust = holm"                                                                                          </span></span>
+<span><span class="co">#&gt;  [8] "irt.n_total = 600"                                                                                          </span></span>
+<span><span class="co">#&gt;  [9] "irt.n_complete = 600"                                                                                       </span></span>
+<span><span class="co">#&gt; [10] "irt.cycles = 1000"                                                                                          </span></span>
+<span><span class="co">#&gt; [11] "irt.seed = 123"                                                                                             </span></span>
+<span><span class="co">#&gt; [12] "irt.engine_version = 1.49"                                                                                  </span></span>
+<span><span class="co">#&gt; [13] "presentation.language = en"                                                                                 </span></span>
+<span><span class="co">#&gt; [14] "presentation.digits = 3"                                                                                    </span></span>
+<span><span class="co">#&gt; [15] "presentation.decimal_mark = ."                                                                              </span></span>
+<span><span class="co">#&gt; [16] "presentation.include_individuals = FALSE"                                                                   </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_form_dif"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt</span></span>
+<span><span class="co">#&gt; $metadata$irt$model</span></span>
+<span><span class="co">#&gt; [1] "2PL"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$reference</span></span>
+<span><span class="co">#&gt; [1] "A"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$anchors</span></span>
+<span><span class="co">#&gt; [1] "q1" "q2" "q3"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$adjust</span></span>
+<span><span class="co">#&gt; [1] "holm"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_total</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$n_complete</span></span>
+<span><span class="co">#&gt; [1] 600</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$cycles</span></span>
+<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$irt$engine_version</span></span>
+<span><span class="co">#&gt; [1] "1.49"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "en"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] "."</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span></code></pre></div>
+<div class="section level4">
+<h4 id="teoria-de-resposta-ao-item-e-dif">Teoria de Resposta ao Item e DIF<a class="anchor" aria-label="anchor" href="#teoria-de-resposta-ao-item-e-dif"></a>
+</h4>
+<p>Os modelos são ajustados por máxima verossimilhança marginal com
+<code>mirt</code>. O modelo Rasch e o PCM não correspondem a uma
+implementação de máxima verossimilhança condicional. S-X2 e C2 podem
+ficar indisponíveis em tabelas esparsas. O Q3 centrado descreve a
+dependência local e não constitui teste com limiar universal. Os escores
+EAP ou MAP e seus erros são condicionais à calibração dos itens; a
+incerteza dos parâmetros dos itens não está incorporada. Os testes
+conjuntos DIF comparam modelos aninhados com âncoras explicitamente
+justificadas. Não separam automaticamente DIF uniforme e não uniforme,
+nem comprovam viés. Não há exclusão automática. Para curvas
+multidimensionais, a interface gráfica ainda não fornece cortes ou
+superfícies; os gráficos disponíveis são unidimensionais.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="multiple-imputation-and-missingness-sensitivity">Multiple imputation and missingness sensitivity<a class="anchor" aria-label="anchor" href="#multiple-imputation-and-missingness-sensitivity"></a>
+</h3>
+<p>Protected semantic and structural cells cannot enter the selected
+imputation block, as targets or predictors. Explicitly define the
+applicable population and substantive variables. The
+independent-respondent FCS adapter <span class="citation">(<a href="#ref-vanbuuren2011">Buuren and Groothuis-Oudshoorn
+2011</a>)</span> uses PMM, logistic, polytomous or ordered regression
+according to declared types. Review chain traces and engine events.
+Observed missingness does not establish MCAR, MAR or MNAR. All
+completed-data fits must be admissible; Rubin pooling combines estimates
+and variances, not p-values. The optional continuous NARFCS delta
+sensitivity model differs from PMM; compare nonzero deltas against the
+matched zero-delta normal model. No clipping or silent deletion
+occurs.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">91</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>area<span class="op">=</span><span class="va">x</span>, advice<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>,<span class="st">"yes"</span><span class="op">)</span>,<span class="va">n</span>,<span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                adoption<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>,<span class="fl">1</span>,<span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">z</span><span class="op">$</span><span class="va">area</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">n</span>,<span class="fl">40</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="fu"><a href="../reference/form_missing_diagnostics.html">form_missing_diagnostics</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $summary</span></span>
+<span><span class="co">#&gt;   variable   n observed unclassified protected unclassified_prop</span></span>
+<span><span class="co">#&gt; 1     area 300      260           40         0         0.1333333</span></span>
+<span><span class="co">#&gt; 2   advice 300      300            0         0         0.0000000</span></span>
+<span><span class="co">#&gt; 3 adoption 300      300            0         0         0.0000000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $reasons</span></span>
+<span><span class="co">#&gt; [1] variable Freq    </span></span>
+<span><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $patterns</span></span>
+<span><span class="co">#&gt;   pattern   n</span></span>
+<span><span class="co">#&gt; 1     OOO 260</span></span>
+<span><span class="co">#&gt; 2     MOO  40</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $variables</span></span>
+<span><span class="co">#&gt; [1] "area"     "advice"   "adoption"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$pattern_order</span></span>
+<span><span class="co">#&gt; [1] "area"     "advice"   "adoption"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$legend</span></span>
+<span><span class="co">#&gt; [1] "O observed; M unclassified NA; P protected"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_missing_diagnostics"</span></span>
+<span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_impute_multiple.html">form_impute_multiple</a></span><span class="op">(</span><span class="va">z</span>,<span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>,m<span class="op">=</span><span class="fl">20</span>,maxit<span class="op">=</span><span class="fl">20</span>,seed<span class="op">=</span><span class="fl">91</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_missing.html">form_plot_missing</a></span><span class="op">(</span><span class="va">mi</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/mi-09h-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/form_mi_complete.html">form_mi_complete</a></span><span class="op">(</span><span class="va">mi</span>,<span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $data</span></span>
+<span><span class="co">#&gt;              area advice adoption</span></span>
+<span><span class="co">#&gt; 1    0.0445629152    yes        1</span></span>
+<span><span class="co">#&gt; 2    0.0215221196    yes        0</span></span>
+<span><span class="co">#&gt; 3    1.8438759785    yes        1</span></span>
+<span><span class="co">#&gt; 4    2.4709446839     no        1</span></span>
+<span><span class="co">#&gt; 5   -0.9070482574    yes        0</span></span>
+<span><span class="co">#&gt; 6    2.0330929415     no        1</span></span>
+<span><span class="co">#&gt; 7    0.2177063865    yes        0</span></span>
+<span><span class="co">#&gt; 8   -0.8354402072     no        0</span></span>
+<span><span class="co">#&gt; 9    1.9820133391     no        1</span></span>
+<span><span class="co">#&gt; 10  -0.0406252422    yes        0</span></span>
+<span><span class="co">#&gt; 11  -0.8539342233    yes        1</span></span>
+<span><span class="co">#&gt; 12  -0.8534802354     no        1</span></span>
+<span><span class="co">#&gt; 13  -0.6578305224    yes        0</span></span>
+<span><span class="co">#&gt; 14   0.0837062585     no        0</span></span>
+<span><span class="co">#&gt; 15  -0.9603762729    yes        0</span></span>
+<span><span class="co">#&gt; 16  -0.6506927712    yes        0</span></span>
+<span><span class="co">#&gt; 17  -0.4218496177    yes        0</span></span>
+<span><span class="co">#&gt; 18   0.4866033402    yes        1</span></span>
+<span><span class="co">#&gt; 19   2.0784716848     no        1</span></span>
+<span><span class="co">#&gt; 20  -1.3761591557     no        0</span></span>
+<span><span class="co">#&gt; 21  -0.6895401902    yes        0</span></span>
+<span><span class="co">#&gt; 22   1.3361492593    yes        1</span></span>
+<span><span class="co">#&gt; 23   1.2687662634     no        1</span></span>
+<span><span class="co">#&gt; 24  -0.8354402072     no        0</span></span>
+<span><span class="co">#&gt; 25  -1.3116143760     no        1</span></span>
+<span><span class="co">#&gt; 26   0.8211556055    yes        1</span></span>
+<span><span class="co">#&gt; 27   0.3340969593     no        1</span></span>
+<span><span class="co">#&gt; 28  -2.5512562904    yes        0</span></span>
+<span><span class="co">#&gt; 29  -0.2784223836    yes        1</span></span>
+<span><span class="co">#&gt; 30   2.3829109038     no        1</span></span>
+<span><span class="co">#&gt; 31   0.4075044824    yes        1</span></span>
+<span><span class="co">#&gt; 32  -0.6961187951     no        0</span></span>
+<span><span class="co">#&gt; 33   0.6411334518     no        0</span></span>
+<span><span class="co">#&gt; 34  -1.1322751078    yes        1</span></span>
+<span><span class="co">#&gt; 35  -0.7011789937    yes        0</span></span>
+<span><span class="co">#&gt; 36   1.2831478569    yes        1</span></span>
+<span><span class="co">#&gt; 37  -2.0060592162    yes        0</span></span>
+<span><span class="co">#&gt; 38   0.3498026637     no        0</span></span>
+<span><span class="co">#&gt; 39  -1.9726394672     no        0</span></span>
+<span><span class="co">#&gt; 40   0.0628590852     no        0</span></span>
+<span><span class="co">#&gt; 41   0.4075362714     no        0</span></span>
+<span><span class="co">#&gt; 42   0.2183965331    yes        1</span></span>
+<span><span class="co">#&gt; 43   0.0365518642    yes        1</span></span>
+<span><span class="co">#&gt; 44  -0.1561153713    yes        0</span></span>
+<span><span class="co">#&gt; 45  -0.1837077707     no        0</span></span>
+<span><span class="co">#&gt; 46   1.3734537950    yes        1</span></span>
+<span><span class="co">#&gt; 47  -0.5350436526     no        1</span></span>
+<span><span class="co">#&gt; 48   1.9820133391     no        1</span></span>
+<span><span class="co">#&gt; 49   0.3610207191    yes        0</span></span>
+<span><span class="co">#&gt; 50   0.2186640103    yes        0</span></span>
+<span><span class="co">#&gt; 51  -2.6089798190     no        0</span></span>
+<span><span class="co">#&gt; 52  -0.9928506094     no        1</span></span>
+<span><span class="co">#&gt; 53  -1.6131741711     no        0</span></span>
+<span><span class="co">#&gt; 54  -0.6355448880     no        0</span></span>
+<span><span class="co">#&gt; 55  -0.1911057429    yes        0</span></span>
+<span><span class="co">#&gt; 56   0.2472600874     no        0</span></span>
+<span><span class="co">#&gt; 57  -1.8204649054    yes        0</span></span>
+<span><span class="co">#&gt; 58  -1.5347231726     no        0</span></span>
+<span><span class="co">#&gt; 59  -0.0687123210    yes        1</span></span>
+<span><span class="co">#&gt; 60   0.4081576134     no        0</span></span>
+<span><span class="co">#&gt; 61  -2.2082850808    yes        0</span></span>
+<span><span class="co">#&gt; 62   1.9611834903     no        1</span></span>
+<span><span class="co">#&gt; 63   0.0300975338     no        0</span></span>
+<span><span class="co">#&gt; 64   0.8044027938     no        1</span></span>
+<span><span class="co">#&gt; 65  -0.4038826372    yes        0</span></span>
+<span><span class="co">#&gt; 66  -0.0838099355    yes        0</span></span>
+<span><span class="co">#&gt; 67  -0.1989794114     no        0</span></span>
+<span><span class="co">#&gt; 68   1.3523635453    yes        1</span></span>
+<span><span class="co">#&gt; 69   0.6004439779     no        1</span></span>
+<span><span class="co">#&gt; 70   1.1078596261     no        1</span></span>
+<span><span class="co">#&gt; 71   0.2533544165     no        0</span></span>
+<span><span class="co">#&gt; 72  -0.3045266865    yes        1</span></span>
+<span><span class="co">#&gt; 73   1.2383789113     no        1</span></span>
+<span><span class="co">#&gt; 74   2.1538027009     no        1</span></span>
+<span><span class="co">#&gt; 75  -1.1591074880    yes        0</span></span>
+<span><span class="co">#&gt; 76  -1.3761591557     no        0</span></span>
+<span><span class="co">#&gt; 77   1.2097405896     no        0</span></span>
+<span><span class="co">#&gt; 78   0.6804577386    yes        0</span></span>
+<span><span class="co">#&gt; 79  -1.8976197499     no        0</span></span>
+<span><span class="co">#&gt; 80  -0.4216376814    yes        0</span></span>
+<span><span class="co">#&gt; 81  -0.0988843422     no        0</span></span>
+<span><span class="co">#&gt; 82   0.5175376153    yes        1</span></span>
+<span><span class="co">#&gt; 83   0.8273384620    yes        1</span></span>
+<span><span class="co">#&gt; 84  -1.8678413823     no        1</span></span>
+<span><span class="co">#&gt; 85  -1.5347231726     no        0</span></span>
+<span><span class="co">#&gt; 86   1.1208910286    yes        0</span></span>
+<span><span class="co">#&gt; 87  -0.6842886752    yes        0</span></span>
+<span><span class="co">#&gt; 88   0.7135277349    yes        0</span></span>
+<span><span class="co">#&gt; 89  -1.1878075775    yes        1</span></span>
+<span><span class="co">#&gt; 90  -0.8098664975    yes        1</span></span>
+<span><span class="co">#&gt; 91  -0.7171631890    yes        0</span></span>
+<span><span class="co">#&gt; 92   0.3610207191    yes        0</span></span>
+<span><span class="co">#&gt; 93  -1.4216477392    yes        0</span></span>
+<span><span class="co">#&gt; 94  -0.7812862387    yes        0</span></span>
+<span><span class="co">#&gt; 95  -0.5794132357     no        0</span></span>
+<span><span class="co">#&gt; 96  -0.5344158552    yes        0</span></span>
+<span><span class="co">#&gt; 97   0.3564954976    yes        0</span></span>
+<span><span class="co">#&gt; 98   1.5081341222    yes        0</span></span>
+<span><span class="co">#&gt; 99   0.4475212569     no        1</span></span>
+<span><span class="co">#&gt; 100  0.7185689831    yes        1</span></span>
+<span><span class="co">#&gt; 101  0.2824463419    yes        0</span></span>
+<span><span class="co">#&gt; 102 -0.0313892509    yes        0</span></span>
+<span><span class="co">#&gt; 103 -0.9588782996    yes        0</span></span>
+<span><span class="co">#&gt; 104 -0.0406252422    yes        0</span></span>
+<span><span class="co">#&gt; 105 -1.7277299651    yes        1</span></span>
+<span><span class="co">#&gt; 106  0.1194909076     no        0</span></span>
+<span><span class="co">#&gt; 107 -0.0711969263     no        1</span></span>
+<span><span class="co">#&gt; 108 -1.4156588226     no        0</span></span>
+<span><span class="co">#&gt; 109  0.5304516248    yes        1</span></span>
+<span><span class="co">#&gt; 110  2.3546344376    yes        1</span></span>
+<span><span class="co">#&gt; 111 -0.7052672713     no        0</span></span>
+<span><span class="co">#&gt; 112 -1.3239225215     no        1</span></span>
+<span><span class="co">#&gt; 113  0.0361454701     no        0</span></span>
+<span><span class="co">#&gt; 114  1.0666970325     no        1</span></span>
+<span><span class="co">#&gt; 115 -0.0514036350     no        0</span></span>
+<span><span class="co">#&gt; 116 -1.1354270690    yes        0</span></span>
+<span><span class="co">#&gt; 117  0.5226393559     no        0</span></span>
+<span><span class="co">#&gt; 118  0.0049674735    yes        0</span></span>
+<span><span class="co">#&gt; 119 -1.5690254188    yes        0</span></span>
+<span><span class="co">#&gt; 120  0.8540036659     no        1</span></span>
+<span><span class="co">#&gt; 121 -0.2614246306     no        1</span></span>
+<span><span class="co">#&gt; 122 -0.6012579086     no        0</span></span>
+<span><span class="co">#&gt; 123 -0.0967137353     no        0</span></span>
+<span><span class="co">#&gt; 124 -0.2729847911     no        0</span></span>
+<span><span class="co">#&gt; 125 -0.8703816569     no        0</span></span>
+<span><span class="co">#&gt; 126 -0.4038826372    yes        0</span></span>
+<span><span class="co">#&gt; 127  1.6405419637     no        1</span></span>
+<span><span class="co">#&gt; 128  0.0471447658     no        0</span></span>
+<span><span class="co">#&gt; 129  0.1124774356     no        0</span></span>
+<span><span class="co">#&gt; 130 -1.1556847455     no        1</span></span>
+<span><span class="co">#&gt; 131  0.0227585929    yes        1</span></span>
+<span><span class="co">#&gt; 132 -0.5680763085     no        0</span></span>
+<span><span class="co">#&gt; 133 -0.3499121849     no        0</span></span>
+<span><span class="co">#&gt; 134 -1.3761591557     no        0</span></span>
+<span><span class="co">#&gt; 135 -0.6978903109    yes        1</span></span>
+<span><span class="co">#&gt; 136 -2.5512562904    yes        0</span></span>
+<span><span class="co">#&gt; 137  0.4937076817     no        0</span></span>
+<span><span class="co">#&gt; 138 -0.4787738499    yes        1</span></span>
+<span><span class="co">#&gt; 139  0.5298773387    yes        1</span></span>
+<span><span class="co">#&gt; 140  0.5935314985    yes        1</span></span>
+<span><span class="co">#&gt; 141 -1.6096631792    yes        0</span></span>
+<span><span class="co">#&gt; 142 -0.2599159916    yes        0</span></span>
+<span><span class="co">#&gt; 143  1.3657882065     no        0</span></span>
+<span><span class="co">#&gt; 144  0.2182902807    yes        0</span></span>
+<span><span class="co">#&gt; 145  1.1189604321    yes        1</span></span>
+<span><span class="co">#&gt; 146  0.1686963293    yes        1</span></span>
+<span><span class="co">#&gt; 147 -0.0002507236     no        1</span></span>
+<span><span class="co">#&gt; 148 -0.5434761081     no        0</span></span>
+<span><span class="co">#&gt; 149 -0.4464845157    yes        1</span></span>
+<span><span class="co">#&gt; 150  0.5367265810    yes        1</span></span>
+<span><span class="co">#&gt; 151 -1.8921821879    yes        0</span></span>
+<span><span class="co">#&gt; 152 -0.1549910955     no        1</span></span>
+<span><span class="co">#&gt; 153  1.0909382207     no        1</span></span>
+<span><span class="co">#&gt; 154 -1.3058741360     no        1</span></span>
+<span><span class="co">#&gt; 155  0.6540988196     no        1</span></span>
+<span><span class="co">#&gt; 156  0.5208657388    yes        1</span></span>
+<span><span class="co">#&gt; 157 -0.2706654755     no        1</span></span>
+<span><span class="co">#&gt; 158  1.7535229847     no        1</span></span>
+<span><span class="co">#&gt; 159 -1.6288712544     no        0</span></span>
+<span><span class="co">#&gt; 160  0.4866033402    yes        1</span></span>
+<span><span class="co">#&gt; 161  1.0628992779    yes        0</span></span>
+<span><span class="co">#&gt; 162  0.1534008875    yes        1</span></span>
+<span><span class="co">#&gt; 163  1.3388649793     no        1</span></span>
+<span><span class="co">#&gt; 164  2.0827253780    yes        1</span></span>
+<span><span class="co">#&gt; 165  1.4617585701    yes        0</span></span>
+<span><span class="co">#&gt; 166 -1.5694859403     no        0</span></span>
+<span><span class="co">#&gt; 167  1.1256616467     no        1</span></span>
+<span><span class="co">#&gt; 168  1.3734537950    yes        1</span></span>
+<span><span class="co">#&gt; 169 -0.3135464522    yes        1</span></span>
+<span><span class="co">#&gt; 170 -0.9636666496     no        1</span></span>
+<span><span class="co">#&gt; 171  1.8336799225     no        1</span></span>
+<span><span class="co">#&gt; 172  0.3352261228    yes        0</span></span>
+<span><span class="co">#&gt; 173  0.7417336664    yes        1</span></span>
+<span><span class="co">#&gt; 174 -0.6842886752    yes        0</span></span>
+<span><span class="co">#&gt; 175  0.5172647011     no        1</span></span>
+<span><span class="co">#&gt; 176 -0.5236442539     no        1</span></span>
+<span><span class="co">#&gt; 177 -0.7811861559    yes        1</span></span>
+<span><span class="co">#&gt; 178 -1.7183897256     no        0</span></span>
+<span><span class="co">#&gt; 179  1.1078596261     no        1</span></span>
+<span><span class="co">#&gt; 180 -0.9144022878    yes        1</span></span>
+<span><span class="co">#&gt; 181  1.3223108528     no        1</span></span>
+<span><span class="co">#&gt; 182 -0.2878504300    yes        0</span></span>
+<span><span class="co">#&gt; 183 -0.0711630690    yes        0</span></span>
+<span><span class="co">#&gt; 184  0.8211556055    yes        1</span></span>
+<span><span class="co">#&gt; 185 -1.2090292441    yes        0</span></span>
+<span><span class="co">#&gt; 186 -0.7441370877    yes        0</span></span>
+<span><span class="co">#&gt; 187 -1.1550931847    yes        0</span></span>
+<span><span class="co">#&gt; 188 -0.0797333657    yes        0</span></span>
+<span><span class="co">#&gt; 189  1.4628945358     no        1</span></span>
+<span><span class="co">#&gt; 190 -0.7011789937    yes        0</span></span>
+<span><span class="co">#&gt; 191 -2.3032223358    yes        0</span></span>
+<span><span class="co">#&gt; 192 -0.8703816569     no        0</span></span>
+<span><span class="co">#&gt; 193 -0.7126275807     no        1</span></span>
+<span><span class="co">#&gt; 194  1.3654060988     no        0</span></span>
+<span><span class="co">#&gt; 195  0.3342853064    yes        0</span></span>
+<span><span class="co">#&gt; 196  0.4937076817     no        0</span></span>
+<span><span class="co">#&gt; 197  0.8161256199     no        1</span></span>
+<span><span class="co">#&gt; 198 -0.3087214608     no        1</span></span>
+<span><span class="co">#&gt; 199  0.7336845934    yes        1</span></span>
+<span><span class="co">#&gt; 200  0.0038889562     no        1</span></span>
+<span><span class="co">#&gt; 201  1.4879150394    yes        0</span></span>
+<span><span class="co">#&gt; 202 -0.2599159916    yes        0</span></span>
+<span><span class="co">#&gt; 203 -0.5344158552    yes        0</span></span>
+<span><span class="co">#&gt; 204 -0.1330591143     no        1</span></span>
+<span><span class="co">#&gt; 205 -1.3523917181     no        0</span></span>
+<span><span class="co">#&gt; 206 -1.2090292441    yes        0</span></span>
+<span><span class="co">#&gt; 207 -0.2271379027    yes        0</span></span>
+<span><span class="co">#&gt; 208 -1.0150127637    yes        0</span></span>
+<span><span class="co">#&gt; 209 -1.0101333478    yes        1</span></span>
+<span><span class="co">#&gt; 210 -0.6399200127     no        0</span></span>
+<span><span class="co">#&gt; 211  0.5696390687    yes        1</span></span>
+<span><span class="co">#&gt; 212  1.0975084195    yes        1</span></span>
+<span><span class="co">#&gt; 213  1.0260984517     no        1</span></span>
+<span><span class="co">#&gt; 214  1.4666873061     no        0</span></span>
+<span><span class="co">#&gt; 215  0.1505014259     no        0</span></span>
+<span><span class="co">#&gt; 216 -0.4091168135     no        0</span></span>
+<span><span class="co">#&gt; 217  2.6937267545    yes        1</span></span>
+<span><span class="co">#&gt; 218  0.1667739257     no        1</span></span>
+<span><span class="co">#&gt; 219 -0.2652647243     no        1</span></span>
+<span><span class="co">#&gt; 220 -2.2438880748     no        0</span></span>
+<span><span class="co">#&gt; 221 -1.7562722465     no        0</span></span>
+<span><span class="co">#&gt; 222  1.5009351521    yes        1</span></span>
+<span><span class="co">#&gt; 223 -0.4850494900    yes        0</span></span>
+<span><span class="co">#&gt; 224  0.2255981305    yes        1</span></span>
+<span><span class="co">#&gt; 225  0.3610207191    yes        0</span></span>
+<span><span class="co">#&gt; 226  1.7784051457     no        1</span></span>
+<span><span class="co">#&gt; 227  0.0300975338     no        0</span></span>
+<span><span class="co">#&gt; 228  0.4361213280     no        1</span></span>
+<span><span class="co">#&gt; 229 -1.4813389334    yes        0</span></span>
+<span><span class="co">#&gt; 230  0.5344005313    yes        1</span></span>
+<span><span class="co">#&gt; 231 -0.8982489147    yes        0</span></span>
+<span><span class="co">#&gt; 232  0.5271092368    yes        1</span></span>
+<span><span class="co">#&gt; 233 -0.9945990359     no        0</span></span>
+<span><span class="co">#&gt; 234 -0.9222426871    yes        1</span></span>
+<span><span class="co">#&gt; 235  1.1981247450     no        1</span></span>
+<span><span class="co">#&gt; 236  0.2906799534    yes        1</span></span>
+<span><span class="co">#&gt; 237  2.0631599442    yes        1</span></span>
+<span><span class="co">#&gt; 238  0.6915820630     no        1</span></span>
+<span><span class="co">#&gt; 239 -0.5350436526     no        1</span></span>
+<span><span class="co">#&gt; 240 -0.9416307271    yes        1</span></span>
+<span><span class="co">#&gt; 241  0.1266366132    yes        0</span></span>
+<span><span class="co">#&gt; 242  0.7918231039    yes        1</span></span>
+<span><span class="co">#&gt; 243 -1.2403407399    yes        0</span></span>
+<span><span class="co">#&gt; 244  1.7148232925    yes        1</span></span>
+<span><span class="co">#&gt; 245  0.1686963293    yes        1</span></span>
+<span><span class="co">#&gt; 246 -0.2205940824     no        1</span></span>
+<span><span class="co">#&gt; 247 -1.7277299651    yes        1</span></span>
+<span><span class="co">#&gt; 248 -0.5864012639    yes        1</span></span>
+<span><span class="co">#&gt; 249  0.1139483259    yes        1</span></span>
+<span><span class="co">#&gt; 250 -1.1550931847    yes        0</span></span>
+<span><span class="co">#&gt; 251  0.9021350848    yes        0</span></span>
+<span><span class="co">#&gt; 252 -0.1074714229     no        0</span></span>
+<span><span class="co">#&gt; 253 -0.4451886313     no        0</span></span>
+<span><span class="co">#&gt; 254  1.2687662634     no        1</span></span>
+<span><span class="co">#&gt; 255 -2.7812112256     no        0</span></span>
+<span><span class="co">#&gt; 256  0.4617542578     no        1</span></span>
+<span><span class="co">#&gt; 257  1.0405794578    yes        1</span></span>
+<span><span class="co">#&gt; 258  0.9900147816    yes        0</span></span>
+<span><span class="co">#&gt; 259 -0.4892707030    yes        0</span></span>
+<span><span class="co">#&gt; 260  0.5262977275     no        1</span></span>
+<span><span class="co">#&gt; 261 -0.9661569567     no        1</span></span>
+<span><span class="co">#&gt; 262  1.8336799225     no        1</span></span>
+<span><span class="co">#&gt; 263 -1.4416660871    yes        0</span></span>
+<span><span class="co">#&gt; 264 -0.4451886313     no        0</span></span>
+<span><span class="co">#&gt; 265  0.5825163244    yes        1</span></span>
+<span><span class="co">#&gt; 266  0.1088829734     no        1</span></span>
+<span><span class="co">#&gt; 267  0.4023437070     no        1</span></span>
+<span><span class="co">#&gt; 268 -0.6578305224    yes        0</span></span>
+<span><span class="co">#&gt; 269 -0.8386217102    yes        0</span></span>
+<span><span class="co">#&gt; 270 -1.1055939138    yes        0</span></span>
+<span><span class="co">#&gt; 271 -0.3390099959    yes        1</span></span>
+<span><span class="co">#&gt; 272  1.4784006997     no        1</span></span>
+<span><span class="co">#&gt; 273  1.3654060988     no        0</span></span>
+<span><span class="co">#&gt; 274  1.3657882065     no        0</span></span>
+<span><span class="co">#&gt; 275 -1.1267876946     no        1</span></span>
+<span><span class="co">#&gt; 276  0.0388687792    yes        1</span></span>
+<span><span class="co">#&gt; 277  0.3564954976    yes        0</span></span>
+<span><span class="co">#&gt; 278 -0.3831366827    yes        0</span></span>
+<span><span class="co">#&gt; 279 -0.3391804286     no        1</span></span>
+<span><span class="co">#&gt; 280 -0.4451886313     no        0</span></span>
+<span><span class="co">#&gt; 281 -0.7086622423    yes        1</span></span>
+<span><span class="co">#&gt; 282  0.7538237743    yes        1</span></span>
+<span><span class="co">#&gt; 283  1.3352209698    yes        1</span></span>
+<span><span class="co">#&gt; 284  1.0110382609     no        1</span></span>
+<span><span class="co">#&gt; 285  0.0240332791    yes        1</span></span>
+<span><span class="co">#&gt; 286 -0.6903021343    yes        0</span></span>
+<span><span class="co">#&gt; 287 -1.0919555463    yes        0</span></span>
+<span><span class="co">#&gt; 288  0.0837062585     no        0</span></span>
+<span><span class="co">#&gt; 289 -0.5698189879     no        0</span></span>
+<span><span class="co">#&gt; 290 -0.0977751861    yes        1</span></span>
+<span><span class="co">#&gt; 291 -1.0674498769     no        1</span></span>
+<span><span class="co">#&gt; 292 -2.1343051067     no        1</span></span>
+<span><span class="co">#&gt; 293 -0.7050368007    yes        1</span></span>
+<span><span class="co">#&gt; 294  2.0784716848     no        1</span></span>
+<span><span class="co">#&gt; 295  0.0837062585     no        0</span></span>
+<span><span class="co">#&gt; 296 -1.0150127637    yes        0</span></span>
+<span><span class="co">#&gt; 297 -0.5698189879     no        0</span></span>
+<span><span class="co">#&gt; 298  0.7705452965     no        1</span></span>
+<span><span class="co">#&gt; 299  1.1011122311     no        1</span></span>
+<span><span class="co">#&gt; 300 -0.0797333657    yes        0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $dictionary</span></span>
+<span><span class="co">#&gt;   variable question         type n_levels block unit</span></span>
+<span><span class="co">#&gt; 1     area     &lt;NA&gt; quantitative       NA  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2   advice     &lt;NA&gt;       binary        2  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 3 adoption     &lt;NA&gt;       binary        2  &lt;NA&gt; &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $design</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $missing_map</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $passive_categories</span></span>
+<span><span class="co">#&gt; character(0)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $provenance</span></span>
+<span><span class="co">#&gt; list()</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $audit_log</span></span>
+<span><span class="co">#&gt; $audit_log[[1]]</span></span>
+<span><span class="co">#&gt; $audit_log[[1]]$action</span></span>
+<span><span class="co">#&gt; [1] "form_mi_complete"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $audit_log[[1]]$index</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $audit_log[[1]]$variables</span></span>
+<span><span class="co">#&gt; [1] "area"     "advice"   "adoption"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $audit_log[[1]]$imputed</span></span>
+<span><span class="co">#&gt;     area   advice adoption </span></span>
+<span><span class="co">#&gt;       40        0        0 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $audit_log[[1]]$assumption</span></span>
+<span><span class="co">#&gt; [1] "MAR working model"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_data"</span></span>
+<span><span class="va">pool</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_mi_regression.html">form_mi_regression</a></span><span class="op">(</span><span class="va">mi</span>,<span class="va">adoption</span><span class="op">~</span><span class="va">area</span><span class="op">+</span><span class="va">advice</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">pool</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$mi_pooled</span></span>
+<span><span class="co">#&gt;          term category  role    estimate        se      lower     upper</span></span>
+<span><span class="co">#&gt; 1 (Intercept)     &lt;NA&gt; logit  0.06927426 0.1875083 -0.2998090 0.4383576</span></span>
+<span><span class="co">#&gt; 2        area     &lt;NA&gt; logit  0.89697910 0.1443411  0.6127409 1.1812173</span></span>
+<span><span class="co">#&gt; 3   adviceyes     &lt;NA&gt; logit -0.16808998 0.2564715 -0.6728986 0.3367186</span></span>
+<span><span class="co">#&gt;         df      p_value     within      between total_variance        fmi</span></span>
+<span><span class="co">#&gt; 1 283.8350 7.120705e-01 0.03420380 0.0009100646     0.03515936 0.03396134</span></span>
+<span><span class="co">#&gt; 2 257.7032 2.060975e-09 0.01941733 0.0013495479     0.02083435 0.07516368</span></span>
+<span><span class="co">#&gt; 3 286.3331 5.127401e-01 0.06431805 0.0013900693     0.06577763 0.02894857</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$mi_complete_case</span></span>
+<span><span class="co">#&gt;          term category   estimate        se      p_value     upper      lower</span></span>
+<span><span class="co">#&gt; 1 (Intercept)     &lt;NA&gt;  0.2003916 0.1996675 3.155588e-01 0.5917328 -0.1909496</span></span>
+<span><span class="co">#&gt; 2        area     &lt;NA&gt;  0.8794877 0.1485248 3.190423e-09 1.1705909  0.5883844</span></span>
+<span><span class="co">#&gt; 3   adviceyes     &lt;NA&gt; -0.1778669 0.2718460 5.129231e-01 0.3549415 -0.7106753</span></span>
+<span><span class="co">#&gt;    role</span></span>
+<span><span class="co">#&gt; 1 logit</span></span>
+<span><span class="co">#&gt; 2 logit</span></span>
+<span><span class="co">#&gt; 3 logit</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$mi_pooled</span></span>
+<span><span class="co">#&gt;          term category  role estimate    se  lower upper      df   p_value</span></span>
+<span><span class="co">#&gt; 1 (Intercept)       NA logit    0,069 0,188 -0,300 0,438 283,835     0,712</span></span>
+<span><span class="co">#&gt; 2        area       NA logit    0,897 0,144  0,613 1,181 257,703 2,061e-09</span></span>
+<span><span class="co">#&gt; 3   adviceyes       NA logit   -0,168 0,256 -0,673 0,337 286,333     0,513</span></span>
+<span><span class="co">#&gt;   within   between total_variance   fmi</span></span>
+<span><span class="co">#&gt; 1  0,034 9,101e-04          0,035 0,034</span></span>
+<span><span class="co">#&gt; 2  0,019     0,001          0,021 0,075</span></span>
+<span><span class="co">#&gt; 3  0,064     0,001          0,066 0,029</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$mi_complete_case</span></span>
+<span><span class="co">#&gt;          term category estimate    se   p_value upper  lower  role</span></span>
+<span><span class="co">#&gt; 1 (Intercept)       NA    0,200 0,200     0,316 0,592 -0,191 logit</span></span>
+<span><span class="co">#&gt; 2        area       NA    0,879 0,149 3,190e-09 1,171  0,588 logit</span></span>
+<span><span class="co">#&gt; 3   adviceyes       NA   -0,178 0,272     0,513 0,355 -0,711 logit</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                                       mi_pooled </span></span>
+<span><span class="co">#&gt; "Coeficientes combinados pelas regras de Rubin" </span></span>
+<span><span class="co">#&gt;                                mi_complete_case </span></span>
+<span><span class="co">#&gt;                "Comparação com casos completos" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "Inferência condicionada aos modelos de imputação e análise; comparação com casos completos descritiva."                       </span></span>
+<span><span class="co">#&gt;  [2] "Identificadores técnicos preservados; NA indica indisponibilidade. O arredondamento de exibição não altera o resultado bruto."</span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_mi_regression"                                                                                            </span></span>
+<span><span class="co">#&gt;  [4] "imputation.m = 20"                                                                                                            </span></span>
+<span><span class="co">#&gt;  [5] "imputation.n = 300"                                                                                                           </span></span>
+<span><span class="co">#&gt;  [6] "imputation.k = 3"                                                                                                             </span></span>
+<span><span class="co">#&gt;  [7] "imputation.family = binary"                                                                                                   </span></span>
+<span><span class="co">#&gt;  [8] "imputation.conf_level = 0.95"                                                                                                 </span></span>
+<span><span class="co">#&gt;  [9] "imputation.assumption = MAR working model"                                                                                    </span></span>
+<span><span class="co">#&gt; [10] "imputation.delta = NULL"                                                                                                      </span></span>
+<span><span class="co">#&gt; [11] "presentation.language = pt-BR"                                                                                                </span></span>
+<span><span class="co">#&gt; [12] "presentation.digits = 3"                                                                                                      </span></span>
+<span><span class="co">#&gt; [13] "presentation.decimal_mark = ,"                                                                                                </span></span>
+<span><span class="co">#&gt; [14] "presentation.include_individuals = FALSE"                                                                                     </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_mi_regression"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation</span></span>
+<span><span class="co">#&gt; $metadata$imputation$m</span></span>
+<span><span class="co">#&gt; [1] 20</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$n</span></span>
+<span><span class="co">#&gt; [1] 300</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$k</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$family</span></span>
+<span><span class="co">#&gt; [1] "binary"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$conf_level</span></span>
+<span><span class="co">#&gt; [1] 0.95</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$assumption</span></span>
+<span><span class="co">#&gt; [1] "MAR working model"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$imputation$delta</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "pt-BR"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] ","</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span>
+<span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_missing_sensitivity.html">form_missing_sensitivity</a></span><span class="op">(</span><span class="va">z</span>,<span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>,<span class="va">adoption</span><span class="op">~</span><span class="va">area</span><span class="op">+</span><span class="va">advice</span>,</span>
+<span>  deltas<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>low<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>area<span class="op">=</span><span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>,zero<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>area<span class="op">=</span><span class="fl">0</span><span class="op">)</span>,high<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>area<span class="op">=</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_missing.html">form_plot_missing</a></span><span class="op">(</span><span class="va">sens</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/mi-09h-2.png" class="r-plt" alt="" width="700"></p>
+<div class="section level4">
+<h4 id="imputação-múltipla-e-sensibilidade">Imputação múltipla e sensibilidade<a class="anchor" aria-label="anchor" href="#imputa%C3%A7%C3%A3o-m%C3%BAltipla-e-sensibilidade"></a>
+</h4>
+<p>A seleção das variáveis exige justificativa substantiva. As ausências
+protegidas não são imputadas nem utilizadas como preditores. Compare as
+estimativas dos casos completos e das imputações, considerando a
+incerteza dentro e entre conjuntos. A hipótese MAR não é comprovada
+pelos padrões observados. O ajuste delta contínuo é uma hipótese de
+sensibilidade MNAR, em unidades originais; não estima o mecanismo de
+ausência. O cenário delta zero utiliza o mesmo modelo normal dos demais
+cenários. Delineamentos complexos e imputações multiníveis ainda não são
+suportados.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="open-ended-responses">Open-ended responses<a class="anchor" aria-label="anchor" href="#open-ended-responses"></a>
+</h3>
+<p>For the structural topic model engine and its assumptions, see <span class="citation">Roberts et al. (<a href="#ref-roberts2019">2019</a>)</span>.</p>
+<p>Tokenization retains accents and removes punctuation, symbols and
+URLs; numbers are retained. Stopword removal is opt-in because negation
+can change meaning. Inspect the document retention audit and feature
+vocabulary. N-grams are built after punctuation removal and may cross
+punctuation. A document is one applicable retained answer. Cooccurrence
+means presence in the same document, not adjacent words. Lexical CA
+compares group token profiles descriptively; token occurrences are not
+independent observations. Topic models and document clusters require
+substantive interpretation and sensitivity to vocabulary, number of
+topics and random starts. Short answers may not contain sufficient topic
+information. Do not export potentially identifying words or small-group
+summaries without review.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>answer<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"solo adubo"</span>, <span class="st">"solo calcario"</span>, <span class="st">"agua irrigacao"</span>,</span>
+<span>  <span class="st">"agua chuva"</span>, <span class="st">"assistencia credito"</span>, <span class="st">"credito cooperativa"</span><span class="op">)</span>,<span class="fl">10</span><span class="op">)</span>,</span>
+<span>  region<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span><span class="op">)</span>,each<span class="op">=</span><span class="fl">2</span><span class="op">)</span>,<span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text.html">form_text</a></span><span class="op">(</span><span class="va">d</span>,<span class="st">"answer"</span>,language<span class="op">=</span><span class="st">"pt"</span>,min_docfreq<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text_summary.html">form_text_summary</a></span><span class="op">(</span><span class="va">x</span>,top_n<span class="op">=</span><span class="fl">20</span>,min_cooccur<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">s</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$text_audit</span></span>
+<span><span class="co">#&gt;                   status  n</span></span>
+<span><span class="co">#&gt; 1              protected  0</span></span>
+<span><span class="co">#&gt; 2                missing  0</span></span>
+<span><span class="co">#&gt; 3                  blank  0</span></span>
+<span><span class="co">#&gt; 4 empty_after_processing  0</span></span>
+<span><span class="co">#&gt; 5               retained 60</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$text_terms</span></span>
+<span><span class="co">#&gt;          term frequency documents document_prop mean_tfidf</span></span>
+<span><span class="co">#&gt; 1        agua        20        20     0.3333333  0.1590404</span></span>
+<span><span class="co">#&gt; 2     credito        20        20     0.3333333  0.1590404</span></span>
+<span><span class="co">#&gt; 3        solo        20        20     0.3333333  0.1590404</span></span>
+<span><span class="co">#&gt; 4       adubo        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; 5 assistencia        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; 6    calcario        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; 7       chuva        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; 8 cooperativa        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; 9   irrigacao        10        10     0.1666667  0.1296919</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $raw$text_edges</span></span>
+<span><span class="co">#&gt;      from          to documents jaccard</span></span>
+<span><span class="co">#&gt; 1    solo       adubo        10     0.5</span></span>
+<span><span class="co">#&gt; 2 credito assistencia        10     0.5</span></span>
+<span><span class="co">#&gt; 3    solo    calcario        10     0.5</span></span>
+<span><span class="co">#&gt; 4    agua       chuva        10     0.5</span></span>
+<span><span class="co">#&gt; 5 credito cooperativa        10     0.5</span></span>
+<span><span class="co">#&gt; 6    agua   irrigacao        10     0.5</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$text_audit</span></span>
+<span><span class="co">#&gt;                   status  n</span></span>
+<span><span class="co">#&gt; 1              protected  0</span></span>
+<span><span class="co">#&gt; 2                missing  0</span></span>
+<span><span class="co">#&gt; 3                  blank  0</span></span>
+<span><span class="co">#&gt; 4 empty_after_processing  0</span></span>
+<span><span class="co">#&gt; 5               retained 60</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$text_terms</span></span>
+<span><span class="co">#&gt;          term frequency documents document_prop mean_tfidf</span></span>
+<span><span class="co">#&gt; 1        agua    20,000    20,000         0,333      0,159</span></span>
+<span><span class="co">#&gt; 2     credito    20,000    20,000         0,333      0,159</span></span>
+<span><span class="co">#&gt; 3        solo    20,000    20,000         0,333      0,159</span></span>
+<span><span class="co">#&gt; 4       adubo    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; 5 assistencia    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; 6    calcario    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; 7       chuva    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; 8 cooperativa    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; 9   irrigacao    10,000    10,000         0,167      0,130</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display$text_edges</span></span>
+<span><span class="co">#&gt;      from          to documents jaccard</span></span>
+<span><span class="co">#&gt; 1    solo       adubo    10,000   0,500</span></span>
+<span><span class="co">#&gt; 2 credito assistencia    10,000   0,500</span></span>
+<span><span class="co">#&gt; 3    solo    calcario    10,000   0,500</span></span>
+<span><span class="co">#&gt; 4    agua       chuva    10,000   0,500</span></span>
+<span><span class="co">#&gt; 5 credito cooperativa    10,000   0,500</span></span>
+<span><span class="co">#&gt; 6    agua   irrigacao    10,000   0,500</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                              text_audit                              text_terms </span></span>
+<span><span class="co">#&gt;   "Auditoria de retenção de documentos"       "Frequências dos termos e TF-IDF" </span></span>
+<span><span class="co">#&gt;                              text_edges </span></span>
+<span><span class="co">#&gt; "Arestas de coocorrência por documento" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "Análise textual exploratória sem pesos. Termos não são observações independentes. Revise termos, grupos e contagens quanto à privacidade antes de compartilhar."</span></span>
+<span><span class="co">#&gt;  [2] "Identificadores técnicos preservados; NA indica indisponibilidade. O arredondamento de exibição não altera o resultado bruto."                                  </span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_text_summary"                                                                                                                               </span></span>
+<span><span class="co">#&gt;  [4] "text.text = answer"                                                                                                                                             </span></span>
+<span><span class="co">#&gt;  [5] "text.language = pt"                                                                                                                                             </span></span>
+<span><span class="co">#&gt;  [6] "text.stopwords = FALSE"                                                                                                                                         </span></span>
+<span><span class="co">#&gt;  [7] "text.custom_removed = 0"                                                                                                                                        </span></span>
+<span><span class="co">#&gt;  [8] "text.ngrams = 1"                                                                                                                                                </span></span>
+<span><span class="co">#&gt;  [9] "text.min_docfreq = 2"                                                                                                                                           </span></span>
+<span><span class="co">#&gt; [10] "text.min_termfreq = 2"                                                                                                                                          </span></span>
+<span><span class="co">#&gt; [11] "text.weighted = FALSE"                                                                                                                                          </span></span>
+<span><span class="co">#&gt; [12] "text.top_n = 20"                                                                                                                                                </span></span>
+<span><span class="co">#&gt; [13] "text.min_cooccur = 2"                                                                                                                                           </span></span>
+<span><span class="co">#&gt; [14] "text.n_documents = 60"                                                                                                                                          </span></span>
+<span><span class="co">#&gt; [15] "text.n_features = 9"                                                                                                                                            </span></span>
+<span><span class="co">#&gt; [16] "presentation.language = pt-BR"                                                                                                                                  </span></span>
+<span><span class="co">#&gt; [17] "presentation.digits = 3"                                                                                                                                        </span></span>
+<span><span class="co">#&gt; [18] "presentation.decimal_mark = ,"                                                                                                                                  </span></span>
+<span><span class="co">#&gt; [19] "presentation.include_individuals = FALSE"                                                                                                                       </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_text_summary"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text</span></span>
+<span><span class="co">#&gt; $metadata$text$text</span></span>
+<span><span class="co">#&gt; [1] "answer"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$language</span></span>
+<span><span class="co">#&gt; [1] "pt"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$stopwords</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$custom_removed</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$ngrams</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$min_docfreq</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$min_termfreq</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$weighted</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$top_n</span></span>
+<span><span class="co">#&gt; [1] 20</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$min_cooccur</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$n_documents</span></span>
+<span><span class="co">#&gt; [1] 60</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$text$n_features</span></span>
+<span><span class="co">#&gt; [1] 9</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "pt-BR"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] ","</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span>
+<span><span class="fu"><a href="../reference/form_plot_text.html">form_plot_text</a></span><span class="op">(</span><span class="va">s</span>,<span class="st">"network"</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/text-09k-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text_ca.html">form_text_ca</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">d</span><span class="op">$</span><span class="va">region</span>,min_group<span class="op">=</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_text.html">form_plot_text</a></span><span class="op">(</span><span class="va">lex</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/text-09k-2.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text_cluster.html">form_text_cluster</a></span><span class="op">(</span><span class="va">x</span>,k<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">lda</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text_topics.html">form_text_topics</a></span><span class="op">(</span><span class="va">x</span>,k<span class="op">=</span><span class="fl">3</span>,engine<span class="op">=</span><span class="st">"lda"</span>,seed<span class="op">=</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_text.html">form_plot_text</a></span><span class="op">(</span><span class="va">lda</span>,<span class="st">"topics"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/text-09k-3.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_text_topics.html">form_text_topics</a></span><span class="op">(</span><span class="va">x</span>,k<span class="op">=</span><span class="fl">3</span>,engine<span class="op">=</span><span class="st">"stm"</span>,group<span class="op">=</span><span class="va">d</span><span class="op">$</span><span class="va">region</span>,seed<span class="op">=</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_text.html">form_plot_text</a></span><span class="op">(</span><span class="va">st</span>,<span class="st">"groups"</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v11-missing-multiselect-likert_files/figure-html/text-09k-4.png" class="r-plt" alt="" width="700"></p>
+<div class="section level4">
+<h4 id="respostas-abertas-e-mineração-textual">Respostas abertas e mineração textual<a class="anchor" aria-label="anchor" href="#respostas-abertas-e-minera%C3%A7%C3%A3o-textual"></a>
+</h4>
+<p>Cada documento corresponde a uma resposta aplicável e retida. O
+corpus preserva acentos, não realiza tradução nem radicalização e
+protege ausências declaradas. A análise é descritiva e não ponderada. A
+CA lexical usa contagens de termos, não testes de independência entre
+respondentes. O agrupamento usa distância cosseno sobre TF-IDF; LDA e
+STM recebem contagens inteiras. As médias de tópicos por grupo não são
+efeitos causais nem estimativas inferenciais. Revise palavras raras,
+nomes, grupos pequenos e informações pessoais antes de compartilhar
+resultados; os limiares de frequência não garantem anonimização. Os
+resultados individuais são omitidos das tabelas por padrão.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="psychometric-networks-and-exploratory-graph-analysis">Psychometric networks and exploratory graph analysis<a class="anchor" aria-label="anchor" href="#psychometric-networks-and-exploratory-graph-analysis"></a>
+</h3>
+<p>Network accuracy and dimensional exploration have different goals
+<span class="citation">(<a href="#ref-epskamp2018">Epskamp et al.
+2018</a>; <a href="#ref-golino2017">Golino and Epskamp
+2017</a>)</span>.</p>
+<p>Networks describe conditional associations among items. For ordinal
+ratings use explicit ordered factors or declared levels and polychoric
+correlations; do not infer causal influence from centrality. MGM edge
+magnitudes are unsigned and are not directly comparable with Gaussian
+partial correlations. The following synthetic illustration uses
+independent respondents and continuous item scores.</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">240</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>soil1<span class="op">=</span><span class="va">u</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, soil2<span class="op">=</span><span class="va">u</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, soil3<span class="op">=</span><span class="va">u</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>                extension1<span class="op">=</span><span class="va">v</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, extension2<span class="op">=</span><span class="va">v</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, extension3<span class="op">=</span><span class="va">v</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_network.html">form_network</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, model<span class="op">=</span><span class="st">"glasso"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_network.html">form_plot_network</a></span><span class="op">(</span><span class="va">net</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="va">boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_network_boot.html">form_network_boot</a></span><span class="op">(</span><span class="va">net</span>, B<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">boot</span>, language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="va">ega</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_ega.html">form_ega</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, correlation<span class="op">=</span><span class="st">"pearson"</span><span class="op">)</span></span>
+<span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_ega_boot.html">form_ega_boot</a></span><span class="op">(</span><span class="va">ega</span>, B<span class="op">=</span><span class="fl">500</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_network.html">form_plot_network</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"dimensions"</span><span class="op">)</span></span>
+<span><span class="va">efa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_efa.html">form_efa</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, nfactors<span class="op">=</span><span class="fl">2</span>, correlation<span class="op">=</span><span class="st">"pearson"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_ega_compare.html">form_ega_compare</a></span><span class="op">(</span><span class="va">ega</span>, <span class="va">efa</span><span class="op">)</span></span></code></pre></div>
+<p>Amostras pequenas podem gerar redes vazias, categorias ausentes e
+comunidades instáveis. Examine o registro de falhas e a estabilidade; as
+frequências de bootstrap condicionam-se aos ajustes bem-sucedidos.
+Nenhum item é removido automaticamente. As redes são não ponderadas, de
+casos completos independentes. A triagem de redundância por correlação
+marginal não equivale à UVA. As correlações de centralidade após
+exclusão de casos não são o coeficiente CS.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-bilderLoughin2004" class="csl-entry">
 Bilder, Christopher R., and Thomas M. Loughin. 2004. <span>“Testing for
 Marginal Independence Between Two Categorical Variables with Multiple
 Responses.”</span> <em>Biometrics</em> 60 (1): 241–48. <a href="https://doi.org/10.1111/j.0006-341X.2004.00147.x" class="external-link">https://doi.org/10.1111/j.0006-341X.2004.00147.x</a>.
 </div>
+<div id="ref-vanbuuren2011" class="csl-entry">
+Buuren, Stef van, and Karin Groothuis-Oudshoorn. 2011. <span>“<span class="nocase">mice: Multivariate Imputation by Chained Equations in
+R</span>.”</span> <em>Journal of Statistical Software</em>, ahead of
+print. <a href="https://doi.org/10.18637/jss.v045.i03" class="external-link">https://doi.org/10.18637/jss.v045.i03</a>.
+</div>
+<div id="ref-chalmers2012" class="csl-entry">
+Chalmers, R. Philip. 2012. <span>“<span class="nocase">mirt: A
+Multidimensional Item Response Theory Package for the R
+Environment</span>.”</span> <em>Journal of Statistical Software</em>,
+ahead of print. <a href="https://doi.org/10.18637/jss.v048.i06" class="external-link">https://doi.org/10.18637/jss.v048.i06</a>.
+</div>
 <div id="ref-cronbach1951" class="csl-entry">
 Cronbach, Lee J. 1951. <span>“Coefficient Alpha and the Internal
 Structure of Tests.”</span> <em>Psychometrika</em> 16 (3): 297–334. <a href="https://doi.org/10.1007/BF02310555" class="external-link">https://doi.org/10.1007/BF02310555</a>.
+</div>
+<div id="ref-epskamp2018" class="csl-entry">
+Epskamp, Sacha, Denny Borsboom, and Eiko I. Fried. 2018. <span>“<span class="nocase">Estimating Psychological Networks and Their Accuracy: A
+Tutorial Paper</span>.”</span> <em>Behavior Research Methods</em>, ahead
+of print. <a href="https://doi.org/10.3758/s13428-017-0862-1" class="external-link">https://doi.org/10.3758/s13428-017-0862-1</a>.
+</div>
+<div id="ref-golino2017" class="csl-entry">
+Golino, Hudson F., and Sacha Epskamp. 2017. <span>“<span class="nocase">Exploratory Graph Analysis: A New Approach for Estimating
+the Number of Dimensions in Psychological Research</span>.”</span>
+<em>PLOS ONE</em>, ahead of print. <a href="https://doi.org/10.1371/journal.pone.0174035" class="external-link">https://doi.org/10.1371/journal.pone.0174035</a>.
 </div>
 <div id="ref-josse2016" class="csl-entry">
 Josse, Julie, and François Husson. 2016. <span>“missMDA: A Package for
@@ -2117,6 +3772,18 @@ Options.”</span> <em>The R Journal</em> 6 (1): 144–50. <a href="https://doi.
 Le Roux, Brigitte, and Henry Rouanet. 2010. <em>Multiple Correspondence
 Analysis</em>. Vol. 163. Quantitative Applications in the Social
 Sciences. SAGE Publications. <a href="https://doi.org/10.4135/9781412993906" class="external-link">https://doi.org/10.4135/9781412993906</a>.
+</div>
+<div id="ref-roberts2019" class="csl-entry">
+Roberts, Margaret E., Brandon M. Stewart, and Dustin Tingley. 2019.
+<span>“<span class="nocase">stm: An R Package for Structural Topic
+Models</span>.”</span> <em>Journal of Statistical Software</em>, ahead
+of print. <a href="https://doi.org/10.18637/jss.v091.i02" class="external-link">https://doi.org/10.18637/jss.v091.i02</a>.
+</div>
+<div id="ref-rosseel2012" class="csl-entry">
+Rosseel, Yves. 2012. <span>“<span class="nocase">lavaan: An R Package
+for Structural Equation Modeling</span>.”</span> <em>Journal of
+Statistical Software</em>, ahead of print. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link">https://doi.org/10.18637/jss.v048.i02</a>.
+</div>
 </div>
 </div>
 </div>

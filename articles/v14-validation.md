@@ -302,7 +302,7 @@ conventions.
 
 Specific MCA excludes declared categories from the active geometry while
 retaining the respondent structure. `GDAtools` is the reference backend
-used by the package for this variant ([Robette 2025](#ref-gdatools2025);
+used by the package for this variant ([Robette 2026](#ref-gdatools2025);
 [Le Roux and Rouanet 2005](#ref-lerouxRouanet2005)).
 
 ``` r
@@ -761,6 +761,8 @@ bad <- data.frame(
 
 # This should fail rather than silently run nominal MCA.
 mca_ordered(bad, nd = 2)
+#> Error:
+#> ! Ordered MCA requires at least two active ordered factors.
 ```
 
 Formal unit tests assert the expected error message. Testing error paths
@@ -1002,7 +1004,7 @@ et al. 2022](#ref-chavent2022)).
 If an analysis uses Rao-Scott inference through `survey`, the methods
 section can cite Rao and Scott for the test and Lumley/`survey` for the
 implementation ([Rao and Scott 1981](#ref-raoScott1981); [Lumley
-2004](#ref-lumley2004); [Lumley et al. 2026](#ref-survey2026)).
+2004](#ref-lumley2004), [2026](#ref-survey2026)).
 
 Similarly, using `MCAvariants` should not replace the broader
 methodological reference for correspondence-analysis variants when the
@@ -1023,12 +1025,7 @@ expectations. A local developer can run:
 testthat::test_local()
 ```
 
-or:
-
-``` r
-
-devtools::test()
-```
+The local release runner also records skipped test blocks.
 
 A successful test suite is necessary but insufficient: examples and
 vignettes can still contain stale code that the tests never execute.
@@ -1037,7 +1034,7 @@ vignettes can still contain stale code that the tests never execute.
 
 A stronger documentation validation installs the package into an
 isolated library, then renders each vignette against that installed copy
-rather than relying on `devtools::load_all()`.
+rather than relying on a development loader.
 
 Conceptually:
 
@@ -1215,35 +1212,17 @@ The bibliography audit should be repeated if:
 - citation-manager export modifies author accents or titles.
 
 The release record should preserve both `references.bib` and
-`REFERENCE_METADATA_AUDIT.md`.
+`validation/BIBLIOGRAPHY_AUDIT_11A.csv`.
 
 ## 47. A complete local validation sequence
 
 ``` r
 
-# 1. Start a clean R session.
-
-# 2. Install development dependencies as needed.
-# remotes::install_deps(dependencies = TRUE)
-
-# 3. Unit/integration tests.
-devtools::test()
-
-# 4. Regenerate documentation.
-roxygen2::roxygenise()
-
-# 5. Build vignettes or render all vignettes independently.
-devtools::build_vignettes()
-
-# 6. Build source tarball.
-tarball <- devtools::build()
-
-# 7. Check the built tarball.
-rcmdcheck::rcmdcheck(
-  tarball,
-  args = "--as-cran",
-  error_on = "never"
-)
+# From the package source root in a fresh session.
+# Install optional validation dependencies explicitly, if desired.
+# system2("Rscript", c("tools/install_dependencies_11C.R", "--all"))
+# Run the integrated candidate check; exit 2 requires human review.
+system2("Rscript", "tools/validate_release_11C.R")
 ```
 
 The package also contains a detailed local-validation document for
@@ -1329,12 +1308,12 @@ update validation records and checksums.
 |----|----|
 | native CA | `ca` / CA identities ([Greenacre 2017](#ref-greenacre2017); [Nenadić and Greenacre 2007](#ref-nenadic2007)) |
 | indicator/adjusted MCA | [`ca::mjca()`](https://rdrr.io/pkg/ca/man/mjca.html) ([Nenadić and Greenacre 2007](#ref-nenadic2007)) |
-| specific MCA | [`GDAtools::speMCA()`](https://nicolas-robette.frama.io/GDAtools/reference/speMCA.html) ([Robette 2025](#ref-gdatools2025)) |
-| between-class MCA | [`GDAtools::bcMCA()`](https://nicolas-robette.frama.io/GDAtools/reference/bcMCA.html) ([Robette 2025](#ref-gdatools2025)) |
+| specific MCA | [`GDAtools::speMCA()`](https://nicolas-robette.frama.io/GDAtools/reference/speMCA.html) ([Robette 2026](#ref-gdatools2025)) |
+| between-class MCA | [`GDAtools::bcMCA()`](https://nicolas-robette.frama.io/GDAtools/reference/bcMCA.html) ([Robette 2026](#ref-gdatools2025)) |
 | ordered MCA | `MCAvariants` ([Lombardo and Beh 2023](#ref-mcavariants2023)) |
 | ordinal effects | `DescTools` + categorical-data theory ([Agresti 2018](#ref-agresti2018)) |
 | multiple-response inference | `MRCV` ([Koziol and Bilder 2014](#ref-koziolBilder2014)) |
-| survey design/calibration | `survey` ([Lumley 2004](#ref-lumley2004); [Lumley et al. 2026](#ref-survey2026)) |
+| survey design/calibration | `survey` ([Lumley 2004](#ref-lumley2004), [2026](#ref-survey2026)) |
 | Rao-Scott categorical inference | Rao & Scott ([Rao and Scott 1981](#ref-raoScott1981), [1984](#ref-raoScott1984)) |
 | MCA imputation | `missMDA` ([Josse and Husson 2016](#ref-josse2016)) |
 | mixed-data FAMD | `FactoMineR` ([Lê et al. 2008](#ref-le2008)) |
@@ -1380,8 +1359,8 @@ Shiny interfaces.
 installed package, not only against objects available in a development
 session.
 
-**Release artifact.** The built tarball—not just the source
-directory—must pass `R CMD check`.
+**Release artifact.** The built tarball, not just the source directory,
+must pass `R CMD check`.
 
 A strong release requires evidence from all six layers.
 
@@ -1654,7 +1633,7 @@ unambiguous.
 Release evidence should remain transparent, reproducible, independently
 inspectable, and tied to one immutable artifact.
 
-## 53. Final perspective
+## 73. Final perspective
 
 Validation should make the software easier to trust and easier to
 challenge. A good package does not merely return plausible numbers; it
@@ -1670,9 +1649,287 @@ immutable-tarball check -\> reference-metadata audit.**
 
 Each layer catches a different class of error. Together they provide
 evidence that the software behaves as specified while leaving the
-scientific decisions—questionnaire validity, sampling, interpretation,
-and causal claims—where they belong: with the researcher and study
+scientific decisions, questionnaire validity, sampling, interpretation,
+and causal claims, where they belong: with the researcher and study
 design.
+
+## Small-sample design and prospective simulation
+
+No sample-size threshold is sufficient for all CA, MCA, factor, IRT,
+latent class or regression analyses. Inspect the complete analysis
+block, category frequencies, group sizes, rank and precision. An
+unequal-weighting ESS is not an estimate of the full survey design
+effect. Use
+[`form_sample_adequacy()`](https://wep69.github.io/agriFormFlow/reference/form_sample_adequacy.md)
+before fitting; it never deletes cases or certifies suitability.
+
+``` r
+
+d <- data.frame(adoption = factor(c("yes", "no", "yes", "no")),
+                region = factor(c("A", "A", "B", "B")),
+                w = c(1, 1, 2, 3))
+form_sample_adequacy(d, c("adoption", "region"), method = "regression",
+                     weights = "w", group = "region")
+#> $summary
+#>   n n_complete n_incomplete p free_parameters complete_per_parameter kish_ess
+#> 1 4          4            0 2              NA                     NA 3.266667
+#>   n_sparse_categories n_absent_categories n_group_unavailable design_present
+#> 1                   4                   0                   0          FALSE
+#> 
+#> $variables
+#>   variable n_observed n_protected n_other_unavailable
+#> 1 adoption          4           0                   0
+#> 2   region          4           0                   0
+#> 
+#> $categories
+#>   variable category n n_complete rare
+#> 1 adoption       no 2          2 TRUE
+#> 2 adoption      yes 2          2 TRUE
+#> 3   region        A 2          2 TRUE
+#> 4   region        B 2          2 TRUE
+#> 
+#> $pairs
+#>   variable1 variable2 n_complete
+#> 1  adoption  adoption          4
+#> 2  adoption    region          4
+#> 3    region    region          4
+#> 
+#> $groups
+#>   group n n_complete
+#> 1     A 2          2
+#> 2     B 2          2
+#> 
+#> $weights
+#>   n n_positive n_zero kish_ess  fraction unequal_weighting_effect
+#> 1 4          4      0 3.266667 0.8166667                  1.22449
+#>   max_weight_share
+#> 1        0.4285714
+#> 
+#> $metadata
+#> $metadata$method
+#> [1] "regression"
+#> 
+#> $metadata$sparse_n
+#> [1] 5
+#> 
+#> $metadata$group
+#> [1] "region"
+#> 
+#> $metadata$design_present
+#> [1] FALSE
+#> 
+#> $metadata$scope
+#> [1] "descriptive; complete block, no adequacy cutoff"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "agri_sample_adequacy"
+form_small_exact(matrix(c(1, 9, 11, 3), 2))
+#> $summary
+#>    n     p_value expected_min expected_lt5  B exceedances mcse mc_lower
+#> 1 24 0.002759456            5            0 NA          NA   NA       NA
+#>   mc_upper odds_ratio        lower    upper
+#> 1       NA 0.03723312 0.0006438284 0.425884
+#> 
+#> $observed
+#>      [,1] [,2]
+#> [1,]    1   11
+#> [2,]    9    3
+#> 
+#> $expected
+#>      [,1] [,2]
+#> [1,]    5    7
+#> [2,]    5    7
+#> 
+#> $test
+#> 
+#>  Fisher's Exact Test for Count Data
+#> 
+#> data:  a
+#> p-value = 0.002759
+#> alternative hypothesis: true odds ratio is not equal to 1
+#> 95 percent confidence interval:
+#>  0.0006438284 0.4258840381
+#> sample estimates:
+#> odds ratio 
+#> 0.03723312 
+#> 
+#> 
+#> $metadata
+#> $metadata$method
+#> [1] "exact"
+#> 
+#> $metadata$seed
+#> [1] 123
+#> 
+#> $metadata$conf_level
+#> [1] 0.95
+#> 
+#> $metadata$workspace
+#> [1] 200000
+#> 
+#> $metadata$scope
+#> [1] "fixed-margin independent integer counts"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "agri_small_exact"
+```
+
+Prospective simulations require a declared data-generating mechanism and
+known estimand, not observed post-hoc power. Under a null, the rejection
+rate estimates type I error; under an alternative it estimates power
+conditional on successful tests. Vary sample size, imbalance,
+missingness and model assumptions in separate scenarios. The simulation
+log retains errors and warnings. A result with few successful fits is
+not evidence of good performance. Monte Carlo standard errors are
+distinct from confidence intervals for the target parameter.
+
+``` r
+
+generate <- function(n) rnorm(n, mean = 0.4, sd = 1)
+analyse <- list(t = function(y) {
+  f <- t.test(y)
+  list(estimate = mean(y), lower = f$conf.int[1],
+       upper = f$conf.int[2], p_value = f$p.value)
+})
+sim <- form_power_simulation(c(20, 40, 80), generate, analyse,
+                             truth = 0.4, B = 2000, seed = 123)
+form_table(sim, language = "pt-BR")
+#> $raw
+#> $raw$simulation_performance
+#>    n method    B n_success success_rate success_mcse success_lower
+#> 1 20      t 2000      2000            1            0     0.9981573
+#> 2 40      t 2000      2000            1            0     0.9981573
+#> 3 80      t 2000      2000            1            0     0.9981573
+#>   success_upper low_success          bias   bias_mcse empirical_sd      rmse
+#> 1             1       FALSE  8.827855e-04 0.005018826    0.2244487 0.2243944
+#> 2             1       FALSE -8.028582e-05 0.003494241    0.1562672 0.1562281
+#> 3             1       FALSE -2.617654e-03 0.002527800    0.1130467 0.1130487
+#>   n_test rejection_rate rejection_mcse rejection_lower rejection_upper
+#> 1   2000         0.3965    0.010938184       0.3749765       0.4183274
+#> 2   2000         0.6975    0.010271167       0.6768399       0.7175795
+#> 3   2000         0.9310    0.005667407       0.9189971       0.9417196
+#>   success_and_reject n_interval coverage coverage_mcse coverage_lower
+#> 1             0.3965       2000   0.9415   0.005247750      0.9303006
+#> 2             0.6975       2000   0.9515   0.004803527      0.9411523
+#> 3             0.9310       2000   0.9495   0.004896415      0.9389741
+#>   coverage_upper mean_width n_recovery mean_recovery recovery_mcse
+#> 1      0.9513819  0.9247949          0            NA            NA
+#> 2      0.9604966  0.6351390          0            NA            NA
+#> 3      0.9586816  0.4424365          0            NA            NA
+#> 
+#> 
+#> $display
+#> $display$simulation_performance
+#>    n method    B n_success success_rate success_mcse success_lower
+#> 1 20      t 2000      2000        1,000        0,000         0,998
+#> 2 40      t 2000      2000        1,000        0,000         0,998
+#> 3 80      t 2000      2000        1,000        0,000         0,998
+#>   success_upper low_success       bias bias_mcse empirical_sd  rmse   n_test
+#> 1         1,000       FALSE  8,828e-04     0,005        0,224 0,224 2000,000
+#> 2         1,000       FALSE -8,029e-05     0,003        0,156 0,156 2000,000
+#> 3         1,000       FALSE     -0,003     0,003        0,113 0,113 2000,000
+#>   rejection_rate rejection_mcse rejection_lower rejection_upper
+#> 1          0,397          0,011           0,375           0,418
+#> 2          0,698          0,010           0,677           0,718
+#> 3          0,931          0,006           0,919           0,942
+#>   success_and_reject n_interval coverage coverage_mcse coverage_lower
+#> 1              0,397   2000,000    0,942         0,005          0,930
+#> 2              0,698   2000,000    0,952         0,005          0,941
+#> 3              0,931   2000,000    0,950         0,005          0,939
+#>   coverage_upper mean_width n_recovery mean_recovery recovery_mcse
+#> 1          0,951      0,925          0            NA            NA
+#> 2          0,960      0,635          0            NA            NA
+#> 3          0,959      0,442          0            NA            NA
+#> 
+#> 
+#> $captions
+#>                simulation_performance 
+#> "Desempenho por cenário de simulação" 
+#> 
+#> $notes
+#>  [1] "Desempenho condicional usa ajustes bem-sucedidos; examine falhas e denominadores. Taxa de rejeição é poder apenas sob alternativa."
+#>  [2] "Identificadores técnicos preservados; NA indica indisponibilidade. O arredondamento de exibição não altera o resultado bruto."     
+#>  [3] "source_class = agri_power_simulation"                                                                                              
+#>  [4] "sample.truth = 0.4"                                                                                                                
+#>  [5] "sample.B = 2000"                                                                                                                   
+#>  [6] "sample.alpha = 0.05"                                                                                                               
+#>  [7] "sample.seed = 123"                                                                                                                 
+#>  [8] "sample.accept_warnings = FALSE"                                                                                                    
+#>  [9] "sample.min_success = 0.8"                                                                                                          
+#> [10] "sample.scope = prospective scenario; conditional performance"                                                                      
+#> [11] "presentation.language = pt-BR"                                                                                                     
+#> [12] "presentation.digits = 3"                                                                                                           
+#> [13] "presentation.decimal_mark = ,"                                                                                                     
+#> [14] "presentation.include_individuals = FALSE"                                                                                          
+#> 
+#> $metadata
+#> $metadata$source_class
+#> [1] "agri_power_simulation"
+#> 
+#> $metadata$sample
+#> $metadata$sample$truth
+#> [1] 0.4
+#> 
+#> $metadata$sample$B
+#> [1] 2000
+#> 
+#> $metadata$sample$alpha
+#> [1] 0.05
+#> 
+#> $metadata$sample$seed
+#> [1] 123
+#> 
+#> $metadata$sample$accept_warnings
+#> [1] FALSE
+#> 
+#> $metadata$sample$min_success
+#> [1] 0.8
+#> 
+#> $metadata$sample$scope
+#> [1] "prospective scenario; conditional performance"
+#> 
+#> 
+#> $metadata$presentation
+#> $metadata$presentation$language
+#> [1] "pt-BR"
+#> 
+#> $metadata$presentation$digits
+#> [1] 3
+#> 
+#> $metadata$presentation$decimal_mark
+#> [1] ","
+#> 
+#> $metadata$presentation$include_individuals
+#> [1] FALSE
+#> 
+#> 
+#> 
+#> attr(,"class")
+#> [1] "agri_form_tables"
+form_plot_sample(sim, "rejection_rate")
+```
+
+![](v14-validation_files/figure-html/small-sample-simulation-1.png)
+
+For factor or class recovery, a callback may return a bounded,
+prespecified recovery score in \[0,1\] (e.g., proportion of correctly
+recovered dimensions or a suitably defined agreement metric). It must
+account for label or axis ambiguity and use a common estimand across
+competing methods. The API does not itself calibrate a psychometric
+model or select a sample size. See Morris et al.
+([2019](#ref-morris2019)).
+
+### Aplicação em português
+
+Declare o cenário, o estimando e a precisão pretendida antes de simular.
+Compare cobertura, viés, taxa de sucesso e recuperação, não somente
+rejeição. O tamanho efetivo de Kish descreve a desigualdade dos pesos;
+efeitos de conglomerados, estratos e seleção exigem avaliação
+específica. A função de adequação não aprova ou rejeita a amostra
+automaticamente. Não descarte categorias raras sem justificativa
+substantiva.
 
 Agresti, Alan. 2018. *An Introduction to Categorical Data Analysis*. 3rd
 ed. Wiley Series in Probability and Statistics. John Wiley & Sons.
@@ -1722,9 +1979,12 @@ Statistical Software* 9 (8): 1–19.
 Lumley, Thomas. 2010. *Complex Surveys: A Guide to Analysis Using r*.
 John Wiley & Sons. <https://doi.org/10.1002/9780470580066>.
 
-Lumley, Thomas, Peter Gao, Ben Schneider, and Stas Kolenkikov. 2026.
-*Survey: Analysis of Complex Survey Samples*.
+Lumley, Thomas. 2026. *Survey: Analysis of Complex Survey Samples*.
 <https://doi.org/10.32614/CRAN.package.survey>.
+
+Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019. “Using
+Simulation Studies to Evaluate Statistical Methods.” *Statistics in
+Medicine*, ahead of print. <https://doi.org/10.1002/sim.8086>.
 
 Nenadić, Oleg, and Michael Greenacre. 2007. “Correspondence Analysis in
 r, with Two- and Three-Dimensional Graphics: The Ca Package.” *Journal
@@ -1742,5 +2002,5 @@ Contingency Tables with Cell Proportions Estimated from Survey Data.”
 *The Annals of Statistics* 12 (1): 46–60.
 <https://doi.org/10.1214/aos/1176346391>.
 
-Robette, Nicolas. 2025. *GDAtools: Geometric Data Analysis*.
+Robette, Nicolas. 2026. *GDAtools: Geometric Data Analysis*.
 <https://doi.org/10.32614/CRAN.package.GDAtools>.

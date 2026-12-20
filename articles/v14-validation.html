@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -409,7 +409,7 @@ inertia conventions.</p>
 </h2>
 <p>Specific MCA excludes declared categories from the active geometry
 while retaining the respondent structure. <code>GDAtools</code> is the
-reference backend used by the package for this variant <span class="citation">(<a href="#ref-gdatools2025">Robette 2025</a>; <a href="#ref-lerouxRouanet2005">Le Roux and Rouanet 2005</a>)</span>.</p>
+reference backend used by the package for this variant <span class="citation">(<a href="#ref-gdatools2025">Robette 2026</a>; <a href="#ref-lerouxRouanet2005">Le Roux and Rouanet 2005</a>)</span>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">403</span><span class="op">)</span></span>
 <span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -827,7 +827,9 @@ requests ordered MCA.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># This should fail rather than silently run nominal MCA.</span></span>
-<span><span class="fu"><a href="../reference/mca_ordered.html">mca_ordered</a></span><span class="op">(</span><span class="va">bad</span>, nd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/mca_ordered.html">mca_ordered</a></span><span class="op">(</span><span class="va">bad</span>, nd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Ordered MCA requires at least two active ordered factors.</span></span></code></pre></div>
 <p>Formal unit tests assert the expected error message. Testing error
 paths protects scientific intent just as much as testing successful
 calculations.</p>
@@ -1044,8 +1046,7 @@ both needed<a class="anchor" aria-label="anchor" href="#why-software-package-cit
 </h2>
 <p>If an analysis uses Rao-Scott inference through <code>survey</code>,
 the methods section can cite Rao and Scott for the test and
-Lumley/<code>survey</code> for the implementation <span class="citation">(<a href="#ref-raoScott1981">Rao and Scott 1981</a>; <a href="#ref-lumley2004">Lumley 2004</a>; <a href="#ref-survey2026">Lumley
-et al. 2026</a>)</span>.</p>
+Lumley/<code>survey</code> for the implementation <span class="citation">(<a href="#ref-raoScott1981">Rao and Scott 1981</a>; <a href="#ref-lumley2004">Lumley 2004</a>, <a href="#ref-survey2026">2026</a>)</span>.</p>
 <p>Similarly, using <code>MCAvariants</code> should not replace the
 broader methodological reference for correspondence-analysis variants
 when the manuscript discusses method theory <span class="citation">(<a href="#ref-behLombardo2014">Beh and Lombardo 2014</a>; <a href="#ref-mcavariants2023">Lombardo and Beh 2023</a>)</span>.</p>
@@ -1059,9 +1060,7 @@ only authority for a mature statistical method.</p>
 integration expectations. A local developer can run:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_package.html" class="external-link">test_local</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>or:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The local release runner also records skipped test blocks.</p>
 <p>A successful test suite is necessary but insufficient: examples and
 vignettes can still contain stale code that the tests never execute.</p>
 </div>
@@ -1070,9 +1069,9 @@ vignettes can still contain stale code that the tests never execute.</p>
 </h2>
 <p>A stronger documentation validation installs the package into an
 isolated library, then renders each vignette against that installed copy
-rather than relying on <code>devtools::load_all()</code>.</p>
+rather than relying on a development loader.</p>
 <p>Conceptually:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install package to a temporary library first.</span></span>
 <span><span class="co"># Then render every vignettes/v*.Rmd using that library.</span></span>
 <span></span>
@@ -1129,7 +1128,7 @@ workflows.</p>
 <h2 id="build-the-source-tarball">39. Build the source tarball<a class="anchor" aria-label="anchor" href="#build-the-source-tarball"></a>
 </h2>
 <p>From the parent directory:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Rhome.html" class="external-link">R.home</a></span><span class="op">(</span><span class="st">"bin"</span><span class="op">)</span>, <span class="st">"R"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CMD"</span>, <span class="st">"build"</span>, <span class="st">"agriFormFlow"</span><span class="op">)</span></span>
@@ -1140,7 +1139,7 @@ only the development folder can miss packaging omissions.</p>
 <div class="section level2">
 <h2 id="check-the-immutable-tarball">40. Check the immutable tarball<a class="anchor" aria-label="anchor" href="#check-the-immutable-tarball"></a>
 </h2>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Rhome.html" class="external-link">R.home</a></span><span class="op">(</span><span class="st">"bin"</span><span class="op">)</span>, <span class="st">"R"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1150,7 +1149,7 @@ only the development folder can miss packaging omissions.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The same tarball can be hashed so that the checked artifact is
 identifiable:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/md5sum.html" class="external-link">md5sum</a></span><span class="op">(</span><span class="st">"agriFormFlow_0.2.0.tar.gz"</span><span class="op">)</span></span></code></pre></div>
 <p>For stronger integrity records, a SHA-256 checksum can be created
 with an external system tool.</p>
@@ -1179,7 +1178,7 @@ function.</p>
 </h2>
 <p>A vignette should not fail simply because an optional package is
 unavailable. Executed chunks use guards such as:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survey"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># design-aware example</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -1240,35 +1239,17 @@ than a tiny fixed table. Every such test should set a seed.</p>
 <li>citation-manager export modifies author accents or titles.</li>
 </ul>
 <p>The release record should preserve both <code>references.bib</code>
-and <code>REFERENCE_METADATA_AUDIT.md</code>.</p>
+and <code>validation/BIBLIOGRAPHY_AUDIT_11A.csv</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="a-complete-local-validation-sequence">47. A complete local validation sequence<a class="anchor" aria-label="anchor" href="#a-complete-local-validation-sequence"></a>
 </h2>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 1. Start a clean R session.</span></span>
-<span></span>
-<span><span class="co"># 2. Install development dependencies as needed.</span></span>
-<span><span class="co"># remotes::install_deps(dependencies = TRUE)</span></span>
-<span></span>
-<span><span class="co"># 3. Unit/integration tests.</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 4. Regenerate documentation.</span></span>
-<span><span class="fu">roxygen2</span><span class="fu">::</span><span class="fu"><a href="https://roxygen2.r-lib.org/reference/roxygenize.html" class="external-link">roxygenise</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 5. Build vignettes or render all vignettes independently.</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">build_vignettes</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 6. Build source tarball.</span></span>
-<span><span class="va">tarball</span> <span class="op">&lt;-</span> <span class="fu">devtools</span><span class="fu">::</span><span class="fu">build</span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 7. Check the built tarball.</span></span>
-<span><span class="fu">rcmdcheck</span><span class="fu">::</span><span class="fu">rcmdcheck</span><span class="op">(</span></span>
-<span>  <span class="va">tarball</span>,</span>
-<span>  args <span class="op">=</span> <span class="st">"--as-cran"</span>,</span>
-<span>  error_on <span class="op">=</span> <span class="st">"never"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># From the package source root in a fresh session.</span></span>
+<span><span class="co"># Install optional validation dependencies explicitly, if desired.</span></span>
+<span><span class="co"># system2("Rscript", c("tools/install_dependencies_11C.R", "--all"))</span></span>
+<span><span class="co"># Run the integrated candidate check; exit 2 requires human review.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/system2.html" class="external-link">system2</a></span><span class="op">(</span><span class="st">"Rscript"</span>, <span class="st">"tools/validate_release_11C.R"</span><span class="op">)</span></span></code></pre></div>
 <p>The package also contains a detailed local-validation document for
 command-line workflows and offline environments.</p>
 </div>
@@ -1380,13 +1361,13 @@ checksums.</label></li>
 <tr class="odd">
 <td>specific MCA</td>
 <td>
-<code><a href="https://nicolas-robette.frama.io/GDAtools/reference/speMCA.html" class="external-link">GDAtools::speMCA()</a></code> <span class="citation">(<a href="#ref-gdatools2025">Robette 2025</a>)</span>
+<code><a href="https://nicolas-robette.frama.io/GDAtools/reference/speMCA.html" class="external-link">GDAtools::speMCA()</a></code> <span class="citation">(<a href="#ref-gdatools2025">Robette 2026</a>)</span>
 </td>
 </tr>
 <tr class="even">
 <td>between-class MCA</td>
 <td>
-<code><a href="https://nicolas-robette.frama.io/GDAtools/reference/bcMCA.html" class="external-link">GDAtools::bcMCA()</a></code> <span class="citation">(<a href="#ref-gdatools2025">Robette 2025</a>)</span>
+<code><a href="https://nicolas-robette.frama.io/GDAtools/reference/bcMCA.html" class="external-link">GDAtools::bcMCA()</a></code> <span class="citation">(<a href="#ref-gdatools2025">Robette 2026</a>)</span>
 </td>
 </tr>
 <tr class="odd">
@@ -1411,8 +1392,7 @@ checksums.</label></li>
 <tr class="even">
 <td>survey design/calibration</td>
 <td>
-<code>survey</code> <span class="citation">(<a href="#ref-lumley2004">Lumley 2004</a>; <a href="#ref-survey2026">Lumley
-et al. 2026</a>)</span>
+<code>survey</code> <span class="citation">(<a href="#ref-lumley2004">Lumley 2004</a>, <a href="#ref-survey2026">2026</a>)</span>
 </td>
 </tr>
 <tr class="odd">
@@ -1476,8 +1456,8 @@ and Shiny interfaces.</p>
 <p><strong>Documentation.</strong> Examples and vignettes must execute
 against the installed package, not only against objects available in a
 development session.</p>
-<p><strong>Release artifact.</strong> The built tarball—not just the
-source directory—must pass <code>R CMD check</code>.</p>
+<p><strong>Release artifact.</strong> The built tarball, not just the
+source directory, must pass <code>R CMD check</code>.</p>
 <p>A strong release requires evidence from all six layers.</p>
 </div>
 <div class="section level2">
@@ -1790,7 +1770,7 @@ unambiguous.</p>
 independently inspectable, and tied to one immutable artifact.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">53. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">73. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Validation should make the software easier to trust and easier to
 challenge. A good package does not merely return plausible numbers; it
@@ -1804,9 +1784,278 @@ tests -&gt; source build -&gt; immutable-tarball check -&gt;
 reference-metadata audit.</strong></p>
 <p>Each layer catches a different class of error. Together they provide
 evidence that the software behaves as specified while leaving the
-scientific decisions—questionnaire validity, sampling, interpretation,
-and causal claims—where they belong: with the researcher and study
+scientific decisions, questionnaire validity, sampling, interpretation,
+and causal claims, where they belong: with the researcher and study
 design.</p>
+</div>
+<div class="section level2">
+<h2 id="small-sample-design-and-prospective-simulation">Small-sample design and prospective simulation<a class="anchor" aria-label="anchor" href="#small-sample-design-and-prospective-simulation"></a>
+</h2>
+<p>No sample-size threshold is sufficient for all CA, MCA, factor, IRT,
+latent class or regression analyses. Inspect the complete analysis
+block, category frequencies, group sizes, rank and precision. An
+unequal-weighting ESS is not an estimate of the full survey design
+effect. Use <code><a href="../reference/form_sample_adequacy.html">form_sample_adequacy()</a></code> before fitting; it never
+deletes cases or certifies suitability.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>adoption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yes"</span>, <span class="st">"no"</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_sample_adequacy.html">form_sample_adequacy</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"adoption"</span>, <span class="st">"region"</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"regression"</span>,</span>
+<span>                     weights <span class="op">=</span> <span class="st">"w"</span>, group <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $summary</span></span>
+<span><span class="co">#&gt;   n n_complete n_incomplete p free_parameters complete_per_parameter kish_ess</span></span>
+<span><span class="co">#&gt; 1 4          4            0 2              NA                     NA 3.266667</span></span>
+<span><span class="co">#&gt;   n_sparse_categories n_absent_categories n_group_unavailable design_present</span></span>
+<span><span class="co">#&gt; 1                   4                   0                   0          FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $variables</span></span>
+<span><span class="co">#&gt;   variable n_observed n_protected n_other_unavailable</span></span>
+<span><span class="co">#&gt; 1 adoption          4           0                   0</span></span>
+<span><span class="co">#&gt; 2   region          4           0                   0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $categories</span></span>
+<span><span class="co">#&gt;   variable category n n_complete rare</span></span>
+<span><span class="co">#&gt; 1 adoption       no 2          2 TRUE</span></span>
+<span><span class="co">#&gt; 2 adoption      yes 2          2 TRUE</span></span>
+<span><span class="co">#&gt; 3   region        A 2          2 TRUE</span></span>
+<span><span class="co">#&gt; 4   region        B 2          2 TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $pairs</span></span>
+<span><span class="co">#&gt;   variable1 variable2 n_complete</span></span>
+<span><span class="co">#&gt; 1  adoption  adoption          4</span></span>
+<span><span class="co">#&gt; 2  adoption    region          4</span></span>
+<span><span class="co">#&gt; 3    region    region          4</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $groups</span></span>
+<span><span class="co">#&gt;   group n n_complete</span></span>
+<span><span class="co">#&gt; 1     A 2          2</span></span>
+<span><span class="co">#&gt; 2     B 2          2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $weights</span></span>
+<span><span class="co">#&gt;   n n_positive n_zero kish_ess  fraction unequal_weighting_effect</span></span>
+<span><span class="co">#&gt; 1 4          4      0 3.266667 0.8166667                  1.22449</span></span>
+<span><span class="co">#&gt;   max_weight_share</span></span>
+<span><span class="co">#&gt; 1        0.4285714</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$method</span></span>
+<span><span class="co">#&gt; [1] "regression"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sparse_n</span></span>
+<span><span class="co">#&gt; [1] 5</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$group</span></span>
+<span><span class="co">#&gt; [1] "region"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$design_present</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$scope</span></span>
+<span><span class="co">#&gt; [1] "descriptive; complete block, no adequacy cutoff"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_sample_adequacy"</span></span>
+<span><span class="fu"><a href="../reference/form_small_exact.html">form_small_exact</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $summary</span></span>
+<span><span class="co">#&gt;    n     p_value expected_min expected_lt5  B exceedances mcse mc_lower</span></span>
+<span><span class="co">#&gt; 1 24 0.002759456            5            0 NA          NA   NA       NA</span></span>
+<span><span class="co">#&gt;   mc_upper odds_ratio        lower    upper</span></span>
+<span><span class="co">#&gt; 1       NA 0.03723312 0.0006438284 0.425884</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $observed</span></span>
+<span><span class="co">#&gt;      [,1] [,2]</span></span>
+<span><span class="co">#&gt; [1,]    1   11</span></span>
+<span><span class="co">#&gt; [2,]    9    3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $expected</span></span>
+<span><span class="co">#&gt;      [,1] [,2]</span></span>
+<span><span class="co">#&gt; [1,]    5    7</span></span>
+<span><span class="co">#&gt; [2,]    5    7</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Fisher's Exact Test for Count Data</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  a</span></span>
+<span><span class="co">#&gt; p-value = 0.002759</span></span>
+<span><span class="co">#&gt; alternative hypothesis: true odds ratio is not equal to 1</span></span>
+<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span><span class="co">#&gt;  0.0006438284 0.4258840381</span></span>
+<span><span class="co">#&gt; sample estimates:</span></span>
+<span><span class="co">#&gt; odds ratio </span></span>
+<span><span class="co">#&gt; 0.03723312 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$method</span></span>
+<span><span class="co">#&gt; [1] "exact"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$conf_level</span></span>
+<span><span class="co">#&gt; [1] 0.95</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$workspace</span></span>
+<span><span class="co">#&gt; [1] 200000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$scope</span></span>
+<span><span class="co">#&gt; [1] "fixed-margin independent integer counts"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_small_exact"</span></span></code></pre></div>
+<p>Prospective simulations require a declared data-generating mechanism
+and known estimand, not observed post-hoc power. Under a null, the
+rejection rate estimates type I error; under an alternative it estimates
+power conditional on successful tests. Vary sample size, imbalance,
+missingness and model assumptions in separate scenarios. The simulation
+log retains errors and warnings. A result with few successful fits is
+not evidence of good performance. Monte Carlo standard errors are
+distinct from confidence intervals for the target parameter.</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">generate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">analyse</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>t <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, lower <span class="op">=</span> <span class="va">f</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>       upper <span class="op">=</span> <span class="va">f</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, p_value <span class="op">=</span> <span class="va">f</span><span class="op">$</span><span class="va">p.value</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_power_simulation.html">form_power_simulation</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, <span class="va">generate</span>, <span class="va">analyse</span>,</span>
+<span>                             truth <span class="op">=</span> <span class="fl">0.4</span>, B <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">sim</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $raw</span></span>
+<span><span class="co">#&gt; $raw$simulation_performance</span></span>
+<span><span class="co">#&gt;    n method    B n_success success_rate success_mcse success_lower</span></span>
+<span><span class="co">#&gt; 1 20      t 2000      2000            1            0     0.9981573</span></span>
+<span><span class="co">#&gt; 2 40      t 2000      2000            1            0     0.9981573</span></span>
+<span><span class="co">#&gt; 3 80      t 2000      2000            1            0     0.9981573</span></span>
+<span><span class="co">#&gt;   success_upper low_success          bias   bias_mcse empirical_sd      rmse</span></span>
+<span><span class="co">#&gt; 1             1       FALSE  8.827855e-04 0.005018826    0.2244487 0.2243944</span></span>
+<span><span class="co">#&gt; 2             1       FALSE -8.028582e-05 0.003494241    0.1562672 0.1562281</span></span>
+<span><span class="co">#&gt; 3             1       FALSE -2.617654e-03 0.002527800    0.1130467 0.1130487</span></span>
+<span><span class="co">#&gt;   n_test rejection_rate rejection_mcse rejection_lower rejection_upper</span></span>
+<span><span class="co">#&gt; 1   2000         0.3965    0.010938184       0.3749765       0.4183274</span></span>
+<span><span class="co">#&gt; 2   2000         0.6975    0.010271167       0.6768399       0.7175795</span></span>
+<span><span class="co">#&gt; 3   2000         0.9310    0.005667407       0.9189971       0.9417196</span></span>
+<span><span class="co">#&gt;   success_and_reject n_interval coverage coverage_mcse coverage_lower</span></span>
+<span><span class="co">#&gt; 1             0.3965       2000   0.9415   0.005247750      0.9303006</span></span>
+<span><span class="co">#&gt; 2             0.6975       2000   0.9515   0.004803527      0.9411523</span></span>
+<span><span class="co">#&gt; 3             0.9310       2000   0.9495   0.004896415      0.9389741</span></span>
+<span><span class="co">#&gt;   coverage_upper mean_width n_recovery mean_recovery recovery_mcse</span></span>
+<span><span class="co">#&gt; 1      0.9513819  0.9247949          0            NA            NA</span></span>
+<span><span class="co">#&gt; 2      0.9604966  0.6351390          0            NA            NA</span></span>
+<span><span class="co">#&gt; 3      0.9586816  0.4424365          0            NA            NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $display</span></span>
+<span><span class="co">#&gt; $display$simulation_performance</span></span>
+<span><span class="co">#&gt;    n method    B n_success success_rate success_mcse success_lower</span></span>
+<span><span class="co">#&gt; 1 20      t 2000      2000        1,000        0,000         0,998</span></span>
+<span><span class="co">#&gt; 2 40      t 2000      2000        1,000        0,000         0,998</span></span>
+<span><span class="co">#&gt; 3 80      t 2000      2000        1,000        0,000         0,998</span></span>
+<span><span class="co">#&gt;   success_upper low_success       bias bias_mcse empirical_sd  rmse   n_test</span></span>
+<span><span class="co">#&gt; 1         1,000       FALSE  8,828e-04     0,005        0,224 0,224 2000,000</span></span>
+<span><span class="co">#&gt; 2         1,000       FALSE -8,029e-05     0,003        0,156 0,156 2000,000</span></span>
+<span><span class="co">#&gt; 3         1,000       FALSE     -0,003     0,003        0,113 0,113 2000,000</span></span>
+<span><span class="co">#&gt;   rejection_rate rejection_mcse rejection_lower rejection_upper</span></span>
+<span><span class="co">#&gt; 1          0,397          0,011           0,375           0,418</span></span>
+<span><span class="co">#&gt; 2          0,698          0,010           0,677           0,718</span></span>
+<span><span class="co">#&gt; 3          0,931          0,006           0,919           0,942</span></span>
+<span><span class="co">#&gt;   success_and_reject n_interval coverage coverage_mcse coverage_lower</span></span>
+<span><span class="co">#&gt; 1              0,397   2000,000    0,942         0,005          0,930</span></span>
+<span><span class="co">#&gt; 2              0,698   2000,000    0,952         0,005          0,941</span></span>
+<span><span class="co">#&gt; 3              0,931   2000,000    0,950         0,005          0,939</span></span>
+<span><span class="co">#&gt;   coverage_upper mean_width n_recovery mean_recovery recovery_mcse</span></span>
+<span><span class="co">#&gt; 1          0,951      0,925          0            NA            NA</span></span>
+<span><span class="co">#&gt; 2          0,960      0,635          0            NA            NA</span></span>
+<span><span class="co">#&gt; 3          0,959      0,442          0            NA            NA</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $captions</span></span>
+<span><span class="co">#&gt;                simulation_performance </span></span>
+<span><span class="co">#&gt; "Desempenho por cenário de simulação" </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $notes</span></span>
+<span><span class="co">#&gt;  [1] "Desempenho condicional usa ajustes bem-sucedidos; examine falhas e denominadores. Taxa de rejeição é poder apenas sob alternativa."</span></span>
+<span><span class="co">#&gt;  [2] "Identificadores técnicos preservados; NA indica indisponibilidade. O arredondamento de exibição não altera o resultado bruto."     </span></span>
+<span><span class="co">#&gt;  [3] "source_class = agri_power_simulation"                                                                                              </span></span>
+<span><span class="co">#&gt;  [4] "sample.truth = 0.4"                                                                                                                </span></span>
+<span><span class="co">#&gt;  [5] "sample.B = 2000"                                                                                                                   </span></span>
+<span><span class="co">#&gt;  [6] "sample.alpha = 0.05"                                                                                                               </span></span>
+<span><span class="co">#&gt;  [7] "sample.seed = 123"                                                                                                                 </span></span>
+<span><span class="co">#&gt;  [8] "sample.accept_warnings = FALSE"                                                                                                    </span></span>
+<span><span class="co">#&gt;  [9] "sample.min_success = 0.8"                                                                                                          </span></span>
+<span><span class="co">#&gt; [10] "sample.scope = prospective scenario; conditional performance"                                                                      </span></span>
+<span><span class="co">#&gt; [11] "presentation.language = pt-BR"                                                                                                     </span></span>
+<span><span class="co">#&gt; [12] "presentation.digits = 3"                                                                                                           </span></span>
+<span><span class="co">#&gt; [13] "presentation.decimal_mark = ,"                                                                                                     </span></span>
+<span><span class="co">#&gt; [14] "presentation.include_individuals = FALSE"                                                                                          </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata</span></span>
+<span><span class="co">#&gt; $metadata$source_class</span></span>
+<span><span class="co">#&gt; [1] "agri_power_simulation"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample</span></span>
+<span><span class="co">#&gt; $metadata$sample$truth</span></span>
+<span><span class="co">#&gt; [1] 0.4</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$B</span></span>
+<span><span class="co">#&gt; [1] 2000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$alpha</span></span>
+<span><span class="co">#&gt; [1] 0.05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$seed</span></span>
+<span><span class="co">#&gt; [1] 123</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$accept_warnings</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$min_success</span></span>
+<span><span class="co">#&gt; [1] 0.8</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$sample$scope</span></span>
+<span><span class="co">#&gt; [1] "prospective scenario; conditional performance"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation</span></span>
+<span><span class="co">#&gt; $metadata$presentation$language</span></span>
+<span><span class="co">#&gt; [1] "pt-BR"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$digits</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$decimal_mark</span></span>
+<span><span class="co">#&gt; [1] ","</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $metadata$presentation$include_individuals</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; attr(,"class")</span></span>
+<span><span class="co">#&gt; [1] "agri_form_tables"</span></span>
+<span><span class="fu"><a href="../reference/form_plot_sample.html">form_plot_sample</a></span><span class="op">(</span><span class="va">sim</span>, <span class="st">"rejection_rate"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="v14-validation_files/figure-html/small-sample-simulation-1.png" class="r-plt" alt="" width="700"></p>
+<p>For factor or class recovery, a callback may return a bounded,
+prespecified recovery score in [0,1] (e.g., proportion of correctly
+recovered dimensions or a suitably defined agreement metric). It must
+account for label or axis ambiguity and use a common estimand across
+competing methods. The API does not itself calibrate a psychometric
+model or select a sample size. See <span class="citation">Morris et al.
+(<a href="#ref-morris2019">2019</a>)</span>.</p>
+<div class="section level3">
+<h3 id="aplicação-em-português">Aplicação em português<a class="anchor" aria-label="anchor" href="#aplica%C3%A7%C3%A3o-em-portugu%C3%AAs"></a>
+</h3>
+<p>Declare o cenário, o estimando e a precisão pretendida antes de
+simular. Compare cobertura, viés, taxa de sucesso e recuperação, não
+somente rejeição. O tamanho efetivo de Kish descreve a desigualdade dos
+pesos; efeitos de conglomerados, estratos e seleção exigem avaliação
+específica. A função de adequação não aprova ou rejeita a amostra
+automaticamente. Não descarte categorias raras sem justificativa
+substantiva.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-agresti2018" class="csl-entry">
 Agresti, Alan. 2018. <em>An Introduction to Categorical Data
@@ -1866,8 +2115,14 @@ Lumley, Thomas. 2010. <em>Complex Surveys: A Guide to Analysis Using
 r</em>. John Wiley &amp; Sons. <a href="https://doi.org/10.1002/9780470580066" class="external-link">https://doi.org/10.1002/9780470580066</a>.
 </div>
 <div id="ref-survey2026" class="csl-entry">
-Lumley, Thomas, Peter Gao, Ben Schneider, and Stas Kolenkikov. 2026.
-<em>Survey: Analysis of Complex Survey Samples</em>. <a href="https://doi.org/10.32614/CRAN.package.survey" class="external-link">https://doi.org/10.32614/CRAN.package.survey</a>.
+Lumley, Thomas. 2026. <em>Survey: Analysis of Complex Survey
+Samples</em>. <a href="https://doi.org/10.32614/CRAN.package.survey" class="external-link">https://doi.org/10.32614/CRAN.package.survey</a>.
+</div>
+<div id="ref-morris2019" class="csl-entry">
+Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
+<span>“<span class="nocase">Using Simulation Studies to Evaluate
+Statistical Methods</span>.”</span> <em>Statistics in Medicine</em>,
+ahead of print. <a href="https://doi.org/10.1002/sim.8086" class="external-link">https://doi.org/10.1002/sim.8086</a>.
 </div>
 <div id="ref-nenadic2007" class="csl-entry">
 Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
@@ -1887,7 +2142,8 @@ Multiway Contingency Tables with Cell Proportions Estimated from Survey
 Data.”</span> <em>The Annals of Statistics</em> 12 (1): 46–60. <a href="https://doi.org/10.1214/aos/1176346391" class="external-link">https://doi.org/10.1214/aos/1176346391</a>.
 </div>
 <div id="ref-gdatools2025" class="csl-entry">
-Robette, Nicolas. 2025. <em>GDAtools: Geometric Data Analysis</em>. <a href="https://doi.org/10.32614/CRAN.package.GDAtools" class="external-link">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+Robette, Nicolas. 2026. <em>GDAtools: Geometric Data Analysis</em>. <a href="https://doi.org/10.32614/CRAN.package.GDAtools" class="external-link">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+</div>
 </div>
 </div>
 </div>

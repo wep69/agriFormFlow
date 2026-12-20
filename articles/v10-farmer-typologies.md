@@ -1,6 +1,6 @@
-# Farmer and Farm Typologies: Clustering in a Factor Space with Sensitivity Checks
+# Farmer and Farm Typologies, Clustering in a Factor Space with Sensitivity Checks
 
-## 1. Why typologies are useful—and easy to overstate
+## 1. Why typologies are useful, and easy to overstate
 
 Agricultural research frequently seeks practical groups such as
 “resource-constrained rainfed farms,” “market-oriented irrigated farms,”
@@ -3053,7 +3053,7 @@ form_sparse_categories(
 
 A rare but scientifically important irrigation system can legitimately
 define a distinct profile. The question is whether the cluster is stable
-and useful—not whether every cluster has equal size.
+and useful, not whether every cluster has equal size.
 
 ## 19. Typology from mixed quantitative and qualitative data
 
@@ -3191,6 +3191,8 @@ form_sparse_categories(
   min_prop = 0.02,
   action = "flag"
 )
+#> Sparse-category audit | action: flag 
+#> 0 flagged category rows
 
 # 2. Build factor space.
 m <- mca_fit(
@@ -3210,6 +3212,7 @@ candidate <- form_typology(
   seed = 260822
 )
 print(candidate$k_diagnostics)
+#> NULL
 
 # 4. Fit chosen interpretable solution.
 typ <- form_typology(
@@ -3222,7 +3225,60 @@ typ <- form_typology(
 
 # 5. Inspect original-variable profiles.
 print(typ$cluster_sizes)
+#> NULL
 print(typ$profiles)
+#>    cluster variable_value proportion   variable
+#> 1        1   Coastal zone 0.39130435     region
+#> 2        2   Coastal zone 0.38461538     region
+#> 3        3   Coastal zone 0.10389610     region
+#> 4        1       Highland 0.26086957     region
+#> 5        2       Highland 0.39316239     region
+#> 6        3       Highland 0.46753247     region
+#> 7        1       Interior 0.34782609     region
+#> 8        2       Interior 0.22222222     region
+#> 9        3       Interior 0.42857143     region
+#> 10       1          small 0.69565217  farm_size
+#> 11       2          small 0.42735043  farm_size
+#> 12       3          small 0.61038961  farm_size
+#> 13       1         medium 0.30434783  farm_size
+#> 14       2         medium 0.35042735  farm_size
+#> 15       3         medium 0.22077922  farm_size
+#> 16       1          large 0.00000000  farm_size
+#> 17       2          large 0.22222222  farm_size
+#> 18       3          large 0.16883117  farm_size
+#> 19       1    cooperative 0.02173913  extension
+#> 20       2    cooperative 0.35042735  extension
+#> 21       3    cooperative 0.15584416  extension
+#> 22       1           none 0.76086957  extension
+#> 23       2           none 0.03418803  extension
+#> 24       3           none 0.12987013  extension
+#> 25       1        private 0.02173913  extension
+#> 26       2        private 0.00000000  extension
+#> 27       3        private 0.63636364  extension
+#> 28       1         public 0.19565217  extension
+#> 29       2         public 0.61538462  extension
+#> 30       3         public 0.07792208  extension
+#> 31       1             no 0.67391304   adoption
+#> 32       2             no 0.36752137   adoption
+#> 33       3             no 0.46753247   adoption
+#> 34       1            yes 0.32608696   adoption
+#> 35       2            yes 0.63247863   adoption
+#> 36       3            yes 0.53246753   adoption
+#> 37       1             no 0.82608696  soil_test
+#> 38       2             no 0.13675214  soil_test
+#> 39       3             no 0.23376623  soil_test
+#> 40       1            yes 0.17391304  soil_test
+#> 41       2            yes 0.86324786  soil_test
+#> 42       3            yes 0.76623377  soil_test
+#> 43       1           drip 0.02173913 irrigation
+#> 44       2           drip 0.08547009 irrigation
+#> 45       3           drip 0.38961039 irrigation
+#> 46       1        rainfed 0.78260870 irrigation
+#> 47       2        rainfed 0.51282051 irrigation
+#> 48       3        rainfed 0.45454545 irrigation
+#> 49       1      sprinkler 0.19565217 irrigation
+#> 50       2      sprinkler 0.40170940 irrigation
+#> 51       3      sprinkler 0.15584416 irrigation
 
 # 6. Sensitivity to algorithm.
 typ_km <- form_typology(
@@ -3234,6 +3290,11 @@ typ_km <- form_typology(
 )
 
 print(table(typ$cluster, typ_km$cluster))
+#>    
+#>       1   2   3
+#>   1   0  45   1
+#>   2   1  15 101
+#>   3  49  12  16
 ```
 
 ## 25. How to write a typology result
@@ -3338,10 +3399,10 @@ Suppose the profile table for Cluster 2 shows high frequencies of public
 extension, soil testing, and adoption, but farm size is mixed and
 irrigation varies. Compare three possible labels:
 
-- “Large commercial farms” — unsupported because farm size is mixed;
-- “High-support management profile” — descriptive and aligned with
+- “Large commercial farms”; unsupported because farm size is mixed;
+- “High-support management profile”; descriptive and aligned with
   observed variables;
-- “Progressive farmers” — value-laden and not directly measured.
+- “Progressive farmers”; value-laden and not directly measured.
 
 Prefer labels that can be reconstructed from the profile table. If a
 label requires a concept absent from the questionnaire, it is probably
@@ -3368,8 +3429,8 @@ A typology can be operationally useful without being a biological
 taxonomy. For example, an extension service may tailor communication to
 three broad respondent profiles. The value of the typology then depends
 on whether the groups are interpretable, sufficiently common, and
-associated with actionable needs—not on whether they represent immutable
-latent classes.
+associated with actionable needs, not on whether they represent
+immutable latent classes.
 
 This distinction should be made explicit when a typology is translated
 into intervention planning.
@@ -3406,7 +3467,7 @@ analytical failure.
 ## 34. External validation design
 
 A stronger typology study can prespecify an external variable not used
-to construct the groups—for example, subsequent participation in an
+to construct the groups, for example, subsequent participation in an
 extension program, independently measured profitability, or adoption
 measured in a later survey wave. If those outcomes differ meaningfully
 across profiles, the typology gains practical evidence beyond internal
@@ -3485,7 +3546,7 @@ farmer class or a causal mechanism.
 Documenting these dependencies protects users from treating exploratory
 assignments as permanent farm identities.
 
-## 29. Final perspective
+## 42. Final perspective
 
 A farmer typology is useful when it compresses a complex questionnaire
 into a small number of interpretable profiles without pretending that
@@ -3503,6 +3564,76 @@ addresses semantic missingness, MCA imputation, select-all-that-apply
 questions, rare-category handling, Likert matrices, and scale
 reliability.
 
+## Probabilistic farmer typologies with latent classes (09F)
+
+Latent class analysis uses categorical response profiles rather than
+Euclidean distances on factor scores. Class membership is probabilistic
+and the labels have no intrinsic ordering. The following simulated
+example is not field evidence. Select the number of classes after
+comparing information criteria, repeated maxima, class sizes,
+conditional probabilities and residual dependence. The same complete
+respondents are used in every candidate model.
+
+``` r
+
+set.seed(449)
+n <- 500
+latent <- rbinom(n, 1, 0.5)
+d <- as.data.frame(setNames(lapply(1:5, function(j)
+  factor(rbinom(n, 1, ifelse(latent == 1, 0.87, 0.13)), levels=0:1)),
+  c('soil_test','irrigation','cover_crop','technical_support','recordkeeping')))
+items <- names(d)
+models <- form_lca_compare(d, items, k_range=1:3, nrep=30)
+models$criteria
+models$model_log
+# k=2 is an illustrative analyst decision, not an automatic BIC choice.
+fit <- models$fits[['2']]
+if (!is.null(fit)) {
+  form_lca_diagnostics(fit)
+  form_plot_lca(fit, 'profiles', language='pt-BR')
+  form_export_table(form_table(fit), 'lca.xlsx')
+  boot <- form_lca_boot(fit, B=199, nrep=10)
+  form_plot_lca(boot, 'uncertainty')
+  m <- mca_fit(d, active=items, method='indicator', nd=2)
+  w <- form_typology(m, k=2, method='ward')
+  km <- form_typology(m, k=2, method='kmeans')
+  form_lca_typology(fit, list(Ward=w$cluster, Kmeans=km$cluster))
+}
+```
+
+The bootstrap holds the class count fixed, aligns profiles before
+constructing percentile intervals, and logs failures. Adjusted Rand
+agreement on the reference sample is not external validation. With
+incomplete data, `missing="complete"` is an explicit choice; the target
+is then the complete-case sample. Covariate models can describe
+associations with membership, not causal effects. Survey-weighted
+models, latent transitions, local-dependence tests with calibrated
+p-values and coverage studies are outside the current implementation.
+
+#### Síntese em português
+
+A análise de classes latentes permite estimar a probabilidade de
+pertencimento de cada agricultor a perfis definidos pelas respostas
+categóricas. AIC, BIC e SABIC auxiliam na comparação entre soluções; a
+entropia avalia a separação das classes e não constitui medida de ajuste
+da verossimilhança. A classificação modal não deve ser tratada como
+variável observada sem erro. As probabilidades individuais são excluídas
+das tabelas por padrão. A estabilidade por bootstrap depende da
+qualidade dos reajustes e da correspondência entre os perfis. A
+validação externa exige novos respondentes ou procedimento específico de
+validação.
+
+Referências metodológicas: ([Linzer and Lewis 2011](#ref-linzer2011);
+[Weller et al. 2020](#ref-weller2020)).
+
 Kaufman, Leonard, and Peter J. Rousseeuw. 1990. *Finding Groups in Data:
 An Introduction to Cluster Analysis*. John Wiley & Sons.
 <https://doi.org/10.1002/9780470316801>.
+
+Linzer, Drew A., and Jeffrey B. Lewis. 2011. “poLCA: An R Package for
+Polytomous Variable Latent Class Analysis.” *Journal of Statistical
+Software*, ahead of print. <https://doi.org/10.18637/jss.v042.i10>.
+
+Weller, Bridget E., Natasha K. Bowen, and Sarah J. Faubert. 2020.
+“Latent Class Analysis: A Guide to Best Practice.” *Journal of Black
+Psychology*, ahead of print. <https://doi.org/10.1177/0095798420930932>.

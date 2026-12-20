@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -682,7 +682,7 @@ missing but the reason should be retained in metadata.</p>
 <span><span class="co">#&gt; $audit_log</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]</span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$time</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:53:05 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:52:55 UTC"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $audit_log[[1]]$action</span></span>
 <span><span class="co">#&gt; [1] "form_missing"</span></span>
@@ -713,6 +713,11 @@ missing but the reason should be retained in metadata.</p>
 <p>The metadata strategy is appropriate when a statistical method should
 operate on observed substantive responses, while the project still needs
 to distinguish why values are absent.</p>
+<p>Structural skips already stored as NA can be declared using
+<code>form_missing(..., structural = list(question = mask))</code>, with
+a complete logical vector aligned to respondents. Repeated calls retain
+prior reasons. The audit reports <code>protected_n</code> and
+<code>unlabelled_na_n</code> separately.</p>
 <p>This does <strong>not</strong> imply that all missing mechanisms are
 ignorable. The package does not infer MCAR, MAR, or MNAR status from
 questionnaire codes. It preserves the recorded semantics so that the
@@ -1504,7 +1509,7 @@ important flag.</p>
 detection, scientific adjudication, and scripted transformation.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">23. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">27. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>An audit is not a hurdle to clear before the “real statistics.” It is
 part of the statistical reasoning. The audit defines which records
@@ -1520,6 +1525,83 @@ fit inferential or geometric models.</strong></p>
 ordinal, paired, stratified, and multiway categorical inference. The
 effect-size and residual diagnostics that complement those tests are
 developed in <code>v04-effect-sizes.Rmd</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="response-quality-screening">Response quality screening<a class="anchor" aria-label="anchor" href="#response-quality-screening"></a>
+</h2>
+<p>For a common-anchor questionnaire block, preserve the original
+presentation order and raw response direction. Declare all legitimate
+response levels, including unused levels. Longstring counts the longest
+consecutive identical observed run; missing cells interrupt runs.
+Intra-individual response variability is the sample standard deviation
+of equally spaced response codes, not a latent-trait estimate. No
+universal threshold identifies careless responding.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">qdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>q1<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="cn">NA</span><span class="op">)</span>, q2<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">2</span>,<span class="cn">NA</span><span class="op">)</span>,</span>
+<span>                    q3<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="cn">NA</span><span class="op">)</span>, duration<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>,<span class="fl">40</span>,<span class="fl">55</span>,<span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_response_quality.html">form_response_quality</a></span><span class="op">(</span><span class="va">qdata</span>,</span>
+<span>  blocks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q1"</span>,<span class="st">"q2"</span>,<span class="st">"q3"</span><span class="op">)</span><span class="op">)</span>, levels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>,</span>
+<span>  agreement<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fl">4</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, duration<span class="op">=</span><span class="st">"duration"</span>,</span>
+<span>  thresholds<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>longstring_prop<span class="op">=</span><span class="fl">1</span>, min_seconds<span class="op">=</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">quality</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt;              indicator assessed flagged not_assessed flag_rate</span></span>
+<span><span class="co">#&gt; 1 attitude::longstring        3       1            1 0.3333333</span></span>
+<span><span class="co">#&gt; 2         global::fast        3       1            1 0.3333333</span></span>
+<span><span class="va">quality</span><span class="op">$</span><span class="va">items</span></span>
+<span><span class="co">#&gt;      block item observed missing floor_n ceiling_n floor_prop ceiling_prop</span></span>
+<span><span class="co">#&gt; 1 attitude   q1        3       1       1         0  0.3333333            0</span></span>
+<span><span class="co">#&gt; 2 attitude   q2        3       1       1         0  0.3333333            0</span></span>
+<span><span class="co">#&gt; 3 attitude   q3        3       1       1         0  0.3333333            0</span></span>
+<span><span class="fu"><a href="../reference/form_response_style.html">form_response_style</a></span><span class="op">(</span><span class="va">qdata</span>, blocks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q1"</span>,<span class="st">"q2"</span>,<span class="st">"q3"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  levels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span>, agreement<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>attitude<span class="op">=</span><span class="fl">4</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">metrics</span></span>
+<span><span class="co">#&gt;   row_index    block observed missing longstring longstring_prop       irv</span></span>
+<span><span class="co">#&gt; 1         1 attitude        3       0          3       1.0000000 0.0000000</span></span>
+<span><span class="co">#&gt; 2         2 attitude        3       0          1       0.3333333 0.5773503</span></span>
+<span><span class="co">#&gt; 3         3 attitude        3       0          1       0.3333333 0.5773503</span></span>
+<span><span class="co">#&gt; 4         4 attitude        0       3         NA              NA        NA</span></span>
+<span><span class="co">#&gt;   irv_normalized extreme_prop agreement_prop</span></span>
+<span><span class="co">#&gt; 1      0.0000000            1              0</span></span>
+<span><span class="co">#&gt; 2      0.1443376            0              0</span></span>
+<span><span class="co">#&gt; 3      0.1443376            0              0</span></span>
+<span><span class="co">#&gt; 4             NA           NA             NA</span></span>
+<span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">quality</span>,language<span class="op">=</span><span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "De 4 respostas, 1 apresentaram ao menos um sinal de revisão configurado; 1 não tiveram sinais avaliados. Os sinais podem ser correlacionados e refletir respostas genuínas. Não justificam exclusão automática nem inferência de desatenção."</span></span></code></pre></div>
+<p>The example thresholds are illustrative, not recommended defaults.
+Extreme response and raw agreement proportions may reflect genuine
+attitudes. Item floor and ceiling rates use observed denominators. No
+respondents are removed, and unassessed signals remain unavailable
+rather than passed. For logic checks, explicitly return <code>NA</code>
+when the rule cannot be evaluated.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">farm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>total_area<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>,<span class="fl">1</span>,<span class="cn">NA</span><span class="op">)</span>, irrigated_area<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_consistency.html">form_consistency</a></span><span class="op">(</span><span class="va">farm</span>,<span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>area<span class="op">=</span><span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">irrigated_area</span><span class="op">&gt;</span><span class="va">d</span><span class="op">$</span><span class="va">total_area</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt;   rule assessed flagged not_assessed flag_rate</span></span>
+<span><span class="co">#&gt; 1 area        2       1            1       0.5</span></span></code></pre></div>
+<p>Only after documented adjudication may a separate sensitivity
+analysis be requested. The full analysis remains available, and the
+original input is unchanged. Survey-design subsetting requires its own
+estimand and variance procedure and is not supported here.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/form_quality_sensitivity.html">form_quality_sensitivity</a></span><span class="op">(</span><span class="va">farm</span>,<span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>,<span class="cn">TRUE</span>,<span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">irrigated_area</span><span class="op">)</span>,<span class="st">"Illustrative review of inconsistent area"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $full</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $sensitivity</span></span>
+<span><span class="co">#&gt; [1] 1.5</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $n_full</span></span>
+<span><span class="co">#&gt; [1] 3</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $n_sensitivity</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $excluded</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $reason</span></span>
+<span><span class="co">#&gt; [1] "Illustrative review of inconsistent area"</span></span></code></pre></div>
+<p>For recommended practices on response quality, see <span class="citation">Ward and Meade (<a href="#ref-ward2023">2023</a>)</span>.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-agresti2018" class="csl-entry">
 Agresti, Alan. 2018. <em>An Introduction to Categorical Data
@@ -1565,6 +1647,12 @@ Statistical Association</em> 76 (374): 221–30. <a href="https://doi.org/10.108
 Rao, J. N. K., and A. J. Scott. 1984. <span>“On Chi-Squared Tests for
 Multiway Contingency Tables with Cell Proportions Estimated from Survey
 Data.”</span> <em>The Annals of Statistics</em> 12 (1): 46–60. <a href="https://doi.org/10.1214/aos/1176346391" class="external-link">https://doi.org/10.1214/aos/1176346391</a>.
+</div>
+<div id="ref-ward2023" class="csl-entry">
+Ward, M. K., and Adam W. Meade. 2023. <span>“<span class="nocase">Dealing with Careless Responding in Survey Data:
+Prevention, Identification, and Recommended Best
+Practices</span>.”</span> <em>Annual Review of Psychology</em>, ahead of
+print. <a href="https://doi.org/10.1146/annurev-psych-040422-045007" class="external-link">https://doi.org/10.1146/annurev-psych-040422-045007</a>.
 </div>
 </div>
 </div>

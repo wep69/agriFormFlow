@@ -727,6 +727,46 @@ form_report(
 writeLines(capture.output(sessionInfo()), "session/sessionInfo.txt")
 ```
 
+### Bilingual interpretation and reporting (04A)
+
+English remains the default. Set `language = "pt-BR"` for Brazilian
+Portuguese narrative. The language setting never changes the fitted
+geometry, contributions, uncertainty estimates or original variable
+names. The technical column identifiers and backend messages remain
+unchanged for reproducibility. A contribution measures the formation of
+an axis; cos-squared measures the quality with which a point is
+represented. Neither is a significance test. Descriptive v-tests and
+eta-squared do not supply confirmatory evidence for axes selected on the
+same data.
+
+``` r
+
+# Interpret a fit or its stored, filtered diagnostics.
+d <- mca_diagnostics(m, axes = 1:2, top_n = 5)
+report_text(d, language = "pt-BR", collapse = FALSE)
+report_text(d, language = "en")
+
+# The full ordinary spectrum is a separate diagnostic.
+report_text(mca_inertia(m), language = "pt-BR")
+# When curvature is scientifically relevant and the cloud is eligible:
+report_text(form_arch(m, cloud = "categories"), language = "pt-BR")
+
+form_report(analysis, "analysis_pt.md", language = "pt-BR",
+  plots = FALSE, top_n = 5, adjusted_inertia = TRUE)
+form_report(analysis, "tables_only.md", interpretation = FALSE,
+  plots = FALSE, adjusted_inertia = FALSE)
+```
+
+Em português: as denominações de eixos são hipóteses de leitura; a
+curvatura não confirma unidimensionalidade. Categorias raras não são
+eliminadas automaticamente. Os valores-teste descritivos não estão
+disponíveis para pesos desiguais. O relatório preserva as cautelas
+metodológicas mesmo com `interpretation = FALSE`. A opção
+`adjusted_inertia = FALSE` evita a SVD diagnóstica adicional. Os
+rankings de indivíduos não são incluídos automaticamente no relatório
+para reduzir exposição de identificadores. Isso não substitui uma
+revisão de privacidade das demais tabelas.
+
 ## 32. Common mistakes
 
 ### 32.1 Editing numerical results manually in Word
@@ -924,7 +964,7 @@ A reproducible interface should make those boundaries visible to both
 analysts and readers, including denominators, method names, seeds, and
 object versions.
 
-## 34. Final perspective
+## 46. Final perspective
 
 Reproducible communication is the last analytical stage, not an
 afterthought. The strongest workflow separates computation from
@@ -945,3 +985,91 @@ The final vignette turns inward and shows how the package itself is
 validated: numerical identities, backend cross-checks, reproducible
 resampling, survey-design checks, advanced MCA safeguards, full tests,
 vignette rendering, and package-level build/check procedures.
+
+## Publication tables and methodological notes
+
+[`form_table()`](https://wep69.github.io/agriFormFlow/reference/form_table.md)
+separates full-precision numerical data (`raw`) from a display-only copy
+(`display`). Table identifiers and column identifiers are stable in
+English and Brazilian Portuguese. Select specific tables and columns
+before publication, and retain the complete analytical object for
+reproducibility. Stored diagnostic filters are not reapplied. Individual
+MCA diagnostics are private by default; explicit opt-in is needed.
+
+``` r
+
+f_pub <- ca_fit(matrix(c(30,10,12,28),2),backend="native")
+t_pub <- form_table(f_pub,tables="eigen",language="pt-BR",digits=4)
+t_pub$display$eigen
+#>   dimension eigenvalue  percent cumulative
+#> 1         1     0,2030 100,0000   100,0000
+t_pub$raw$eigen
+#>   dimension eigenvalue percent cumulative
+#> 1         1  0.2030075     100        100
+```
+
+``` r
+
+form_export_table(t_pub,"eigen.html")
+form_export_table(t_pub,"eigen.tex")
+# Optional dependencies
+form_export_table(t_pub,"eigen.docx") # officer
+form_export_table(t_pub,"eigen.xlsx") # openxlsx
+# To include a preformatted table bundle in a report:
+# form_report(analysis, "report.md", extras=list(publication=t_pub))
+```
+
+**Português brasileiro.** As tabelas preservam os valores numéricos
+originais, enquanto a cópia de apresentação respeita o idioma, o número
+de casas decimais e o separador escolhido. Valores pequenos são exibidos
+em notação científica. A planilha utiliza células numéricas para valores
+finitos e o separador decimal definido no Excel; valores não finitos são
+registrados como ausentes. O objeto original permanece intacto. Os
+arquivos Word contêm tabelas editáveis; as tabelas LaTeX são fragmentos
+UTF-8. Para tabelas largas, selecione as colunas pertinentes ou ajuste a
+orientação da página. As notas distinguem inércia, contribuição e
+qualidade de representação, registram filtros e parâmetros disponíveis e
+não substituem a avaliação dos pressupostos. A tradução não altera
+identificadores técnicos nem mensagens dos motores.
+
+### Interactive correspondence analysis / Análise de correspondência interativa
+
+The interactive map uses the fitted coordinates, with tooltips for
+coordinates, contribution and quality of representation. Point filters
+change only the view, not the solution or its denominators. / Os filtros
+alteram apenas a visualização, sem reajustar a análise ou modificar os
+denominadores.
+
+``` r
+
+f <- ca_fit(matrix(c(30, 10, 12, 28), 2), backend = "native")
+w <- form_plot_interactive(f, axes = 1, language = "pt-BR")
+form_export_html(w, "map.html") # Requires Pandoc; embeds plotted values
+p <- form_plot_interactive(f, axes = 1, interactive = FALSE)
+form_export_figure(p, "map.png", dpi = 600)
+b <- form_boot_metrics(f, B = 199, nd = 1, seed = 123)
+form_plot_interactive(b, "uncertainty", axes = 1)
+form_plot_interactive(b, "ranking", axes = 1)
+```
+
+For MCA, select `type = "3d"`, `axes = 1:3` and `cloud = "categories"`
+only for ordinary unweighted indicator MCA satisfying the descriptive
+third-axis criterion. Set `interactive = FALSE` for paired-axis panels.
+The bootstrap regions represent conditional dispersion, not calibrated
+confidence coverage.
+
+No pacote,
+[`run_form_app()`](https://wep69.github.io/agriFormFlow/reference/run_form_app.md)
+disponibiliza a aba Interactive / Bootstrap. Selecione a análise e o
+número de eixos na aba CA / MCA; escolha o tipo de gráfico, os eixos, os
+filtros e o idioma na nova aba. Execute o bootstrap pelo botão
+correspondente. Mudanças na análise ou nas configurações de reamostragem
+invalidam os resultados anteriores. A exportação HTML autocontida requer
+Pandoc local. Os arquivos HTML incorporam os valores exibidos; não
+compartilhe coordenadas de respondentes sem verificar a autorização. A
+interface não é uma ferramenta de anonimização.
+
+The HTML widget supports hover, zoom, and legend toggles offline after
+export; changing thresholds, axes or bootstrap modes is handled in
+Shiny, which runs locally with installed dependencies. Offline operation
+and rendering must be verified on the target machine.

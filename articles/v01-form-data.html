@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -1055,10 +1055,10 @@ types.</p>
 <span><span class="va">f_csv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_import.html">form_import</a></span><span class="op">(</span><span class="va">tmp_csv</span><span class="op">)</span></span>
 <span><span class="va">f_csv</span><span class="op">$</span><span class="va">provenance</span></span>
 <span><span class="co">#&gt; $path</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpU8L9T9/file283e4443d22e.csv"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfASstu/file27876613df51.csv"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $imported</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:52:58 UTC"</span></span>
+<span><span class="co">#&gt; [1] "2026-12-20 15:52:48 UTC"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">f_csv</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         region farm_size   extension adoption soil_test irrigation area_ha</span></span>
 <span><span class="co">#&gt; 1 Coastal zone     small        none      yes       yes    rainfed    27.2</span></span>
@@ -1087,10 +1087,10 @@ well. Always keep the external codebook when CSV is used.</p>
 <span><span class="va">f_rds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_import.html">form_import</a></span><span class="op">(</span><span class="va">tmp_rds</span><span class="op">)</span></span>
 <span><span class="va">f_rds</span><span class="op">$</span><span class="va">provenance</span></span>
 <span><span class="co">#&gt; $path</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpU8L9T9/file283e13deb373.rds"</span></span>
+<span><span class="co">#&gt; [1] "/tmp/RtmpfASstu/file278742cf5bb8.rds"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $imported</span></span>
-<span><span class="co">#&gt; [1] "2026-12-20 15:52:58 UTC"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2026-12-20 15:52:48 UTC"</span></span></code></pre></div>
 <p>RDS preserves R classes more faithfully than CSV, which can be useful
 after an explicit preparation step.</p>
 </div>
@@ -1565,7 +1565,7 @@ ordered stage, or a derived classification. That distinction can
 materially change the analysis.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">21. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">25. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>The best preparation workflow is intentionally boring: preserve the
 raw file, document the instrument, declare variable meaning explicitly,

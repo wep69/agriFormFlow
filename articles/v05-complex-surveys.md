@@ -1,4 +1,4 @@
-# Complex Agricultural Surveys: Weights, Calibration, Domains, and Replicate Designs
+# Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs
 
 ## 1. Why the sampling design belongs inside the analysis
 
@@ -199,7 +199,7 @@ controls the standard error calculation.
 A valid interpretation is population-oriented only if the weights and
 design correspond to a probability sample and target population.
 
-## 8. Raw sample summaries are still useful—but answer a different question
+## 8. Raw sample summaries are still useful, but answer a different question
 
 ``` r
 
@@ -468,7 +468,7 @@ cal
 #> [1] "~region"
 #> 
 #> $calibration$time
-#> [1] "2026-12-20 15:53:23 UTC"
+#> [1] "2026-12-20 15:53:12 UTC"
 #> 
 #> 
 #> survey.design object created.
@@ -521,7 +521,7 @@ raked <- form_survey_calibrate(
 General calibration methods (`linear`, `raking`, `logit`) expose the
 corresponding
 [`survey::calibrate()`](https://rdrr.io/pkg/survey/man/calibrate.html)
-logic ([Lumley et al. 2026](#ref-survey2026)). Use bounds when needed to
+logic ([Lumley 2026](#ref-survey2026)). Use bounds when needed to
 prevent implausibly extreme calibrated weights, but report those bounds
 because they change the calibration solution.
 
@@ -663,7 +663,7 @@ east
 #> [1] "~region"
 #> 
 #> $calibration$time
-#> [1] "2026-12-20 15:53:23 UTC"
+#> [1] "2026-12-20 15:53:12 UTC"
 #> 
 #> 
 #> $domain
@@ -674,7 +674,7 @@ east
 #> [1] 116
 #> 
 #> $domain$time
-#> [1] "2026-12-20 15:53:24 UTC"
+#> [1] "2026-12-20 15:53:12 UTC"
 #> 
 #> 
 #> survey.design object created.
@@ -742,8 +742,8 @@ within the parent survey design.
 
 Some survey files arrive with replicate weights, and some estimators are
 conveniently handled through a replicate-weight representation. `survey`
-supports jackknife, BRR, Fay, bootstrap, and related schemes ([Lumley et
-al. 2026](#ref-survey2026)).
+supports jackknife, BRR, Fay, bootstrap, and related schemes ([Lumley
+2026](#ref-survey2026)).
 
 Convert the design:
 
@@ -823,6 +823,11 @@ des <- form_design(
 # 2. Inspect original weights.
 wd0 <- form_weight_diagnostics(des)
 print(wd0)
+#> Survey-weight diagnostics
+#>  raw_n sum_weights   min      q1 median     mean    q3   max cv_weights
+#>    360     468.395 0.541 0.98175 1.3985 1.301097 1.623 2.006  0.3206287
+#>  kish_ess ess_ratio kish_design_effect design_df
+#>  326.5255 0.9070153           1.102517        51
 
 # 3. Calibrate only to external population information.
 region_pop <- data.frame(
@@ -841,6 +846,11 @@ des_cal <- form_survey_calibrate(
 
 # 4. Check consequences for weight dispersion.
 print(form_weight_diagnostics(des_cal))
+#> Survey-weight diagnostics
+#>  raw_n sum_weights      min       q1   median     mean       q3      max
+#>    360       40000 33.31576 74.31805 101.0293 111.1111 137.6089 240.8051
+#>  cv_weights kish_ess ess_ratio kish_design_effect design_df
+#>   0.4473545 300.1075  0.833632            1.19957        51
 
 # 5. Estimate population summaries.
 summary_all <- form_survey_summary(
@@ -848,6 +858,15 @@ summary_all <- form_survey_summary(
   c("extension_contact", "soil_test", "adoption", "area_ha")
 )
 print(summary_all)
+#> Design-aware survey summary
+#>           variable category   estimate         se   conf_low  conf_high
+#>  extension_contact       no  0.4186087 0.03560328  0.3488275  0.4883898
+#>  extension_contact      yes  0.5813913 0.03560328  0.5116102  0.6511725
+#>          soil_test       no  0.5381607 0.02706692  0.4851106  0.5912109
+#>          soil_test      yes  0.4618393 0.02706692  0.4087891  0.5148894
+#>           adoption       no  0.5014239 0.03148654  0.4397114  0.5631364
+#>           adoption      yes  0.4985761 0.03148654  0.4368636  0.5602886
+#>            area_ha     <NA> 15.3692587 0.85986618 13.6839519 17.0545654
 
 # 6. Focal categorical analysis.
 tab <- assoc_table(des_cal, "extension_contact", "adoption")
@@ -855,11 +874,24 @@ test <- assoc_test(des_cal, "extension_contact", "adoption")
 effect <- assoc_effect(tab, B = 999, seed = 260822)
 
 print(test)
+#> Association test: rao_scott 
+#> Reason: Complex survey design detected; second-order Rao-Scott F correction is used. 
+#> 
+#>  Pearson's X^2: Rao & Scott adjustment
+#> 
+#> data:  survey::svychisq(stats::as.formula(paste0("~", at$x, "+", at$y)),     des, statistic = "F")
+#> F = 16.047, ndf = 1, ddf = 51, p-value = 0.0002013
 print(effect)
+#> Cramer's V = 0.284
 
 # 7. Domain analysis without rebuilding a filtered design.
 east <- form_domain(des_cal, ~ region == "East")
 print(form_survey_summary(east, c("adoption", "area_ha")))
+#> Design-aware survey summary
+#>  variable category   estimate         se   conf_low  conf_high
+#>  adoption       no  0.4977159 0.04095644  0.4174427  0.5779890
+#>  adoption      yes  0.5022841 0.04095644  0.4220110  0.5825573
+#>   area_ha     <NA> 15.4765410 1.37632731 12.7789891 18.1740930
 ```
 
 ## 28. How to report a complex-survey categorical analysis
@@ -1018,7 +1050,7 @@ effect magnitude with design-aware uncertainty.
 This information tells the reader which population the result represents
 and why its precision differs from an unweighted analysis.
 
-## 32. Final perspective
+## 35. Final perspective
 
 Complex survey analysis is not an optional correction added at the end
 of a questionnaire workflow. The sampling design determines who each row
@@ -1040,6 +1072,134 @@ of contingency tables, and to `v12-agronomic-case-studies.Rmd` for an
 integrated extension-survey example combining design-aware inference
 with substantive reporting.
 
+## 36. Voluntary samples and external reference information
+
+An opt-in questionnaire is not a probability survey. Document the target
+population, participation mechanism, reference source, timing and
+comparable measurement. For known joint cells, use
+[`form_nonprob_poststrat()`](https://wep69.github.io/agriFormFlow/reference/form_nonprob_poststrat.md);
+for known auxiliary totals use
+[`form_nonprob_calibrate()`](https://wep69.github.io/agriFormFlow/reference/form_nonprob_calibrate.md).
+Neither route reports design-based standard errors for voluntary
+responses.
+
+``` r
+
+d <- data.frame(adoption=c(0,0,1,1), region=c("A","A","A","B"))
+np <- form_nonprob_poststrat(d,"adoption","region",c(A=30,B=70),caps=c(.5,.9))
+np$estimates
+#>               method estimate se lower upper
+#> 1         unweighted      0.5 NA    NA    NA
+#> 2 poststratification      0.8 NA    NA    NA
+np$balance
+#>   variable category        kind target  raw adjusted    raw_smd adjusted_smd
+#> 1   region        A categorical    0.3 0.75      0.3  0.9819805            0
+#> 2   region        B categorical    0.7 0.25      0.7 -0.9819805            0
+#>   target_outside_range
+#> 1                    0
+#> 2                    0
+np$weight_summary
+#>   n n_positive n_zero kish_ess  fraction unequal_weighting_effect
+#> 1 4          4      0 1.923077 0.4807692                     2.08
+#>   max_weight_share
+#> 1              0.7
+form_effective_n(c(1, 1, 2, 3))$summary
+#>   n n_positive n_zero kish_ess  fraction unequal_weighting_effect
+#> 1 4          4      0 3.266667 0.8166667                  1.22449
+#>   max_weight_share
+#> 1        0.4285714
+```
+
+With known model-matrix totals, calibration can reproduce the same two
+cell totals. This optional example needs `survey`; it is not a
+probability design and reports no design-based standard error.
+
+``` r
+
+d <- data.frame(adoption=c(0,0,1,1), region=factor(c("A","A","A","B")))
+form_nonprob_calibrate(d, "adoption", ~region,
+  c("(Intercept)"=100, regionB=70), method="raking")
+#> $estimates
+#>               method estimate se lower upper
+#> 1         unweighted      0.5 NA    NA    NA
+#> 2 calibration_raking      0.8 NA    NA    NA
+#> 
+#> $balance
+#>          term target raw adjusted      residual
+#> 1 (Intercept)    100 100      100  1.442423e-06
+#> 2     regionB     70  25       70 -1.421085e-14
+#> 
+#> $weight_summary
+#>   n n_positive n_zero kish_ess  fraction unequal_weighting_effect
+#> 1 4          4      0 1.923077 0.4807692                     2.08
+#>   max_weight_share
+#> 1              0.7
+#> 
+#> $sensitivity
+#> NULL
+#> 
+#> $weights
+#> [1] 10 10 10 70
+#> 
+#> $metadata
+#> $metadata$method
+#> [1] "raking"
+#> 
+#> $metadata$outcome
+#> [1] "adoption"
+#> 
+#> $metadata$target_N
+#> [1] 100
+#> 
+#> $metadata$tolerance
+#> [1] 1e-06
+#> 
+#> $metadata$scope
+#> [1] "calibration point estimates; no design-based inference"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "agri_nonprob"
+```
+
+These numbers are synthetic. The adjustment targets the declared cell
+totals, not unobserved selection within cells. Weight capping changes
+the estimator and need not preserve balance; it is a sensitivity
+exercise only.
+
+When a genuine probability reference design is available, the optional
+`nonprobsvy` engine (version 0.3.0 or newer) supplies IPW, mass
+imputation and doubly robust estimates. The latter requires the
+identification assumptions and correct specification of at least one of
+the two relevant nuisance models ([Chen et al. 2020](#ref-chen2020)).
+Marginal balance is not evidence of joint positivity. Inspect propensity
+distributions, reference support, coding and model adequacy. The
+optional engine’s intervals are not validated locally by this source
+update.
+
+``` r
+
+# ref is a genuine survey.design2 object with the target survey design.
+# Both sources must have harmonized covariates and substantive complete values.
+np_dr <- form_nonprob(voluntary, ref, "adoption", c("age", "area"),
+                      method="dr", family="binomial", seed=123)
+form_table(np_dr, language="pt-BR")
+form_plot_nonprob(np_dr, "balance")
+```
+
+The specialized engine is described by Chrostowski et al.
+([2026](#ref-chrostowski2026)).
+
+Chen, Yilin, Pengfei Li, and Changbao Wu. 2020. “Doubly Robust Inference
+With Nonprobability Survey Samples.” *Journal of the American
+Statistical Association*, ahead of print.
+<https://doi.org/10.1080/01621459.2019.1677241>.
+
+Chrostowski, Łukasz, Piotr Chlebicki, and Maciej Beręsewicz. 2026.
+“nonprobsvy: An R Package for Modern Methods for Non-Probability
+Surveys.” *Journal of Statistical Software*, ahead of print.
+<https://doi.org/10.18637/jss.v117.i02>.
+
 Lumley, Thomas. 2004. “Analysis of Complex Survey Samples.” *Journal of
 Statistical Software* 9 (8): 1–19.
 <https://doi.org/10.18637/jss.v009.i08>.
@@ -1047,8 +1207,7 @@ Statistical Software* 9 (8): 1–19.
 Lumley, Thomas. 2010. *Complex Surveys: A Guide to Analysis Using r*.
 John Wiley & Sons. <https://doi.org/10.1002/9780470580066>.
 
-Lumley, Thomas, Peter Gao, Ben Schneider, and Stas Kolenkikov. 2026.
-*Survey: Analysis of Complex Survey Samples*.
+Lumley, Thomas. 2026. *Survey: Analysis of Complex Survey Samples*.
 <https://doi.org/10.32614/CRAN.package.survey>.
 
 Rao, J. N. K., and A. J. Scott. 1981. “The Analysis of Categorical Data

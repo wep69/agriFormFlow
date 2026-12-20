@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -721,6 +721,43 @@ remains available.</p>
 <span></span>
 <span><span class="co"># 5. Preserve environment metadata.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="st">"session/sessionInfo.txt"</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="bilingual-interpretation-and-reporting-04a">Bilingual interpretation and reporting (04A)<a class="anchor" aria-label="anchor" href="#bilingual-interpretation-and-reporting-04a"></a>
+</h3>
+<p>English remains the default. Set <code>language = "pt-BR"</code> for
+Brazilian Portuguese narrative. The language setting never changes the
+fitted geometry, contributions, uncertainty estimates or original
+variable names. The technical column identifiers and backend messages
+remain unchanged for reproducibility. A contribution measures the
+formation of an axis; cos-squared measures the quality with which a
+point is represented. Neither is a significance test. Descriptive
+v-tests and eta-squared do not supply confirmatory evidence for axes
+selected on the same data.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Interpret a fit or its stored, filtered diagnostics.</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mca_diagnostics.html">mca_diagnostics</a></span><span class="op">(</span><span class="va">m</span>, axes <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, top_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">d</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span>, collapse <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="va">d</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># The full ordinary spectrum is a separate diagnostic.</span></span>
+<span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="fu"><a href="../reference/mca_inertia.html">mca_inertia</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="co"># When curvature is scientifically relevant and the cloud is eligible:</span></span>
+<span><span class="fu"><a href="../reference/report_text.html">report_text</a></span><span class="op">(</span><span class="fu"><a href="../reference/form_arch.html">form_arch</a></span><span class="op">(</span><span class="va">m</span>, cloud <span class="op">=</span> <span class="st">"categories"</span><span class="op">)</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/form_report.html">form_report</a></span><span class="op">(</span><span class="va">analysis</span>, <span class="st">"analysis_pt.md"</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span>,</span>
+<span>  plots <span class="op">=</span> <span class="cn">FALSE</span>, top_n <span class="op">=</span> <span class="fl">5</span>, adjusted_inertia <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_report.html">form_report</a></span><span class="op">(</span><span class="va">analysis</span>, <span class="st">"tables_only.md"</span>, interpretation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  plots <span class="op">=</span> <span class="cn">FALSE</span>, adjusted_inertia <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>Em português: as denominações de eixos são hipóteses de leitura; a
+curvatura não confirma unidimensionalidade. Categorias raras não são
+eliminadas automaticamente. Os valores-teste descritivos não estão
+disponíveis para pesos desiguais. O relatório preserva as cautelas
+metodológicas mesmo com <code>interpretation = FALSE</code>. A opção
+<code>adjusted_inertia = FALSE</code> evita a SVD diagnóstica adicional.
+Os rankings de indivíduos não são incluídos automaticamente no relatório
+para reduzir exposição de identificadores. Isso não substitui uma
+revisão de privacidade das demais tabelas.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="common-mistakes">32. Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
@@ -944,7 +981,7 @@ analysts and readers, including denominators, method names, seeds, and
 object versions.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">34. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">46. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Reproducible communication is the last analytical stage, not an
 afterthought. The strongest workflow separates computation from
@@ -962,6 +999,85 @@ solve presentation, not scientific judgment.</p>
 validated: numerical identities, backend cross-checks, reproducible
 resampling, survey-design checks, advanced MCA safeguards, full tests,
 vignette rendering, and package-level build/check procedures.</p>
+</div>
+<div class="section level2">
+<h2 id="publication-tables-and-methodological-notes">Publication tables and methodological notes<a class="anchor" aria-label="anchor" href="#publication-tables-and-methodological-notes"></a>
+</h2>
+<p><code><a href="../reference/form_table.html">form_table()</a></code> separates full-precision numerical data
+(<code>raw</code>) from a display-only copy (<code>display</code>).
+Table identifiers and column identifiers are stable in English and
+Brazilian Portuguese. Select specific tables and columns before
+publication, and retain the complete analytical object for
+reproducibility. Stored diagnostic filters are not reapplied. Individual
+MCA diagnostics are private by default; explicit opt-in is needed.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>,<span class="fl">10</span>,<span class="fl">12</span>,<span class="fl">28</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span>,backend<span class="op">=</span><span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">t_pub</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_table.html">form_table</a></span><span class="op">(</span><span class="va">f_pub</span>,tables<span class="op">=</span><span class="st">"eigen"</span>,language<span class="op">=</span><span class="st">"pt-BR"</span>,digits<span class="op">=</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">t_pub</span><span class="op">$</span><span class="va">display</span><span class="op">$</span><span class="va">eigen</span></span>
+<span><span class="co">#&gt;   dimension eigenvalue  percent cumulative</span></span>
+<span><span class="co">#&gt; 1         1     0,2030 100,0000   100,0000</span></span>
+<span><span class="va">t_pub</span><span class="op">$</span><span class="va">raw</span><span class="op">$</span><span class="va">eigen</span></span>
+<span><span class="co">#&gt;   dimension eigenvalue percent cumulative</span></span>
+<span><span class="co">#&gt; 1         1  0.2030075     100        100</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/form_export_table.html">form_export_table</a></span><span class="op">(</span><span class="va">t_pub</span>,<span class="st">"eigen.html"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_export_table.html">form_export_table</a></span><span class="op">(</span><span class="va">t_pub</span>,<span class="st">"eigen.tex"</span><span class="op">)</span></span>
+<span><span class="co"># Optional dependencies</span></span>
+<span><span class="fu"><a href="../reference/form_export_table.html">form_export_table</a></span><span class="op">(</span><span class="va">t_pub</span>,<span class="st">"eigen.docx"</span><span class="op">)</span> <span class="co"># officer</span></span>
+<span><span class="fu"><a href="../reference/form_export_table.html">form_export_table</a></span><span class="op">(</span><span class="va">t_pub</span>,<span class="st">"eigen.xlsx"</span><span class="op">)</span> <span class="co"># openxlsx</span></span>
+<span><span class="co"># To include a preformatted table bundle in a report:</span></span>
+<span><span class="co"># form_report(analysis, "report.md", extras=list(publication=t_pub))</span></span></code></pre></div>
+<p><strong>Português brasileiro.</strong> As tabelas preservam os
+valores numéricos originais, enquanto a cópia de apresentação respeita o
+idioma, o número de casas decimais e o separador escolhido. Valores
+pequenos são exibidos em notação científica. A planilha utiliza células
+numéricas para valores finitos e o separador decimal definido no Excel;
+valores não finitos são registrados como ausentes. O objeto original
+permanece intacto. Os arquivos Word contêm tabelas editáveis; as tabelas
+LaTeX são fragmentos UTF-8. Para tabelas largas, selecione as colunas
+pertinentes ou ajuste a orientação da página. As notas distinguem
+inércia, contribuição e qualidade de representação, registram filtros e
+parâmetros disponíveis e não substituem a avaliação dos pressupostos. A
+tradução não altera identificadores técnicos nem mensagens dos
+motores.</p>
+<div class="section level3">
+<h3 id="interactive-correspondence-analysis-análise-de-correspondência-interativa">Interactive correspondence analysis / Análise de correspondência
+interativa<a class="anchor" aria-label="anchor" href="#interactive-correspondence-analysis-an%C3%A1lise-de-correspond%C3%AAncia-interativa"></a>
+</h3>
+<p>The interactive map uses the fitted coordinates, with tooltips for
+coordinates, contribution and quality of representation. Point filters
+change only the view, not the solution or its denominators. / Os filtros
+alteram apenas a visualização, sem reajustar a análise ou modificar os
+denominadores.</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ca_fit.html">ca_fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">28</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, backend <span class="op">=</span> <span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_plot_interactive.html">form_plot_interactive</a></span><span class="op">(</span><span class="va">f</span>, axes <span class="op">=</span> <span class="fl">1</span>, language <span class="op">=</span> <span class="st">"pt-BR"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_export_html.html">form_export_html</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"map.html"</span><span class="op">)</span> <span class="co"># Requires Pandoc; embeds plotted values</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_plot_interactive.html">form_plot_interactive</a></span><span class="op">(</span><span class="va">f</span>, axes <span class="op">=</span> <span class="fl">1</span>, interactive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_export_figure.html">form_export_figure</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"map.png"</span>, dpi <span class="op">=</span> <span class="fl">600</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_boot_metrics.html">form_boot_metrics</a></span><span class="op">(</span><span class="va">f</span>, B <span class="op">=</span> <span class="fl">199</span>, nd <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_interactive.html">form_plot_interactive</a></span><span class="op">(</span><span class="va">b</span>, <span class="st">"uncertainty"</span>, axes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/form_plot_interactive.html">form_plot_interactive</a></span><span class="op">(</span><span class="va">b</span>, <span class="st">"ranking"</span>, axes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>For MCA, select <code>type = "3d"</code>, <code>axes = 1:3</code> and
+<code>cloud = "categories"</code> only for ordinary unweighted indicator
+MCA satisfying the descriptive third-axis criterion. Set
+<code>interactive = FALSE</code> for paired-axis panels. The bootstrap
+regions represent conditional dispersion, not calibrated confidence
+coverage.</p>
+<p>No pacote, <code><a href="../reference/run_form_app.html">run_form_app()</a></code> disponibiliza a aba
+Interactive / Bootstrap. Selecione a análise e o número de eixos na aba
+CA / MCA; escolha o tipo de gráfico, os eixos, os filtros e o idioma na
+nova aba. Execute o bootstrap pelo botão correspondente. Mudanças na
+análise ou nas configurações de reamostragem invalidam os resultados
+anteriores. A exportação HTML autocontida requer Pandoc local. Os
+arquivos HTML incorporam os valores exibidos; não compartilhe
+coordenadas de respondentes sem verificar a autorização. A interface não
+é uma ferramenta de anonimização.</p>
+<p>The HTML widget supports hover, zoom, and legend toggles offline
+after export; changing thresholds, axes or bootstrap modes is handled in
+Shiny, which runs locally with installed dependencies. Offline operation
+and rendering must be verified on the target machine.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

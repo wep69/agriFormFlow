@@ -1,4 +1,4 @@
-# agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis
+# agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis
 
 ## 1. Why this tutorial exists
 
@@ -3668,7 +3668,7 @@ requires them, not because they are more sophisticated.
 - **Between-class MCA** asks how much of a categorical space is
   associated with a predefined grouping variable such as region or
   production system. `GDAtools` provides geometric tools for this
-  structured-data perspective ([Robette 2025](#ref-gdatools2025); [Le
+  structured-data perspective ([Robette 2026](#ref-gdatools2025); [Le
   Roux and Rouanet 2005](#ref-lerouxRouanet2005)).
 - **Specific MCA** can remove selected categories from the active
   geometry while retaining the respondents, which is useful for semantic
@@ -4257,7 +4257,7 @@ A defensible report should state both facts. The global test describes
 evidence against exact independence; the effect size describes the
 magnitude of the pattern. The policy importance of a few percentage
 points then depends on the number of farms affected, intervention cost,
-and scientific context—not on the p-value alone.
+and scientific context, not on the p-value alone.
 
 This three-layer interpretation is useful throughout the package:
 
@@ -4392,9 +4392,9 @@ profiles.
 
 A useful typology might identify a group characterized by regular soil
 testing, public extension contact, and adoption of several recommended
-practices. The label should reflect those observed features—for example,
-“high technical-support management profile”—rather than a value-laden
-term such as “advanced farmers”.
+practices. The label should reflect those observed features, for
+example, “high technical-support management profile”, rather than a
+value-laden term such as “advanced farmers”.
 
 The package encourages sensitivity checks because clustering solutions
 are conditional on retained dimensions and algorithm. Ward and k-means
@@ -4536,7 +4536,7 @@ decisions.
 A defensible workflow remains scientifically interpretable after the
 software syntax is removed.
 
-## 25. Final perspective
+## 40. Final perspective
 
 The package is most useful when it makes analytical decisions explicit
 rather than invisible. A questionnaire is not merely a matrix waiting
@@ -4641,5 +4641,5 @@ Contingency Tables with Cell Proportions Estimated from Survey Data.”
 *The Annals of Statistics* 12 (1): 46–60.
 <https://doi.org/10.1214/aos/1176346391>.
 
-Robette, Nicolas. 2025. *GDAtools: Geometric Data Analysis*.
+Robette, Nicolas. 2026. *GDAtools: Geometric Data Analysis*.
 <https://doi.org/10.32614/CRAN.package.GDAtools>.

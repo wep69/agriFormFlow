@@ -965,6 +965,12 @@ form_summary(
   soil_practices,
   c("soil_testing", "fertilizer_plan")
 )
+#> Categorical summary
+#>         variable           category   n proportion  conf_low conf_high
+#>     soil_testing annual_or_biennial 108  0.4909091 0.4248496 0.5569685
+#>     soil_testing      rare_or_never 112  0.5090909 0.4430315 0.5751504
+#>  fertilizer_plan fixed_or_empirical 107  0.4863636 0.4203178 0.5524094
+#>  fertilizer_plan         soil_based 113  0.5136364 0.4475906 0.5796822
 
 # 2. Build table and inspect support.
 tab <- assoc_table(
@@ -973,7 +979,16 @@ tab <- assoc_table(
   "fertilizer_plan"
 )
 print(tab)
+#> Contingency table: soil_testing x fertilizer_plan (n = 220.0)
+#>                     uy
+#> ux                   fixed_or_empirical soil_based
+#>   annual_or_biennial                 40         68
+#>   rare_or_never                      67         45
+#> Expected counts: min 52.53; 0.0% below 5
 print(tab$expected)
+#>                    fixed_or_empirical soil_based
+#> annual_or_biennial           52.52727   55.47273
+#> rare_or_never                54.47273   57.52727
 
 # 3. Choose inferential procedure from structure.
 test <- assoc_test(tab, method = "auto")
@@ -988,11 +1003,36 @@ residuals <- assoc_residuals(tab, p_adjust = "BH")
 if (requireNamespace("vcd", quietly = TRUE)) {
   assoc_mosaic(tab, shade = TRUE)
 }
+```
+
+![](v03-contingency-tables_files/figure-html/complete-workflow-1.png)
+
+``` r
+
 
 # 7. Report separately.
 print(test)
+#> Association test: chisq 
+#> Reason: Expected counts are adequate for the Pearson chi-square approximation. 
+#> 
+#>  Pearson's Chi-squared test
+#> 
+#> data:  tab
+#> X-squared = 11.426, df = 1, p-value = 0.0007244
 print(effect)
+#> Cramer's V = 0.218 (95.0% CI 0.073 to 0.358; multinomial bootstrap)
+#> Odds ratio = 0.397
 print(residuals)
+#>                  row             column observed expected residual
+#> 1 annual_or_biennial fixed_or_empirical       40 52.52727 -3.38017
+#> 2      rare_or_never fixed_or_empirical       67 54.47273  3.38017
+#> 3 annual_or_biennial         soil_based       68 55.47273  3.38017
+#> 4      rare_or_never         soil_based       45 57.52727 -3.38017
+#>   contribution_chisq      p_value   p_adjusted      direction
+#> 1           2.987640 0.0007244099 0.0007244099 below expected
+#> 2           2.880938 0.0007244099 0.0007244099 above expected
+#> 3           2.829004 0.0007244099 0.0007244099 above expected
+#> 4           2.727968 0.0007244099 0.0007244099 below expected
 ```
 
 ## 26. Common mistakes
@@ -1107,7 +1147,7 @@ The correct function follows from these structural statements. If the
 method cannot be chosen without seeing the p-values, the analysis plan
 is not yet sufficiently defined.
 
-## 29. Final perspective
+## 31. Final perspective
 
 Categorical inference is strongest when the test is a consequence of the
 data structure rather than a menu choice after looking at p-values.

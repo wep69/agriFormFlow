@@ -89,8 +89,11 @@ patterns.
 
 ``` r
 
-tab$observed
-#> NULL
+tab$table
+#>                     uy
+#> ux                   fixed_or_empirical soil_based
+#>   annual_or_biennial                 40         68
+#>   rare_or_never                      67         45
 round(tab$expected, 2)
 #>                    fixed_or_empirical soil_based
 #> annual_or_biennial              52.53      55.47
@@ -832,10 +835,18 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   print(p1)
   print(p2)
 }
+```
+
+![](v04-effect-sizes_files/figure-html/full-workflow-1.png)![](v04-effect-sizes_files/figure-html/full-workflow-2.png)
+
+``` r
+
 
 # Reporting text.
 cat(report_text(test), "\n")
+#> Method: chisq. Expected counts are adequate for the Pearson chi-square approximation. p = 0.0047. The association test was statistically significant at alpha = 0.05. Statistical association alone should not be interpreted as causation.
 cat(report_text(effect), "\n")
+#> Bias-corrected Cramer's V is 0.171 with a 95% interval from 0.000 to 0.301. For this 2 x 2 table, the odds ratio is 2.228; its meaning depends on the row/column reference coding. Directional nominal measures are available; interpret their direction relative to the row/column prediction target.
 ```
 
 ## 25. How to write the result
@@ -993,7 +1004,7 @@ bootstrap interval is `(0.127, 0.294)`, reporting V as `0.2017364`
 creates spurious precision. Match numerical rounding to scientific use
 and retain the full-precision object internally for reproducibility.
 
-## 29. Final perspective
+## 34. Final perspective
 
 The most informative categorical result is rarely “chi-squared = …, p =
 …”. A scientifically useful result describes **whether** a pattern

@@ -359,7 +359,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL
@@ -600,7 +600,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL
@@ -841,7 +841,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL
@@ -1138,7 +1138,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL
@@ -1379,7 +1379,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL
@@ -1620,7 +1620,7 @@ if (requireNamespace("mice", quietly = TRUE)) {
 #> 
 #> $formula
 #> adoption ~ area + advice
-#> <environment: 0x55a2590c63c8>
+#> <environment: 0x55b47f5c6f68>
 #> 
 #> $nominal
 #> NULL

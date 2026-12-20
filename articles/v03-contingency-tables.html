@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -953,6 +953,12 @@ intentionally focused scope of this package.</p>
 <span>  <span class="va">soil_practices</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"soil_testing"</span>, <span class="st">"fertilizer_plan"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Categorical summary</span></span>
+<span><span class="co">#&gt;         variable           category   n proportion  conf_low conf_high</span></span>
+<span><span class="co">#&gt;     soil_testing annual_or_biennial 108  0.4909091 0.4248496 0.5569685</span></span>
+<span><span class="co">#&gt;     soil_testing      rare_or_never 112  0.5090909 0.4430315 0.5751504</span></span>
+<span><span class="co">#&gt;  fertilizer_plan fixed_or_empirical 107  0.4863636 0.4203178 0.5524094</span></span>
+<span><span class="co">#&gt;  fertilizer_plan         soil_based 113  0.5136364 0.4475906 0.5796822</span></span>
 <span></span>
 <span><span class="co"># 2. Build table and inspect support.</span></span>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assoc_table.html">assoc_table</a></span><span class="op">(</span></span>
@@ -961,7 +967,16 @@ intentionally focused scope of this package.</p>
 <span>  <span class="st">"fertilizer_plan"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Contingency table: soil_testing x fertilizer_plan (n = 220.0)</span></span>
+<span><span class="co">#&gt;                     uy</span></span>
+<span><span class="co">#&gt; ux                   fixed_or_empirical soil_based</span></span>
+<span><span class="co">#&gt;   annual_or_biennial                 40         68</span></span>
+<span><span class="co">#&gt;   rare_or_never                      67         45</span></span>
+<span><span class="co">#&gt; Expected counts: min 52.53; 0.0% below 5</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">expected</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                    fixed_or_empirical soil_based</span></span>
+<span><span class="co">#&gt; annual_or_biennial           52.52727   55.47273</span></span>
+<span><span class="co">#&gt; rare_or_never                54.47273   57.52727</span></span>
 <span></span>
 <span><span class="co"># 3. Choose inferential procedure from structure.</span></span>
 <span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assoc_test.html">assoc_test</a></span><span class="op">(</span><span class="va">tab</span>, method <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span>
@@ -975,12 +990,33 @@ intentionally focused scope of this package.</p>
 <span><span class="co"># 6. Visualize.</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"vcd"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/assoc_mosaic.html">assoc_mosaic</a></span><span class="op">(</span><span class="va">tab</span>, shade <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><img src="v03-contingency-tables_files/figure-html/complete-workflow-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
 <span><span class="co"># 7. Report separately.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Association test: chisq </span></span>
+<span><span class="co">#&gt; Reason: Expected counts are adequate for the Pearson chi-square approximation. </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Pearson's Chi-squared test</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  tab</span></span>
+<span><span class="co">#&gt; X-squared = 11.426, df = 1, p-value = 0.0007244</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">effect</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">residuals</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co">#&gt; Cramer's V = 0.218 (95.0% CI 0.073 to 0.358; multinomial bootstrap)</span></span>
+<span><span class="co">#&gt; Odds ratio = 0.397</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">residuals</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                  row             column observed expected residual</span></span>
+<span><span class="co">#&gt; 1 annual_or_biennial fixed_or_empirical       40 52.52727 -3.38017</span></span>
+<span><span class="co">#&gt; 2      rare_or_never fixed_or_empirical       67 54.47273  3.38017</span></span>
+<span><span class="co">#&gt; 3 annual_or_biennial         soil_based       68 55.47273  3.38017</span></span>
+<span><span class="co">#&gt; 4      rare_or_never         soil_based       45 57.52727 -3.38017</span></span>
+<span><span class="co">#&gt;   contribution_chisq      p_value   p_adjusted      direction</span></span>
+<span><span class="co">#&gt; 1           2.987640 0.0007244099 0.0007244099 below expected</span></span>
+<span><span class="co">#&gt; 2           2.880938 0.0007244099 0.0007244099 above expected</span></span>
+<span><span class="co">#&gt; 3           2.829004 0.0007244099 0.0007244099 above expected</span></span>
+<span><span class="co">#&gt; 4           2.727968 0.0007244099 0.0007244099 below expected</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="common-mistakes">26. Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
@@ -1178,7 +1214,7 @@ method cannot be chosen without seeing the p-values, the analysis plan
 is not yet sufficiently defined.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">29. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">31. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Categorical inference is strongest when the test is a consequence of
 the data structure rather than a menu choice after looking at

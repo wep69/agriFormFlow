@@ -1,4 +1,4 @@
-# Mixed Questionnaire Data: FAMD, PCAmix, and Multiple Factor Analysis
+# Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis
 
 ## 1. Why mixed questionnaire data need their own geometry
 
@@ -38,8 +38,8 @@ After this vignette, the reader should be able to:
 5.  restrict the variable set to a coherent scientific question;
 6.  distinguish a single mixed-data factor analysis from MFA with
     thematic blocks;
-7.  construct homogeneous MFA groups and understand why internally mixed
-    blocks are rejected;
+7.  construct homogeneous MFA groups and understand when mixed blocks
+    require explicit opt-in;
 8.  interpret dimensions using both quantitative and qualitative
     contributors;
 9.  avoid comparing axis percentages mechanically across different
@@ -371,12 +371,13 @@ should be processed.
 ## 16. Why `mfa_fit()` rejects internally mixed groups
 
 Suppose a group called “farm structure” included both `area_ha` and
-`production_system`. That block would be internally mixed, so one group
-type could not represent it coherently.
+`production_system`. That block would be internally mixed and requires a
+mixed-group engine and explicit opt-in.
 
-`agriFormFlow` deliberately requires homogeneous declared groups. If a
-thematic domain contains both numeric and categorical variables, split
-it into homogeneous subgroups or use
+By default `agriFormFlow` requires homogeneous declared groups. For a
+thematic domain with numeric and categorical variables, use
+`allow_mixed = TRUE` for FactoMineR type `m`, split into homogeneous
+subgroups, or use
 [`mixed_fit()`](https://wep69.github.io/agriFormFlow/reference/mixed_fit.md)
 when the overall mixed representation is the real target.
 
@@ -548,10 +549,34 @@ vars <- c(
 
 # 1. Audit.
 form_audit(mixed_farm_survey)
+#> agriFormFlow data audit
+#>  Rows: 200 | Variables: 9 | Duplicate rows: 0
+#>            variable         type n_nonmissing missing_n missing_pct unique_n
+#>   production_system      nominal          200         0           0        3
+#>              region      nominal          200         0           0        3
+#>             area_ha quantitative          200         0           0      155
+#>         labor_units quantitative          200         0           0        7
+#>          irrigation      nominal          200         0           0        3
+#>              market      nominal          200         0           0        3
+#>              credit      nominal          200         0           0        3
+#>         yield_index quantitative          200         0           0      175
+#>  gross_margin_index quantitative          200         0           0      164
+#>  protected_n unlabelled_na_n
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
+#>            0               0
 form_sparse_categories(
   mixed_farm_survey,
   variables = c("production_system", "region", "irrigation", "market", "credit")
 )
+#> Sparse-category audit | action: flag 
+#> 0 flagged category rows
 
 # 2. Fit mixed factor model.
 fit <- mixed_fit(
@@ -563,7 +588,13 @@ fit <- mixed_fit(
 
 # 3. Interpret stored result.
 print(fit)
+#> Mixed-data factor analysis
+#> Engine: FactoMineR::FAMD 
+#> Quantitative: area_ha, labor_units, yield_index, gross_margin_index 
+#> Categorical: production_system, region, irrigation, market, credit
 cat(paste(interpret(fit), collapse = "\n"))
+#> Mixed-data factor analysis used FactoMineR::FAMD with 4 quantitative and 5 categorical variables.
+#> Interpret dimensions from variable/category contributions and representation quality, not from axis position alone.
 
 # 4. Optional backend sensitivity.
 if (requireNamespace("PCAmixdata", quietly = TRUE)) {
@@ -575,6 +606,10 @@ if (requireNamespace("PCAmixdata", quietly = TRUE)) {
   )
   print(fit2)
 }
+#> Mixed-data factor analysis
+#> Engine: PCAmixdata::PCAmix 
+#> Quantitative: area_ha, labor_units, yield_index, gross_margin_index 
+#> Categorical: production_system, region, irrigation, market, credit
 ```
 
 ## 27. Complete MFA script
@@ -596,6 +631,12 @@ fit_mfa <- mfa_fit(
   nd = 3
 )
 print(fit_mfa)
+#> Multiple factor analysis
+#> Groups: structure, management 
+#>        eigenvalue percentage of variance cumulative percentage of variance
+#> comp 1  1.4799116               17.91708                          17.91708
+#> comp 2  0.9635000               11.66496                          29.58204
+#> comp 3  0.8291709               10.03866                          39.62069
 ```
 
 ## 28. Common mistakes
@@ -673,11 +714,11 @@ Suppose a farm survey contains four quantitative performance variables
 and eight management questions. Two analyses can both be valid but
 answer different questions.
 
-**Strategy A — FAMD/PCAmix:** treat all selected variables as one mixed
+**Strategy A; FAMD/PCAmix:** treat all selected variables as one mixed
 set. This asks for the main respondent contrasts across the complete
 variable collection.
 
-**Strategy B — MFA:** define a performance block and a management block,
+**Strategy B; MFA:** define a performance block and a management block,
 then balance their influence. This asks how respondent structure is
 shared or contrasted across thematic domains.
 
@@ -796,7 +837,7 @@ Always preserve the original scale and category definitions in the
 dictionary so that factor-space interpretations can be traced back to
 the questionnaire.
 
-## 31. Final perspective
+## 41. Final perspective
 
 Mixed-data methods solve a measurement problem before they solve a
 visualization problem. They preserve quantitative information without
@@ -812,6 +853,55 @@ sensitivity -\> only then consider typologies.**
 The next vignette uses these factor spaces to construct exploratory
 farm/farmer typologies while emphasizing that cluster solutions depend
 on retained dimensions, number of groups, and algorithmic choices.
+
+## 42. Large questionnaires and declared thematic blocks
+
+For complete categorical blocks,
+[`form_indicator()`](https://wep69.github.io/agriFormFlow/reference/form_indicator.md)
+can store the disjunctive matrix using the optional Matrix engine. The
+number of nonzero entries is `n * Q`, rather than `n * J` allocated
+entries in a dense representation. The full-spectrum calculation in
+[`mca_inertia()`](https://wep69.github.io/agriFormFlow/reference/mca_inertia.md)
+can use a smaller Gram matrix; it still has quadratic memory
+requirements in the smaller dimension. This optimization does not change
+the fitting engines in
+[`mca_fit()`](https://wep69.github.io/agriFormFlow/reference/mca_fit.md).
+
+``` r
+
+z <- form_indicator(d, active = c("soil", "irrig"), storage = "sparse")
+z$object_bytes
+# fit must be an ordinary unweighted MCA result
+mca_inertia(fit, storage = "sparse", max_mb = 512)
+```
+
+Declare nonoverlapping thematic groups before testing. For independent
+respondents,
+[`form_assoc_batch()`](https://wep69.github.io/agriFormFlow/reference/form_assoc_batch.md)
+records every planned comparison, including ineligible or unsuccessful
+tests, and uses Holm by default. BY is available for general dependence;
+BH requires its corresponding assumptions. Do not select the family
+after inspecting p-values. High Cramer’s V flags prompt a substantive
+review of item overlap, not automatic deletion. Pairwise eligible counts
+may differ. Ordinal items are treated nominally by this function;
+separate ordinal and multiple-response methods remain available.
+
+``` r
+
+blocks <- list(management = c("soil", "irrig"), extension = c("advice", "training"))
+batch <- form_assoc_batch(d, variables = unlist(blocks, use.names = FALSE),
+                          groups = blocks, scope = "between", adjust = "holm")
+batch$pairs
+batch$metadata
+```
+
+MFA requires explicitly named disjoint blocks and compatible group
+types. The optional `allow_mixed = TRUE` enables mixed groups via
+FactoMineR type `m`; ordinal variables in these blocks are categorical,
+not ordinal-scaled. This option is not an automatic fallback. Resolve
+missingness and passive categories before fitting. Checkbox items
+grouped thematically are not a substitute for multiple-response
+inference. Complex surveys require separate design-aware methods.
 
 Chavent, Marie, Vanessa Kuentz, Amaury Labenne, Benoit Liquet, and
 Jerome Saracco. 2017. *PCAmixdata: Multivariate Analysis of Mixed Data*.

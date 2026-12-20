@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Mixed Questionnaire Data: FAMD, PCAmix, and Multiple Factor Analysis • agriFormFlow</title>
+<title>Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis • agriFormFlow</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Mixed Questionnaire Data: FAMD, PCAmix, and Multiple Factor Analysis">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,7 +32,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
+<li><a class="dropdown-item" href="../articles/v00-overview.html">agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -57,7 +57,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Mixed Questionnaire Data: FAMD, PCAmix, and Multiple Factor Analysis</h1>
+      <h1>Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/wep69/agriFormFlow/blob/main/vignettes/v09-mixed-data.Rmd" class="external-link"><code>vignettes/v09-mixed-data.Rmd</code></a></small>
@@ -103,8 +103,8 @@ sensitivity or preference;</li>
 <li>restrict the variable set to a coherent scientific question;</li>
 <li>distinguish a single mixed-data factor analysis from MFA with
 thematic blocks;</li>
-<li>construct homogeneous MFA groups and understand why internally mixed
-blocks are rejected;</li>
+<li>construct homogeneous MFA groups and understand when mixed blocks
+require explicit opt-in;</li>
 <li>interpret dimensions using both quantitative and qualitative
 contributors;</li>
 <li>avoid comparing axis percentages mechanically across different
@@ -465,13 +465,13 @@ should be processed.</p>
 </h2>
 <p>Suppose a group called “farm structure” included both
 <code>area_ha</code> and <code>production_system</code>. That block
-would be internally mixed, so one group type could not represent it
-coherently.</p>
-<p><code>agriFormFlow</code> deliberately requires homogeneous declared
-groups. If a thematic domain contains both numeric and categorical
-variables, split it into homogeneous subgroups or use
-<code><a href="../reference/mixed_fit.html">mixed_fit()</a></code> when the overall mixed representation is the
-real target.</p>
+would be internally mixed and requires a mixed-group engine and explicit
+opt-in.</p>
+<p>By default <code>agriFormFlow</code> requires homogeneous declared
+groups. For a thematic domain with numeric and categorical variables,
+use <code>allow_mixed = TRUE</code> for FactoMineR type <code>m</code>,
+split into homogeneous subgroups, or use <code><a href="../reference/mixed_fit.html">mixed_fit()</a></code> when
+the overall mixed representation is the real target.</p>
 <p>A clear error is safer than silently applying the wrong
 preprocessing.</p>
 </div>
@@ -658,10 +658,34 @@ The next vignette develops:</p>
 <span></span>
 <span><span class="co"># 1. Audit.</span></span>
 <span><span class="fu"><a href="../reference/form_audit.html">form_audit</a></span><span class="op">(</span><span class="va">mixed_farm_survey</span><span class="op">)</span></span>
+<span><span class="co">#&gt; agriFormFlow data audit</span></span>
+<span><span class="co">#&gt;  Rows: 200 | Variables: 9 | Duplicate rows: 0</span></span>
+<span><span class="co">#&gt;            variable         type n_nonmissing missing_n missing_pct unique_n</span></span>
+<span><span class="co">#&gt;   production_system      nominal          200         0           0        3</span></span>
+<span><span class="co">#&gt;              region      nominal          200         0           0        3</span></span>
+<span><span class="co">#&gt;             area_ha quantitative          200         0           0      155</span></span>
+<span><span class="co">#&gt;         labor_units quantitative          200         0           0        7</span></span>
+<span><span class="co">#&gt;          irrigation      nominal          200         0           0        3</span></span>
+<span><span class="co">#&gt;              market      nominal          200         0           0        3</span></span>
+<span><span class="co">#&gt;              credit      nominal          200         0           0        3</span></span>
+<span><span class="co">#&gt;         yield_index quantitative          200         0           0      175</span></span>
+<span><span class="co">#&gt;  gross_margin_index quantitative          200         0           0      164</span></span>
+<span><span class="co">#&gt;  protected_n unlabelled_na_n</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
+<span><span class="co">#&gt;            0               0</span></span>
 <span><span class="fu"><a href="../reference/form_sparse_categories.html">form_sparse_categories</a></span><span class="op">(</span></span>
 <span>  <span class="va">mixed_farm_survey</span>,</span>
 <span>  variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production_system"</span>, <span class="st">"region"</span>, <span class="st">"irrigation"</span>, <span class="st">"market"</span>, <span class="st">"credit"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Sparse-category audit | action: flag </span></span>
+<span><span class="co">#&gt; 0 flagged category rows</span></span>
 <span></span>
 <span><span class="co"># 2. Fit mixed factor model.</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_fit.html">mixed_fit</a></span><span class="op">(</span></span>
@@ -673,7 +697,13 @@ The next vignette develops:</p>
 <span></span>
 <span><span class="co"># 3. Interpret stored result.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Mixed-data factor analysis</span></span>
+<span><span class="co">#&gt; Engine: FactoMineR::FAMD </span></span>
+<span><span class="co">#&gt; Quantitative: area_ha, labor_units, yield_index, gross_margin_index </span></span>
+<span><span class="co">#&gt; Categorical: production_system, region, irrigation, market, credit</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="../reference/interpret.html">interpret</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Mixed-data factor analysis used FactoMineR::FAMD with 4 quantitative and 5 categorical variables.</span></span>
+<span><span class="co">#&gt; Interpret dimensions from variable/category contributions and representation quality, not from axis position alone.</span></span>
 <span></span>
 <span><span class="co"># 4. Optional backend sensitivity.</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"PCAmixdata"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -684,7 +714,11 @@ The next vignette develops:</p>
 <span>    backend <span class="op">=</span> <span class="st">"PCAmixdata"</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+<span><span class="op">}</span></span>
+<span><span class="co">#&gt; Mixed-data factor analysis</span></span>
+<span><span class="co">#&gt; Engine: PCAmixdata::PCAmix </span></span>
+<span><span class="co">#&gt; Quantitative: area_ha, labor_units, yield_index, gross_margin_index </span></span>
+<span><span class="co">#&gt; Categorical: production_system, region, irrigation, market, credit</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="complete-mfa-script">27. Complete MFA script<a class="anchor" aria-label="anchor" href="#complete-mfa-script"></a>
@@ -704,7 +738,13 @@ The next vignette develops:</p>
 <span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s"</span>, <span class="st">"n"</span><span class="op">)</span>,</span>
 <span>  nd <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_mfa</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit_mfa</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Multiple factor analysis</span></span>
+<span><span class="co">#&gt; Groups: structure, management </span></span>
+<span><span class="co">#&gt;        eigenvalue percentage of variance cumulative percentage of variance</span></span>
+<span><span class="co">#&gt; comp 1  1.4799116               17.91708                          17.91708</span></span>
+<span><span class="co">#&gt; comp 2  0.9635000               11.66496                          29.58204</span></span>
+<span><span class="co">#&gt; comp 3  0.8291709               10.03866                          39.62069</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="common-mistakes">28. Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
@@ -832,10 +872,10 @@ representation is exploratory/descriptive.</label></li>
 <p>Suppose a farm survey contains four quantitative performance
 variables and eight management questions. Two analyses can both be valid
 but answer different questions.</p>
-<p><strong>Strategy A — FAMD/PCAmix:</strong> treat all selected
+<p><strong>Strategy A; FAMD/PCAmix:</strong> treat all selected
 variables as one mixed set. This asks for the main respondent contrasts
 across the complete variable collection.</p>
-<p><strong>Strategy B — MFA:</strong> define a performance block and a
+<p><strong>Strategy B; MFA:</strong> define a performance block and a
 management block, then balance their influence. This asks how respondent
 structure is shared or contrasted across thematic domains.</p>
 <p>The methods should not be compared by asking which first axis
@@ -1018,7 +1058,7 @@ dictionary so that factor-space interpretations can be traced back to
 the questionnaire.</p>
 </div>
 <div class="section level2">
-<h2 id="final-perspective">31. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
+<h2 id="final-perspective">41. Final perspective<a class="anchor" aria-label="anchor" href="#final-perspective"></a>
 </h2>
 <p>Mixed-data methods solve a measurement problem before they solve a
 visualization problem. They preserve quantitative information without
@@ -1031,6 +1071,46 @@ MFA -&gt; interpret quantitative and categorical contributors together
 <p>The next vignette uses these factor spaces to construct exploratory
 farm/farmer typologies while emphasizing that cluster solutions depend
 on retained dimensions, number of groups, and algorithmic choices.</p>
+</div>
+<div class="section level2">
+<h2 id="large-questionnaires-and-declared-thematic-blocks">42. Large questionnaires and declared thematic blocks<a class="anchor" aria-label="anchor" href="#large-questionnaires-and-declared-thematic-blocks"></a>
+</h2>
+<p>For complete categorical blocks, <code><a href="../reference/form_indicator.html">form_indicator()</a></code> can
+store the disjunctive matrix using the optional Matrix engine. The
+number of nonzero entries is <code>n * Q</code>, rather than
+<code>n * J</code> allocated entries in a dense representation. The
+full-spectrum calculation in <code><a href="../reference/mca_inertia.html">mca_inertia()</a></code> can use a
+smaller Gram matrix; it still has quadratic memory requirements in the
+smaller dimension. This optimization does not change the fitting engines
+in <code><a href="../reference/mca_fit.html">mca_fit()</a></code>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_indicator.html">form_indicator</a></span><span class="op">(</span><span class="va">d</span>, active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"soil"</span>, <span class="st">"irrig"</span><span class="op">)</span>, storage <span class="op">=</span> <span class="st">"sparse"</span><span class="op">)</span></span>
+<span><span class="va">z</span><span class="op">$</span><span class="va">object_bytes</span></span>
+<span><span class="co"># fit must be an ordinary unweighted MCA result</span></span>
+<span><span class="fu"><a href="../reference/mca_inertia.html">mca_inertia</a></span><span class="op">(</span><span class="va">fit</span>, storage <span class="op">=</span> <span class="st">"sparse"</span>, max_mb <span class="op">=</span> <span class="fl">512</span><span class="op">)</span></span></code></pre></div>
+<p>Declare nonoverlapping thematic groups before testing. For
+independent respondents, <code><a href="../reference/form_assoc_batch.html">form_assoc_batch()</a></code> records every
+planned comparison, including ineligible or unsuccessful tests, and uses
+Holm by default. BY is available for general dependence; BH requires its
+corresponding assumptions. Do not select the family after inspecting
+p-values. High Cramer’s V flags prompt a substantive review of item
+overlap, not automatic deletion. Pairwise eligible counts may differ.
+Ordinal items are treated nominally by this function; separate ordinal
+and multiple-response methods remain available.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>management <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"soil"</span>, <span class="st">"irrig"</span><span class="op">)</span>, extension <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"advice"</span>, <span class="st">"training"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">batch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/form_assoc_batch.html">form_assoc_batch</a></span><span class="op">(</span><span class="va">d</span>, variables <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">blocks</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>                          groups <span class="op">=</span> <span class="va">blocks</span>, scope <span class="op">=</span> <span class="st">"between"</span>, adjust <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span>
+<span><span class="va">batch</span><span class="op">$</span><span class="va">pairs</span></span>
+<span><span class="va">batch</span><span class="op">$</span><span class="va">metadata</span></span></code></pre></div>
+<p>MFA requires explicitly named disjoint blocks and compatible group
+types. The optional <code>allow_mixed = TRUE</code> enables mixed groups
+via FactoMineR type <code>m</code>; ordinal variables in these blocks
+are categorical, not ordinal-scaled. This option is not an automatic
+fallback. Resolve missingness and passive categories before fitting.
+Checkbox items grouped thematically are not a substitute for
+multiple-response inference. Complex surveys require separate
+design-aware methods.</p>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-pcamixdata2017" class="csl-entry">
 Chavent, Marie, Vanessa Kuentz, Amaury Labenne, Benoit Liquet, and

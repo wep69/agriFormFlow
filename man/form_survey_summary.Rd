@@ -14,7 +14,17 @@ form_survey_summary(design, variables, conf_level = 0.95)
 \item{conf_level}{Confidence level.}
 }
 \value{
-An `agri_survey_summary` object with estimates and confidence intervals.
+An `agri_survey_summary` object whose `summary` table carries, per
+estimate, the design effect (`deff`, `deft`, `kish_deff`), the
+non-missing `n`, the effective sample size `n_eff = n / deff` and the
+design degrees of freedom, alongside the estimate and interval columns.
+}
+\details{
+Since 0.4.0 each row also carries the per-estimate design
+effect from \code{\link{form_design_deff}} (variance ratio against simple
+random sampling of the same size; see that page for the exact definition
+and its declared limitations, including that a single-sample DEFF is
+itself a noisy estimate). Columns present before 0.4.0 are unchanged.
 }
 \description{
 Design-aware summaries for complex agricultural surveys

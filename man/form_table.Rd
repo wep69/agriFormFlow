@@ -4,7 +4,7 @@
 \usage{
 form_table(x, tables = NULL, language = c("en", "pt-BR"), digits = 3L,
   decimal_mark = NULL, top_n = 10L, adjusted_inertia = TRUE,
-  include_individuals = FALSE, columns = NULL)
+  include_individuals = FALSE, columns = NULL, metadata = NULL)
 }
 \arguments{
 \item{x}{Fitted CA or MCA, their diagnostics, MCA inertia, native dimension description,
@@ -21,6 +21,15 @@ form_table(x, tables = NULL, language = c("en", "pt-BR"), digits = 3L,
 \item{include_individuals}{Explicit permission to include respondent-level tables, which
   may disclose identities.}
 \item{columns}{Optional named list of column identifiers to retain in selected tables.}
+\item{metadata}{Optional `agri_survey_metadata` object from
+\code{\link{form_survey_metadata}}. When supplied, a `survey_metadata`
+field/value table is appended (raw values language-independent;
+unreported fields stay `NA`), the rendered
+\code{\link{form_metadata_block}} is stored in
+`metadata$survey_metadata_block` for footnote use, and completeness and
+consistency flags enter the notes. When `NULL` (default) the notes
+declare that survey metadata were not reported. `x` itself may be an
+`agri_survey_metadata` object.}
 }
 \value{An \code{agri_form_tables} object with named raw and display data frames,
   captions, methodological notes and metadata.}

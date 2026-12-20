@@ -19,7 +19,8 @@ form_report(
   language = c("en", "pt-BR"),
   interpretation = TRUE,
   top_n = 5L,
-  adjusted_inertia = TRUE
+  adjusted_inertia = TRUE,
+  metadata = NULL
 )
 }
 \arguments{
@@ -57,6 +58,12 @@ form_report(
 
 \item{adjusted_inertia}{Include full ordinary MCA spectrum when eligible (requires an
   additional SVD).}
+
+\item{metadata}{Optional `agri_survey_metadata` object from
+\code{\link{form_survey_metadata}}, rendered as a survey-metadata
+(AAPOR-style disclosure) section via \code{\link{form_metadata_block}}.
+When `NULL` (default) the section is still emitted and declares that
+survey metadata were not reported; nothing is guessed.}
 }
 \value{
 Invisibly returns the normalized report path.

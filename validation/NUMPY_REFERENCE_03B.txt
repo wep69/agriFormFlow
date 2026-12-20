@@ -1,0 +1,7 @@
+indicator total inertia: PASS
+Burt eigenvalues squared: PASS
+rank bound: PASS
+category contribution sums: PASS
+individual contribution sums: PASS
+weighted centering: PASS
+specific passive subset has reduced inertia: PASS

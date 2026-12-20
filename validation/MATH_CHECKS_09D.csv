@@ -1,0 +1,10 @@
+check,status
+pattern times Phi equals factor-indicator covariance,PASS
+oblique communalities include cross terms,PASS
+communalities and uniqueness reconstruct unit diagonal,PASS
+SMC matches regression variance fraction,PASS
+reduced spectrum sums to SMC trace,PASS
+reduced spectrum differs from PCA spectrum,PASS
+column permutations preserve category margins,PASS
+factor degrees of freedom for six items and two factors,PASS
+leading consecutive retention differs from counting all exceedances,PASS

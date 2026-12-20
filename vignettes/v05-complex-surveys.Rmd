@@ -1,5 +1,5 @@
 ---
-title: "Complex Agricultural Surveys: Weights, Calibration, Domains, and Replicate Designs"
+title: "Complex Agricultural Surveys, Weights, Calibration, Domains, and Replicate Designs"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -121,7 +121,7 @@ For categorical variables, the result estimates weighted proportions rather than
 
 A valid interpretation is population-oriented only if the weights and design correspond to a probability sample and target population.
 
-# 8. Raw sample summaries are still useful—but answer a different question
+# 8. Raw sample summaries are still useful, but answer a different question
 
 ```{r raw-vs-weighted, eval=requireNamespace("survey", quietly=TRUE)}
 form_summary(
@@ -278,7 +278,7 @@ When several separate marginal tables are known rather than one cross-classifica
 
 A schematic example is shown without evaluation because real margins should come from an external population source:
 
-```{r raking-example, eval=FALSE}
+```{r raking-example, eval=requireNamespace("survey", quietly=TRUE)}
 region_margin <- data.frame(
   region = factor(c("Central", "East", "West")),
   Freq = c(12000, 18000, 10000)
@@ -328,9 +328,9 @@ The output summarizes properties such as weight range, dispersion, and Kish effe
 
 A familiar approximation based only on weights is
 
-\[
+$$
 n_{eff} = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
-\]
+$$
 
 This quantity summarizes weight dispersion. It is useful for diagnosing how unequal weights can reduce information relative to equal weighting.
 
@@ -446,7 +446,7 @@ For sophisticated official survey products, follow the variance instructions sup
 
 # 27. A complete design-aware workflow
 
-```{r complete-workflow, eval=FALSE}
+```{r complete-workflow, eval=requireNamespace("survey", quietly=TRUE)}
 library(agriFormFlow)
 data(weighted_extension)
 
@@ -604,7 +604,7 @@ For a table comparing extension contact with adoption, the minimum useful report
 
 This information tells the reader which population the result represents and why its precision differs from an unweighted analysis.
 
-# 32. Final perspective
+# 35. Final perspective
 
 Complex survey analysis is not an optional correction added at the end of a questionnaire workflow. The sampling design determines who each row represents and how much independent information the sample contains.
 
@@ -615,3 +615,41 @@ The recommended sequence is:
 Every step should be auditable. A well-designed analysis can then explain why its weighted population result differs from the raw sample without treating either result as an inconvenience.
 
 Continue to `v06-correspondence-analysis.Rmd` for geometric exploration of contingency tables, and to `v12-agronomic-case-studies.Rmd` for an integrated extension-survey example combining design-aware inference with substantive reporting.
+
+# 36. Voluntary samples and external reference information
+
+An opt-in questionnaire is not a probability survey. Document the target population, participation mechanism, reference source, timing and comparable measurement. For known joint cells, use `form_nonprob_poststrat()`; for known auxiliary totals use `form_nonprob_calibrate()`. Neither route reports design-based standard errors for voluntary responses.
+
+```{r nonprob-poststrat-09J}
+d <- data.frame(adoption=c(0,0,1,1), region=c("A","A","A","B"))
+np <- form_nonprob_poststrat(d,"adoption","region",c(A=30,B=70),caps=c(.5,.9))
+np$estimates
+np$balance
+np$weight_summary
+form_effective_n(c(1, 1, 2, 3))$summary
+```
+
+With known model-matrix totals, calibration can reproduce the same two
+cell totals. This optional example needs `survey`; it is not a probability
+design and reports no design-based standard error.
+
+```{r calibration-voluntary-11a}
+d <- data.frame(adoption=c(0,0,1,1), region=factor(c("A","A","A","B")))
+form_nonprob_calibrate(d, "adoption", ~region,
+  c("(Intercept)"=100, regionB=70), method="raking")
+```
+
+These numbers are synthetic. The adjustment targets the declared cell totals, not unobserved selection within cells. Weight capping changes the estimator and need not preserve balance; it is a sensitivity exercise only.
+
+When a genuine probability reference design is available, the optional `nonprobsvy` engine (version 0.3.0 or newer) supplies IPW, mass imputation and doubly robust estimates. The latter requires the identification assumptions and correct specification of at least one of the two relevant nuisance models [@chen2020]. Marginal balance is not evidence of joint positivity. Inspect propensity distributions, reference support, coding and model adequacy. The optional engine's intervals are not validated locally by this source update.
+
+```{r nonprob-reference-09J, eval=FALSE}
+# ref is a genuine survey.design2 object with the target survey design.
+# Both sources must have harmonized covariates and substantive complete values.
+np_dr <- form_nonprob(voluntary, ref, "adoption", c("age", "area"),
+                      method="dr", family="binomial", seed=123)
+form_table(np_dr, language="pt-BR")
+form_plot_nonprob(np_dr, "balance")
+```
+
+The specialized engine is described by @chrostowski2026.

@@ -1,0 +1,11 @@
+check,status
+"prior exports preserved, one new export",PASS
+prior CA MCA numerical core unchanged,PASS
+prior files retained,PASS
+R and test delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+8 new testthat blocks,PASS
+documentation arguments present,PASS
+parallel declared and explicit replicate streams,PASS
+new R source ASCII,PASS
+S3 and report registration,PASS

@@ -1,0 +1,8 @@
+PASS indicator centroid identity
+PASS fixed-axis projection with resampled multiplicities
+PASS one-dimensional projection
+PASS weighted Procrustes recovery
+PASS sign alignment
+PASS permutation margins
+PASS total indicator inertia
+PASS Monte Carlo correction with ties

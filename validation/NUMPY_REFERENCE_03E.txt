@@ -1,0 +1,9 @@
+PASS factorial independence: spectrum equals 1/Q
+PASS factorial independence: adjusted numerator and denominator vanish
+PASS perfect association: one positive dimension and full adjusted fit
+PASS ordinary inertia trace
+PASS Burt inertia equals squared indicator spectrum
+PASS Greenacre denominator equals scaled off-diagonal inertia
+PASS Benzecri sums to 100 percent
+PASS Greenacre sum is bounded without renormalizing
+PASS weighted quadratic arch fits exactly

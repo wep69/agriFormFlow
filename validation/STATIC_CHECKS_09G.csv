@@ -1,0 +1,12 @@
+check,status
+prior exports plus five,PASS
+prior files retained,PASS
+prior numerical R files unchanged,PASS
+source and tests delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+12 new test blocks,PASS
+Rd and pkgdown entries,PASS
+version updated,PASS
+new engines optional and imports unchanged,PASS
+new R source ASCII,PASS
+four S3 registrations,PASS

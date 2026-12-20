@@ -1,5 +1,5 @@
 ---
-title: "Advanced MCA: JCA, Specific and Ordered MCA, Passive Categories, Subset CA, and Between-Class Geometry"
+title: "Advanced MCA and JCA, Specific and Ordered MCA, Passive Categories, Subset CA, and Between-Class Geometry"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -202,7 +202,7 @@ sp2 <- mca_fit(
 sp2
 ```
 
-The naming rule makes the excluded category auditable in the script.
+The naming rule makes the excluded category auditable in the script. The `category_map` records the original labels and roles. Passive categories are currently supported only through specific MCA, and combining passive and supplementary variables is not validated.
 
 # 10. When specific MCA is defensible
 
@@ -341,7 +341,7 @@ This protects the scientific distinction between an ordered method and a nominal
 
 The following is intentionally not evaluated as a successful analysis:
 
-```{r ordered-guard, eval=FALSE}
+```{r ordered-guard, error=TRUE}
 bad_order <- data.frame(
   soil_testing = factor(c("never", "sometimes", "often")),
   monitoring = factor(c("never", "sometimes", "often"))
@@ -489,7 +489,7 @@ Where a specific advanced backend lacks a directly comparable resampling procedu
 
 # 29. An integrated advanced workflow
 
-```{r integrated-advanced, eval=FALSE}
+```{r integrated-advanced, eval=requireNamespace("GDAtools", quietly=TRUE)}
 library(agriFormFlow)
 
 # A. Semantic nonresponse -> specific MCA.
@@ -622,7 +622,7 @@ Avoid generic wording such as “an advanced MCA was performed.” The variant i
 
 An error such as “active variables must be ordered factors” can be scientifically valuable. It forces the analyst to declare order explicitly instead of allowing an implementation to infer it from alphabetical labels or integer codes. In statistical software, a transparent failure can protect the estimand better than a permissive automatic coercion.
 
-# 32. Final perspective
+# 38. Final perspective
 
 Advanced MCA is not a ladder of increasingly sophisticated techniques. Each variant changes the question.
 
@@ -637,3 +637,52 @@ The safest rule is:
 > **Choose the geometry from the questionnaire structure and scientific question before looking at the map.**
 
 The next vignette turns from purely categorical data to mixed questionnaires containing both qualitative and quantitative farm variables, using FAMD/PCAmix and MFA rather than forcing all fields into one inappropriate scale.
+
+# Full spectrum and adjusted inertia
+
+`mca_inertia()` distinguishes ordinary indicator inertia from the squared Burt spectrum and the two adjusted percentage conventions. For $Q$ active variables, $J$ active categories and ordinary indicator eigenvalues $\lambda_s$, the corrected inertia is
+
+$$a_s=\left[\frac{Q}{Q-1}(\lambda_s-1/Q)\right]^2\mathbf{1}(\lambda_s>1/Q).$$
+
+Benzécri percentages divide by $\sum_s a_s$. Greenacre percentages divide by the average off-diagonal Burt inertia,
+
+$$G=\frac{Q}{Q-1}\left[\sum_s\lambda_s^2-\frac{J-Q}{Q^2}\right].$$
+
+These are distinct descriptive summaries, not competing significance tests. The denominator includes the complete spectrum, even when the original fit retains only two axes. Greenacre percentages do not necessarily sum to 100%. Neither correction changes the coordinates. Undefined percentages are marked `NA`.
+
+```{r inertia-03e, eval=requireNamespace("ca", quietly=TRUE)}
+info <- mca_inertia(m0, target=80)
+info$spectrum
+info$denominators
+info$criteria
+```
+
+A target of 80% is illustrative only. A target may be unattainable under Greenacre's convention. Inspect permutation results, uncertainty, category sparsity and substantive interpretation before selecting a dimension count.
+
+# Curvature and optimal scaling
+
+A curved correspondence map can reflect an underlying ordered gradient. `form_arch()` compares weighted linear and quadratic descriptions, without significance tests or automatic detrending. This does not establish unidimensionality or prove a second dimension is irrelevant.
+
+```{r arch-03e, eval=requireNamespace("ca", quietly=TRUE)}
+if (length(unique(signif(m0$categories$coord[,1],10))) >= 5L) {
+  arch <- form_arch(m0, cloud="categories")
+  arch[c("linear_r2","quadratic_r2","delta_r2")]
+}
+```
+
+Optimal scaling via `form_catpca()` is a separate method, not a replacement for ordered MCA. Use ordered factors only when the order is substantively defensible. Nominal variables remain nominal. The optional `Gifi::princals` engine supplies scores and quantifications; its eigenvalues are not ordinary MCA inertias.
+
+```{r catpca-03e, eval=requireNamespace("Gifi", quietly=TRUE)}
+set.seed(317)
+lev <- c("never","sometimes","often")
+dord <- data.frame(monitoring=ordered(sample(lev,90,TRUE),lev),
+                   extension=ordered(sample(lev,90,TRUE),lev),
+                   irrigation=factor(sample(c("drip","rainfed"),90,TRUE)))
+cp <- form_catpca(dord, nd=2)
+cp$scales
+cp$iterations
+```
+
+## Síntese em português
+
+As correções de Benzécri e Greenacre usam o mesmo numerador, mas denominadores diferentes. A tabela completa não depende do número de eixos retidos. O efeito de ferradura é um sinal descritivo, não uma prova de dimensionalidade única. A PCA categórica com escalonamento ótimo é uma alternativa metodológica à MCA ordenada, com outra função objetivo. Nenhuma das técnicas autoriza excluir categorias, alterar a ordem das respostas ou ignorar o delineamento amostral automaticamente.

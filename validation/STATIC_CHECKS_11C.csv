@@ -1,0 +1,21 @@
+check,status
+previous archive CRC,PASS
+previous SHA256 manifest,PASS
+all old files retained,PASS
+"all statistical R source, data, tests, help Rd unchanged",PASS
+all guides and infographics unchanged,PASS
+145 exports and NAMESPACE unchanged,PASS
+15 vignette files retained,PASS
+"pkgdown reference exact coverage, no duplicates",PASS
+pkgdown article exact coverage,PASS
+workflow YAML parse,PASS
+"declared dependency inventory, no new mandatory dependencies",PASS
+"expanded engine symbol inventory, unique pairs",PASS
+release version and optional pkgload,PASS
+development artifacts excluded,PASS
+essential source roots not excluded,PASS
+orchestration scripts available,PASS
+new R scripts balanced delimiters (not syntax validation),PASS
+15 static HTML previews produced without warnings,PASS
+preview disclaimer present,PASS
+vignette titles without colon,PASS

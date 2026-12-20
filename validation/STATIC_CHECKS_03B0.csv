@@ -1,0 +1,10 @@
+check,passed
+base ZIP integrity,True
+no source files removed,True
+NAMESPACE unchanged,True
+55 exports,True
+15 Rmd vignettes,True
+R delimiters in changed files,True
+nine new test blocks,True
+version updated,True
+DESCRIPTION unchanged except version,True

@@ -1,5 +1,5 @@
 ---
-title: "Multiple Correspondence Analysis for Agricultural Questionnaires: From Indicator Coding to Stable Axis Interpretation"
+title: "Multiple Correspondence Analysis for Agricultural Questionnaires, From Indicator Coding to Stable Axis Interpretation"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -101,10 +101,28 @@ diag_ind <- mca_diagnostics(
   m_ind,
   axes = 1:2
 )
-diag_ind
+diag_ind$inertia
+head(diag_ind$categories)
+diag_ind$rankings$variables
+head(diag_ind$rankings$individuals)
 ```
 
-The diagnostic object provides eigen information, category contributions, and representation quality.
+The diagnostic object separates category, variable and respondent contributions,
+quality of representation and descriptive association with scores. Contributions
+are fractions; a variable contribution sums its active category shares. The
+reference averages are 1 divided by the number of active categories, active
+variables or individuals, respectively, not significance thresholds.
+
+The weighted correlation ratio $\eta^2$ is between-category score variance divided
+by total score variance; it includes every observed level of a variable even when
+some are passive. Supplementary categories have no active contributions. Equal
+weights permit descriptive standardized mean contrasts (v-tests); these are not
+calibrated significance tests for dimensions selected on the same data. Unequal
+weights suppress them. Sparse categories and unusually distant respondents are
+flagged, never deleted. Rankings can omit sparse categories without refitting.
+For adjusted MCA, the engine-specific quality may differ from ordinary cos2;
+accumulated adjusted category quality is not reported. Individual shares for
+Burt/adjusted describe the projected score cloud, not corrected inertia.
 
 # 7. Adjusted MCA
 
@@ -133,8 +151,8 @@ diag_adj
 Compare the retained dimension summaries:
 
 ```{r compare-methods, eval=requireNamespace("ca", quietly=TRUE)}
-diag_ind$eigen
-diag_adj$eigen
+diag_ind$inertia
+diag_adj$inertia
 ```
 
 The coordinates and inertia summaries are not expected to be identical under every MCA variant. Report the method explicitly rather than writing simply “an MCA was performed.”
@@ -206,9 +224,13 @@ This does not make the dimension “causal.” It provides a reproducible descri
 
 `GDAtools` provides dimension-description tools rooted in geometric data analysis [@lerouxRouanet2005; @gdatools2025]. When available, it can serve as a backend or cross-check.
 
-```{r dimdesc-gda, eval=FALSE}
+```{r dimdesc-gda, eval=requireNamespace("GDAtools", quietly=TRUE)}
+# The GDAtools engine needs a stored specific MCA fit; an indicator
+# fit from another backend is rejected rather than silently refitted.
+m_spec <- mca_fit(farmer_adoption, active = vars, method = "specific",
+                  nd = 2)
 mca_dimdesc(
-  m_ind,
+  m_spec,
   axes = 1:2,
   top = 8,
   engine = "GDAtools"
@@ -264,13 +286,13 @@ Do not reclassify a variable as supplementary after seeing an inconvenient activ
 
 # 19. Row weights in MCA
 
-When row weights are scientifically justified, `mca_fit()` accepts them. Weighted MCA changes the respondent masses and therefore the geometry.
+When row weights are scientifically justified, `mca_fit(method = "specific")` accepts strictly positive finite row weights. Other variants reject explicit weights. Weighted MCA changes the respondent masses and therefore the geometry.
 
 ```{r row-weights, eval=FALSE}
 m_weighted <- mca_fit(
   survey_data,
   active = vars,
-  method = "indicator",
+  method = "specific",
   row_weights = survey_data$analysis_weight,
   nd = 3
 )
@@ -337,7 +359,7 @@ The package can integrate established bootstrap geometry where available:
 mca_stability(
   farmer_adoption,
   active = vars,
-  method = "indicator",
+  method = "specific",
   B = 999,
   seed = 81,
   backend = "GDAtools"
@@ -346,14 +368,16 @@ mca_stability(
 mca_stability(
   farmer_adoption,
   active = vars,
-  method = "indicator",
+  method = "Burt",
   B = 999,
   seed = 81,
   backend = "cabootcrs"
 )
 ```
 
-Report the backend and resampling count.
+Report the backend and resampling count. GDAtools requires a compatible specific MCA fit with two axes and returns raw coordinates, not native regions. The cabootcrs adapter explicitly selects Burt or adjusted MCA; its experimental indicator procedure is not exposed. Weighted and complex-design resampling remain blocked. Native total bootstrap preserves the fitted variant and the passive or supplementary category map, where supported by the original fit.
+
+For native bootstrap, `nd` defaults to the fitted retained dimensions. `type = "total"` refits the geometry, whereas `type = "partial"` for indicator MCA estimates category centroids on fixed reference axes. The latter excludes uncertainty in the estimation of axes. `alignment = "procrustes"` for total bootstrap aligns the retained map using active reference masses; it does not preserve the eigenaxis interpretation of each draw. Inspect `replicate_log`, `successful`, and `adequate`; rare categories that disappear cause a recorded failed draw, not a change in the model. Intervals are conditional on success and ellipses are approximate first-plane dispersion regions. `min_success` defaults to 0.80. Permutation uses the ordered eigenvalues under global independence with Holm adjustment, not sequential axis tests. P-values are withheld when any permutation fails.
 
 # 25. A practical axis-interpretation sequence
 
@@ -581,7 +605,7 @@ Possible responses include selecting a nonredundant subset, treating some variab
 
 There is no universal rule that the first two MCA dimensions are sufficient merely because they can be plotted. Retain dimensions according to eigen/inertia structure, interpretability, stability, and the downstream purpose. If a typology uses dimensions 1:4 while a figure displays only 1:2, say so explicitly.
 
-# 34. Final perspective
+# 40. Final perspective
 
 MCA is most informative when it is treated as a structured workflow rather than a map-making procedure. The active variables define the geometry; the chosen MCA variant defines the inertia convention; contributions identify axis-defining categories; cos2 determines whether those categories are adequately represented; dimension description makes labels auditable; and resampling evaluates whether the story is stable.
 
@@ -589,4 +613,82 @@ The recommended sequence is:
 
 **audit variables -> choose active/supplementary roles -> fit MCA -> inspect inertia -> contribution -> cos2 -> dimension description -> map -> permutation -> bootstrap stability -> substantive interpretation.**
 
-Continue to `v08-advanced-mca.Rmd` for JCA, specific MCA, passive categories, subset CA, ordered MCA, and between-class MCA—methods that solve specific questionnaire structures rather than merely adding complexity.
+Continue to `v08-advanced-mca.Rmd` for JCA, specific MCA, passive categories, subset CA, ordered MCA, and between-class MCA, methods that solve specific questionnaire structures rather than merely adding complexity.
+
+## Metric uncertainty and declared resampling units
+
+```{r mca-metric-bootstrap, eval=FALSE}
+set.seed(42)
+d <- data.frame(a=factor(sample(letters[1:3],200,TRUE)),
+                b=factor(sample(c("m","n"),200,TRUE)),
+                c=factor(sample(c("p","q","r"),200,TRUE)))
+f <- mca_fit(d,method="indicator",nd=2)
+b <- form_boot_metrics(f,B=999,seed=42,top_n=5)
+subset(b$summary,metric %in% c("contribution","eta2","v_test"))
+subset(b$summary,cloud=="spectrum")
+```
+
+For equal-weight independent clusters, pass `strata` and `psu` vectors in
+exactly the stored fitted respondent order. The algorithm draws the same number
+of units within each stratum, with replacement, preserving complete clusters.
+This is not replicate-weight inference for a complex survey. Weighted and
+attached survey designs are rejected. Use an installed package and
+`workers=2` for optional PSOCK processing; each replicate has its own RNG stream.
+Near-tied axes and low axis alignment suppress signed v-test summaries, not
+ordered eigenvalue summaries. Individual respondent identities are not ranked
+across row resamples.
+
+**Em português.** O bootstrap por conglomerados sem pesos pressupõe unidades
+independentes e reamostragem com reposição. Não substitui a inferência com pesos
+replicados, correção para população finita ou probabilidades desiguais. Consulte
+a proporção de réplicas válidas por métrica, inclusive para os valores-teste.
+
+## Publication graphics in English and Portuguese
+
+The `form_plot_mca()` interface uses stored MCA diagnostics and distinguishes
+category coordinates, respondent scores and eta-squared associations. The
+scree panel can show the full indicator and Burt spectra alongside the
+Benzécri and Greenacre adjustments when the ordinary unweighted geometry is
+available. The adjusted percentages do not change the coordinates and
+Greenacre's cumulative percentage is not forced to reach 100%. Use pair
+panels to inspect more than two axes without projecting the geometry onto a
+perspective display. Rare categories are identified rather than removed.
+
+```{r mca-publication-07b, eval=FALSE}
+set.seed(721)
+d <- data.frame(manejo=factor(sample(c("A","B","C"),240,TRUE)),
+                irrigacao=factor(sample(c("Sim","Nao"),240,TRUE)),
+                assistencia=factor(sample(c("Alta","Media","Baixa"),240,TRUE)))
+f <- mca_fit(d,method="indicator",nd=3)
+form_plot_mca(f,"scree",inertia="all",language="pt-BR")
+form_plot_mca(f,"variables",language="pt-BR")
+p <- form_plot_mca(f,"pairs",axes=1:3,top_n=6,language="pt-BR")
+attr(p,"form_3d_assessment")
+form_export_figure(p,"mca_pairs.svg")
+b <- form_boot_metrics(f,B=999,nd=2,seed=27)
+form_plot_mca(b,"uncertainty",metric="contribution",top_n=10)
+form_plot_mca(b,"ranking",top_n=10)
+```
+
+Respondent labels are disabled by default, and group ellipses summarize
+covariance dispersion rather than confidence in group means. Bootstrap
+intervals condition on valid draws and refer to ordered eigenaxes; the
+coordinate regions from `mca_stability()` use its stored alignment instead.
+These graphics are not evidence of calibrated coverage or causal effects.
+The visual examples are pending local execution and inspection.
+
+**Em português.** Os painéis de pares conservam escalas físicas iguais.
+A razão de correlação não deve ser interpretada como coordenada fatorial.
+O gráfico de frequência Top N utiliza o limite definido na reamostragem,
+não um novo limite inferencial. As elipses de grupos descrevem dispersão,
+não intervalos de confiança. A exportação reutiliza `form_export_figure()`.
+
+## Full spectrum memory control
+
+For ordinary unweighted MCA, `mca_inertia(fit, storage = "sparse", max_mb = 512)`
+uses Matrix indicators and the smaller row or column Gram matrix to obtain the
+full spectrum. The Gram matrix is dense; this is not an unlimited-memory or
+truncated eigensolver. `storage = "dense"` retains the direct SVD route and
+`storage = "auto"` selects the sparse route for large matrices when available.
+The budget is an allocation estimate, not measured peak memory. The original
+MCA fitting backend remains unchanged.

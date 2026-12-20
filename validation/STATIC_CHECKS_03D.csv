@@ -1,0 +1,11 @@
+check,result
+NAMESPACE unchanged,PASS
+all prior files present,PASS
+prior tests unchanged,PASS
+15 vignette sources preserved,PASS
+55 exports preserved,PASS
+9 new test blocks,PASS
+10 independent mathematical checks,PASS
+version increment,PASS
+modified R lexical delimiters,PASS
+dependency declarations unchanged,PASS

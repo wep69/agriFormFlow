@@ -1,0 +1,10 @@
+PASS CA axis contribution normalization
+PASS full-distance cos2
+PASS contribution invariant to sign only
+PASS rotation cannot use original eigenvalue denominator
+PASS top rank frequency
+PASS above-reference frequency
+PASS success threshold uses all requested draws
+PASS stratified whole-cluster resampling
+PASS near-tie relative gap
+PASS exact category omission risk under cluster resampling

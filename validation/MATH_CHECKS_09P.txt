@@ -1,0 +1,12 @@
+Independent Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0; seed 20261217; B=400, inner=199. Not R package execution.
+PASS ordinary_spectrum
+PASS ordinary_inertia
+PASS rare_spectrum
+PASS rare_inertia
+PASS null_spectrum
+PASS null_inertia
+PASS null_eigenvalues
+PASS CA_fractional_invariance
+PASS fisher_reference
+PASS finite_rates
+PASS conditional_denominators

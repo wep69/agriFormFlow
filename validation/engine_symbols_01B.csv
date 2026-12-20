@@ -1,0 +1,145 @@
+package,symbol,files,status,method
+DescTools,Assocs,association.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,BreslowDayTest,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,CochranQTest,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,GoodmanKruskalGamma,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,KendallTauB,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,SomersDelta,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,StuartMaxwellTest,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+DescTools,StuartTauC,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+FactoMineR,FAMD,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+FactoMineR,MFA,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+GDAtools,bcMCA,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+GDAtools,bootvalid_variables,mca.R,NOT_RUN,lexical candidate; validate export locally
+GDAtools,dimdescr,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+GDAtools,dimdescr.,orchestration-interpret.R,NOT_RUN,lexical candidate; validate export locally
+GDAtools,speMCA,mca.R,NOT_RUN,lexical candidate; validate export locally
+MASS,loglm,extensions.R,NOT_RUN,lexical candidate; validate export locally
+MCAvariants,MCAvariants,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+MRCV,MI.test,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+PCAmixdata,PCAmix,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+REDCapR,redcap_read,extensions.R,NOT_RUN,lexical candidate; validate export locally
+ca,ca,ca.R,NOT_RUN,lexical candidate; validate export locally
+ca,mjca,mca.R,NOT_RUN,lexical candidate; validate export locally
+cabootcrs,cabootcrs,ca.R; mca.R,NOT_RUN,lexical candidate; validate export locally
+cluster,silhouette,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+coin,lbl_test,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+coin,pvalue,orchestration-interpret.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,aes,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,element_text,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,geom_hline,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,geom_point,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,geom_text,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,geom_tile,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,geom_vline,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,ggplot,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,ggsave,report.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,labs,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,theme,plots.R,NOT_RUN,lexical candidate; validate export locally
+ggplot2,theme_minimal,plots.R,NOT_RUN,lexical candidate; validate export locally
+googlesheets4,read_sheet,extensions.R,NOT_RUN,lexical candidate; validate export locally
+graphics,image,plots.R,NOT_RUN,lexical candidate; validate export locally
+graphics,plot,ca.R; mca.R,NOT_RUN,lexical candidate; validate export locally
+graphics,text,ca.R; mca.R,NOT_RUN,lexical candidate; validate export locally
+haven,read_dta,form-data.R,NOT_RUN,lexical candidate; validate export locally
+haven,read_sav,form-data.R,NOT_RUN,lexical candidate; validate export locally
+limonaid,limer_get_responses,extensions.R,NOT_RUN,lexical candidate; validate export locally
+missMDA,imputeMCA,mca.R,NOT_RUN,lexical candidate; validate export locally
+psych,alpha,extensions.R,NOT_RUN,lexical candidate; validate export locally
+qualtRics,fetch_survey,extensions.R,NOT_RUN,lexical candidate; validate export locally
+readxl,read_excel,form-data.R,NOT_RUN,lexical candidate; validate export locally
+rmarkdown,html_document,report.R,NOT_RUN,lexical candidate; validate export locally
+rmarkdown,pdf_document,report.R,NOT_RUN,lexical candidate; validate export locally
+rmarkdown,render,report.R,NOT_RUN,lexical candidate; validate export locally
+rmarkdown,word_document,report.R,NOT_RUN,lexical candidate; validate export locally
+robotoolbox,kobo_data,extensions.R,NOT_RUN,lexical candidate; validate export locally
+ruODK,odata_submission_get,extensions.R,NOT_RUN,lexical candidate; validate export locally
+shiny,actionButton,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,checkboxGroupInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,checkboxInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,downloadButton,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,downloadHandler,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,fileInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,mainPanel,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,navbarPage,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,numericInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,observe,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,observeEvent,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,plotOutput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,reactive,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,reactiveVal,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,renderPlot,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,renderPrint,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,renderTable,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,renderUI,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,req,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,runApp,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,selectInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,shinyApp,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,showNotification,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,sidebarLayout,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,sidebarPanel,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,tabPanel,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,tableOutput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,textInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,uiOutput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,updateSelectInput,app.R,NOT_RUN,lexical candidate; validate export locally
+shiny,verbatimTextOutput,app.R,NOT_RUN,lexical candidate; validate export locally
+stats,IQR,extensions.R,NOT_RUN,lexical candidate; validate export locally
+stats,anova,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+stats,as.formula,association.R; form-data.R; mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,binom.test,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+stats,chisq.test,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,coef,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,complete.cases,advanced-categorical.R; association.R; mixed-typology.R; utils.R,NOT_RUN,lexical candidate; validate export locally
+stats,confint,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,cor,ca.R; utils.R,NOT_RUN,lexical candidate; validate export locally
+stats,cor.test,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,cov,utils.R,NOT_RUN,lexical candidate; validate export locally
+stats,cov2cor,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,cutree,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,dist,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,fisher.test,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,hclust,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,kmeans,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+stats,lm,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+stats,mantelhaen.test,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+stats,mcnemar.test,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+stats,median,audit-plan.R; extensions.R,NOT_RUN,lexical candidate; validate export locally
+stats,model.frame,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+stats,na.omit,advanced-categorical.R; audit-plan.R; form-data.R; utils.R,NOT_RUN,lexical candidate; validate export locally
+stats,na.pass,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+stats,p.adjust,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,pchisq,advanced-categorical.R; extensions.R,NOT_RUN,lexical candidate; validate export locally
+stats,pnorm,association.R,NOT_RUN,lexical candidate; validate export locally
+stats,qchisq,utils.R,NOT_RUN,lexical candidate; validate export locally
+stats,qnorm,advanced-categorical.R; audit-plan.R; extensions.R,NOT_RUN,lexical candidate; validate export locally
+stats,quantile,advanced-categorical.R; association.R; audit-plan.R; ca.R; mca.R,NOT_RUN,lexical candidate; validate export locally
+stats,r2dtable,ca.R,NOT_RUN,lexical candidate; validate export locally
+stats,reformulate,advanced-categorical.R; extensions.R,NOT_RUN,lexical candidate; validate export locally
+stats,rmultinom,association.R; ca.R,NOT_RUN,lexical candidate; validate export locally
+stats,sd,advanced-categorical.R; audit-plan.R; ca.R; mca.R,NOT_RUN,lexical candidate; validate export locally
+stats,setNames,app.R; audit-plan.R; ca.R; form-data.R,NOT_RUN,lexical candidate; validate export locally
+stats,weights,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+stats,xtabs,advanced-categorical.R; association.R; extensions.R,NOT_RUN,lexical candidate; validate export locally
+survey,SE,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+survey,as.svrepdesign,advanced-categorical.R; association.R,NOT_RUN,lexical candidate; validate export locally
+survey,calibrate,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+survey,degf,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+survey,postStratify,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+survey,rake,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally
+survey,svychisq,association.R,NOT_RUN,lexical candidate; validate export locally
+survey,svydesign,form-data.R,NOT_RUN,lexical candidate; validate export locally
+survey,svymean,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+survey,svytable,association.R,NOT_RUN,lexical candidate; validate export locally
+survey,svyvar,association.R,NOT_RUN,lexical candidate; validate export locally
+tools,file_ext,app.R; form-data.R; report.R,NOT_RUN,lexical candidate; validate export locally
+tools,file_path_sans_ext,report.R,NOT_RUN,lexical candidate; validate export locally
+utils,capture.output,report.R; utils.R,NOT_RUN,lexical candidate; validate export locally
+utils,globalVariables,agriFormFlow-package.R,NOT_RUN,lexical candidate; validate export locally
+utils,head,advanced-categorical.R; app.R; orchestration-interpret.R,NOT_RUN,lexical candidate; validate export locally
+utils,read.csv,form-data.R,NOT_RUN,lexical candidate; validate export locally
+utils,read.delim,form-data.R,NOT_RUN,lexical candidate; validate export locally
+utils,sessionInfo,report.R,NOT_RUN,lexical candidate; validate export locally
+vcd,mosaic,mixed-typology.R,NOT_RUN,lexical candidate; validate export locally
+vcdExtra,CMHtest,advanced-categorical.R,NOT_RUN,lexical candidate; validate export locally

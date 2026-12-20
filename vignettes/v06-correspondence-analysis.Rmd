@@ -1,5 +1,5 @@
 ---
-title: "Correspondence Analysis in Practice: Profiles, Inertia, Contributions, Stability, and Interpretation"
+title: "Correspondence Analysis in Practice with Profiles, Inertia, Contributions, Stability, and Interpretation"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -141,9 +141,9 @@ Under independence, the expected relative-frequency matrix is the outer product 
 
 The total inertia for ordinary CA satisfies:
 
-\[
+$$
 I = \frac{\chi^2}{n},
-\]
+$$
 
 where `n` is the grand total and `chi^2` is the Pearson chi-squared statistic for independence [@greenacre2017].
 
@@ -274,7 +274,7 @@ Software validation should therefore compare invariant quantities or align axis 
 
 # 19. Supplementary rows and columns
 
-Contextual categories can be projected without determining the active solution when the backend supports supplementary points.
+Contextual categories can be projected without determining the active solution with either the native or ca backend. The active reference table excludes supplementary rows and columns; their masses and contributions are undefined (NA). Profiles with no positive mass on the active opposite margin cannot be projected and are flagged as unprojectable.
 
 A schematic use is:
 
@@ -294,7 +294,7 @@ Supplementary points are useful when a category is scientifically interesting fo
 
 `subset_ca()` can focus a CA result on declared row or column subsets.
 
-```{r subset-example}
+```{r subset-example, eval=requireNamespace("ca", quietly=TRUE)}
 ca_subset <- subset_ca(
   ca0,
   rows = rownames(tab)[1:2],
@@ -304,7 +304,9 @@ ca_subset <- subset_ca(
 ca_subset
 ```
 
-A subset analysis answers a new focused geometric question. It should not be presented as if the omitted categories never existed in the original survey.
+A subset analysis answers a new focused geometric question. The subset uses the selected block of the standardized residual matrix with reference masses, rather than renormalizing a smaller contingency table. Its inertia is not the chi-square divided by n of the reference table. The ca backend is required; simultaneous subset and supplementary analysis is not supported in the current adapter.
+
+For ordinary CA, `n`, `expected` and `chisq` describe the active reference table, while `table` and `original_n` preserve the input and its total. Zero active margins are recorded in `excluded`. Fractional frequencies are permitted for descriptive CA, but not for count-table permutation or bootstrap. The full spectrum is stored in `eigen`; coordinate matrices contain only retained positive axes (`nd_retained`). When rank is zero, no axes are available and percentages of zero total inertia are undefined.
 
 # 21. Permutation inference: is the structure stronger than a null table?
 
@@ -318,7 +320,7 @@ perm <- ca_permute(
 perm
 ```
 
-The permutation procedure asks whether observed inertia/dimension structure is unusually large under the implemented null randomization.
+The permutation procedure compares the total inertia and ordered eigenvalues under global independence conditional on both margins. It is not a sequential test of dimensionality. `p_axis_holm` adjusts the selected axis family; the global test is separate. If any replicate fails, p-values are withheld.
 
 For teaching, `B=99` is sufficient to demonstrate the workflow. A final analysis should use more permutations so that the Monte Carlo resolution of the p-value is adequate.
 
@@ -350,25 +352,43 @@ A category whose coordinate changes substantially across bootstrap samples shoul
 When two dimensions are available, the native stability workflow can summarize a bootstrap cloud using region parameters such as center, semi-axis lengths, and orientation.
 
 ```{r bootstrap-regions}
-head(stab$regions)
+head(stab$row_regions)
+head(stab$col_regions)
 ```
 
-Large regions indicate positional uncertainty. Overlapping regions are not automatically a formal test of equality between categories; they are uncertainty summaries for the estimated map locations.
+Native regions approximate bootstrap dispersion on the first two retained axes; their population coverage has not been calibrated. Large regions indicate positional uncertainty. Overlapping regions are not automatically a formal test of equality between categories; they are uncertainty summaries for the estimated map locations.
 
 # 25. Optional `cabootcrs` backend
 
 The `cabootcrs` ecosystem provides bootstrap confidence regions for correspondence-analysis coordinates. `agriFormFlow` can delegate stability calculations when that backend is installed.
 
-```{r caboot, eval=FALSE}
+```{r caboot, eval=requireNamespace("cabootcrs", quietly=TRUE)}
+# The cabootcrs adapter requires at least a 3 x 3 table with two
+# positive axes, so use an explicit 4 x 4 teaching table here.
+tab44 <- matrix(c(52, 12, 8, 4, 11, 46, 13, 7,
+                  7, 9, 48, 13, 4, 8, 12, 39), nrow = 4,
+                dimnames = list(LETTERS[1:4], letters[1:4]))
 ca_stability(
-  tab,
+  tab44,
   B = 999,
   seed = 18,
   backend = "cabootcrs"
 )
 ```
 
-Because backend conventions can differ, report which backend generated the stability result.
+Because backend conventions can differ, report which backend generated the stability result. The optional engine receives the requested confidence level (90, 95 or 99 percent), seed and explicit sampling scheme. Its own alignment and region calculations are not substituted by native estimates.
+
+## Total and partial bootstrap
+
+```{r bootstrap-partial}
+partial <- ca_stability(tab, B = 99, seed = 18, type = "partial")
+head(partial$row)
+head(stab$replicate_log)
+```
+
+Total bootstrap refits the geometry. Partial bootstrap projects resampled profiles onto fixed reference axes and omits uncertainty in the estimated axes. The two answer different questions. For total bootstrap, `alignment = "procrustes"` uses one orthogonal transformation for both clouds; these coordinates are not replicate eigenaxes. Ordered eigenvalue draws remain separate. If the retained eigenvalues are close, interpret the joint map rather than individual axis intervals. Inspect the eigengaps and the failure log. Native summaries are conditional on successful replicates and withheld below `min_success`. Choose multinomial, Poisson, rowsfixed or columnsfixed sampling only when the sampling design justifies it. Count-table methods are not appropriate for survey weights, paired observations or clusters.
+
+Em português, o bootstrap total reajusta a geometria, enquanto o parcial projeta os perfis reamostrados nos eixos fixos. Os resumos dependem das réplicas bem-sucedidas e não garantem cobertura populacional nominal. A escolha da reamostragem deve respeitar o delineamento.
 
 # 26. Permutation and bootstrap answer different questions
 
@@ -393,7 +413,7 @@ For the region-by-fertilizer-planning example, a scientific interpretation shoul
 
 # 28. A full CA script
 
-```{r full-workflow, eval=FALSE}
+```{r full-workflow, eval=requireNamespace("ggplot2", quietly=TRUE)}
 library(agriFormFlow)
 data(soil_practices)
 
@@ -409,12 +429,12 @@ test <- assoc_test(tab)
 effect <- assoc_effect(tab, B = 1999, seed = 260822)
 
 # 3. CA geometry.
-ca_fit1 <- ca_fit(tab$observed, backend = "native", nd = 2)
+ca_fit1 <- ca_fit(tab$table, backend = "native", nd = 2)
 diag <- ca_diagnostics(ca_fit1, axes = 1:2)
 
 # 4. Statistical strength and coordinate stability.
-perm <- ca_permute(tab$observed, B = 999, seed = 260822)
-stab <- ca_stability(tab$observed, B = 999, seed = 260822)
+perm <- ca_permute(tab$table, B = 999, seed = 260822)
+stab <- ca_stability(tab$table, B = 999, seed = 260822)
 
 # 5. Plot and interpret.
 print(diag)
@@ -541,7 +561,7 @@ Conversely, a visually attractive two-dimensional map should not be promoted to 
 
 When space is limited, prefer a smaller number of defensible statements supported by profiles, contributions, and cos2 over a long list of visual proximities. CA is strongest when the map summarizes a table whose numerical structure remains visible to the reader.
 
-# 32. Final perspective
+# 39. Final perspective
 
 Correspondence analysis is most defensible when the map is treated as the end of a chain of reasoning rather than the beginning. The analysis starts with a meaningful contingency table, expresses its departure from independence as chi-squared geometry, decomposes inertia into dimensions, identifies contributors, checks representation quality, and only then visualizes the structure.
 
@@ -550,3 +570,106 @@ The recommended sequence is:
 **table -> profiles/masses -> inertia -> eigenvalues -> contributions -> cos2 -> map -> permutation -> bootstrap stability -> scientific interpretation.**
 
 The next two vignettes extend the same discipline to multiple correspondence analysis, where several questionnaire variables generate a much richer category space and where coding, rare categories, passive information, and axis interpretation become even more consequential.
+
+
+# Extended diagnostics and ranking
+
+```{r ca-diagnostics-03c}
+diag_ca <- ca_diagnostics(ca0, top_n = 5, min_cos2 = 0.2)
+diag_ca$row_points
+diag_ca$row_top_axes
+diag_ca$col_top_total
+diag_ca$cell_top_reference
+```
+
+For an active point with mass $m_i$, squared distance $d_i^2$ and principal
+coordinate $f_{i\alpha}$, its inertia is $m_i d_i^2$. Its contribution to axis
+$\alpha$ is $m_i f_{i\alpha}^2/\lambda_\alpha$, while its squared cosine is
+$f_{i\alpha}^2/d_i^2$. The denominator for the latter is the full squared
+distance, not just the distance visible in the retained map. For selected axes
+$A$, the joint contribution is
+
+$$
+\frac{m_i\sum_{\alpha\in A} f_{i\alpha}^2}{\sum_{\alpha\in A}\lambda_\alpha}.
+$$
+
+All contribution and cos2 columns are fractions. The equal-share reference
+$1/K$ (where $K$ counts active points in that cloud) is descriptive. A large
+contribution does not guarantee good representation; a small mass does not
+necessarily imply a large contribution. Rankings do not change the fit or the
+unfiltered tables. Supplementary points can have coordinates and cos2 but no
+active contribution. The positive or negative side of an axis is relative to
+its orientation in this fit.
+
+For each cell, the Pearson component is $(O-E)^2/E$. `reference_share` divides
+that component by the reference Pearson statistic; `selected_share` uses only
+the chosen residual block in subset CA, without recomputing expected counts.
+Fractional frequencies describe geometry and do not by themselves justify
+count-based inference. Low expected frequencies and low masses are flags, not
+tests or recoding decisions.
+
+**Leitura em português.** `row_points` e `col_points` descrevem massa, inércia
+total do ponto e qualidade de representação. `row_top_axes` e `col_top_axes`
+ordenam as contribuições por eixo, após os filtros escolhidos. `cos2_retained`
+considera todos os eixos disponíveis, e `cos2_selected`, apenas os solicitados.
+`cells` apresenta a contribuição de cada célula ao qui-quadrado de referência.
+Na CA de subconjuntos, `selected_share` usa exclusivamente o bloco selecionado.
+Os limites de massa e frequência esperada são sinais descritivos; não indicam
+significância nem autorizam exclusão automática de categorias.
+
+## Bootstrap uncertainty of contributions
+
+```{r ca-metric-bootstrap}
+f <- ca_fit(matrix(c(60,15,10,20,45,15,10,20,65),3),backend="native")
+b <- form_boot_metrics(f,B=999,seed=42,top_n=3)
+subset(b$summary,metric=="contribution" & dimension==1)
+b$axis_diagnostics
+b$replicate_log
+```
+
+These total refits estimate ordered-axis contributions before any Procrustes
+rotation. A conditional percentile interval is reported only when the metric
+has enough valid draws. Ranking frequencies are not significance levels.
+Compare the full ranking with the ranking omitting reference-flagged rare
+points; the latter is a display sensitivity analysis, not a refitted CA.
+
+**Em português.** Os reajustes totais permitem comparar a estimativa pontual,
+o intervalo percentil e a frequência de presença entre os maiores
+contribuidores. Consulte também as falhas e a estabilidade dos eixos. A
+exclusão de pontos raros do ranking não altera a geometria ajustada.
+
+## Publication graphics
+
+```{r ca-publication-07a, eval=FALSE}
+f <- ca_fit(matrix(c(52,12,8,4,11,46,13,7,7,9,48,13,4,8,12,39),4,
+  dimnames=list(LETTERS[1:4],letters[1:4])),backend="native",nd=3)
+form_plot_ca(f,"scree")
+form_plot_ca(f,"rowprincipal",language="pt-BR",top_n=5,repel=TRUE)
+p <- form_plot_ca(f,"contribution_biplot",language="pt-BR")
+form_plot_ca(f,"contribution",axes=1:3,style="lollipop",top_n=5)
+form_plot_ca(f,"cos2_heatmap",axes=1:3)
+form_plot_ca(f,"residual")
+form_plot_ca(f,"cell_contribution")
+b <- ca_stability(f,B=999,seed=42,nd=3)
+form_plot_ca(b,"regions",axes=c(1,3))
+form_export_figure(p,"ca-biplot.pdf")
+form_export_figure(p,"ca-biplot.tiff",dpi=600)
+```
+
+Symmetric maps show both clouds in principal coordinates. Asymmetric maps
+show one cloud in principal coordinates and the other in standard coordinates.
+The contribution biplot uses standard coordinates multiplied by the square
+root of mass for the second cloud; their squares equal axis contributions.
+Do not interpret distances between clouds as chi-square distances. The plots
+use equal aspect ratios and keep label selection separate from model fitting.
+Native bootstrap regions are approximate dispersion ellipses conditional on
+successful draws. The full spectrum is used for scree plots. Alternate text
+and precise plot data are attached to the editable ggplot object.
+
+**Em português.** Os mapas simétricos, assimétricos e de contribuição usam
+escalas distintas e explicitadas nas legendas. A seleção de rótulos não exclui
+pontos do ajuste. O gráfico de contribuições inclui a referência de participação
+média, que não é um teste de significância. As elipses bootstrap representam
+dispersão aproximada e não têm cobertura calibrada. A exportação PDF e SVG
+é vetorial; PNG e TIFF permitem controlar a resolução. Use painéis ou mapas
+separados de pares de eixos para examinar dimensões adicionais.

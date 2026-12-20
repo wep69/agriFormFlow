@@ -1,0 +1,14 @@
+check,status
+prior files retained,PASS
+prior files byte-identical except three declared changes,PASS
+prior manifest agrees with previous archive,PASS
+145 exports exactly preserved,PASS
+all previous R statistical source files preserved,PASS
+DESCRIPTION changes version only,PASS
+15 source vignettes and prior agronomic vignette text preserved,PASS
+new R source and appendix chunks delimiters balanced (not R parser),PASS
+new chunk labels unique and appendix eval FALSE,PASS
+four fixed CSVs regenerate byte-identically,PASS
+22 named and unique runner stages,PASS
+six new testthat blocks,PASS
+35 numerical reference rows and ten independent assertions,PASS

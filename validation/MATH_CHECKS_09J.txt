@@ -1,0 +1,10 @@
+PASS cell totals reproduced
+PASS adjusted mean
+PASS unweighted mean
+PASS weight scale invariance
+PASS Kish scale invariance
+PASS cap mean
+PASS cap ESS
+PASS calibration residual zero
+PASS DR identity correct propensity
+PASS DR identity correct outcome

@@ -1,0 +1,12 @@
+check,status
+public exports unchanged (58),PASS
+"all registered interpretation methods defined, no duplicates",PASS
+seven new S3 methods,PASS
+numerical source unchanged except five additive result classes and return docs,PASS
+DESCRIPTION differs only in version,PASS
+"all R and test R delimiters balanced (lexical, not parser)",PASS
+new bilingual R source uses ASCII and Unicode escapes,PASS
+15 vignette files preserved,PASS
+11 added testthat blocks,PASS
+new report options documented in source and Rd,PASS
+all prior archive files retained,PASS

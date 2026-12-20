@@ -1,0 +1,12 @@
+PASS softmax sums to one
+PASS additive within-task constants cancel
+PASS row permutations preserve probabilities
+PASS within-task rank detects constants
+PASS conditional likelihood gradient
+PASS MaxDiff ordered pairs exhaust probability
+PASS opposite MaxDiff pair odds
+PASS WTP delta gradient
+PASS WTP delta variance positive
+PASS range importance sums to one
+PASS Bradley-Terry equals two-item Plackett-Luce
+11/11 checks passed. R not executed.

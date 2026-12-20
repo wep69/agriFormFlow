@@ -1,0 +1,10 @@
+check,status
+alpha covariance equals variance-of-sum formula,PASS
+standardized alpha equals mean interitem formula,PASS
+alpha scale invariant,PASS
+alpha drop recomputed on subset,PASS
+corrected item-total equals covariance expression,PASS
+omega equals true variance over model total,PASS
+omega sign orientation invariant,PASS
+reverse coding recovers identical item,PASS
+ordinal non-PD diagnostic detects indefinite matrix,PASS

@@ -63,7 +63,7 @@ test
 Before computing any effect size, inspect the observed and expected patterns.
 
 ```{r core-structure}
-tab$observed
+tab$table
 round(tab$expected, 2)
 round(tab$row_percent, 3)
 ```
@@ -476,7 +476,7 @@ This “screen -> drill down -> report” workflow prevents a colorful associati
 
 # 24. A full effect-size workflow
 
-```{r full-workflow, eval=FALSE}
+```{r full-workflow, eval=requireNamespace("ggplot2", quietly=TRUE)}
 library(agriFormFlow)
 data(farmer_adoption)
 
@@ -620,7 +620,7 @@ This is why an effect size should be paired with the observed table and cell dia
 
 Do not report more decimal places than the interval can support. If a bootstrap interval is `(0.127, 0.294)`, reporting V as `0.2017364` creates spurious precision. Match numerical rounding to scientific use and retain the full-precision object internally for reproducibility.
 
-# 29. Final perspective
+# 34. Final perspective
 
 The most informative categorical result is rarely “chi-squared = ..., p = ...”. A scientifically useful result describes **whether** a pattern exists, **how large** it is, **which cells** produce it, **how uncertain** the magnitude is, and **whether the study design permits stronger interpretation**.
 

@@ -1,0 +1,12 @@
+PASS finite-frame sample design and weights
+PASS design mean equals equal-stratum average and design variance positive
+PASS poststratification restores population cell totals
+PASS Fisher exact enumeration
+PASS text counts and retained vocabulary
+PASS no gap bridging, positive pooled margins
+PASS Markov scenario probability conserved
+PASS choice tasks one selection, design identified
+PASS conditional choice likelihood stationary
+PASS choice scenario probabilities normalized
+PASS imputation mask restricted and holdout independent
+PASS external probabilities and metric domains

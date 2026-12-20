@@ -1,0 +1,8 @@
+PASS wave visits
+PASS baseline retention
+PASS adjacent denominators
+PASS no gap bridge
+PASS undefined origin
+PASS stochastic rows
+PASS two step scenario
+PASS probability mass conserved

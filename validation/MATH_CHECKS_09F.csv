@@ -1,0 +1,10 @@
+check,status
+pair expected counts sum,PASS
+pair marginals,PASS
+posterior row sums,PASS
+posterior direct Bayes,PASS
+entropy deterministic and uniform,PASS
+label alignment,PASS
+ARI invariant and discordant,PASS
+one-class Pearson independence,PASS
+parameter count and SABIC,PASS

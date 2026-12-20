@@ -1,0 +1,16 @@
+check,status
+prior manifest verified,PASS
+all previous files retained,PASS
+only DESCRIPTION NEWS README changed among previous files,PASS
+DESCRIPTION version only,PASS
+145 exports exactly once in 19 families,PASS
+complete bilingual CSV index and valid vignette references,PASS
+"19 workflows and example snippets, no detected argument mismatch",PASS
+20 searchable bookmarked PDF pages per language with all expected functions,PASS
+PDF text bounds within page,PASS
+"PDF vector-only pages, including mathematical notation",PASS
+40 parseable SVG pages,PASS
+40 page PNGs at 300 dpi,PASS
+2 overview PNGs at 600 dpi,PASS
+two offline HTML guides with valid links and all exports,PASS
+15 unchanged vignettes and unchanged R tests,PASS

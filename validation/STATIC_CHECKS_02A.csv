@@ -1,0 +1,8 @@
+check,count,status
+API export count,55,PASS
+R files unchanged,15,PASS
+test files unchanged,12,PASS
+vignettes unchanged,15,PASS
+unchanged prior files,138,PASS
+matrix rows,32,PASS
+R execution,0,NOT RUN

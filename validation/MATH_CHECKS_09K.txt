@@ -1,0 +1,9 @@
+PASS count totals
+PASS document frequency
+PASS document proportion
+PASS mean count TF-IDF
+PASS cooccurrence sparse equivalent
+PASS Jaccard solo/adubo
+PASS group token conservation
+PASS lexical CA inertia
+PASS cosine distance geometry

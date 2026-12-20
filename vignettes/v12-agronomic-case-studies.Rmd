@@ -1,5 +1,5 @@
 ---
-title: "Integrated Agronomic Case Studies: From Form Audit to Reproducible Interpretation"
+title: "Integrated Agronomic Case Studies, From Form Audit to Reproducible Interpretation"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -1129,7 +1129,7 @@ om <- mca_ordered(management_intensity, nd = 2)
 om
 ```
 
-This analysis is appropriate because the levels are genuinely ordered and all active variables meet the backend's validated structure. If one item were nominal—such as `market_channel = local/cooperative/wholesale`—the conservative wrapper would reject the unsupported mixed ordered/nominal configuration rather than silently downgrade the analysis to nominal MCA.
+This analysis is appropriate because the levels are genuinely ordered and all active variables meet the backend's validated structure. If one item were nominal, such as `market_channel = local/cooperative/wholesale`, the conservative wrapper would reject the unsupported mixed ordered/nominal configuration rather than silently downgrade the analysis to nominal MCA.
 
 A methods section should report the order explicitly. Integer coding alone is not evidence that the categories are ordinal.
 
@@ -1254,7 +1254,7 @@ For a real project, retain the original immutable export, prepared analytical da
 
 # 36. Case study 20: documenting analytical decisions for collaborators
 
-In collaborative agronomic projects, the person who designed the questionnaire, the statistician, and the extension specialist may be different people. A short decision table can prevent interpretation drift. Record each major choice—such as treating a response as ordered, retaining a rare category, applying survey calibration, choosing passive MCA categories, or retaining three dimensions for clustering—together with the scientific rationale and the person or source that justified it.
+In collaborative agronomic projects, the person who designed the questionnaire, the statistician, and the extension specialist may be different people. A short decision table can prevent interpretation drift. Record each major choice, such as treating a response as ordered, retaining a rare category, applying survey calibration, choosing passive MCA categories, or retaining three dimensions for clustering, together with the scientific rationale and the person or source that justified it.
 
 This record is particularly valuable during manuscript revision. A reviewer may ask why a category was not collapsed or why a weighted analysis differs from raw percentages. The answer should come from a prespecified or documented analytical decision rather than a reconstruction from memory.
 
@@ -1266,7 +1266,7 @@ Select any two case studies in this vignette and explain why their methods canno
 
 This final distinction keeps integrated interpretation scientifically disciplined and reproducible.
 
-# 20. Final perspective
+# 38. Final perspective
 
 The individual functions in `agriFormFlow` are most useful when they form one transparent reasoning chain. A high-quality agricultural questionnaire analysis does not begin with a preferred test or map. It begins by defining what the instrument measured and how observations entered the sample.
 
@@ -1277,3 +1277,449 @@ The complete grammar is:
 No single case requires every function in the package. The skill is knowing which steps are necessary for the scientific question and which would merely add complexity.
 
 The next vignette focuses on communication: deterministic interpretation, Markdown/HTML/Word/PDF reporting, import connectors, the Shiny interface, and reproducible integration of advanced analysis objects.
+
+# Advanced modeling extensions
+
+## Categorical regression for adoption surveys
+
+The following synthetic example models the probability of technology adoption. Factor order explicitly defines the event (`yes`). This is an association model, not an experiment or a causal estimate. In real surveys, first declare the sampling design and mask semantic absences. Use `engine = "survey"` with a materialized design for binary or ordinal responses. Nonproportional terms in `ordinal::clm` belong in `nominal`, not in both formulas. No model is replaced automatically.
+
+```{r regression-09g, eval=requireNamespace("ggplot2", quietly=TRUE)}
+set.seed(123)
+n <- 240
+survey_data <- data.frame(area = runif(n, 1, 30),
+                          extension = factor(sample(c("no", "yes"), n, TRUE)))
+p <- plogis(-1 + 0.04 * survey_data$area + 0.7 * (survey_data$extension == "yes"))
+survey_data$adoption <- factor(ifelse(rbinom(n, 1, p) == 1, "yes", "no"),
+                               levels = c("no", "yes"))
+fit <- form_regression(survey_data, adoption ~ area + extension)
+form_table(fit, language = "en")
+form_predict(fit, survey_data)$probabilities[1:5, , drop=FALSE]
+baseline <- transform(survey_data, extension = factor("no", levels = c("no", "yes")))
+comparison <- transform(survey_data, extension = factor("yes", levels = c("no", "yes")))
+contrast <- form_marginal_effects(fit, baseline, comparison)
+form_table(contrast)
+validation <- form_regression_validate(fit, survey_data, assessment = "apparent")
+form_plot_regression(validation)
+```
+
+### Regressão categórica para adoção de tecnologias
+
+O exemplo simulado acima fornece probabilidades e diferenças médias entre cenários. As diferenças são descritivas e não possuem intervalos de confiança nesta implementação. A avaliação aparente não comprova generalização: separe dados de avaliação antes da modelagem e mantenha propriedades ou conglomerados inteiros no mesmo conjunto, quando pertinente. Para modelos mistos binários, `mixed = "zero_random"` fixa o efeito aleatório em zero, sem integrá-lo sobre sua distribuição. `mixed = "conditional"` utiliza efeitos de grupos conhecidos. A predição para regressão ordinal mista não está implementada na interface comum. O ajuste fica disponível em `fit$backend_fit`, para fluxos especializados. A redução de viés binária [@firth1993] é uma escolha explícita, não uma correção automática. O escore de Brier utilizado é a soma dos erros quadráticos por classe, em média por observação (duas vezes o escore binário usual). A perda logarítmica pode ser infinita se a probabilidade atribuída ao resultado observado for zero. A calibração é descritiva e as classes de probabilidade são de largura igual.
+
+## Stated preferences for agricultural technologies
+
+Discrete choice experiments require a purpose-designed questionnaire with
+explicit sets of available alternatives. Encode attributes numerically, including
+categorical contrasts and any alternative constants. Use one row per alternative
+and exactly one observed choice per respondent-task. Never remove one alternative
+from an observed set merely because its attribute is missing. The following is a
+synthetic illustration (not survey results).
+
+```{r preference-09M, eval=requireNamespace("survival", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+set.seed(123)
+d <- expand.grid(alternative=c('A','B','C'), task=1:5, farmer=1:150)
+d$cost <- runif(nrow(d), 1, 8)
+d$yield <- runif(nrow(d), 0, 4)
+d$chosen <- 0L
+for(i in split(seq_len(nrow(d)), interaction(d$farmer,d$task))) {
+  u <- -.8*d$cost[i]+.9*d$yield[i]
+  d$chosen[sample(i,1,prob=exp(u-max(u)))] <- 1L
+}
+audit <- form_choice_design(d,'farmer','task','alternative',c('cost','yield'),'chosen')
+fit <- form_choice(d,'farmer','task','alternative',c('cost','yield'),'chosen')
+form_table(fit, language='pt-BR')
+form_choice_value(fit, 'cost', ranges=c(cost=7,yield=4))
+form_choice_predict(fit,d[1:3,],'farmer','task','alternative')
+form_plot_preference(fit, language='pt-BR')
+```
+
+A variância do logit condicional considera o agrupamento por agricultor, mas não
+corrige heterogeneidade não observada. As rotas opcionais `mixed` e
+`latent_class` usam `gmnl` [@sarrias2017] e exigem os mesmos rótulos de alternativas em todas
+as tarefas. Examine máximos locais, convergência e sensibilidade aos valores
+iniciais e ao número de simulações. Não compare coeficientes entre modelos sem
+considerar a escala. A disposição a pagar é em unidades do custo por unidade do
+atributo. Intervalos delta não são fornecidos quando o intervalo do coeficiente
+do custo inclui zero. A importância depende das amplitudes escolhidas; não é
+uma propriedade intrínseca do atributo. Nenhum resultado comprova adoção real.
+
+`form_bws()` aceita questões de melhor-pior do tipo objeto (Case 1), com os
+itens apresentados e indicadores distintos de melhor e pior. O MaxDiff utiliza
+pares ordenados, não duas escolhas independentes. `form_rank_preference()`
+aceita ordenações de subconjuntos efetivamente oferecidos, inclusive empates
+no Plackett-Luce [@turner2020]. Para Bradley-Terry, cada linha contém apenas dois itens
+ordenados sem empate. Não use zero para itens censurados em rankings top-k.
+Esses modelos de ordenação pressupõem linhas independentes.
+
+```{r rankings-bws-11a, eval=requireNamespace("PlackettLuce", quietly=TRUE)}
+# Two synthetic best-worst tasks. Scores only; no MaxDiff fit.
+bws <- data.frame(id=rep(1:2,each=3), task=1,
+  item=rep(c("a","b","c"),2), best=c(1,0,0,0,1,0),
+  worst=c(0,0,1,0,0,1))
+form_bws(bws,"id","task","item","best","worst",fit=FALSE)$scores
+# Six independent paired preferences; requires PlackettLuce.
+r <- rbind(c(1,2,0),c(2,1,0),c(1,0,2),c(2,0,1),c(0,1,2),c(0,2,1))
+colnames(r) <- c("a","b","c")
+form_rank_preference(r,model="bradley_terry")$worth
+```
+
+The counts are only a teaching illustration. The ranking example is a
+connected, balanced toy design, not a sample-size recommendation.
+
+## Longitudinal follow-up of technology adoption
+
+The following synthetic panel includes a skipped wave. Declare the planned schedule even if no respondent attended a particular wave. The pooled transitions are based on observed consecutive pairs, not independent farmers. No missing visit is treated as a direct transition across the gap.
+
+```{r longitudinal-09N}
+panel <- data.frame(id = c(1,1,1,2,2,3,3), wave = c(1,2,3,1,3,2,3),
+  adoption = factor(c("no","yes","yes","no","yes","yes","no"),
+                    levels = c("no","yes")))
+audit <- form_longitudinal_audit(panel, "id", "wave", 1:3, "adoption")
+audit$waves
+trans <- form_transitions(panel, "id", "wave", 1:3, "adoption")
+trans$pooled
+scenario <- form_markov(trans, c(no=1,yes=0), steps=3, homogeneous=TRUE)
+scenario$projection
+```
+
+The Markov scenario assumes equal spacing and time-homogeneous first-order transitions. It does not validate those assumptions. GEE [@halekoh2006] estimates marginal associations and random-intercept models estimate conditional associations; the two are not interchangeable. The latent Markov adapter requires balanced complete panels. Longitudinal ordinal measurement invariance is investigated one stage at a time, with syntax review before fitting. These demonstrations do not establish population representativeness or correct for dropout.
+
+```{r latent-panel-11a, eval=requireNamespace("LMest", quietly=TRUE)}
+# Synthetic complete panel, not the incomplete panel above; requires LMest.
+set.seed(2026)
+n <- 250L; T <- 4L
+state <- matrix(0L,n,T); state[,1] <- rbinom(n,1,.5)
+for(t in 2:T) state[,t] <- rbinom(n,1,ifelse(state[,t-1]==1,.8,.2))
+d <- expand.grid(wave=seq_len(T),id=seq_len(n)); s <- as.vector(t(state))
+for(j in 1:4) d[[paste0("q",j)]] <- factor(
+  rbinom(n*T,1,ifelse(s==1,.85,.15)),levels=0:1)
+lta <- form_latent_transition(d,"id","wave",1:T,paste0("q",1:4),k=2,ntry=5)
+lta$criteria
+lta$warnings
+```
+
+```{r longitudinal-invariance-11a}
+# Independent synthetic respondents in wide format; requires lavaan and semTools.
+set.seed(18)
+w <- as.data.frame(matrix(sample(1:3,600,TRUE),100,6))
+names(w) <- letters[1:6]; w[] <- lapply(w,ordered,levels=1:3)
+syntax <- form_longitudinal_invariance(w,
+  list(t1=letters[1:3],t2=letters[4:6]),stage="thresholds",fit=FALSE)
+syntax$syntax
+```
+
+The second example reviews syntax only. The simulated indicators do not
+establish a suitable latent measurement model. Inspect identification and
+category support before fitting each cumulative stage.
+
+## Predicting technology adoption without leakage
+
+This synthetic example compares fixed predictive procedures on the same grouped
+folds. All observations from a farmer must remain in one fold. The event is
+explicit and no globally fitted encoding, imputation, or feature selection is
+used. A high cross-validated score is not evidence of causality.
+
+```{r prediction-09O}
+set.seed(120)
+farms <- data.frame(farmer = rep(seq_len(60), each=2),
+  area = runif(120, 1, 30), experience = rnorm(120, 15, 3))
+farms$adoption <- factor(ifelse(runif(120) < plogis(-1 + .08*farms$area),
+  "yes", "no"), levels=c("no", "yes"))
+cv <- form_ml_cv(farms, "adoption", c("area", "experience"), "yes",
+  candidates=list(logistic=list(engine="glm")), group="farmer", k=4L)
+cv$metrics
+form_ml_folds(farms$adoption,k=4L,groups=farms$farmer,seed=120L)
+```
+
+```{r held-out-prediction-11a, eval=requireNamespace("xgboost", quietly=TRUE)}
+# Fixed independent teaching fixtures supplied by the package.
+source(system.file("examples","agronomy","load_cases.R",package="agriFormFlow"))
+a <- case_data("farm_development"); b <- case_data("farm_validation")
+p <- c("extension","soil_testing","area_ha","experience_years")
+f <- form_ml_fit(a,"adoption",p,"yes",engine="glm")
+head(form_ml_predict(f,b))
+form_ml_importance(f,b,B=50,seed=123L)
+# Optional xgboost engine; contributions are on the log-odds scale.
+x <- form_ml_fit(a,"adoption",p,"yes",engine="xgboost",
+  params=list(nrounds=30L))
+form_ml_shap(x,b)
+```
+
+For tuning and an independent outer assessment [@varma2006], add multiple named candidates for the same engine and declare
+`inner_k`. The inner folds select the candidate by log loss, then the outer fold
+assesses it. Comparison of the resulting engine scores is not an independent
+evaluation of the overall winner. No unseen factor category is silently merged;
+revise the coding or resampling plan explicitly. Class balancing uses only
+training frequencies and can distort probability calibration. Use a genuinely
+independent evaluation sample for permutation importance. Tree SHAP is on the
+log-odds scale and describes the fitted model, not causal effects.
+
+# Part IX. Extended reproducible synthetic case studies (10A)
+
+Four additional fixed synthetic CSV files are installed under
+`examples/agronomy/`. The bilingual dictionary identifies the hypothetical
+questions, scales, units, factor levels, and sampling limitations. One row is
+one independent hypothetical respondent. No values are empirical findings.
+The source repository includes the exact generator and independent numerical
+reference calculations. The four files comprise 240 development farms, 160
+separate assessment farms, 320 exploratory scale respondents, and 320 separate
+confirmatory scale respondents. These sizes illustrate the workflow, not sample
+size recommendations.
+
+## 10A.1. Read and inspect the fixed inputs
+
+```{r case10a-load}
+source(system.file('examples', 'agronomy', 'load_cases.R',
+                   package = 'agriFormFlow', mustWork = TRUE))
+train <- case_data('farm_development')
+test <- case_data('farm_validation')
+stopifnot(!length(intersect(train$farm_id, test$farm_id)))
+train$farm_id <- test$farm_id <- NULL
+form_audit(train)
+form_sample_adequacy(train, variables = case_items, method = 'MCA')
+```
+
+The IDs are excluded from the analysis. The script checks category codes before
+converting them to factors. The files are intentionally complete and
+unweighted, so the example does not demonstrate a correction for selective
+participation, missing data or complex sampling. Those methods are discussed in
+the corresponding vignettes.
+
+## 10A.2. Soil management and adoption
+
+```{r case10a-soil, eval=requireNamespace("ggplot2", quietly=TRUE)}
+tab <- assoc_table(train, 'soil_testing', 'fertilizer_plan')
+assoc_test(tab, method = 'chisq')
+assoc_effect(tab, B = 0, include_directional = FALSE)
+ca <- ca_fit(tab, backend = 'native', nd = 2L)
+form_table(ca, language = 'pt-BR')
+form_plot_ca(ca, type = 'symmetric', language = 'pt-BR')
+# Separate optional uncertainty analysis:
+ca_b <- ca_stability(ca, B = 999L, seed = 10416L,
+                    backend = 'native', alignment = 'procrustes')
+form_table(ca_b)
+```
+
+The soil-testing frequency and fertilizer-planning variables have three
+categories each. Inspect expected frequencies, residuals and effect magnitude
+before interpreting the CA map. Bootstrap regions describe conditional
+uncertainty, not certified nominal coverage. Repeated analyses are exploratory.
+
+```{r case10a-adoption, eval=requireNamespace("ggplot2", quietly=TRUE)}
+fit <- form_regression(train,
+  adoption ~ extension + soil_testing + area_ha + experience_years,
+  family = 'binary', engine = 'ML')
+form_table(fit, language = 'en')
+external <- form_regression_validate(fit, test, assessment = 'external', bins = 5)
+form_plot_regression(external, language = 'pt-BR')
+none <- public <- test
+none$extension[] <- 'none'; public$extension[] <- 'public'
+scenarios <- form_marginal_effects(fit, none, public)
+form_table(scenarios, language = 'pt-BR')
+```
+
+The event is `yes`, the second factor level. Model fit, assessment and scenario
+contrasts address different questions. The scenario contrast is a descriptive
+model-based average on the assessment covariates, not a treatment effect. A
+Brier score for this adapter sums squared errors over both binary categories;
+its value is twice the positive-class-only Brier score. The assessment file
+was generated independently with the same mechanism, not collected in a new
+agricultural population.
+
+## 10A.3. Common indicators for MCA, LCA and typologies
+
+```{r case10a-profiles, eval=requireNamespace("poLCA", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+mca <- mca_fit(train, active = case_items, method = 'indicator', nd = 3)
+ward <- form_typology(mca, dims = 1:2, k = 2, k_range = 2:4)
+lca <- form_lca(train, items = case_items, k = 2, nrep = 30, seed = 10412L)
+form_table(form_lca_diagnostics(lca), language = 'en')
+form_table(form_lca_typology(lca, list(MCA_Ward = ward$cluster)))
+form_plot_lca(lca, 'profiles', language = 'pt-BR')
+```
+
+The same five indicators and the same respondent order are used. The two-class
+solution is prescribed by the teaching generator; do not infer that two
+classes exist in a real population. Adoption and derived copies of the active
+indicators are not active variables. The ARI quantifies agreement, not accuracy.
+Class labels may switch. Inspect starting solutions, residual dependence and
+classification uncertainty before interpreting a class. For optional bootstrap,
+inspect the number of successful refits and alignment ambiguity.
+
+## 10A.4. Independent exploratory and confirmatory measurement samples
+
+```{r case10a-measurement, eval=FALSE}
+explore <- case_data('scale_exploration')
+confirm <- case_data('scale_confirmation')
+stopifnot(!length(intersect(explore$respondent_id, confirm$respondent_id)))
+efa <- form_efa(explore, items = unlist(case_constructs, use.names = FALSE),
+  nfactors = 2, reverse = c('q4','q8'), correlation = 'polychoric',
+  rotation = 'oblimin', parallel_B = 199, seed = 10413L)
+cfa <- form_cfa(confirm, constructs = case_constructs,
+  reverse = c('q4','q8'), estimator = 'WLSMV', validity = FALSE)
+rel <- form_reliability(explore, items = case_constructs$Access,
+  reverse = 'q4', correlation = 'polychoric', omega = TRUE, B = 0)
+form_table(cfa, language = 'pt-BR')
+form_plot_factor(efa, 'loadings')
+```
+
+Check admissibility, convergence, category counts, loading patterns, residuals
+and factor correlations. Reverse scoring is explicit and occurs exactly once.
+The two-factor specification is prespecified from the synthetic instrument,
+not chosen by optimizing fit on the confirmation data. Reliability is
+block-specific; latent ordinal coefficients are not reliability of the observed
+sum. The hypothetical instrument has no demonstrated content or criterion
+validity. The optional validity indices require further model review and
+`semTools`; they are not produced by the basic example.
+
+## 10A.5. Publication workflow
+
+The local runner generates numeric CSVs, bilingual HTML tables, deterministic
+interpretation text, PNG figures at 600 dpi, vector PDF figures, Markdown
+reports, optional self-contained CA/MCA widgets and a stage-level status log.
+Optional dependencies are reported explicitly. Run from the extracted source
+root after installing the matching source version:
+
+```sh
+R CMD INSTALL .
+Rscript tools/run_agronomic_10A.R --out=validation/cases_no_boot
+Rscript tools/run_agronomic_10A.R --bootstrap --interactive --out=validation/cases_boot
+```
+
+The default omits bootstrap; `--bootstrap` requests 199 draws and `--full`
+requests 999 draws (including repeated LCA starts, potentially expensive).
+`--strict` treats dependency skips and blocked stages as failures. No files are
+written over existing output directories. Review `run_status.csv` and the
+session information before citing or reusing any output. Markdown indexes
+point only to generated files. The examples are intentionally not evaluated in
+this appendix until the local validation is run. No pre-rendered R results are
+represented as executed results.
+
+**Interpretação em português.** As bases são exclusivamente sintéticas. A análise
+entre frequência de análise de solo e planejamento da adubação descreve
+associação, não causalidade. A tipologia por ACM e o modelo de classes latentes
+utilizam os mesmos indicadores, mas suas partições não representam populações
+naturais comprovadas. A regressão usa uma base independente de avaliação,
+proveniente do mesmo mecanismo simulado. Os contrastes de probabilidade são
+cenários descritivos, sem interpretação causal. A AFE e a AFC utilizam amostras
+distintas; a inversão dos itens q4 e q8 é explícita. A confiabilidade deve ser
+interpretada por bloco e em conjunto com a adequação do modelo de mensuração.
+Os resultados dos exemplos não são evidência agronômica de campo.
+
+## 10B. Advanced synthetic agronomic workflows
+
+The following cases extend the fixed synthetic examples above, without changing
+previous data or estimators. The files in `inst/examples/agronomy/advanced`
+are documented in their bilingual dictionary. No result should be interpreted
+as an empirical finding about real agricultural populations.
+
+```{r case10b-load}
+source(system.file('examples','agronomy','advanced','load_advanced.R',
+  package='agriFormFlow',mustWork=TRUE))
+source(system.file('examples','agronomy','load_cases.R',
+  package='agriFormFlow',mustWork=TRUE))
+```
+
+### 10B.1. Probability and voluntary surveys
+
+The synthetic frame has 720 farms in 36 clusters. The stratified sample
+selects 4, 6 and 8 of 12 PSUs per stratum, with a census within each selected
+PSU. The inclusion weights and finite population correction are therefore
+known. Voluntary respondents come from the same frame, with a different
+selection mechanism. Do not use ordinary random-sample intervals for them.
+
+```{r case10b-survey, eval=requireNamespace("survey", quietly=TRUE)}
+p <- advanced_data('probability'); p$psu_total <- 12L
+z <- form_design(p, weights='weight', strata='region',
+                 cluster='psu', fpc='psu_total')
+assoc_test(assoc_table(z,'region','adoption'),method='rao_scott')
+v <- advanced_data('voluntary'); pop <- advanced_data('population_totals')
+ps <- form_nonprob_poststrat(v,'adoption01','region',
+  setNames(pop$N,as.character(pop$region)),caps=c(.9,.95))
+form_table(ps,language='pt-BR')
+```
+
+### 10B.2. Missingness and sparse counts
+
+Deterministically masked area values illustrate an observed-covariate-based
+missingness mechanism. In real data, observed patterns alone do not establish
+MAR. The delta example uses log area so the original area remains positive.
+Use a zero-delta normal model as the comparator for the nonzero scenarios;
+PMM is a separate working model. Inspect events and chain traces before pooling.
+
+```{r case10b-mi, eval=requireNamespace("mice", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+d <- advanced_missing(case_data('farm_development'))
+v <- c('adoption','extension','area_ha','experience_years')
+mi <- form_impute_multiple(d,v,m=20,maxit=20,seed=10503L)
+form_plot_missing(mi)
+form_mi_regression(mi,adoption~extension+area_ha+experience_years)
+form_small_exact(advanced_small())
+```
+
+### 10B.3. Open responses and psychometric networks
+
+Lexical counts are descriptive, not independent token observations. Topic
+labels require substantive interpretation; artificial short answers are not a
+validated topic corpus. Reverse score q4 and q8 exactly once. Centrality and
+EGA are exploratory and cannot establish causation or construct validity.
+
+```{r case10b-text-network, eval=requireNamespace("quanteda", quietly=TRUE) && requireNamespace("EGAnet", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+t <- advanced_data('open_responses')
+c <- form_text(t,'response',language='pt',stopwords=FALSE)
+form_plot_text(form_text_summary(c),'frequency')
+form_text_ca(c,t$region)
+s <- case_data('scale_exploration')
+e <- form_ega(s,paste0('q',1:8),reverse=c('q4','q8'))
+form_table(e,language='pt-BR')
+```
+
+### 10B.4. Stated preferences and repeated visits
+
+Tasks are nested within respondents. The conditional logit accounts for
+respondent clustering in coefficient uncertainty. The hypothetical WTP is per
+benefit point, not observed spending. Missing visits do not justify connecting
+nonadjacent waves. A Markov scenario is not a validated prediction.
+
+```{r case10b-preference-panel, eval=requireNamespace("survival", quietly=TRUE) && requireNamespace("geepack", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+d <- advanced_data('choice')
+f <- form_choice(d,'id','task','alternative',c('cost_brl','benefit'),'chosen')
+form_choice_value(f,'cost_brl',ranges=c(cost_brl=300,benefit=3))
+p <- advanced_data('panel')
+t <- form_transitions(p,'id','wave',1:4,'adoption')
+form_plot_longitudinal(t,language='pt-BR')
+form_longitudinal_fit(p,'id','wave',1:4,adoption~wave+extension,
+  engine='gee',missing='complete')
+```
+
+### 10B.5. Predictive assessment
+
+The fixed logistic model uses the development sample and is assessed on the
+independent 10A validation sample. Nested CV compares candidates only in the
+development sample. Do not choose a winner from the independent assessment and
+then report it as unbiased final performance. For repeated measures use grouped
+folds; grouped CV does not establish temporal forecast validity.
+
+```{r case10b-ml, eval=requireNamespace("ggplot2", quietly=TRUE)}
+a <- case_data('farm_development'); b <- case_data('farm_validation')
+p <- c('extension','soil_testing','area_ha','experience_years')
+f <- form_ml_fit(a,'adoption',p,'yes',engine='glm')
+v <- form_ml_validate(f,b,bins=5)
+form_plot_ml(v,'calibration',language='pt-BR')
+```
+
+**Interpretação em português.** As estimativas da amostra probabilística devem
+respeitar a estratificação, os conglomerados e a correção para população finita.
+A pós-estratificação da participação voluntária corrige as margens conhecidas,
+mas pode deixar viés dentro dos estratos. A imputação não transforma dados
+sintéticos em observações reais. A análise de texto, redes, preferências e
+transições é condicionada às escolhas metodológicas descritas. A comparação
+preditiva não constitui evidência causal sobre a adoção de tecnologias.
+
+The complete local runner is `tools/run_agronomic_10B.R`. It provides 32 named
+stages with explicit skips, failures and warnings, aggregate bilingual tables,
+PNG at 600 dpi, vector PDF and an optional interactive lexical network. Use
+`--bootstrap` for 199 draws, `--full` for 999, `--sensitivity` for DR and MNAR,
+`--interactive` for the widget, and `--strict` to fail on dependency skips or
+blocked stages. All appendix chunks are intentionally not evaluated here.
+Consult the run log and original diagnostics before publication. Independent
+Python reference values do not certify execution of the R engines.

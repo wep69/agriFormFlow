@@ -1,0 +1,15 @@
+check,status
+previous manifest verified,PASS
+previous files retained,PASS
+unchanged previous files outside documentation and version,PASS
+executable R source unchanged (roxygen-only changes),PASS
+DESCRIPTION version change only,PASS
+NAMESPACE unchanged and 145 public functions,PASS
+all 145 exported function signatures and Rd usage parameter names matched,PASS
+all 145 exports used in R code chunks,PASS
+80 direct Rd example sections; remaining 65 have vignette pointers,PASS
+15 vignettes preserved and numbered top headings sequential,PASS
+38 unique cited bibliography keys; no unresolved or unused keys,PASS
+Pandoc citation and MathML conversion successful for all 15 sources,PASS
+no detected unknown named arguments or excess positional count in vignette calls,PASS
+prior R tests and synthetic fixtures preserved,PASS

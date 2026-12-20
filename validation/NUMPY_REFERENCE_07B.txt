@@ -1,0 +1,8 @@
+PASS three pair panels preserve all points
+PASS eta squared lies in unit interval
+PASS ellipse Mahalanobis boundary
+PASS ellipse path closes
+PASS ellipse translation preserves covariance boundary
+PASS reference unaffected by top N
+PASS adjusted denominators not forced equal
+7/7 independent formula checks; R not executed.

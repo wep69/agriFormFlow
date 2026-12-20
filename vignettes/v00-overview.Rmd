@@ -1,5 +1,5 @@
 ---
-title: "agriFormFlow: From Agricultural Questionnaire to Reproducible Categorical Analysis"
+title: "agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -254,7 +254,7 @@ The package deliberately exposes special structures that are often hidden by a g
 
 If both variables have meaningful order, a nominal effect such as Cramer's V may discard information about direction.
 
-```{r ordinal-example}
+```{r ordinal-example, eval=requireNamespace("DescTools", quietly=TRUE) && requireNamespace("coin", quietly=TRUE)}
 ord <- data.frame(
   farm_size = ordered(
     sample(c("Small", "Medium", "Large"), 120, replace = TRUE),
@@ -288,7 +288,7 @@ The appropriate test depends on the number of categories and occasions. McNemar,
 
 A region, production system, or farm-size class can act as a stratification variable. A pooled table may then obscure heterogeneity.
 
-```{r stratified-example}
+```{r stratified-example, eval=requireNamespace("vcdExtra", quietly=TRUE) && requireNamespace("DescTools", quietly=TRUE)}
 assoc_stratified(
   farmer_adoption,
   x = "extension",
@@ -772,7 +772,7 @@ The package therefore treats interpretation as an auditable layer, not as a mech
 
 Large surveys can produce small p-values for modest departures from independence. Suppose two farm groups differ in adoption by only a few percentage points but the sample contains several thousand farms. A chi-squared test may strongly reject independence while Cramer's V remains small.
 
-A defensible report should state both facts. The global test describes evidence against exact independence; the effect size describes the magnitude of the pattern. The policy importance of a few percentage points then depends on the number of farms affected, intervention cost, and scientific context—not on the p-value alone.
+A defensible report should state both facts. The global test describes evidence against exact independence; the effect size describes the magnitude of the pattern. The policy importance of a few percentage points then depends on the number of farms affected, intervention cost, and scientific context, not on the p-value alone.
 
 This three-layer interpretation is useful throughout the package:
 
@@ -840,7 +840,7 @@ If a factor dimension combines large cultivated area, high gross-margin index, i
 
 A typology should be the end of an exploratory chain, not the beginning. First define the relevant questionnaire block. Then build a defensible factor space. Next compare candidate numbers of clusters and inspect profile stability. Finally, label groups from their observed variable profiles.
 
-A useful typology might identify a group characterized by regular soil testing, public extension contact, and adoption of several recommended practices. The label should reflect those observed features—for example, “high technical-support management profile”—rather than a value-laden term such as “advanced farmers”.
+A useful typology might identify a group characterized by regular soil testing, public extension contact, and adoption of several recommended practices. The label should reflect those observed features, for example, “high technical-support management profile”, rather than a value-laden term such as “advanced farmers”.
 
 The package encourages sensitivity checks because clustering solutions are conditional on retained dimensions and algorithm. Ward and k-means need not agree exactly; material disagreement is evidence that the segmentation is fragile [@kaufmanRousseeuw1990].
 
@@ -919,7 +919,7 @@ Before leaving this tutorial, select one workflow and explain it without referri
 
 A defensible workflow remains scientifically interpretable after the software syntax is removed.
 
-# 25. Final perspective
+# 40. Final perspective
 
 The package is most useful when it makes analytical decisions explicit rather than invisible. A questionnaire is not merely a matrix waiting for a statistical procedure. It is a measurement instrument with coding rules, skip logic, ordered and unordered responses, possible repeated answers, possible complex sampling, and scientific context.
 

@@ -1,0 +1,12 @@
+check,status
+prior exports plus four,PASS
+prior numerical code unchanged,PASS
+prior files retained,PASS
+R and tests delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+10 new testthat blocks,PASS
+Rd help and pkgdown entries,PASS
+no new dependencies,PASS
+semantic masking and no automatic thresholds,PASS
+individual exports require opt-in,PASS
+explicit sensitivity and survey protection,PASS

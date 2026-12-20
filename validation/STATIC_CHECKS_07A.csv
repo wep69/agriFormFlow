@@ -1,0 +1,11 @@
+check,status
+prior exports plus two,PASS
+numerical sources unchanged,PASS
+prior files retained,PASS
+R and test delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+10 new testthat blocks,PASS
+both Rd help files and pkgdown entries,PASS
+Imports unchanged and graphic engines optional,PASS
+new R source ASCII,PASS
+CA dispatch and other dispatch preserved,PASS

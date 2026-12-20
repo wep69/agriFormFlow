@@ -49,7 +49,7 @@ The teaching data use:
 - `NAP` = not applicable;
 - `REF` = refused.
 
-A fourth possibility—an ordinary `NA`—can represent an accidental omission or unknown data loss.
+A fourth possibility, an ordinary `NA`, can represent an accidental omission or unknown data loss.
 
 These mechanisms should not be pooled automatically.
 
@@ -125,7 +125,7 @@ This is often preferable to deleting every respondent with at least one nonrespo
 
 # 8. Ordinary missing strategy
 
-When a special code should become an ordinary missing value without preserving passive geometry, use the corresponding strategy deliberately.
+When a special code should become NA without preserving passive geometry, use the corresponding strategy deliberately. The missing strategy retains generic protection for semantic codes and retains recognized structural reasons. It does not make these cells eligible for MCA imputation.
 
 ```{r ordinary-missing}
 f_na <- form_missing(
@@ -137,6 +137,21 @@ f_na
 ```
 
 The choice between metadata and ordinary missingness concerns auditability and downstream handling. It does not establish a missing-data mechanism such as MCAR or MAR.
+
+## 8.1 Structural skips already coded as NA
+
+Declare eligibility from the actual questionnaire routing, not from the observed NA pattern alone.
+
+```{r explicit-structural-mask}
+skip_data <- data.frame(irrigates = c("no", "yes", "yes"),
+                        method = c(NA, "drip", NA))
+skip_form <- form_missing(skip_data,
+  structural = list(method = skip_data$irrigates == "no"))
+skip_form$missing_map
+form_audit(skip_form)$variables
+```
+
+The first missing method is structural; the third is an unlabelled missing response. A mask that conflicts with an observed answer is rejected. Repeated calls accumulate reasons. A selected imputation block with any protected cell is rejected before calling missMDA, rather than temporarily reconstructing inapplicable responses. Use a substantively eligible block or an explicitly defined applicable population; inference for complex samples or multiple imputation requires a different method.
 
 # 9. MCA imputation: reconstruction, not data cleaning
 
@@ -258,6 +273,8 @@ round(ms$jaccard, 2)
 Jaccard similarity scales overlap by the size of the union of respondents selecting the two options. It is a descriptive similarity coefficient, not a significance test.
 
 # 16. Pre-existing checkbox columns
+
+An explicit empty delimited response means no selections; NA means unknown. For binary checkbox columns, use 0/1 or logical values. Protected cells are treated as unknown. `n_observed` gives per-option denominators, `pair_n` gives pairwise denominators, and `n_answered` counts respondents with at least one observed checkbox (or a known delimited response).
 
 Many data exports already create one binary column per option.
 
@@ -521,7 +538,7 @@ Use `form_scale()` only when the questionnaire design already provides a substan
 
 A common poor workflow is to delete whichever item increases alpha until a target threshold is reached. This turns reliability analysis into outcome-driven scale construction.
 
-Item removal should be based on content validity, prespecified measurement theory, and ideally independent validation—not only on the coefficient in the current sample.
+Item removal should be based on content validity, prespecified measurement theory, and ideally independent validation, not only on the coefficient in the current sample.
 
 # 29. Likert items and ordered MCA
 
@@ -531,7 +548,7 @@ This is different from computing a scale score. Ordered MCA explores response-pa
 
 # 30. An integrated questionnaire-special-structures workflow
 
-```{r integrated, eval=FALSE}
+```{r integrated, eval=requireNamespace("MRCV", quietly=TRUE)}
 library(agriFormFlow)
 
 # A. Preserve semantic missing codes.
@@ -665,7 +682,7 @@ These findings should not be “fixed” retrospectively in the current dataset.
 
 A useful result distinguishes item prevalence from the joint test. For example: “Extension was selected by X% of respondents and cooperatives by Y%; because respondents could select more than one source, a multiple-response categorical test was used for the overall regional comparison.” This sentence makes both the denominator and dependence structure clear.
 
-# 34. Final perspective
+# 40. Final perspective
 
 Special questionnaire structures become manageable once their semantics are made explicit.
 
@@ -674,3 +691,181 @@ The recommended logic is:
 **identify questionnaire mechanism -> preserve semantic missingness -> impute only genuine missing values under a defensible model -> distinguish respondents from selections -> use dependence-aware multiple-response inference -> flag rare categories before recoding -> preserve Likert order -> assess reliability only for a planned scale.**
 
 The next vignette integrates these principles with association analysis, MCA, survey design, and mixed-data methods in a series of realistic agronomic case studies.
+
+# Advanced psychometric and text-analysis extensions
+
+## Reliability with explicit scoring
+
+For a prespecified scale, `form_reliability()` masks semantic absences and uses complete respondents. Declare response order and reverse keys rather than inferring direction from item correlations. Raw and standardized alpha refer to scored responses; ordinal alpha and one-factor ordinal omega refer to latent standardized responses, not the observed sum. No universal alpha or sample-size threshold establishes validity. For the reliability of the observed ordinal composite from a fitted CFA, use `form_composite_reliability()` with `ordinal_scale = TRUE`.
+
+```{r reliability-09c}
+set.seed(32)
+trait <- rnorm(100)
+items <- as.data.frame(lapply(1:4, function(i) trait + rnorm(100)))
+names(items) <- paste0("q", 1:4)
+sc <- form_reliability(items, names(items), B = 19, seed = 32)
+sc$coefficients
+sc$item_stats
+```
+
+```{r reliability-plot-11a, eval=requireNamespace("ggplot2", quietly=TRUE)}
+# Uses sc from the preceding example; requires ggplot2.
+form_plot_reliability(sc, "items", language="pt-BR")
+```
+
+Use more bootstrap replicates in substantive analyses and examine failure rates and category frequencies. The bootstrap assumes independent respondents and complete-case sampling; it does not correct selection bias or establish coverage. With `correlation = "polychoric"` or `"tetrachoric"`, install `psych` and supply explicit ordered levels (or ordered factors). Non-positive definite matrices are rejected by default; `npd = "smooth"` requires justification and returns both original and repaired matrices. Use sensitivity analysis rather than deleting items automatically.
+
+### Confiabilidade de escalas
+
+A função `form_reliability()` exige codificação explícita para itens ordinais e registra o número de respondentes completos, as chaves de inversão e as frequências. Alfa ordinal e ômega ordinal referem-se às respostas latentes padronizadas. A confiabilidade da soma observada pode ser estimada a partir de uma AFC apropriada com `form_composite_reliability()`. Nenhum coeficiente isolado comprova validade ou unidimensionalidade. A reamostragem supõe independência e não corrige viés de seleção por ausência de dados. Não há exclusão automática de itens.
+
+## Exploratory and confirmatory ordinal factor analysis
+
+Use `form_efa()` for a prespecified exploratory item block and `form_cfa()` (using lavaan [@rosseel2012]) for a theory-based, simple measurement structure. WLSMV and DWLS differ in uncertainty and fit tests; do not substitute one silently. A permutation parallel analysis based on the reduced correlation matrix uses squared multiple correlations and retains the marginal category frequencies. Its suggested factor count does not override the requested extraction. No fit index threshold establishes validity or measurement invariance.
+
+```{r factor-09d, eval=FALSE}
+# Illustrative independent respondents, not observed agricultural data.
+set.seed(98)
+n <- 600
+knowledge <- rnorm(n)
+practice <- 0.4 * knowledge + sqrt(1 - 0.4^2) * rnorm(n)
+items <- as.data.frame(setNames(lapply(1:6, function(j) {
+  v <- (if (j <= 3) knowledge else practice) + rnorm(n, sd = 0.65)
+  cut(v, c(-Inf, -0.9, 0, 0.9, Inf), ordered_result = TRUE)
+}), paste0("q", 1:6)))
+constructs <- list(Knowledge = paste0("q", 1:3), Practice = paste0("q", 4:6))
+efa <- form_efa(items, names(items), nfactors = 2, parallel_B = 199)
+cfa <- form_cfa(items, constructs)
+form_table(cfa, language = "pt-BR")
+# Only after inspecting convergence, admissibility and the measurement model:
+form_composite_reliability(cfa$fit, ordinal_scale=TRUE)
+form_plot_factor(cfa, "diagram", language = "pt-BR")
+items$region <- rep(c("A", "B"), length.out = n)
+mi <- form_invariance(items, constructs, "region")
+mi$comparisons
+```
+
+The illustration needs optional `psych`, `GPArotation`, `lavaan`, `semTools` and `ggplot2`. Use independent data for confirmatory validation in real studies. The example reuses simulated data only to demonstrate the API. Ordinal invariance uses Wu and Estabrook identification, with cumulative threshold, loading and intercept constraints. For binary items, additional identification considerations apply; this interface does not fit their invariance sequence. The optional residual stage is not required automatically. Do not compare means without substantive evidence and appropriate measurement equivalence.
+
+### Análise fatorial e invariância
+
+A AFE utiliza MINRES ou ULS, com rotação ortogonal ou oblíqua. A AFC ordinal utiliza WLSMV ou DWLS e apresenta separadamente os índices de ajuste convencionais, escalonados e corrigidos. AVE e HTMT2 são diagnósticos descritivos, não provas de validade. A análise paralela preserva as frequências marginais por permutação independente dos itens. A invariância ordinal utiliza a identificação de Wu e Estabrook. Não há seleção automática de itens, número de fatores ou invariância parcial. A ausência de categorias em algum grupo impede o ajuste. Para amostras pequenas, avaliar esparsidade, convergência, precisão e planejamento por simulação, sem tamanho mínimo universal.
+
+## Item response theory and differential item functioning
+
+The optional `mirt` engine [@chalmers2012] supports binary Rasch, 1PL, 2PL and 3PL, ordinal GRM, PCM and GPCM. The Rasch parameterization fixes slopes and estimates the latent variance; the 1PL specification is retained separately. The complete-case adapter requires explicitly ordered levels and every declared category observed. It does not silently collapse categories. Multidimensional 2PL, GRM and GPCM are exploratory; their orientation requires separate substantive interpretation. Small samples, sparse categories and complex models warrant simulation and sensitivity analysis, not a universal sample-size rule.
+
+```{r irt-09e, eval=requireNamespace("mirt", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+# Simulated agricultural knowledge responses, not field observations.
+set.seed(103)
+n <- 600
+trait <- rnorm(n)
+items <- as.data.frame(setNames(lapply(seq(-1.5, 1.5, length.out=6),
+  function(b) ordered(rbinom(n, 1, plogis(trait-b)), levels=0:1)),
+  paste0("q", 1:6)))
+fit <- form_rasch(items, names(items))
+fit$metadata
+form_table(fit, language="pt-BR")
+fit2 <- form_irt(items, names(items), model="2PL")
+form_itemfit(fit2)
+form_plot_irt(fit2, "trace", language="pt-BR")
+form_plot_irt(fit2, "test_information")
+score <- form_irt_scores(fit2)
+# Individual scores are not included by default in publication tables.
+form_table(score)
+items$region <- rep(c("A", "B"), length.out=n)
+dif <- form_dif(items, paste0("q", 1:6), group="region",
+                anchors=c("q1", "q2", "q3"), reference="A")
+form_table(dif)
+```
+
+### Teoria de Resposta ao Item e DIF
+
+Os modelos são ajustados por máxima verossimilhança marginal com `mirt`. O modelo Rasch e o PCM não correspondem a uma implementação de máxima verossimilhança condicional. S-X2 e C2 podem ficar indisponíveis em tabelas esparsas. O Q3 centrado descreve a dependência local e não constitui teste com limiar universal. Os escores EAP ou MAP e seus erros são condicionais à calibração dos itens; a incerteza dos parâmetros dos itens não está incorporada. Os testes conjuntos DIF comparam modelos aninhados com âncoras explicitamente justificadas. Não separam automaticamente DIF uniforme e não uniforme, nem comprovam viés. Não há exclusão automática. Para curvas multidimensionais, a interface gráfica ainda não fornece cortes ou superfícies; os gráficos disponíveis são unidimensionais.
+
+## Multiple imputation and missingness sensitivity
+
+Protected semantic and structural cells cannot enter the selected imputation block, as targets or predictors. Explicitly define the applicable population and substantive variables. The independent-respondent FCS adapter [@vanbuuren2011] uses PMM, logistic, polytomous or ordered regression according to declared types. Review chain traces and engine events. Observed missingness does not establish MCAR, MAR or MNAR. All completed-data fits must be admissible; Rubin pooling combines estimates and variances, not p-values. The optional continuous NARFCS delta sensitivity model differs from PMM; compare nonzero deltas against the matched zero-delta normal model. No clipping or silent deletion occurs.
+
+```{r mi-09h, eval=requireNamespace("mice", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+set.seed(91)
+n <- 300
+x <- rnorm(n)
+z <- data.frame(area=x, advice=factor(sample(c("no","yes"),n,TRUE)),
+                adoption=factor(rbinom(n,1,plogis(x))))
+z$area[sample(n,40)] <- NA
+form_missing_diagnostics(z)
+mi <- form_impute_multiple(z,names(z),m=20,maxit=20,seed=91)
+form_plot_missing(mi,language="pt-BR")
+form_mi_complete(mi,1)
+pool <- form_mi_regression(mi,adoption~area+advice)
+form_table(pool,language="pt-BR")
+sens <- form_missing_sensitivity(z,names(z),adoption~area+advice,
+  deltas=list(low=c(area=-0.5),zero=c(area=0),high=c(area=0.5)))
+form_plot_missing(sens)
+```
+
+### Imputação múltipla e sensibilidade
+
+A seleção das variáveis exige justificativa substantiva. As ausências protegidas não são imputadas nem utilizadas como preditores. Compare as estimativas dos casos completos e das imputações, considerando a incerteza dentro e entre conjuntos. A hipótese MAR não é comprovada pelos padrões observados. O ajuste delta contínuo é uma hipótese de sensibilidade MNAR, em unidades originais; não estima o mecanismo de ausência. O cenário delta zero utiliza o mesmo modelo normal dos demais cenários. Delineamentos complexos e imputações multiníveis ainda não são suportados.
+
+## Open-ended responses
+
+For the structural topic model engine and its assumptions, see @roberts2019.
+
+Tokenization retains accents and removes punctuation, symbols and URLs; numbers are retained. Stopword removal is opt-in because negation can change meaning. Inspect the document retention audit and feature vocabulary. N-grams are built after punctuation removal and may cross punctuation. A document is one applicable retained answer. Cooccurrence means presence in the same document, not adjacent words. Lexical CA compares group token profiles descriptively; token occurrences are not independent observations. Topic models and document clusters require substantive interpretation and sensitivity to vocabulary, number of topics and random starts. Short answers may not contain sufficient topic information. Do not export potentially identifying words or small-group summaries without review.
+
+```{r text-09k, eval=requireNamespace("quanteda", quietly=TRUE) && requireNamespace("topicmodels", quietly=TRUE) && requireNamespace("stm", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)}
+d <- data.frame(answer=rep(c("solo adubo", "solo calcario", "agua irrigacao",
+  "agua chuva", "assistencia credito", "credito cooperativa"),10),
+  region=rep(rep(c("A","B","C"),each=2),10))
+x <- form_text(d,"answer",language="pt",min_docfreq=2)
+s <- form_text_summary(x,top_n=20,min_cooccur=2)
+form_table(s,language="pt-BR")
+form_plot_text(s,"network",language="pt-BR")
+lex <- form_text_ca(x,d$region,min_group=5)
+form_plot_text(lex)
+cl <- form_text_cluster(x,k=3)
+lda <- form_text_topics(x,k=3,engine="lda",seed=123)
+form_plot_text(lda,"topics")
+st <- form_text_topics(x,k=3,engine="stm",group=d$region,seed=123)
+form_plot_text(st,"groups",language="pt-BR")
+```
+
+### Respostas abertas e mineração textual
+
+Cada documento corresponde a uma resposta aplicável e retida. O corpus preserva acentos, não realiza tradução nem radicalização e protege ausências declaradas. A análise é descritiva e não ponderada. A CA lexical usa contagens de termos, não testes de independência entre respondentes. O agrupamento usa distância cosseno sobre TF-IDF; LDA e STM recebem contagens inteiras. As médias de tópicos por grupo não são efeitos causais nem estimativas inferenciais. Revise palavras raras, nomes, grupos pequenos e informações pessoais antes de compartilhar resultados; os limiares de frequência não garantem anonimização. Os resultados individuais são omitidos das tabelas por padrão.
+
+## Psychometric networks and exploratory graph analysis
+
+Network accuracy and dimensional exploration have different goals [@epskamp2018; @golino2017].
+
+Networks describe conditional associations among items. For ordinal ratings use
+explicit ordered factors or declared levels and polychoric correlations; do not
+infer causal influence from centrality. MGM edge magnitudes are unsigned and
+are not directly comparable with Gaussian partial correlations. The following
+synthetic illustration uses independent respondents and continuous item scores.
+
+```{r network-09L, eval=FALSE}
+set.seed(123)
+n <- 240
+u <- rnorm(n); v <- rnorm(n)
+d <- data.frame(soil1=u+rnorm(n), soil2=u+rnorm(n), soil3=u+rnorm(n),
+                extension1=v+rnorm(n), extension2=v+rnorm(n), extension3=v+rnorm(n))
+net <- form_network(d, names(d), model="glasso")
+form_plot_network(net, language="pt-BR")
+boot <- form_network_boot(net, B=500, seed=123)
+form_table(boot, language="pt-BR")
+ega <- form_ega(d, names(d), correlation="pearson")
+stability <- form_ega_boot(ega, B=500)
+form_plot_network(stability, "dimensions")
+efa <- form_efa(d, names(d), nfactors=2, correlation="pearson")
+form_ega_compare(ega, efa)
+```
+
+Amostras pequenas podem gerar redes vazias, categorias ausentes e comunidades
+instáveis. Examine o registro de falhas e a estabilidade; as frequências de
+bootstrap condicionam-se aos ajustes bem-sucedidos. Nenhum item é removido
+automaticamente. As redes são não ponderadas, de casos completos independentes.
+A triagem de redundância por correlação marginal não equivale à UVA. As
+correlações de centralidade após exclusão de casos não são o coeficiente CS.

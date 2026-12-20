@@ -134,6 +134,8 @@ form_audit(f_meta)$semantic_missing
 
 The metadata strategy is appropriate when a statistical method should operate on observed substantive responses, while the project still needs to distinguish why values are absent.
 
+Structural skips already stored as NA can be declared using `form_missing(..., structural = list(question = mask))`, with a complete logical vector aligned to respondents. Repeated calls retain prior reasons. The audit reports `protected_n` and `unlabelled_na_n` separately.
+
 This does **not** imply that all missing mechanisms are ignorable. The package does not infer MCAR, MAR, or MNAR status from questionnaire codes. It preserves the recorded semantics so that the analyst can decide what missing-data assumptions are defensible.
 
 # 6. Passive categories: visible but not geometry-defining
@@ -598,7 +600,7 @@ This log is especially useful when several analysts prepare the same survey or w
 
 A reproducible workflow therefore separates three concepts: automated detection, scientific adjudication, and scripted transformation.
 
-# 23. Final perspective
+# 27. Final perspective
 
 An audit is not a hurdle to clear before the “real statistics.” It is part of the statistical reasoning. The audit defines which records belong to the analytical population, which categories retain substantive meaning, whether the sampling design changes uncertainty, and whether two nominally similar survey waves are genuinely comparable.
 
@@ -607,3 +609,37 @@ The safest progression is:
 **prepare -> audit -> preserve semantic missingness -> inspect sparsity -> declare the scientific goal -> attach survey design if required -> compare schemas across waves -> only then fit inferential or geometric models.**
 
 Continue to `v03-contingency-tables.Rmd` for two-way, ordinal, paired, stratified, and multiway categorical inference. The effect-size and residual diagnostics that complement those tests are developed in `v04-effect-sizes.Rmd`.
+
+# Response quality screening
+
+For a common-anchor questionnaire block, preserve the original presentation order and raw response direction. Declare all legitimate response levels, including unused levels. Longstring counts the longest consecutive identical observed run; missing cells interrupt runs. Intra-individual response variability is the sample standard deviation of equally spaced response codes, not a latent-trait estimate. No universal threshold identifies careless responding.
+
+```{r quality-screen-09b}
+qdata <- data.frame(q1=c(1,2,3,NA), q2=c(1,3,2,NA),
+                    q3=c(1,2,3,NA), duration=c(8,40,55,NA))
+quality <- form_response_quality(qdata,
+  blocks=list(attitude=c("q1","q2","q3")), levels=list(attitude=1:5),
+  agreement=list(attitude=4:5), duration="duration",
+  thresholds=list(longstring_prop=1, min_seconds=10))
+quality$summary
+quality$items
+form_response_style(qdata, blocks=list(attitude=c("q1","q2","q3")),
+  levels=list(attitude=1:5), agreement=list(attitude=4:5))$metrics
+report_text(quality,language="pt-BR")
+```
+
+The example thresholds are illustrative, not recommended defaults. Extreme response and raw agreement proportions may reflect genuine attitudes. Item floor and ceiling rates use observed denominators. No respondents are removed, and unassessed signals remain unavailable rather than passed. For logic checks, explicitly return `NA` when the rule cannot be evaluated.
+
+```{r quality-consistency-09b}
+farm <- data.frame(total_area=c(4,1,NA), irrigated_area=c(2,3,1))
+form_consistency(farm,list(area=function(d) d$irrigated_area>d$total_area))$summary
+```
+
+Only after documented adjudication may a separate sensitivity analysis be requested. The full analysis remains available, and the original input is unchanged. Survey-design subsetting requires its own estimand and variance procedure and is not supported here.
+
+```{r quality-sensitivity-09b}
+form_quality_sensitivity(farm,c(FALSE,TRUE,FALSE),
+  function(d) mean(d$irrigated_area),"Illustrative review of inconsistent area")
+```
+
+For recommended practices on response quality, see @ward2023.

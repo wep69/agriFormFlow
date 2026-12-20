@@ -1,0 +1,8 @@
+check,status
+binary probability normalization,PASS
+2PL information nonnegative,PASS
+information maximum at difficulty,PASS
+graded probability normalization,PASS
+centered Q3 unique pairs,PASS
+nested likelihood ratio direction,PASS
+ordinal reverse coding,PASS

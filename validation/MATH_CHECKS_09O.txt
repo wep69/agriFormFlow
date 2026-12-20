@@ -1,0 +1,10 @@
+PASS ROC AUC with ties
+PASS average precision with ties
+PASS log loss
+PASS Brier score
+PASS constant predictions AUC
+PASS constant predictions AP
+PASS balanced weight totals
+PASS SHAP aggregation preserves margin
+PASS event reversal probability
+PASS calibration counts

@@ -1,0 +1,11 @@
+check,result
+NAMESPACE unchanged,PASS
+ca_fit unchanged,PASS
+other CA functions unchanged,PASS
+all prior files present,PASS
+all prior tests unchanged,PASS
+modified R lexical delimiters,PASS
+nine new test blocks,PASS
+15 vignette sources preserved,PASS
+eight formula checks passed,PASS
+dependency fields unchanged,PASS

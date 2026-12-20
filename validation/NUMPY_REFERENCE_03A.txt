@@ -1,0 +1,8 @@
+PASS ordinary CA chi-square / n identity
+PASS reconstruction and row/column contributions
+PASS scale invariance and fractional profiles
+PASS full-distance cos2
+PASS supplementary projection and distance
+PASS subset inertia is distinct from reference inertia
+PASS independent table has numerical rank zero
+PASS analytic 2 x 2 eigenvalue

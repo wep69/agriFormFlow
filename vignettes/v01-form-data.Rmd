@@ -612,7 +612,7 @@ If a questionnaire dataset is eventually deposited in a repository, the analytic
 
 This information enables a future researcher to determine whether a field called `adoption` means a binary yes/no response, an ordered stage, or a derived classification. That distinction can materially change the analysis.
 
-# 21. Final perspective
+# 25. Final perspective
 
 The best preparation workflow is intentionally boring: preserve the raw file, document the instrument, declare variable meaning explicitly, record recodes, and make every transformation reproducible. That discipline is what allows later statistical sophistication to be trusted.
 

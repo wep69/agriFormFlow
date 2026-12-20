@@ -89,9 +89,9 @@ A frozen table is preferable to random simulation for fundamental algebraic test
 
 For ordinary correspondence analysis,
 
-\[
+$$
 I = \frac{\chi^2}{n}.
-\]
+$$
 
 This connects CA geometry directly to the classical Pearson test [@greenacre2017].
 
@@ -654,7 +654,7 @@ This catches an adapter that might reorder categories alphabetically or lose the
 
 A safe wrapper should reject nominal factors when the user explicitly requests ordered MCA.
 
-```{r validate-ordered-fail, eval=FALSE}
+```{r validate-ordered-fail, error=TRUE}
 bad <- data.frame(
   a = factor(c("low","medium","high")),
   b = factor(c("low","medium","high")),
@@ -878,17 +878,13 @@ The package uses `testthat` to execute function-level and integration expectatio
 testthat::test_local()
 ```
 
-or:
-
-```{r devtools-test, eval=FALSE}
-devtools::test()
-```
+The local release runner also records skipped test blocks.
 
 A successful test suite is necessary but insufficient: examples and vignettes can still contain stale code that the tests never execute.
 
 # 36. Render every vignette against an installed package
 
-A stronger documentation validation installs the package into an isolated library, then renders each vignette against that installed copy rather than relying on `devtools::load_all()`.
+A stronger documentation validation installs the package into an isolated library, then renders each vignette against that installed copy rather than relying on a development loader.
 
 Conceptually:
 
@@ -1043,34 +1039,16 @@ The bibliography audit should be repeated if:
 - a journal submission requires exact page/e-location metadata;
 - citation-manager export modifies author accents or titles.
 
-The release record should preserve both `references.bib` and `REFERENCE_METADATA_AUDIT.md`.
+The release record should preserve both `references.bib` and `validation/BIBLIOGRAPHY_AUDIT_11A.csv`.
 
 # 47. A complete local validation sequence
 
 ```{r complete-validation, eval=FALSE}
-# 1. Start a clean R session.
-
-# 2. Install development dependencies as needed.
-# remotes::install_deps(dependencies = TRUE)
-
-# 3. Unit/integration tests.
-devtools::test()
-
-# 4. Regenerate documentation.
-roxygen2::roxygenise()
-
-# 5. Build vignettes or render all vignettes independently.
-devtools::build_vignettes()
-
-# 6. Build source tarball.
-tarball <- devtools::build()
-
-# 7. Check the built tarball.
-rcmdcheck::rcmdcheck(
-  tarball,
-  args = "--as-cran",
-  error_on = "never"
-)
+# From the package source root in a fresh session.
+# Install optional validation dependencies explicitly, if desired.
+# system2("Rscript", c("tools/install_dependencies_11C.R", "--all"))
+# Run the integrated candidate check; exit 2 requires human review.
+system2("Rscript", "tools/validate_release_11C.R")
 ```
 
 The package also contains a detailed local-validation document for command-line workflows and offline environments.
@@ -1169,7 +1147,7 @@ For that reason, the regression suite prioritizes invariants such as eigenvalues
 
 **Documentation.** Examples and vignettes must execute against the installed package, not only against objects available in a development session.
 
-**Release artifact.** The built tarball—not just the source directory—must pass `R CMD check`.
+**Release artifact.** The built tarball, not just the source directory, must pass `R CMD check`.
 
 A strong release requires evidence from all six layers.
 
@@ -1316,7 +1294,7 @@ A release should be understandable by someone who did not perform the check. The
 
 Release evidence should remain transparent, reproducible, independently inspectable, and tied to one immutable artifact.
 
-# 53. Final perspective
+# 73. Final perspective
 
 Validation should make the software easier to trust and easier to challenge. A good package does not merely return plausible numbers; it exposes enough structure that those numbers can be independently checked.
 
@@ -1324,4 +1302,38 @@ For `agriFormFlow`, the validation grammar is:
 
 **mathematical identity -> independent backend -> behavioral safeguards -> reproducible stochastic checks -> interface integration -> vignette execution -> full regression tests -> source build -> immutable-tarball check -> reference-metadata audit.**
 
-Each layer catches a different class of error. Together they provide evidence that the software behaves as specified while leaving the scientific decisions—questionnaire validity, sampling, interpretation, and causal claims—where they belong: with the researcher and study design.
+Each layer catches a different class of error. Together they provide evidence that the software behaves as specified while leaving the scientific decisions, questionnaire validity, sampling, interpretation, and causal claims, where they belong: with the researcher and study design.
+
+# Small-sample design and prospective simulation
+
+No sample-size threshold is sufficient for all CA, MCA, factor, IRT, latent class or regression analyses. Inspect the complete analysis block, category frequencies, group sizes, rank and precision. An unequal-weighting ESS is not an estimate of the full survey design effect. Use `form_sample_adequacy()` before fitting; it never deletes cases or certifies suitability.
+
+```{r small-sample-screen}
+d <- data.frame(adoption = factor(c("yes", "no", "yes", "no")),
+                region = factor(c("A", "A", "B", "B")),
+                w = c(1, 1, 2, 3))
+form_sample_adequacy(d, c("adoption", "region"), method = "regression",
+                     weights = "w", group = "region")
+form_small_exact(matrix(c(1, 9, 11, 3), 2))
+```
+
+Prospective simulations require a declared data-generating mechanism and known estimand, not observed post-hoc power. Under a null, the rejection rate estimates type I error; under an alternative it estimates power conditional on successful tests. Vary sample size, imbalance, missingness and model assumptions in separate scenarios. The simulation log retains errors and warnings. A result with few successful fits is not evidence of good performance. Monte Carlo standard errors are distinct from confidence intervals for the target parameter.
+
+```{r small-sample-simulation, eval=requireNamespace("ggplot2", quietly=TRUE)}
+generate <- function(n) rnorm(n, mean = 0.4, sd = 1)
+analyse <- list(t = function(y) {
+  f <- t.test(y)
+  list(estimate = mean(y), lower = f$conf.int[1],
+       upper = f$conf.int[2], p_value = f$p.value)
+})
+sim <- form_power_simulation(c(20, 40, 80), generate, analyse,
+                             truth = 0.4, B = 2000, seed = 123)
+form_table(sim, language = "pt-BR")
+form_plot_sample(sim, "rejection_rate")
+```
+
+For factor or class recovery, a callback may return a bounded, prespecified recovery score in [0,1] (e.g., proportion of correctly recovered dimensions or a suitably defined agreement metric). It must account for label or axis ambiguity and use a common estimand across competing methods. The API does not itself calibrate a psychometric model or select a sample size. See @morris2019.
+
+## Aplicação em português
+
+Declare o cenário, o estimando e a precisão pretendida antes de simular. Compare cobertura, viés, taxa de sucesso e recuperação, não somente rejeição. O tamanho efetivo de Kish descreve a desigualdade dos pesos; efeitos de conglomerados, estratos e seleção exigem avaliação específica. A função de adequação não aprova ou rejeita a amostra automaticamente. Não descarte categorias raras sem justificativa substantiva.

@@ -1,0 +1,12 @@
+check,status
+prior exports plus three,PASS
+prior files retained,PASS
+prior numerical R source unchanged,PASS
+legacy form_scale unchanged,PASS
+new R and test delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+10 new test blocks,PASS
+Rd and pkgdown entries,PASS
+version updated,PASS
+new engines optional,PASS
+no non-ASCII R code,PASS

@@ -1,0 +1,12 @@
+file,test_that_blocks,skip_if_not_installed_mentions
+test-advanced-phase-a.R,6,8
+test-advanced-phase-b.R,5,3
+test-advanced-phase-c.R,7,8
+test-association.R,4,0
+test-ca.R,4,2
+test-extensions.R,3,1
+test-form-data.R,3,0
+test-mca.R,4,4
+test-mixed.R,2,3
+test-report-app.R,3,1
+test-survey.R,2,2

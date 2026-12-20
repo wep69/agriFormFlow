@@ -545,7 +545,7 @@ For more elaborate prediction of a designated outcome, generalized linear modeli
 
 # 25. A complete nominal-to-special-structure workflow
 
-```{r complete-workflow, eval=FALSE}
+```{r complete-workflow}
 library(agriFormFlow)
 data(soil_practices)
 
@@ -665,7 +665,7 @@ Before running `assoc_test()`, classify each question below:
 
 The correct function follows from these structural statements. If the method cannot be chosen without seeing the p-values, the analysis plan is not yet sufficiently defined.
 
-# 29. Final perspective
+# 31. Final perspective
 
 Categorical inference is strongest when the test is a consequence of the data structure rather than a menu choice after looking at p-values.
 

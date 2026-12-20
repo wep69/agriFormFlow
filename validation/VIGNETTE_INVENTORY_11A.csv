@@ -1,0 +1,16 @@
+vignette,lines,prose_words_approx,R_chunks,explicit_eval_false_chunks,citation_keys
+v00-overview,932,5247,35,2,19
+v01-form-data,619,2576,15,5,1
+v02-data-audit,645,2981,27,2,10
+v03-contingency-tables,674,2549,30,1,1
+v04-effect-sizes,633,2606,25,1,3
+v05-complex-surveys,655,2823,25,4,7
+v06-correspondence-analysis,670,3745,27,5,2
+v07-mca,690,3442,24,6,5
+v08-advanced-mca,688,2896,25,2,7
+v09-mixed-data,605,3120,15,4,4
+v10-farmer-typologies,605,3018,16,2,3
+v11-missing-multiselect-likert,871,3917,35,8,11
+v12-agronomic-case-studies,1725,6871,66,19,16
+v13-reporting-interface,799,2997,32,19,0
+v14-validation,1361,5184,41,10,18

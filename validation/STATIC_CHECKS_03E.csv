@@ -1,0 +1,11 @@
+check,result
+all 55 legacy exports preserved,PASS
+exactly three new exports,PASS
+new export definitions present,PASS
+new Rd files present,PASS
+15 Rmd vignettes preserved,PASS
+Gifi optional only,PASS
+all original paths preserved,PASS
+version incremented,PASS
+eight new test blocks,PASS
+nine Python checks passed,PASS

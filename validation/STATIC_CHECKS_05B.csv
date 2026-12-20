@@ -1,0 +1,11 @@
+check,status
+NAMESPACE identical; 58 exports,PASS
+DESCRIPTION only version changed,PASS
+all prior R files except mca unchanged,PASS
+R and test delimiters balanced (not R parser),PASS
+prior files retained,PASS
+15 vignettes retained,PASS
+9 new testthat blocks,PASS
+all new arguments in Rd,PASS
+cabootcrs explicit level,PASS
+new R source ASCII,PASS

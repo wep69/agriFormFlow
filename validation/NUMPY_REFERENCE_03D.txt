@@ -1,0 +1,11 @@
+PASS: category axis shares sum to one
+PASS: respondent axis shares sum to one
+PASS: variable shares sum to one
+PASS: ordinary eta2 equals Q * eigenvalue * variable contribution
+PASS: full category and respondent cos2 sum to one
+PASS: retained cos2 bounded by one
+PASS: v-test denominator matches exact random-group mean variance
+PASS: specific MCA weighted normalization and bounded eta2
+PASS: weighted specific full distances match full squared coordinates
+PASS: supplementary profile squared distance equals barycentre full score distance
+10/10 independent formula checks; R code not executed.

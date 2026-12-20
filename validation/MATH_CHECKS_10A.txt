@@ -1,0 +1,11 @@
+PASS fixture dimensions
+PASS farm IDs unique and disjoint
+PASS scale IDs unique and disjoint
+PASS CA positive margins and rank two
+PASS CA inertia equals chi-square/N
+PASS MCA total inertia equals J/Q-1
+PASS logistic full rank and convergence
+PASS assessment probability range
+PASS both classes in both farm samples
+PASS all category counts positive in scale samples
+Python independent reference; numpy 2.3.5; statsmodels 0.14.6

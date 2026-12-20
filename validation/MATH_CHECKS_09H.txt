@@ -1,0 +1,8 @@
+PASS pooled mean
+PASS within variance
+PASS between variance
+PASS total variance
+PASS nonnegative variance
+PASS permutation invariance
+PASS zero between variance
+PASS delta only missing

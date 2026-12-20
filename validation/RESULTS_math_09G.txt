@@ -1,0 +1,8 @@
+PASS binary probabilities normalized
+PASS multinomial softmax normalized
+PASS ordinal cumulative differences nonnegative and normalized
+PASS Brier convention twice standard binary Brier
+PASS log loss nonnegative
+PASS weighted scenario contrasts sum zero
+PASS identical scenario contrast zero
+PASS calibration counts conserve denominator

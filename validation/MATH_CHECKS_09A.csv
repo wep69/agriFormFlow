@@ -1,0 +1,10 @@
+check,status
+column Gram equivalence,PASS
+column total inertia,PASS
+column indicator row sum,PASS
+column positive semidefinite,PASS
+row Gram equivalence,PASS
+row total inertia,PASS
+row indicator row sum,PASS
+row positive semidefinite,PASS
+sparse array bytes below dense,PASS

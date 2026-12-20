@@ -1,0 +1,8 @@
+PASS full point inertia and cloud normalization
+PASS contributions by axis
+PASS selected-axis contribution weighted by eigenvalue
+PASS full and selected cos2
+PASS Pearson cell components
+PASS fractional frequency invariance
+PASS subset reference and selected denominators
+PASS supplementary representation against active geometry

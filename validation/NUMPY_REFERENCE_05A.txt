@@ -1,0 +1,10 @@
+PASS: reference row profile projection
+PASS: reference column profile projection
+PASS: joint Procrustes recovery
+PASS: orthogonal rotation
+PASS: rotation preserves point squared norms
+PASS: whole multinomial total
+PASS: row-fixed multinomial
+PASS: column-fixed multinomial
+PASS: inertia identity
+9/9 independent formula checks; R runtime not tested.

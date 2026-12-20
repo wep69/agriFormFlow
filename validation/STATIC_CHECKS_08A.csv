@@ -1,0 +1,12 @@
+check,status
+prior exports plus two,PASS
+numerical and static graphics unchanged,PASS
+prior files retained,PASS
+R and test delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+9 new testthat blocks,PASS
+Rd help and pkgdown entries,PASS
+only optional htmlwidgets added,PASS
+new R source ASCII,PASS
+HTML export requests selfcontained and Pandoc,PASS
+Shiny has explicit event and stale result check,PASS

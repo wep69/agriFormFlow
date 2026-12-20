@@ -1,5 +1,5 @@
 ---
-title: "Mixed Questionnaire Data: FAMD, PCAmix, and Multiple Factor Analysis"
+title: "Mixed Questionnaire Data, FAMD, PCAmix, and Multiple Factor Analysis"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -32,7 +32,7 @@ After this vignette, the reader should be able to:
 4. use `PCAmixdata` as an independent implementation for sensitivity or preference;
 5. restrict the variable set to a coherent scientific question;
 6. distinguish a single mixed-data factor analysis from MFA with thematic blocks;
-7. construct homogeneous MFA groups and understand why internally mixed blocks are rejected;
+7. construct homogeneous MFA groups and understand when mixed blocks require explicit opt-in;
 8. interpret dimensions using both quantitative and qualitative contributors;
 9. avoid comparing axis percentages mechanically across different methods;
 10. report mixed-data dimensional results as exploratory structure rather than causal evidence.
@@ -242,9 +242,9 @@ The group types are explicit because MFA needs to know how each block should be 
 
 # 16. Why `mfa_fit()` rejects internally mixed groups
 
-Suppose a group called “farm structure” included both `area_ha` and `production_system`. That block would be internally mixed, so one group type could not represent it coherently.
+Suppose a group called “farm structure” included both `area_ha` and `production_system`. That block would be internally mixed and requires a mixed-group engine and explicit opt-in.
 
-`agriFormFlow` deliberately requires homogeneous declared groups. If a thematic domain contains both numeric and categorical variables, split it into homogeneous subgroups or use `mixed_fit()` when the overall mixed representation is the real target.
+By default `agriFormFlow` requires homogeneous declared groups. For a thematic domain with numeric and categorical variables, use `allow_mixed = TRUE` for FactoMineR type `m`, split into homogeneous subgroups, or use `mixed_fit()` when the overall mixed representation is the real target.
 
 A clear error is safer than silently applying the wrong preprocessing.
 
@@ -359,7 +359,7 @@ However, the factor analysis and clustering are separate decisions. The next vig
 
 # 26. Complete FAMD script
 
-```{r full-famd, eval=FALSE}
+```{r full-famd, eval=requireNamespace("FactoMineR", quietly=TRUE)}
 library(agriFormFlow)
 data(mixed_farm_survey)
 
@@ -403,7 +403,7 @@ if (requireNamespace("PCAmixdata", quietly = TRUE)) {
 
 # 27. Complete MFA script
 
-```{r full-mfa, eval=FALSE}
+```{r full-mfa, eval=requireNamespace("FactoMineR", quietly=TRUE)}
 library(agriFormFlow)
 data(mixed_farm_survey)
 
@@ -482,9 +482,9 @@ For a mixed-data factor analysis, document:
 
 Suppose a farm survey contains four quantitative performance variables and eight management questions. Two analyses can both be valid but answer different questions.
 
-**Strategy A — FAMD/PCAmix:** treat all selected variables as one mixed set. This asks for the main respondent contrasts across the complete variable collection.
+**Strategy A; FAMD/PCAmix:** treat all selected variables as one mixed set. This asks for the main respondent contrasts across the complete variable collection.
 
-**Strategy B — MFA:** define a performance block and a management block, then balance their influence. This asks how respondent structure is shared or contrasted across thematic domains.
+**Strategy B; MFA:** define a performance block and a management block, then balance their influence. This asks how respondent structure is shared or contrasted across thematic domains.
 
 The methods should not be compared by asking which first axis explains the larger percentage. Instead ask which data organization matches the questionnaire and scientific interpretation.
 
@@ -553,7 +553,7 @@ A good sensitivity analysis removes or consolidates clearly redundant variables 
 
 Always preserve the original scale and category definitions in the dictionary so that factor-space interpretations can be traced back to the questionnaire.
 
-# 31. Final perspective
+# 41. Final perspective
 
 Mixed-data methods solve a measurement problem before they solve a visualization problem. They preserve quantitative information without imposing numeric distances on nominal categories.
 
@@ -562,3 +562,44 @@ The recommended sequence is:
 **define the scientific variable set -> preserve scale types -> audit missing/rare levels -> choose FAMD/PCAmix or block-based MFA -> interpret quantitative and categorical contributors together -> test sensitivity -> only then consider typologies.**
 
 The next vignette uses these factor spaces to construct exploratory farm/farmer typologies while emphasizing that cluster solutions depend on retained dimensions, number of groups, and algorithmic choices.
+
+# 42. Large questionnaires and declared thematic blocks
+
+For complete categorical blocks, `form_indicator()` can store the disjunctive
+matrix using the optional Matrix engine. The number of nonzero entries is
+`n * Q`, rather than `n * J` allocated entries in a dense representation. The
+full-spectrum calculation in `mca_inertia()` can use a smaller Gram matrix;
+it still has quadratic memory requirements in the smaller dimension. This
+optimization does not change the fitting engines in `mca_fit()`.
+
+```{r large-indicator, eval=FALSE}
+z <- form_indicator(d, active = c("soil", "irrig"), storage = "sparse")
+z$object_bytes
+# fit must be an ordinary unweighted MCA result
+mca_inertia(fit, storage = "sparse", max_mb = 512)
+```
+
+Declare nonoverlapping thematic groups before testing. For independent
+respondents, `form_assoc_batch()` records every planned comparison, including
+ineligible or unsuccessful tests, and uses Holm by default. BY is available
+for general dependence; BH requires its corresponding assumptions. Do not
+select the family after inspecting p-values. High Cramer's V flags prompt a
+substantive review of item overlap, not automatic deletion. Pairwise eligible
+counts may differ. Ordinal items are treated nominally by this function;
+separate ordinal and multiple-response methods remain available.
+
+```{r large-batch, eval=FALSE}
+blocks <- list(management = c("soil", "irrig"), extension = c("advice", "training"))
+batch <- form_assoc_batch(d, variables = unlist(blocks, use.names = FALSE),
+                          groups = blocks, scope = "between", adjust = "holm")
+batch$pairs
+batch$metadata
+```
+
+MFA requires explicitly named disjoint blocks and compatible group types.
+The optional `allow_mixed = TRUE` enables mixed groups via FactoMineR type `m`;
+ordinal variables in these blocks are categorical, not ordinal-scaled. This
+option is not an automatic fallback. Resolve missingness and passive categories
+before fitting. Checkbox items grouped thematically are not a substitute for
+multiple-response inference. Complex surveys require separate design-aware
+methods.

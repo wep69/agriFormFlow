@@ -1,5 +1,5 @@
 ---
-title: "Farmer and Farm Typologies: Clustering in a Factor Space with Sensitivity Checks"
+title: "Farmer and Farm Typologies, Clustering in a Factor Space with Sensitivity Checks"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
@@ -14,7 +14,7 @@ knitr::opts_chunk$set(collapse=TRUE, comment="#>", warning=FALSE, message=FALSE,
 library(agriFormFlow)
 ```
 
-# 1. Why typologies are useful—and easy to overstate
+# 1. Why typologies are useful, and easy to overstate
 
 Agricultural research frequently seeks practical groups such as “resource-constrained rainfed farms,” “market-oriented irrigated farms,” or “diversified medium-scale farms.” Such typologies can be useful for extension planning, sampling, communication, or hypothesis generation. They can also be misleading when the groups are treated as natural entities that existed independently of the variables, distance metric, dimensionality reduction, clustering algorithm, and selected number of clusters.
 
@@ -265,7 +265,7 @@ form_sparse_categories(
 )
 ```
 
-A rare but scientifically important irrigation system can legitimately define a distinct profile. The question is whether the cluster is stable and useful—not whether every cluster has equal size.
+A rare but scientifically important irrigation system can legitimately define a distinct profile. The question is whether the cluster is stable and useful, not whether every cluster has equal size.
 
 # 19. Typology from mixed quantitative and qualitative data
 
@@ -332,7 +332,7 @@ A typology is useful when the grouping simplifies communication or decision-maki
 
 # 24. A complete typology workflow
 
-```{r complete-workflow, eval=FALSE}
+```{r complete-workflow, eval=requireNamespace("ca", quietly=TRUE)}
 library(agriFormFlow)
 data(farmer_adoption)
 
@@ -471,9 +471,9 @@ For an exploratory farmer/farm typology, document:
 
 Suppose the profile table for Cluster 2 shows high frequencies of public extension, soil testing, and adoption, but farm size is mixed and irrigation varies. Compare three possible labels:
 
-- “Large commercial farms” — unsupported because farm size is mixed;
-- “High-support management profile” — descriptive and aligned with observed variables;
-- “Progressive farmers” — value-laden and not directly measured.
+- “Large commercial farms”; unsupported because farm size is mixed;
+- “High-support management profile”; descriptive and aligned with observed variables;
+- “Progressive farmers”; value-laden and not directly measured.
 
 Prefer labels that can be reconstructed from the profile table. If a label requires a concept absent from the questionnaire, it is probably overinterpretation.
 
@@ -491,7 +491,7 @@ A cluster solution that changes completely under every reasonable alternative sh
 
 # 31. Extension-program use case
 
-A typology can be operationally useful without being a biological taxonomy. For example, an extension service may tailor communication to three broad respondent profiles. The value of the typology then depends on whether the groups are interpretable, sufficiently common, and associated with actionable needs—not on whether they represent immutable latent classes.
+A typology can be operationally useful without being a biological taxonomy. For example, an extension service may tailor communication to three broad respondent profiles. The value of the typology then depends on whether the groups are interpretable, sufficiently common, and associated with actionable needs, not on whether they represent immutable latent classes.
 
 This distinction should be made explicit when a typology is translated into intervention planning.
 
@@ -520,7 +520,7 @@ This decision should be viewed as scientific restraint rather than analytical fa
 
 # 34. External validation design
 
-A stronger typology study can prespecify an external variable not used to construct the groups—for example, subsequent participation in an extension program, independently measured profitability, or adoption measured in a later survey wave. If those outcomes differ meaningfully across profiles, the typology gains practical evidence beyond internal compactness.
+A stronger typology study can prespecify an external variable not used to construct the groups, for example, subsequent participation in an extension program, independently measured profitability, or adoption measured in a later survey wave. If those outcomes differ meaningfully across profiles, the typology gains practical evidence beyond internal compactness.
 
 The external variable must remain genuinely external. Using the same adoption variable both to construct clusters and to “validate” them creates circular evidence.
 
@@ -556,7 +556,7 @@ A useful typology is interpretable, stable enough for its purpose, reproducible,
 
 Documenting these dependencies protects users from treating exploratory assignments as permanent farm identities.
 
-# 29. Final perspective
+# 42. Final perspective
 
 A farmer typology is useful when it compresses a complex questionnaire into a small number of interpretable profiles without pretending that the population is naturally partitioned with certainty.
 
@@ -565,3 +565,41 @@ The recommended sequence is:
 **audit variables -> construct an appropriate factor space -> choose retained dimensions -> inspect candidate k -> fit clustering -> describe original-variable profiles -> test dimension and algorithm sensitivity -> report as exploratory structure.**
 
 The next vignette returns to questionnaire measurement itself and addresses semantic missingness, MCA imputation, select-all-that-apply questions, rare-category handling, Likert matrices, and scale reliability.
+
+# Probabilistic farmer typologies with latent classes (09F)
+
+Latent class analysis uses categorical response profiles rather than Euclidean distances on factor scores. Class membership is probabilistic and the labels have no intrinsic ordering. The following simulated example is not field evidence. Select the number of classes after comparing information criteria, repeated maxima, class sizes, conditional probabilities and residual dependence. The same complete respondents are used in every candidate model.
+
+```{r lca-09f, eval=FALSE}
+set.seed(449)
+n <- 500
+latent <- rbinom(n, 1, 0.5)
+d <- as.data.frame(setNames(lapply(1:5, function(j)
+  factor(rbinom(n, 1, ifelse(latent == 1, 0.87, 0.13)), levels=0:1)),
+  c('soil_test','irrigation','cover_crop','technical_support','recordkeeping')))
+items <- names(d)
+models <- form_lca_compare(d, items, k_range=1:3, nrep=30)
+models$criteria
+models$model_log
+# k=2 is an illustrative analyst decision, not an automatic BIC choice.
+fit <- models$fits[['2']]
+if (!is.null(fit)) {
+  form_lca_diagnostics(fit)
+  form_plot_lca(fit, 'profiles', language='pt-BR')
+  form_export_table(form_table(fit), 'lca.xlsx')
+  boot <- form_lca_boot(fit, B=199, nrep=10)
+  form_plot_lca(boot, 'uncertainty')
+  m <- mca_fit(d, active=items, method='indicator', nd=2)
+  w <- form_typology(m, k=2, method='ward')
+  km <- form_typology(m, k=2, method='kmeans')
+  form_lca_typology(fit, list(Ward=w$cluster, Kmeans=km$cluster))
+}
+```
+
+The bootstrap holds the class count fixed, aligns profiles before constructing percentile intervals, and logs failures. Adjusted Rand agreement on the reference sample is not external validation. With incomplete data, `missing="complete"` is an explicit choice; the target is then the complete-case sample. Covariate models can describe associations with membership, not causal effects. Survey-weighted models, latent transitions, local-dependence tests with calibrated p-values and coverage studies are outside the current implementation.
+
+### Síntese em português
+
+A análise de classes latentes permite estimar a probabilidade de pertencimento de cada agricultor a perfis definidos pelas respostas categóricas. AIC, BIC e SABIC auxiliam na comparação entre soluções; a entropia avalia a separação das classes e não constitui medida de ajuste da verossimilhança. A classificação modal não deve ser tratada como variável observada sem erro. As probabilidades individuais são excluídas das tabelas por padrão. A estabilidade por bootstrap depende da qualidade dos reajustes e da correspondência entre os perfis. A validação externa exige novos respondentes ou procedimento específico de validação.
+
+Referências metodológicas: [@linzer2011; @weller2020].

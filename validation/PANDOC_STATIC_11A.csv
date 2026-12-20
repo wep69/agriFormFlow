@@ -1,0 +1,16 @@
+vignette,exit_code,mathml_elements,reference_entries_rendered,stderr,html_chars
+v00-overview,0,0,19,,116759
+v01-form-data,0,0,1,,66155
+v02-data-audit,0,0,10,,74408
+v03-contingency-tables,0,0,1,,71275
+v04-effect-sizes,0,0,3,,66740
+v05-complex-surveys,0,1,7,,71698
+v06-correspondence-analysis,0,13,2,,69402
+v07-mca,0,1,5,,73988
+v08-advanced-mca,0,6,7,,78535
+v09-mixed-data,0,0,4,,62234
+v10-farmer-typologies,0,0,3,,64123
+v11-missing-multiselect-likert,0,0,11,,112096
+v12-agronomic-case-studies,0,0,16,,203838
+v13-reporting-interface,0,0,0,,78283
+v14-validation,0,1,18,,146104

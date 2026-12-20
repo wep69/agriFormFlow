@@ -1,0 +1,13 @@
+check,status
+prior files retained,PASS
+all prior files byte-identical except DESCRIPTION and NEWS,PASS
+prior manifest agrees with previous archive,PASS
+145 exports exactly preserved,PASS
+all previous R files preserved,PASS
+15 source vignettes preserved,PASS
+version only in DESCRIPTION,PASS
+new R source delimiters balanced (not R parser),PASS
+13 named scenarios,PASS
+7 new testthat blocks,PASS
+18 independent reference result rows,PASS
+11 independent reference assertions pass,PASS

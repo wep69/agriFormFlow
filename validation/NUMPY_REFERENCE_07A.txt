@@ -1,0 +1,8 @@
+PASS row contribution coordinate square
+PASS column contribution coordinate square
+PASS asymmetric reconstruction
+PASS reverse asymmetric reconstruction
+PASS cell shares sum to one
+PASS cumulative inertia
+PASS nonconsecutive axes preserve contribution coordinates
+PASS ellipse radius

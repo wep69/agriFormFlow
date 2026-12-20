@@ -1,0 +1,12 @@
+check,status
+prior exports plus two,PASS
+prior fit and bootstrap kernels unchanged,PASS
+prior files retained,PASS
+R and test delimiters balanced (not R parser),PASS
+15 vignettes retained,PASS
+10 new testthat blocks,PASS
+Rd help and pkgdown entries,PASS
+only optional Matrix added,PASS
+full family adjustment and memory budget,PASS
+both Gram routes and dense reference,PASS
+mixed MFA explicit opt-in,PASS

@@ -1,0 +1,9 @@
+check,status
+constant run and zero variability,PASS
+missing separates runs,PASS
+mixed run and sample standard deviation,PASS
+raw extreme and agreement proportions,PASS
+all missing not assessed,PASS
+complete duplicate candidates only,PASS
+rule denominator excludes unavailable,PASS
+floor and ceiling use observed anchors,PASS

@@ -1,0 +1,10 @@
+PASS equal weights ESS
+PASS weight scale invariance
+PASS unequal weighting ESS
+PASS zero weights ESS
+PASS expected margins preserved
+PASS Fisher exact reference
+PASS Monte Carlo correction
+PASS nonzero upper binomial bound at zero successes
+PASS bias RMSE identity
+PASS conditional and failure-inclusive rejection differ

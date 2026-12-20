@@ -1,0 +1,11 @@
+check,status,detail
+API unchanged,PASS,55
+All R source byte-identical,PASS,15
+All original tests byte-identical,PASS,11
+All exports have definitions,PASS,[]
+All exports have Rd aliases,PASS,[]
+All vignettes unchanged,PASS,15
+Generated fields absent,PASS,
+Original files retained,PASS,128
+No duplicate exports,PASS,
+Validation artifacts excluded,PASS,

@@ -203,6 +203,20 @@ reference:
 - title: Documented S3 methods
   contents:
   - print.agri_form_analysis
+- title: Design, quality, nonresponse and power (0.4.0)
+  contents:
+  - form_design_audit
+  - form_design_deff
+  - form_domain_contrast
+  - form_quality_indices
+  - form_quality_rules
+  - form_quality_sensitivity_design
+  - form_nonresponse_audit
+  - form_r_indicator
+  - form_survey_metadata
+  - form_metadata_block
+  - form_power_categorical
+  - form_mi_diagnostics
 - title: Datasets
   contents:
   - farmer_adoption
@@ -226,6 +240,7 @@ articles:
 - title: Survey Methods
   contents:
   - v05-complex-surveys
+  - v15-design-quality-nonresponse
 - title: Correspondence Analysis
   contents:
   - v06-correspondence-analysis

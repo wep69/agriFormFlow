@@ -2,7 +2,8 @@ Package: agriFormFlow
 Type: Package
 Title: Guided Analysis of Form and Categorical Survey Data for
         Agricultural Sciences
-Version: 0.3.0
+Version: 0.4.0
+Date: 2026-12-20
 Authors@R: c(
     person("Walter Esfrain", "Pereira",
            email = "walterufpb@yahoo.com.br",
@@ -25,7 +26,10 @@ Description: Provides a guided, auditable, and interpretation-oriented workflow
     typologies, psychometric scales, item response theory, latent class models,
     categorical regression, multiple imputation, nonprobability sample adjustment,
     text analysis, psychometric networks, choice experiments, longitudinal models,
-    predictive validation, reproducible reporting, and an optional interactive
+    predictive validation, design auditing, response-quality screening,
+    nonresponse representativeness indicators, survey-metadata disclosure,
+    categorical power planning, multiple-imputation diagnostics,
+    reproducible reporting, and an optional interactive
     application.
     Established statistical engines are integrated rather than unnecessarily
     reimplemented.

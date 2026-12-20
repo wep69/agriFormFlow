@@ -143,7 +143,15 @@ form_typology <- function(x, active = NULL, dims = 1:2, k = NULL, k_range = 2:6,
 #' @param design An `agri_form_design` or `survey.design` object.
 #' @param variables Variables to summarize.
 #' @param conf_level Confidence level.
-#' @return An `agri_survey_summary` object with estimates and confidence intervals.
+#' @return An `agri_survey_summary` object whose `summary` table carries, per
+#'  estimate, the design effect (`deff`, `deft`, `kish_deff`), the
+#'  non-missing `n`, the effective sample size `n_eff = n / deff` and the
+#'  design degrees of freedom, alongside the estimate and interval columns.
+#' @details Since 0.4.0 each row also carries the per-estimate design
+#'  effect from [form_design_deff()] (variance ratio against simple random
+#'  sampling of the same size; see that page for the exact definition and
+#'  its declared limitations, including that a single-sample DEFF is itself
+#'  a noisy estimate). Columns present before 0.4.0 are unchanged.
 #' @export
 #' @examples
 #' d <- data.frame(region=factor(rep(c("N","S"),each=10)),
@@ -168,7 +176,23 @@ form_survey_summary <- function(design, variables, conf_level=.95) {
     if(.aff_var_type(v)=="quantitative") {z<-survey::svymean(stats::as.formula(paste0("~",j)),des,na.rm=TRUE);ci<-stats::confint(z,level=conf_level);rows[[j]]<-data.frame(variable=j,category=NA,estimate=unname(stats::coef(z)[1]),se=unname(survey::SE(z)[1]),conf_low=ci[1,1],conf_high=ci[1,2])}
     else {z<-survey::svymean(stats::as.formula(paste0("~factor(",j,")")),des,na.rm=TRUE);ci<-stats::confint(z,level=conf_level);rows[[j]]<-data.frame(variable=j,category=sub(paste0("factor\\(",j,"\\)"),"",names(stats::coef(z))),estimate=unname(stats::coef(z)),se=unname(survey::SE(z)),conf_low=ci[,1],conf_high=ci[,2])}
   }
-  out<-list(summary=if(length(rows))do.call(rbind,rows)else data.frame(),conf_level=conf_level,design=des);class(out)<-"agri_survey_summary";out
+  summ<-if(length(rows))do.call(rbind,rows)else data.frame()
+  if(nrow(summ)) {
+    # 0.4.0 additive columns: per-estimate DEFF/n_eff from form_design_deff().
+    estimable<-intersect(variables,names(des$variables))
+    estimable<-estimable[vapply(estimable,function(j) any(!is.na(des$variables[[j]])),logical(1))]
+    if(length(estimable)) {
+      dt<-form_design_deff(design,estimable,conf_level=conf_level)$table
+      key<-function(v,c) paste(v,ifelse(is.na(c),"\u0001NA",c),sep="\u0001")
+      m<-match(key(summ$variable,as.character(summ$category)),key(dt$variable,dt$category))
+      summ$deff<-dt$deff[m];summ$deft<-dt$deft[m];summ$kish_deff<-dt$kish_deff[m]
+      summ$n<-dt$n[m];summ$n_eff<-dt$n_eff[m];summ$design_df<-dt$design_df[m]
+    } else {
+      summ$deff<-summ$deft<-summ$kish_deff<-summ$n_eff<-summ$design_df<-NA_real_;summ$n<-NA_integer_
+    }
+    rownames(summ)<-NULL
+  }
+  out<-list(summary=summ,conf_level=conf_level,design=des);class(out)<-"agri_survey_summary";out
 }
 
 #' Mosaic plot using the vcd categorical-data engine

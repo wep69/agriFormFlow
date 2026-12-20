@@ -40,6 +40,14 @@
 #'  a fit. Stored diagnostics retain their original filters.
 #' @param adjusted_inertia Include adjusted inertia for eligible ordinary MCA fits.
 #' @param columns Optional named list of column identifiers to retain in selected tables.
+#' @param metadata Optional `agri_survey_metadata` object from
+#'  [form_survey_metadata()]. When supplied, a `survey_metadata` field/value
+#'  table is appended (raw values language-independent; unreported fields
+#'  stay `NA`), the rendered [form_metadata_block()] is stored in
+#'  `metadata$survey_metadata_block` for footnote use, and completeness and
+#'  consistency flags enter the notes. When `NULL` (default) the notes
+#'  declare that survey metadata were not reported. `x` itself may be an
+#'  `agri_survey_metadata` object.
 #' @param include_individuals Explicitly allow respondent-level tables. These may
 #'  disclose identities.
 #' @return An `agri_form_tables` object with named raw and display data frames,
@@ -56,14 +64,16 @@
 #' t$raw$eigen
 form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
                        decimal_mark=NULL, top_n=10L, adjusted_inertia=TRUE,
-                       include_individuals=FALSE, columns=NULL) {
+                       include_individuals=FALSE, columns=NULL, metadata=NULL) {
   language <- .aff_language(language); top_n <- .aff_interp_top(top_n)
   tr <- function(en,pt) .aff_tr(language,en,pt)
   if(!is.numeric(digits)||length(digits)!=1L||!is.finite(digits)||digits<0||digits>12||digits!=floor(digits)) .aff_abort("`digits` must be an integer from 0 to 12.")
   if(is.null(decimal_mark)) decimal_mark <- tr(".",",")
   if(!is.character(decimal_mark)||length(decimal_mark)!=1L||is.na(decimal_mark)||!decimal_mark%in%c(".",",")) .aff_abort("Invalid decimal mark.")
   for(flag in list(adjusted_inertia,include_individuals)) if(!is.logical(flag)||length(flag)!=1L||is.na(flag)) .aff_abort("Table flags must be logical scalars.")
-  raw <- list(); captions <- character(); notes <- character(); metadata <- list(source_class=class(x)[1L])
+  if(inherits(x,"agri_survey_metadata")&&is.null(metadata)) metadata <- x
+  if(!is.null(metadata)&&!inherits(metadata,"agri_survey_metadata")) .aff_abort("`metadata` must be created by form_survey_metadata() or be NULL.")
+  raw <- list(); captions <- character(); notes <- character(); metadata_list <- list(source_class=class(x)[1L])
   add <- function(id,z,en,pt) {
     if(is.null(z)) return(invisible(NULL))
     if(!is.data.frame(z)) .aff_abort("Invalid stored table: ",id)
@@ -74,15 +84,15 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
   note <- function(en,pt) notes <<- c(notes,tr(en,pt))
   fit <- NULL
   if(inherits(x,"agri_ca")) {
-    metadata <- c(metadata,list(method="CA",engine=x$backend,n_reference=x$n,survey_table=x$survey_table))
+    metadata_list <- c(metadata_list,list(method="CA",engine=x$backend,n_reference=x$n,survey_table=x$survey_table))
     x <- ca_diagnostics(x,top_n=top_n)
   }
   if(inherits(x,"agri_mca")) {
-    fit <- x; metadata <- c(metadata,list(engine=x$engine,n=nrow(x$data),inertia_type=x$geometry$inertia_type,design_present=x$geometry$design_present))
+    fit <- x; metadata_list <- c(metadata_list,list(engine=x$engine,n=nrow(x$data),inertia_type=x$geometry$inertia_type,design_present=x$geometry$design_present))
     x <- mca_diagnostics(x,axes=seq_len(ncol(x$categories$coord)),top_n=top_n)
   }
   if(inherits(x,"agri_ca_diagnostics")) {
-    metadata$diagnostics <- x$metadata
+    metadata_list$diagnostics <- x$metadata
     add("eigen",x$eigen,"Eigenvalues and inertia (%)","Autovalores e in\u00e9rcia (%)")
     add("row_points",x$row_points,"Row masses and total contributions","Massas e contribui\u00e7\u00f5es totais das linhas")
     add("column_points",x$col_points,"Column masses and total contributions","Massas e contribui\u00e7\u00f5es totais das colunas")
@@ -95,7 +105,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     note("CA contributions and cos2 are fractions; inertia percentages are on the 0-100 scale. Supplementary points do not define axes; subset and reference denominators differ.","Contribui\u00e7\u00f5es e cos\u00b2 da AC s\u00e3o fra\u00e7\u00f5es; percentuais de in\u00e9rcia usam escala de 0 a 100. Pontos suplementares n\u00e3o definem eixos; os denominadores do subconjunto e da refer\u00eancia s\u00e3o distintos.")
   }
   if(inherits(x,"agri_mca_diagnostics")) {
-    metadata$diagnostics <- x$metadata; metadata$method <- x$method
+    metadata_list$diagnostics <- x$metadata; metadata_list$method <- x$method
     add("inertia",x$inertia,"Method-specific inertia","In\u00e9rcia espec\u00edfica do m\u00e9todo")
     add("categories",x$categories,"Category contributions and quality","Contribui\u00e7\u00f5es e qualidade das categorias")
     add("variables",x$variables,"Variable contributions and eta-squared","Contribui\u00e7\u00f5es das vari\u00e1veis e eta-quadrado")
@@ -107,18 +117,18 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     note("MCA contributions, cos2 and eta2 are fractions; v-tests are descriptive, not confirmatory p-values. Definitions depend on the fitted method and weights.","Contribui\u00e7\u00f5es, cos\u00b2 e eta\u00b2 da ACM s\u00e3o fra\u00e7\u00f5es; valores-teste s\u00e3o descritivos, n\u00e3o valores de p confirmat\u00f3rios. As defini\u00e7\u00f5es dependem do m\u00e9todo ajustado e dos pesos.")
     if(adjusted_inertia&&!is.null(fit)) {
       if(fit$method%in%c("indicator","Burt","adjusted")&&!length(fit$passive)&&is.null(fit$row_weights)) {
-        z <- mca_inertia(fit); metadata$adjusted <- z[c("Q","J","target","threshold","denominators")]; note("Benz\u00e9cri and Greenacre use different denominators.","Benz\u00e9cri e Greenacre utilizam denominadores distintos."); add("adjusted_spectrum",z$spectrum,"Full raw and adjusted spectrum","Espectro completo bruto e ajustado");add("dimension_criteria",z$criteria,"Descriptive dimension criteria","Crit\u00e9rios descritivos de dimensionalidade")
+        z <- mca_inertia(fit); metadata_list$adjusted <- z[c("Q","J","target","threshold","denominators")]; note("Benz\u00e9cri and Greenacre use different denominators.","Benz\u00e9cri e Greenacre utilizam denominadores distintos."); add("adjusted_spectrum",z$spectrum,"Full raw and adjusted spectrum","Espectro completo bruto e ajustado");add("dimension_criteria",z$criteria,"Descriptive dimension criteria","Crit\u00e9rios descritivos de dimensionalidade")
       } else note("Ordinary adjusted spectrum not applicable to this fit.","Espectro ajustado ordin\u00e1rio n\u00e3o aplic\u00e1vel a este ajuste.")
     }
   }
   if(inherits(x,"agri_mca_inertia")) {
     add("adjusted_spectrum",x$spectrum,"Full raw and adjusted spectrum","Espectro completo bruto e ajustado")
     add("dimension_criteria",x$criteria,"Descriptive dimension criteria","Crit\u00e9rios descritivos de dimensionalidade")
-    metadata$method <- x$fitted_method; metadata$adjusted <- x[c("Q","J","target","threshold","denominators")]
+    metadata_list$method <- x$fitted_method; metadata_list$adjusted <- x[c("Q","J","target","threshold","denominators")]
     note("Benz\u00e9cri and Greenacre percentages have different denominators; retention criteria are descriptive.","Os percentuais de Benz\u00e9cri e Greenacre t\u00eam denominadores distintos; os crit\u00e9rios de reten\u00e7\u00e3o s\u00e3o descritivos.")
   }
   if(inherits(x,"agri_mca_dimdesc")) {
-    metadata$description <- c(list(engine=x$engine,axes=x$axes),x$metadata); add("variables",x$variables,"Dimension description by variable","Descri\u00e7\u00e3o das dimens\u00f5es por vari\u00e1vel")
+    metadata_list$description <- c(list(engine=x$engine,axes=x$axes),x$metadata); add("variables",x$variables,"Dimension description by variable","Descri\u00e7\u00e3o das dimens\u00f5es por vari\u00e1vel")
     add("categories",x$categories,"Dimension description by category","Descri\u00e7\u00e3o das dimens\u00f5es por categoria")
     note("Post-selection dimension descriptions are exploratory.","Descri\u00e7\u00f5es de dimens\u00f5es ap\u00f3s sele\u00e7\u00e3o s\u00e3o explorat\u00f3rias.")
   }
@@ -127,38 +137,38 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     for(m in unique(z$metric)) add(paste0("boot_",m),z[z$metric==m,,drop=FALSE],paste("Bootstrap",m),paste("Bootstrap",m))
     add("axis_stability",x$axis_diagnostics,"Axis stability","Estabilidade dos eixos")
     add("rare_risk",x$rare_risk,"Rare-category omission risk","Risco de omiss\u00e3o de categorias raras")
-    metadata$bootstrap <- x[c("B","successful","failed","adequate","conf_level","seed","workers")]; metadata$settings <- x$metadata; metadata$method <- if(inherits(x$reference,"agri_ca")) "CA" else x$reference$method; metadata$engine <- if(inherits(x$reference,"agri_ca")) x$reference$backend else x$reference$engine
+    metadata_list$bootstrap <- x[c("B","successful","failed","adequate","conf_level","seed","workers")]; metadata_list$settings <- x$metadata; metadata_list$method <- if(inherits(x$reference,"agri_ca")) "CA" else x$reference$method; metadata_list$engine <- if(inherits(x$reference,"agri_ca")) x$reference$backend else x$reference$engine
     note("Intervals condition on valid total refits. Rank frequencies are descriptive, not posterior probabilities or p-values. Inspect near-tied axes.","Intervalos condicionados aos reajustes totais v\u00e1lidos. Frequ\u00eancias de ranking s\u00e3o descritivas, n\u00e3o probabilidades posteriores nem valores de p. Examine eixos quase empatados.")
   }
   if(inherits(x,c("agri_ca_stability","agri_mca_stability"))) {
     if(inherits(x,"agri_ca_stability")) {add("row_boot",x$row,"Row coordinate bootstrap","Bootstrap das coordenadas de linhas");add("column_boot",x$col,"Column coordinate bootstrap","Bootstrap das coordenadas de colunas");add("row_regions",x$row_regions,"Approximate row regions","Regi\u00f5es aproximadas das linhas");add("column_regions",x$col_regions,"Approximate column regions","Regi\u00f5es aproximadas das colunas")}
     else {add("category_boot",x$summary,"Category coordinate bootstrap","Bootstrap das coordenadas das categorias");if(is.data.frame(x$regions)) add("category_regions",x$regions,"Approximate category regions","Regi\u00f5es aproximadas das categorias")}
-    metadata$bootstrap <- x[intersect(names(x),c("backend","B","successful","failed","conf_level","seed","type","alignment","resampling","min_success","adequate","interval_method","region_source","method","fit_backend","conf_level_applied","min_success_applied"))]
-    metadata$method <- if(inherits(x$reference,"agri_ca")) "CA" else x$reference$method
+    metadata_list$bootstrap <- x[intersect(names(x),c("backend","B","successful","failed","conf_level","seed","type","alignment","resampling","min_success","adequate","interval_method","region_source","method","fit_backend","conf_level_applied","min_success_applied"))]
+    metadata_list$method <- if(inherits(x$reference,"agri_ca")) "CA" else x$reference$method
     note("Coordinate intervals and regions are conditional and not coverage-calibrated; external raw backend regions are not converted automatically.","Intervalos e regi\u00f5es de coordenadas s\u00e3o condicionais e sem calibra\u00e7\u00e3o de cobertura; regi\u00f5es brutas de motores externos n\u00e3o s\u00e3o convertidas automaticamente.")
   }
   if(inherits(x,c("agri_ca_permutation","agri_mca_permutation"))) {
     p <- x$p_axis; add("permutation",data.frame(dimension=seq_along(p),p_value=p,p_holm=if(is.null(x$p_axis_holm)) rep(NA_real_,length(p)) else x$p_axis_holm),"Axis permutation tests","Testes de permuta\u00e7\u00e3o por eixo")
     if(!is.null(x$p_total)) add("permutation_global",data.frame(p_value=x$p_total,observed_inertia=x$observed_total),"Global permutation test","Teste global de permuta\u00e7\u00e3o")
-    metadata$permutation <- x[intersect(names(x),c("B","seed","successful","failed","method","backend","null","fit_backend"))]
+    metadata_list$permutation <- x[intersect(names(x),c("B","seed","successful","failed","method","backend","null","fit_backend"))]
     note("Permutation p-values use the null scheme of the original result; unavailable tests remain NA.","Valores de p da permuta\u00e7\u00e3o usam o esquema nulo do resultado original; testes indispon\u00edveis permanecem NA.")
   }
   if(inherits(x,"agri_assoc_table")) {
     z <- assoc_residuals(x,type="adjusted",p_adjust="BH")
     if(isTRUE(x$survey)||any(x$table!=floor(x$table))) {z$p_value <- z$p_adjusted <- NA_real_;note("Cellwise normal p-values withheld for weighted or fractional tables.","Valores de p normais por c\u00e9lula omitidos em tabelas ponderadas ou fracion\u00e1rias.")}
     add("cells",z,"Observed and expected counts and adjusted residuals","Frequ\u00eancias observadas e esperadas e res\u00edduos ajustados")
-    metadata$association <- list(n=x$n,survey=x$survey,residual="adjusted",p_adjust="BH",sparsity=x$sparse)
+    metadata_list$association <- list(n=x$n,survey=x$survey,residual="adjusted",p_adjust="BH",sparsity=x$sparse)
     note("Cellwise normal approximations may be unreliable for sparse counts; adjusted p-values use BH within this table.","Aproxima\u00e7\u00f5es normais por c\u00e9lula podem ser inadequadas com baixas frequ\u00eancias; ajuste BH dentro desta tabela.")
   }
   if(inherits(x,"agri_assoc_test")) {
     add("test",data.frame(method=x$method,p_value=x$p_value),"Association test","Teste de associa\u00e7\u00e3o")
     add("statistic",data.frame(index=seq_along(x$statistic),value=x$statistic),"Test statistics","Estat\u00edsticas do teste")
     add("parameter",data.frame(index=seq_along(x$parameter),value=x$parameter),"Test parameters","Par\u00e2metros do teste")
-    metadata$association <- list(method=x$method,reason=x$reason,survey=x$table$survey)
+    metadata_list$association <- list(method=x$method,reason=x$reason,survey=x$table$survey)
   }
   if(inherits(x,"agri_assoc_effect")) {
     add("effects",data.frame(metric=c("cramers_v","phi","tschuprow_t","odds_ratio"),estimate=c(x$cramers_v,x$phi,x$tschuprow_t,x$odds_ratio),lower=c(x$cramers_v_confint[1],NA,NA,x$odds_ratio_confint[1]),upper=c(x$cramers_v_confint[2],NA,NA,x$odds_ratio_confint[2])),"Association effect sizes","Tamanhos de efeito de associa\u00e7\u00e3o")
-    metadata$association <- x[intersect(names(x),c("n","conf_level","B","seed","bias_correct","survey","ci_method"))]
+    metadata_list$association <- x[intersect(names(x),c("n","conf_level","B","seed","bias_correct","survey","ci_method"))]
     note("Intervals are those stored by the original estimator. Odds-ratio bounds use the Fisher default level (95%), not the Cramer V bootstrap level. NA indicates unavailable bounds.","Os intervalos s\u00e3o os armazenados pelo estimador original. Limites da raz\u00e3o de chances usam o n\u00edvel padr\u00e3o de Fisher (95%), n\u00e3o o n\u00edvel bootstrap do V de Cram\u00e9r. NA indica limites indispon\u00edveis.")
   }
   if(inherits(x,"agri_response_quality")) {
@@ -167,7 +177,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("quality_items",x$items,"Item floor and ceiling rates","Propor\u00e7\u00f5es de piso e teto por item")
     add("quality_duration",x$duration,"Duration summary (seconds)","Resumo de dura\u00e7\u00e3o (segundos)")
     if(include_individuals) {add("quality_metrics",x$metrics,"Individual block metrics","M\u00e9tricas individuais por bloco");add("quality_review",x$review,"Individual review signals","Sinais de revis\u00e3o individuais");add("quality_flags",cbind(row_index=seq_len(nrow(x$flags)),x$flags),"Individual flags","Sinaliza\u00e7\u00f5es individuais")}
-    metadata$quality <- x$settings
+    metadata_list$quality <- x$settings
     note("Descriptive screening only. No automatic exclusion; thresholds require substantive justification. Missing evaluations are not passes.","Triagem descritiva. Sem exclus\u00e3o autom\u00e1tica; limiares exigem justificativa. Avalia\u00e7\u00f5es ausentes n\u00e3o contam como aprova\u00e7\u00f5es.")
   }
   if(inherits(x,"agri_form_consistency")) {
@@ -182,12 +192,12 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("reliability_categories",x$categories,"Complete-case category counts","Frequ\u00eancias de categorias nos casos completos")
     add("reliability_sparse_pairs",x$sparse_pairs,"Sparse ordinal pair tables","Tabelas de pares ordinais esparsos")
     add("reliability_correlation",data.frame(item=rownames(x$correlation),x$correlation,check.names=FALSE),"Analysis correlation matrix","Matriz de correla\u00e7\u00e3o analisada")
-    metadata$reliability <- x$metadata
+    metadata_list$reliability <- x$metadata
     note("Ordinal coefficients concern latent standardized responses. Complete-case independent respondent analysis; no item is removed automatically.","Coeficientes ordinais referem-se a respostas latentes padronizadas. An\u00e1lise de casos completos independentes; nenhum item retirado automaticamente.")
   }
   if(inherits(x,"agri_composite_reliability")) {
     add("composite_reliability",x$coefficients,"CFA composite reliability","Confiabilidade composta da AFC")
-    metadata$reliability <- x$metadata
+    metadata_list$reliability <- x$metadata
     note("Conditional on the supplied CFA model.","Condicionada ao modelo AFC fornecido.")
   }
   if(inherits(x,"agri_form_efa")) {
@@ -195,7 +205,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("factor_communality",x$communality,"Communalities and uniqueness","Comunalidades e unicidades")
     add("factor_correlations",.aff_factor_matrix_long(x$factor_correlation),"Factor correlations","Correla\u00e7\u00f5es fatoriais")
     add("factor_parallel",x$parallel,"Permutation parallel analysis (SMC)","An\u00e1lise paralela por permuta\u00e7\u00e3o (SMC)")
-    metadata$factor <- x$metadata
+    metadata_list$factor <- x$metadata
     note("Exploratory results, no automatic factor retention or item deletion.","Resultados explorat\u00f3rios, sem reten\u00e7\u00e3o autom\u00e1tica de fatores ou retirada de itens.")
   }
   if(inherits(x,"agri_form_cfa")) {
@@ -207,7 +217,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("factor_residuals",x$residuals,"Raw covariance residuals","Res\u00edduos brutos de covari\u00e2ncia")
     add("factor_categories",x$category_counts,"Complete-case category counts","Frequ\u00eancias de categorias nos casos completos")
     add("factor_validity_log",x$validity_log,"Validity calculation log","Registro do c\u00e1lculo de validade")
-    metadata$factor <- x$metadata
+    metadata_list$factor <- x$metadata
     note("Separate conventional, scaled and robust indices; unavailable indices remain NA.","\u00cdndices convencionais, escalonados e corrigidos separados; indispon\u00edveis permanecem NA.")
   }
   if(inherits(x,"agri_form_invariance")) {
@@ -215,7 +225,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("invariance_comparisons",x$comparisons,"Nested comparisons and index changes","Compara\u00e7\u00f5es aninhadas e varia\u00e7\u00e3o dos \u00edndices")
     add("invariance_log",x$stage_log,"Stage diagnostics","Diagn\u00f3sticos por etapa")
     add("invariance_groups",x$group_counts,"Complete cases by group","Casos completos por grupo")
-    metadata$factor <- x$metadata
+    metadata_list$factor <- x$metadata
     note("No automatic invariance decision; models with no positive degrees-of-freedom change are not tested.","Sem decis\u00e3o autom\u00e1tica de invari\u00e2ncia; modelos sem aumento de graus de liberdade n\u00e3o s\u00e3o testados.")
   }
   if(inherits(x,"agri_form_irt")) {
@@ -223,7 +233,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("irt_latent_parameters",x$latent_parameters,"Latent distribution parameters","Par\u00e2metros da distribui\u00e7\u00e3o latente")
     add("irt_categories",x$categories,"Complete-case category counts","Frequ\u00eancias de categorias nos casos completos")
     add("irt_log",x$diagnostic_log,"Fit log","Registro do ajuste")
-    metadata$irt <- x$metadata
+    metadata_list$irt <- x$metadata
     note("Convergence and finite parameters are a preliminary screen, not validation.","Converg\u00eancia e par\u00e2metros finitos constituem uma triagem preliminar, n\u00e3o valida\u00e7\u00e3o.")
   }
   if(inherits(x,"agri_form_itemfit")) {
@@ -231,13 +241,13 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("irt_q3",x$local_dependence,"Q3 and centered Q3","Q3 e Q3 centrado")
     add("irt_overall",x$overall,"C2 overall fit","Ajuste global C2")
     add("irt_log",x$diagnostic_log,"Diagnostic log","Registro dos diagn\u00f3sticos")
-    metadata$irt <- x$metadata
+    metadata_list$irt <- x$metadata
   }
   if(inherits(x,"agri_form_irt_scores")) {
     if(include_individuals) add("irt_scores",x$scores,"Conditional trait scores","Escores condicionais dos tra\u00e7os")
     add("irt_score_count",data.frame(n_complete=nrow(x$scores)),"Number of scored respondents","N\u00famero de respondentes com escores")
     add("irt_log",x$diagnostic_log,"Scoring log","Registro dos escores")
-    metadata$irt <- x$metadata
+    metadata_list$irt <- x$metadata
     note("Individual scores require explicit authorization. Score uncertainty excludes item calibration uncertainty.","Escores individuais exigem autoriza\u00e7\u00e3o expl\u00edcita. A incerteza dos escores n\u00e3o inclui a calibra\u00e7\u00e3o dos itens.")
   }
   if(inherits(x,"agri_form_dif")) {
@@ -245,7 +255,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("irt_groups",x$group_counts,"Complete respondents by group","Respondentes completos por grupo")
     add("irt_anchors",data.frame(item=x$metadata$anchors),"Declared anchor items","Itens-\u00e2ncora declarados")
     add("irt_log",x$diagnostic_log,"DIF model comparison log","Registro das compara\u00e7\u00f5es DIF")
-    metadata$irt <- x$metadata
+    metadata_list$irt <- x$metadata
     note("DIF inference depends on anchors and asymptotic assumptions; no automatic bias classification.","A infer\u00eancia DIF depende das \u00e2ncoras e dos pressupostos assint\u00f3ticos; sem classifica\u00e7\u00e3o autom\u00e1tica de vi\u00e9s.")
   }
   if(inherits(x,"agri_form_lca")) {
@@ -277,7 +287,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     for(i in seq_along(x$cross_tables)) add(paste0("lca_cross_",i),x$cross_tables[[i]],names(x$cross_tables)[i],names(x$cross_tables)[i])
   }
   if(inherits(x,c("agri_form_lca","agri_form_lca_compare","agri_form_lca_diagnostics","agri_form_lca_boot","agri_form_lca_typology"))) {
-    metadata$lca <- x$metadata
+    metadata_list$lca <- x$metadata
     note("Independent respondents; no survey inference. Class labels are arbitrary; classification is uncertain. No automatic class selection.","Respondentes independentes; sem infer\u00eancia amostral complexa. Os r\u00f3tulos das classes s\u00e3o arbitr\u00e1rios; a classifica\u00e7\u00e3o \u00e9 incerta. Sem sele\u00e7\u00e3o autom\u00e1tica de classes.")
   }
   if(inherits(x,c("agri_missing_diagnostics","agri_form_mi"))) {
@@ -289,20 +299,20 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     if(inherits(x,"agri_form_mi")) {
       add("mi_events",x$events,"Imputation engine events","Eventos do motor de imputa\u00e7\u00e3o")
       add("mi_methods",data.frame(variable=names(x$metadata$methods),method=unname(x$metadata$methods)),"Imputation methods","M\u00e9todos de imputa\u00e7\u00e3o")
-      metadata$imputation<-x$metadata
+      metadata_list$imputation<-x$metadata
       note("Check chain traces and engine events before analysis; no automatic convergence claim.","Examine os tra\u00e7os das cadeias e eventos do motor antes da an\u00e1lise; sem conclus\u00e3o autom\u00e1tica de converg\u00eancia.")
     }
   }
   if(inherits(x,"agri_mi_regression")) {
     add("mi_pooled",x$pooled,"Rubin pooled coefficients","Coeficientes combinados pelas regras de Rubin")
     add("mi_complete_case",x$complete_case,"Complete-case comparator","Compara\u00e7\u00e3o com casos completos")
-    metadata$imputation<-x$metadata
+    metadata_list$imputation<-x$metadata
     note("Inference conditional on imputation and analysis models; complete-case contrast is descriptive.","Infer\u00eancia condicionada aos modelos de imputa\u00e7\u00e3o e an\u00e1lise; compara\u00e7\u00e3o com casos completos descritiva.")
   }
   if(inherits(x,"agri_missing_sensitivity")) {
     add("mi_scenarios",x$summary,"Delta sensitivity scenarios","Cen\u00e1rios de sensibilidade delta")
     add("mi_scenario_log",x$log,"Scenario execution log","Registro de execu\u00e7\u00e3o dos cen\u00e1rios")
-    metadata$imputation<-x$metadata
+    metadata_list$imputation<-x$metadata
     note("Delta is an analyst-specified assumption; zero scenario uses the same normal imputation model.","Delta \u00e9 um pressuposto declarado; o cen\u00e1rio zero usa o mesmo modelo de imputa\u00e7\u00e3o normal.")
   }
   if(inherits(x,"agri_form_regression")) {
@@ -311,27 +321,27 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("reg_counts",x$counts,"Observed response categories","Categorias de resposta observadas")
     add("reg_audit",x$audit,"Regression audit","Auditoria da regress\u00e3o")
     note("Non-survey intervals are asymptotic Wald; survey binary intervals use residual design degrees of freedom when available; survey ordinal reports engine SE. Thresholds are not odds ratios.","Intervalos n\u00e3o amostrais s\u00e3o de Wald assint\u00f3ticos; intervalos bin\u00e1rios amostrais usam graus de liberdade residuais do delineamento quando dispon\u00edveis; modelos ordinais amostrais apresentam erro-padr\u00e3o do motor. Limiares n\u00e3o s\u00e3o raz\u00f5es de chances.")
-    metadata$regression <- x$metadata
+    metadata_list$regression <- x$metadata
   }
   if(inherits(x,"agri_form_prediction")) {
     add("reg_prediction",x$summary,"Mean predicted probabilities","Probabilidades preditas m\u00e9dias")
     if(include_individuals) add("reg_individual",data.frame(position=seq_len(nrow(x$probabilities)),as.data.frame(x$probabilities,check.names=FALSE)),"Predictions by row","Predi\u00e7\u00f5es por linha")
-    metadata$regression<-x$metadata
+    metadata_list$regression<-x$metadata
   }
   if(inherits(x,"agri_form_marginal")) {
     add("reg_contrast",x$summary,"Descriptive paired probability contrasts","Contrastes descritivos pareados de probabilidade")
     note("No uncertainty intervals or causal interpretation.","Sem intervalos de incerteza ou interpreta\u00e7\u00e3o causal.")
-    metadata$regression<-x$metadata
+    metadata_list$regression<-x$metadata
   }
   if(inherits(x,"agri_form_reg_validation")) {
     add("reg_metrics",x$metrics,"Assessment metrics","M\u00e9tricas de avalia\u00e7\u00e3o")
     add("reg_calibration",x$calibration,"Descriptive one-versus-rest calibration","Calibra\u00e7\u00e3o descritiva de uma categoria contra as demais")
-    metadata$regression<-x$metadata
+    metadata_list$regression<-x$metadata
   }
   if(inherits(x,"agri_effective_n")) {
     add("effective_n",x$summary,"Kish effective sample size","Tamanho amostral efetivo de Kish")
     note("Weight dispersion only; not total design effect.","Apenas dispers\u00e3o dos pesos; n\u00e3o \u00e9 o efeito total do delineamento.")
-    metadata$sample<-x$metadata
+    metadata_list$sample<-x$metadata
   }
   if(inherits(x,"agri_sample_adequacy")) {
     add("sample_summary",x$summary,"Sample information","Informa\u00e7\u00e3o amostral")
@@ -341,17 +351,17 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("sample_groups",x$groups,"Group counts","Contagens por grupo")
     add("sample_weights",x$weights,"Complete-block weight dispersion","Dispers\u00e3o dos pesos no bloco completo")
     note("Descriptive screening; no universal minimum N. Review disclosure risk of rare cells.","Triagem descritiva; sem N m\u00ednimo universal. Examine o risco de divulga\u00e7\u00e3o de c\u00e9lulas raras.")
-    metadata$sample<-x$metadata
+    metadata_list$sample<-x$metadata
   }
   if(inherits(x,"agri_small_exact")) {
     add("exact_test",x$summary,"Conditional Fisher test","Teste condicional de Fisher")
     note("Independent integer counts; Monte Carlo interval describes simulation uncertainty, not sampling uncertainty.","Contagens inteiras independentes; intervalo de Monte Carlo descreve a incerteza da simula\u00e7\u00e3o, n\u00e3o a amostral.")
-    metadata$sample<-x$metadata
+    metadata_list$sample<-x$metadata
   }
   if(inherits(x,"agri_power_simulation")) {
     add("simulation_performance",x$summary,"Scenario-specific simulation performance","Desempenho por cen\u00e1rio de simula\u00e7\u00e3o")
     note("Conditional performance uses successful fits; inspect failures and denominators. Rejection rate is power only under an alternative.","Desempenho condicional usa ajustes bem-sucedidos; examine falhas e denominadores. Taxa de rejei\u00e7\u00e3o \u00e9 poder apenas sob alternativa.")
-    metadata$sample<-x$metadata
+    metadata_list$sample<-x$metadata
   }
   if(inherits(x,"agri_nonprob")) {
     add("nonprob_estimates",x$estimates,"Voluntary sample estimates","Estimativas da amostra volunt\u00e1ria")
@@ -360,17 +370,17 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("nonprob_propensity",x$propensity_summary,"Estimated participation probabilities","Probabilidades estimadas de participa\u00e7\u00e3o")
     add("nonprob_sensitivity",x$sensitivity,"Descriptive weight cap sensitivity","Sensibilidade descritiva ao truncamento de pesos")
     note("Adjustment cannot prove representativeness; capped weights are not recalibrated or used for DR inference.","O ajuste n\u00e3o comprova representatividade; pesos truncados n\u00e3o s\u00e3o recalibrados nem usados para infer\u00eancia duplamente resistente.")
-    metadata$nonprob<-x$metadata
+    metadata_list$nonprob<-x$metadata
   }
   if(inherits(x,"agri_text")) {
     add("text_audit",x$audit,"Document retention audit","Auditoria de reten\u00e7\u00e3o de documentos")
-    metadata$text<-x$metadata
+    metadata_list$text<-x$metadata
   }
   if(inherits(x,"agri_text_summary")) {
     add("text_audit",x$audit,"Document retention audit","Auditoria de reten\u00e7\u00e3o de documentos")
     add("text_terms",x$terms,"Term frequencies and TF-IDF","Frequ\u00eancias dos termos e TF-IDF")
     add("text_edges",x$edges,"Document cooccurrence edges","Arestas de coocorr\u00eancia por documento")
-    metadata$text<-x$metadata
+    metadata_list$text<-x$metadata
   }
   if(inherits(x,"agri_text_ca")) {
     add("text_groups",x$groups,"Retained documents and token counts","Documentos retidos e contagens de termos")
@@ -378,19 +388,19 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("text_inertia",d$eigen,"Lexical inertia spectrum","Espectro de in\u00e9rcia lexical")
     add("text_row_axes",d$row_axes,"Group axis metrics","M\u00e9tricas dos grupos por eixo")
     add("text_column_axes",d$col_axes,"Term axis metrics","M\u00e9tricas dos termos por eixo")
-    metadata$text<-x$metadata
+    metadata_list$text<-x$metadata
   }
   if(inherits(x,"agri_text_cluster")) {
     add("text_clusters",x$sizes,"Document cluster sizes","Tamanhos dos grupos de documentos")
     if(include_individuals) add("text_assignments",x$assignments,"Private document assignments","Atribui\u00e7\u00f5es privadas de documentos")
-    metadata$text<-x$metadata
+    metadata_list$text<-x$metadata
   }
   if(inherits(x,"agri_text_topics")) {
     add("text_topic_terms",x$terms,"Top topic terms","Principais termos dos t\u00f3picos")
     add("text_topic_prevalence",x$prevalence,"Mean document topic proportions","Propor\u00e7\u00f5es m\u00e9dias dos t\u00f3picos por documento")
     add("text_topic_groups",x$groups,"Descriptive topic proportions by group","Propor\u00e7\u00f5es descritivas dos t\u00f3picos por grupo")
     if(include_individuals) add("text_topic_individuals",data.frame(row=x$rows,x$theta),"Private topic proportions","Propor\u00e7\u00f5es privadas dos t\u00f3picos")
-    metadata$text<-x$metadata
+    metadata_list$text<-x$metadata
   }
   if(inherits(x,c("agri_text","agri_text_summary","agri_text_ca","agri_text_cluster","agri_text_topics")))
     note("Exploratory unweighted text analysis. Tokens are not independent observations. Review terms, group labels and counts for disclosure before sharing.","An\u00e1lise textual explorat\u00f3ria sem pesos. Termos n\u00e3o s\u00e3o observa\u00e7\u00f5es independentes. Revise termos, grupos e contagens quanto \u00e0 privacidade antes de compartilhar.")
@@ -399,18 +409,18 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("network_nodes",x$nodes,"Node centrality","Centralidade dos itens")
     add("network_connectivity",x$connectivity,"Connectivity","Conectividade")
     add("network_redundancy",x$redundancy,"Marginal correlation screening","Triagem de correla\u00e7\u00f5es marginais")
-    metadata$network<-x$metadata
+    metadata_list$network<-x$metadata
   }
   if(inherits(x,"agri_network_boot")) {
     add("network_intervals",x$edges,"Descriptive edge intervals and selection frequencies","Intervalos descritivos e frequ\u00eancias de sele\u00e7\u00e3o de arestas")
     add("network_case_stability",x$centrality,"Case deletion centrality correlations","Correla\u00e7\u00f5es da centralidade ap\u00f3s exclus\u00e3o de casos")
     add("network_replicates",x$replicate_log,"Replication log","Registro de r\u00e9plicas")
-    metadata$network<-x$metadata
+    metadata_list$network<-x$metadata
   }
   if(inherits(x,"agri_form_ega")) {
     add("ega_membership",x$membership,"Exploratory dimension membership","Pertencimento \u00e0s dimens\u00f5es explorat\u00f3rias")
     add("ega_dimensions",data.frame(dimensions=x$n_dimensions),"Number of dimensions","N\u00famero de dimens\u00f5es")
-    metadata$network<-x$metadata
+    metadata_list$network<-x$metadata
   }
   if(inherits(x,"agri_ega_boot")) {
     add("ega_frequency",x$dimensions,"Dimension frequencies","Frequ\u00eancias das dimens\u00f5es")
@@ -418,7 +428,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("ega_communities",x$communities,"Exact community recovery","Recupera\u00e7\u00e3o exata de comunidades")
     add("ega_items",x$items,"Item assignment and neighborhood stability","Atribui\u00e7\u00e3o e estabilidade da vizinhan\u00e7a dos itens")
     add("ega_replicates",x$replicate_log,"Replication log","Registro de r\u00e9plicas")
-    metadata$network<-x$metadata
+    metadata_list$network<-x$metadata
   }
   if(inherits(x,"agri_network_compare")) {
     add("ega_efa_allocations",x$allocations,"Exploratory item allocations","Aloca\u00e7\u00f5es explorat\u00f3rias dos itens")
@@ -434,26 +444,26 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
       add("choice_diagnostics",x$diagnostics,"In-sample diagnostics","Diagn\u00f3sticos na amostra")
       add("choice_warnings",x$engine_warnings,"Engine warnings","Advert\u00eancias do motor")
     }
-    metadata$preference<-x$metadata
+    metadata_list$preference<-x$metadata
   }
   if(inherits(x,"agri_choice_prediction")) {
     add("choice_probabilities",x$probabilities,"Specified scenario probabilities","Probabilidades dos cen\u00e1rios especificados")
-    metadata$preference<-x$metadata
+    metadata_list$preference<-x$metadata
   }
   if(inherits(x,"agri_choice_value")) {
     add("choice_wtp",x$wtp,"Willingness to pay per attribute unit","Disposi\u00e7\u00e3o a pagar por unidade do atributo")
     add("choice_importance",x$importance,"Range-dependent importance","Import\u00e2ncia dependente do intervalo")
-    metadata$preference<-x$metadata
+    metadata_list$preference<-x$metadata
   }
   if(inherits(x,"agri_form_bws")) {
     add("bws_scores",x$scores,"Best-worst scores and optional utility shares","Escores melhor-pior e participa\u00e7\u00f5es de utilidade opcionais")
     if(!is.null(x$fit)) add("bws_warnings",x$fit$engine_warnings,"Engine warnings","Advert\u00eancias do motor")
-    metadata$preference<-x$metadata
+    metadata_list$preference<-x$metadata
   }
   if(inherits(x,"agri_rank_preference")) {
     add("ranking_worth",x$worth,"Normalized item worth","Valor relativo normalizado")
     add("ranking_warnings",x$engine_warnings,"Engine warnings","Advert\u00eancias do motor")
-    metadata$preference<-x$metadata
+    metadata_list$preference<-x$metadata
   }
   if(inherits(x,c("agri_choice_design","agri_choice_fit","agri_choice_prediction","agri_choice_value","agri_form_bws","agri_rank_preference")))
     note("Stated preferences are not actual adoption. No automatic model selection or convergence certification. WTP and scenario predictions are conditional on the specified model.","Prefer\u00eancias declaradas n\u00e3o representam ado\u00e7\u00e3o efetiva. Sem sele\u00e7\u00e3o autom\u00e1tica ou certifica\u00e7\u00e3o da converg\u00eancia. Disposi\u00e7\u00e3o a pagar e probabilidades condicionadas ao modelo especificado.")
@@ -483,7 +493,7 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     add("long_invariance_items",x$items,"Indicator mapping","Mapeamento dos indicadores")
   }
   if(inherits(x,c("agri_long_audit","agri_long_transition","agri_markov_scenario","agri_long_fit","agri_latent_transition","agri_long_invariance"))) {
-    metadata$longitudinal <- x$metadata
+    metadata_list$longitudinal <- x$metadata
     note("Repeated observations are not independent. No automatic dropout or invariance decision; inspect missingness and engine diagnostics.","Observa\u00e7\u00f5es repetidas n\u00e3o s\u00e3o independentes. Sem decis\u00e3o autom\u00e1tica de abandono ou invari\u00e2ncia; examine aus\u00eancias e diagn\u00f3sticos do motor.")
   }
   if(inherits(x,"agri_ml_fit")) {
@@ -507,8 +517,26 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
     if(include_individuals) add("ml_shap_individual",x$individual,"Individual SHAP","SHAP individual")
   }
   if(inherits(x,c("agri_ml_fit","agri_ml_validation","agri_ml_cv","agri_ml_importance","agri_ml_shap"))) {
-    metadata$prediction <- x$metadata
+    metadata_list$prediction <- x$metadata
     note("No causal claims. Assess calibration and independence; model selection requires independent assessment.","Sem alega\u00e7\u00f5es causais. Examine calibra\u00e7\u00e3o e independ\u00eancia; a sele\u00e7\u00e3o de modelos exige avalia\u00e7\u00e3o independente.")
+  }
+  if(!is.null(metadata)) {
+    f <- metadata$fields
+    show <- function(v) if(is.null(v)||(length(v)==1L&&isTRUE(is.na(v)))) NA_character_ else as.character(v)
+    subgroups <- if(is.null(f$n_by_subgroup)) NA_character_ else paste(sprintf("%s: %d",f$n_by_subgroup$subgroup,f$n_by_subgroup$n),collapse="; ")
+    add("survey_metadata",data.frame(
+      field=c("target_population","frame","design_type","mode","field_start","field_end","n_invited","n_respondents","n_by_subgroup","response_rate","response_rate_definition","weighting","margin_source","ai_use","coders","sponsor","questionnaire","deff","n_eff"),
+      value=c(show(f$target_population),show(f$frame),show(f$design_type),show(f$mode),show(f$field_start),show(f$field_end),show(f$n_invited),show(f$n_respondents),subgroups,show(f$response_rate),show(f$response_rate_definition),show(f$weighting),show(f$margin_source),show(f$ai_use),show(f$coders),show(f$sponsor),show(f$questionnaire),show(f$deff),show(f$n_eff)),
+      stringsAsFactors=FALSE),
+      "Survey metadata (AAPOR-style disclosure)","Metadados da pesquisa (divulga\u00e7\u00e3o estilo AAPOR)")
+    metadata_list$survey_metadata <- list(completeness=metadata$completeness,core_fields_reported=length(metadata$diagnostics$core_fields)-length(metadata$missing_fields),core_fields_total=length(metadata$diagnostics$core_fields))
+    survey_metadata_block <- form_metadata_block(metadata,language=language,heading_level=0L)
+    note(sprintf("Survey metadata declared by the analyst (core-field completeness %.0f%%); NA means not reported, never guessed.",100*metadata$completeness),
+         sprintf("Metadados da pesquisa declarados pelo pesquisador (completude dos campos centrais %.0f%%); NA significa n\u00e3o informado, nunca estimado.",100*metadata$completeness))
+    for(fl in metadata$diagnostics$consistency_flags) note(paste0("Survey-metadata consistency note: ",fl),paste0("Nota de consist\u00eancia dos metadados: ",fl))
+  } else {
+    note("Survey metadata not reported: no form_survey_metadata() object was supplied, so target population, frame, mode, response rate and weighting are not declared for these tables.",
+         "Metadados da pesquisa n\u00e3o informados: nenhum objeto form_survey_metadata() foi fornecido, portanto popula\u00e7\u00e3o-alvo, cadastro/frame, modo, taxa de resposta e pondera\u00e7\u00e3o n\u00e3o s\u00e3o declarados para estas tabelas.")
   }
   if(!length(raw)) .aff_abort("No standardized tables available for this object/backend.")
   if(!is.null(tables)) {
@@ -518,11 +546,12 @@ form_table <- function(x, tables=NULL, language=c("en","pt-BR"), digits=3L,
   if(!is.null(columns)) {
     if(!is.list(columns)||is.null(names(columns))||anyDuplicated(names(columns))||!all(names(columns)%in%names(raw))) .aff_abort("`columns` must be a named list for selected tables.")
     for(n in names(columns)) {v<-columns[[n]];if(!is.character(v)||!length(v)||anyNA(v)||anyDuplicated(v)||!all(v%in%names(raw[[n]]))) .aff_abort("Invalid column selection for ",n);raw[[n]]<-raw[[n]][v]}
-    metadata$columns <- columns
+    metadata_list$columns <- columns
   }
-  metadata$presentation <- list(language=language,digits=digits,decimal_mark=decimal_mark,include_individuals=include_individuals)
-  notes <- c(notes,tr("Technical identifiers are preserved; NA means unavailable. Display rounding does not change the raw result.","Identificadores t\u00e9cnicos preservados; NA indica indisponibilidade. O arredondamento de exibi\u00e7\u00e3o n\u00e3o altera o resultado bruto."),.aff_table_scalar_notes(metadata))
-  structure(list(raw=raw,display=lapply(raw,.aff_table_display,digits=digits,decimal_mark=decimal_mark),captions=captions,notes=unique(notes),metadata=metadata),class="agri_form_tables")
+  metadata_list$presentation <- list(language=language,digits=digits,decimal_mark=decimal_mark,include_individuals=include_individuals)
+  notes <- c(notes,tr("Technical identifiers are preserved; NA means unavailable. Display rounding does not change the raw result.","Identificadores t\u00e9cnicos preservados; NA indica indisponibilidade. O arredondamento de exibi\u00e7\u00e3o n\u00e3o altera o resultado bruto."),.aff_table_scalar_notes(metadata_list))
+  if(exists("survey_metadata_block",inherits=FALSE)) metadata_list$survey_metadata_block <- survey_metadata_block
+  structure(list(raw=raw,display=lapply(raw,.aff_table_display,digits=digits,decimal_mark=decimal_mark),captions=captions,notes=unique(notes),metadata=metadata_list),class="agri_form_tables")
 }
 
 .aff_table_html_escape <- function(x) {

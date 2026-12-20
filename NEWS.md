@@ -1,3 +1,86 @@
+# agriFormFlow 0.4.0
+
+Closes the design -> response quality -> nonresponse -> reporting loop.
+Additive only: 157 exports (145 + 12) and 136 S3 methods (122 + 14), no
+new Suggests (the layer reuses `survey` and `mice`, already declared),
+Imports still base R only. NAMESPACE was extended by hand in the existing
+appended-block style rather than regenerated, so the export diff is
+additions only.
+
+- Design-based: `form_design_audit()` (lonely/singleton PSU, extreme,
+  zero or negative weights, weight dispersion; names the assumption at
+  risk, never repairs silently), `form_design_deff()` (per-estimate
+  design DEFF vs SRS, Kish DEFF, `n_eff`, design df; by domain with
+  `by`), and `form_domain_contrast()` (percentage-point difference with
+  design-based interval, odds ratio alongside for binary outcomes,
+  declared multiplicity). `form_survey_summary()` now carries
+  `deff`/`deft`/`kish_deff`/`n`/`n_eff`/`design_df` on every row;
+  pre-0.4.0 columns are unchanged. A root-cause fix in
+  `form_design_deff()`: `survey::svyvar(~factor(v))` does not expand
+  level indicators, so factor DEFFs were `NA`; level population variances
+  are now estimated from explicit 0/1 indicators.
+- Response quality: `form_quality_indices()` (even-odd, declared
+  synonym/antonym pairs, robustified Mahalanobis with declared caution
+  on ordinal codes, speeding relative to the sample median,
+  near-duplicates by Hamming distance, declared open-text signals),
+  `form_quality_rules()` (combined rule over analyst-declared thresholds
+  only -- no built-in cut-offs; flagged *for review*, with signal counts
+  and overlap), and `form_quality_sensitivity_design()` (design-based
+  displacement when the reviewed flagged set is removed, with an
+  interval accounting for the overlap of the two estimates).
+- Nonresponse and disclosure: `form_nonresponse_audit()`
+  (response-propensity model with declared predictive power; plug-in
+  route from population margins declared as an approximation),
+  `form_r_indicator()` (R = 1 - 2*SD(propensities), unconditional and
+  conditional partials locating under-represented groups, standardised
+  bias bound, weighting-effect table), and `form_survey_metadata()` /
+  `form_metadata_block()` (AAPOR-style disclosure object; unreported
+  fields stay explicitly not reported, the response rate is never
+  computed from the counts). `form_report()` and `form_table()` accept
+  `metadata=` and render the disclosure section/table, or declare its
+  absence when none is supplied.
+- Planning and MI checks: `form_power_categorical()` (two proportions,
+  chi-squared, logistic, ordinal/Whitehead and cluster-proportion
+  designs; declared effect required, no silent Cohen "medium", post hoc
+  power refused; returns field n, clusters, achieved power, a
+  power-by-n curve and MDE, with DEFF/nonresponse/multiplicity
+  inflation in a declared order) and `form_mi_diagnostics()` (chain
+  trace/R-hat, imputed-vs-observed plausibility, FMI and recommended
+  `m`, optional seeded overimputation; delta-MNAR sensitivity remains in
+  `form_missing_sensitivity()`).
+- Documentation: new executed vignette
+  `v15-design-quality-nonresponse` (16 vignettes; the 51 declared
+  `eval=FALSE` chunks of 0.3.0 are unchanged), README Examples 7--10
+  executed with figures, API inventory and bilingual API index updated
+  to 157 exports. The PDF/HTML quick-reference guides still cover the
+  145 exports of 0.3.0 and were not regenerated in this consolidation;
+  the gap is declared in `cheatsheets/README.md`.
+
+Declared limitations, measured in known-truth validation simulations
+(phase reports kept with the project records):
+
+- Percentile-bootstrap intervals elsewhere in the package still
+  undercover for MCA/CA eigenvalues and alpha/omega (0.89--0.92 against
+  nominal 0.95); the new layer's intervals are t intervals on
+  design-based standard errors and redeclare the caveat.
+- A single-sample DEFF is itself noisy: median estimated DEFF was
+  within 5% of the truth, but the median absolute relative error per
+  replicate was 13.7%, above the 10% target. Domain-contrast coverage
+  was 0.938 and proportion coverage 0.948 at nominal 0.95 (1,000
+  replicates).
+- The two-signal quality rule is conservative: specificity 0.989 at 5%
+  and 15% planted contamination, sensitivity only about 0.50
+  (straightliners 1.00, random responders 0.09). Even-odd correlation
+  and Mahalanobis distance are weak signals on short ordinal scales.
+- R-indicators see only declared auxiliaries: under planted MNAR, R was
+  0.979 while the respondent-mean bias was about 0.47 outcome SD. No
+  confidence interval for R in this version.
+- Power formulas are planning approximations: the noncentral
+  chi-squared form was conservative at small N and the cluster normal
+  approximation optimistic with few clusters (formula 0.804 vs simulated
+  0.784); both are declared on the object.
+- Windows 11 validation remains MANUAL.
+
 # agriFormFlow 0.3.0
 
 Consolidation of the 0.2.0.9038–0.2.0.9040 development line for GitHub

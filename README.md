@@ -2,7 +2,7 @@
 
 **Guided, auditable analysis of form, questionnaire, categorical, and complex-survey data for agricultural sciences**
 
-`agriFormFlow` 0.3.0 is an R package for reproducible analysis of questionnaires, farm surveys, extension studies, technology-adoption surveys, and structured field assessments. Its central design principle is to preserve questionnaire semantics and sampling design while orchestrating mature R backends through a consistent, interpretation-oriented API.
+`agriFormFlow` 0.4.0 is an R package for reproducible analysis of questionnaires, farm surveys, extension studies, technology-adoption surveys, and structured field assessments. Its central design principle is to preserve questionnaire semantics and sampling design while orchestrating mature R backends through a consistent, interpretation-oriented API.
 
 ## Installation
 
@@ -15,9 +15,48 @@ Imports are base R only; the 77 optional backends live in Suggests and
 are never installed or activated silently. Use `form_capabilities()` to
 see which are available locally.
 
-## What 0.3.0 adds
+## What 0.4.0 adds
 
-Version 0.3.0 consolidates the 0.2.0.9038–0.2.0.9040 development line: blocking defects fixed with root causes (latent-class sentinel handling, longitudinal GEE, semTools/lavaan API drift), all 77 optional Suggests engines installed and exercised, executed examples on all 152 Rd pages, vignette `eval=FALSE` audited and declared, dynamic CITATION, and a confirmatory simulation with known truth (declared percentile-bootstrap undercoverage for MCA/CA eigenvalues and alpha/omega, 0.89–0.92). Version 0.2.0 expanded the original workflow in three directions:
+Version 0.4.0 closes the design -> response quality -> nonresponse ->
+reporting loop, additively (157 exports, 136 S3 methods, no new
+Suggests; `survey` and `mice` were already declared):
+
+1. **Design audit and per-estimate precision**; `form_design_audit()`
+   names the assumption at risk for lonely/singleton PSUs and extreme
+   weights without repairing anything silently, `form_design_deff()`
+   reports design DEFF, Kish DEFF and effective n per estimate (now also
+   carried by every `form_survey_summary()` row), and
+   `form_domain_contrast()` gives percentage-point domain contrasts with
+   design-based intervals and the odds ratio alongside.
+2. **Response-quality screening with declared thresholds**;
+   `form_quality_indices()` (even-odd, declared synonym/antonym pairs,
+   robustified Mahalanobis, relative speeding, near-duplicates, declared
+   open-text signals), `form_quality_rules()` (combined rule, flagged
+   for review, no built-in cut-offs, no automatic exclusion) and
+   `form_quality_sensitivity_design()` (design-based displacement with
+   interval).
+3. **Nonresponse representativeness and disclosure**;
+   `form_nonresponse_audit()` and `form_r_indicator()` (R-indicator with
+   unconditional/conditional partials locating under-represented groups),
+   plus `form_survey_metadata()`/`form_metadata_block()`: an AAPOR-style
+   disclosure object consumed by `form_report()` and `form_table()`,
+   with absence declared rather than filled by guessing.
+4. **Categorical power planning and MI diagnostics**;
+   `form_power_categorical()` (two proportions, chi-squared, logistic,
+   ordinal, cluster; declared effect required, post hoc power refused,
+   DEFF/nonresponse/multiplicity inflation, power curve and MDE, never a
+   single n) and `form_mi_diagnostics()` (trace/R-hat, plausibility,
+   FMI and recommended m, overimputation).
+
+Declared limits measured in known-truth validation: a single-sample
+DEFF is noisy (median absolute relative error 13.7% against a 10%
+target), the two-signal quality rule is conservative (specificity
+0.989, sensitivity about 0.50 in planted mixtures), and a high
+R-indicator does not guarantee absence of bias (R = 0.979 coexisted with
+about 0.47 SD bias under planted MNAR). See NEWS and vignette
+`v15-design-quality-nonresponse`.
+
+Version 0.3.0 consolidated the 0.2.0.9038–0.2.0.9040 development line: blocking defects fixed with root causes (latent-class sentinel handling, longitudinal GEE, semTools/lavaan API drift), all 77 optional Suggests engines installed and exercised, executed examples on all 152 Rd pages, vignette `eval=FALSE` audited and declared, dynamic CITATION, and a confirmatory simulation with known truth (declared percentile-bootstrap undercoverage for MCA/CA eigenvalues and alpha/omega, 0.89–0.92). Version 0.2.0 expanded the original workflow in three directions:
 
 1. **Advanced categorical association**; stratified CMH/Breslow-Day analysis, paired/repeated categorical tests, ordinal association coefficients, and multiple-response inference that preserves within-respondent dependence.
 2. **Advanced survey and multivariate workflows**; survey calibration, weight diagnostics, domain analysis, replicate-weight designs, ordered MCA, between-class MCA, MCA dimension description, explicit sparse-category handling, and questionnaire schema comparison.
@@ -29,7 +68,7 @@ Version 0.3.0 consolidates the 0.2.0.9038–0.2.0.9040 development line: blockin
 - [Guia em português brasileiro (PDF)](cheatsheets/current/agriFormFlow_guia_pt-BR.pdf) e [HTML offline](cheatsheets/current/agriFormFlow_guia_pt-BR.html).
 - [Bilingual API index](cheatsheets/current/api_index_11B.csv) and [guide inventory](cheatsheets/README.md).
 
-These guides cover all 145 exports; the bilingual API index was re-verified against the current `NAMESPACE` in Phase 3 (145/145, no missing or extra functions). The two older 0.2.0 PDFs are retained for historical reference only.
+Declared gap: these guides still cover the 145 exports of 0.3.0 and were not regenerated in the 0.4.0 consolidation (see `cheatsheets/README.md`); the bilingual API index was updated against the current `NAMESPACE` (157/157, the 12 new functions with blank page pending guide regeneration). The two older 0.2.0 PDFs are retained for historical reference only.
 
 ## Local candidate validation
 
@@ -46,13 +85,19 @@ See the phase records in `validation/` (`FASE2_ENGINES.md`, `FASE2_SIMULATION.md
 - 51 vignette chunks remain `eval=FALSE` by declared reason
   (credentials/network, file-writing reports, placeholders, recursive
   build, or measured build time).
+- A single-sample DEFF is a noisy estimate (median absolute relative
+  error 13.7% in validation); the two-signal response-quality rule is
+  conservative (sensitivity about 0.50, specificity 0.989 in planted
+  mixtures); a high R-indicator does not guarantee absence of
+  nonresponse bias under MNAR. Power formulas are planning
+  approximations, optimistic for few-cluster designs.
 - Bundled datasets are synthetic teaching data, not empirical evidence.
 
 ## Worked examples
 
-Six self-contained examples, executed against the bundled synthetic
-teaching data (Examples 1--3 and 5) or against seeded simulations with
-known truth (Examples 4 and 6). Numbers below are the executed output;
+Ten self-contained examples, executed against the bundled synthetic
+teaching data (Examples 1--3, 5 and 7) or against seeded simulations
+with known truth (Examples 4, 6 and 8--10). Numbers below are the executed output;
 the generation script is kept with the project records. Bundled data are
 synthetic: they teach the workflow, they are not empirical evidence.
 
@@ -238,6 +283,151 @@ the package makes that choice explicit rather than interchangeable.
 Any of these results can be rendered into the auditable HTML report
 with `form_report()` and narrated deterministically with `interpret()`.
 
+### Example 7 -- Design audit, DEFF/n_eff and domain contrast
+
+```r
+data(weighted_extension)
+des <- form_design(weighted_extension, weights = "weight",
+                   strata = "stratum", cluster = "psu")
+form_design_audit(des)
+form_survey_summary(des, c("adoption", "area_ha"))$summary
+form_domain_contrast(des, "adoption", "soil_test")
+```
+
+The audit reports one informational finding (2 singleton PSUs) and no
+lonely-PSU or weight pathology. Per-estimate precision disagrees with
+the weights-only yardstick:
+
+| variable | category | estimate | se | deff | kish_deff | n | n_eff |
+|---|---|---|---|---|---|---|---|
+| adoption | no | 0.502 | 0.032 | 1.458 | 1.103 | 360 | 246.8 |
+| adoption | yes | 0.498 | 0.032 | 1.458 | 1.103 | 360 | 246.8 |
+| area_ha | | 15.230 | 0.842 | 0.509 | 1.103 | 360 | 707.2 |
+
+![Design effect per estimate](man/figures/ex7-design-deff.svg)
+
+Clustering inflates the adoption proportion (DEFF 1.46, effective n
+247 of 360), while stratification makes the area mean *more* precise
+than simple random sampling (DEFF 0.51) -- a single "the DEFF" for the
+survey would hide both facts. Adoption is 41.2% without soil testing
+and 59.8% with it: a descriptive domain contrast of +18.5 percentage
+points (95% CI 7.0--30.0; OR 2.12, 95% CI 1.32--3.41; domain effective
+n 118 and 159), not a causal effect of testing. *Unofficial frequentist
+equivalence:* estimation delegates to `survey` (Taylor linearisation);
+the added value is the audit trail, per-estimate DEFF/n_eff and the
+declared multiplicity handling.
+
+### Example 8 -- Response-quality rule on planted careless responding (simulated)
+
+```r
+# 800 respondents, 12 ordinal items (q9--q12 reverse-worded), 10% planted
+# careless: straightliners / random / speeders in equal thirds (seed
+# 20261220; full generating code in the project records)
+idx <- form_quality_indices(d, list(scale = paste0("q", 1:12)),
+  list(scale = 1:5),
+  synonyms = list(c("q1","q5"), c("q2","q6"), c("q3","q7"), c("q4","q8")),
+  antonyms = list(c("q1","q9"), c("q2","q10"), c("q3","q11"), c("q4","q12")),
+  duration = "seconds")
+rules <- form_quality_rules(idx, thresholds = list(
+  even_odd_mad_above = 0.5, synonym_mad_above = 0.625,
+  antonym_mad_above = 0.625, mahalanobis_p_below = 0.001,
+  speeding_ratio_below = 0.4, near_duplicate = TRUE,
+  longstring_prop_at_least = 0.9, irv_normalized_at_most = 0.05),
+  min_signals = 2)
+```
+
+| signal | flagged |
+|---|---|
+| even_odd_mad_above | 105 |
+| speeding_ratio_below | 48 |
+| antonym_mad_above | 42 |
+| near_duplicate | 35 |
+| longstring_prop_at_least | 27 |
+| irv_normalized_at_most | 27 |
+| synonym_mad_above | 16 |
+| mahalanobis_p_below | 0 |
+
+![Quality signals](man/figures/ex8-quality-signals.svg)
+
+52 of 800 respondents accumulate at least two declared signals and are
+flagged *for review*. Against the planted truth that is sensitivity
+0.375 and specificity 0.969 in this single realisation: straightliners
+are all caught (1.000), speeders partly (0.077), random responders
+almost not at all (0.037) -- the structural weak point of a specific
+two-signal rule, quantified across replicates in the validation record
+(specificity 0.989, sensitivity about 0.50). No threshold is built into
+the package and nobody is excluded automatically;
+`form_quality_sensitivity_design()` reports how far a design-based
+estimate moves if the reviewed set is removed.
+
+### Example 9 -- Nonresponse R-indicator and AAPOR metadata (simulated frame)
+
+```r
+# Frame of 4,000 farms; response depends on tenure/region (MAR, seed
+# 20261220): tenants respond much less. Realised response rate 60.5%.
+aud <- form_nonresponse_audit(frame, responded, c("region", "tenure", "area"))
+ri <- form_r_indicator(aud, partial = "both")
+md <- form_survey_metadata(target_population = "Family farms in the study region",
+  frame = "Extension registry", design_type = "probability",
+  mode = "face-to-face", n_invited = 4000, n_respondents = 2420,
+  response_rate = 0.605, response_rate_definition = "AAPOR RR2",
+  weighting = "Base weights; nonresponse adjustment by tenure/region",
+  deff = 1.38, n_eff = 1754)
+form_report(analysis, "report.md", format = "md", metadata = md)
+```
+
+Propensity model AUC = 0.708 (McFadden pseudo-R2 0.113); R = 0.621,
+standardised bias bound CV(propensity) = 0.313. The partials localise
+the loss exactly where it was planted:
+
+| variable | partial_unconditional | share_of_sd |
+|---|---|---|
+| tenure | 0.183 | 0.964 |
+| region | 0.049 | 0.260 |
+| area | 0.011 | 0.058 |
+
+![Partial R-indicators](man/figures/ex9-r-indicator.svg)
+
+Tenants are the under-represented category (mean propensity 0.326 vs
+0.725 for owners). The metadata block rendered into the report declares
+frame, mode, response rate *and its definition*, weighting, DEFF and
+effective n, and prints "Not reported" for field period, margin source,
+AI use and coders instead of omitting them. A high R would not by
+itself guarantee absence of bias -- under planted MNAR in validation,
+R = 0.979 coexisted with about 0.47 SD of bias; that limitation is
+printed on the object.
+
+### Example 10 -- Categorical power with design inflation, and MI diagnostics
+
+```r
+form_power_categorical("cluster_proportion", list(p1 = 0.30, p2 = 0.45),
+                       icc = 0.05, cluster_size = 20, nonresponse = 0.15)
+form_power_categorical("two_proportions", list(p1 = 0.30, p2 = 0.45),
+                       nonresponse = 0.15)
+form_power_categorical("ordinal", list(odds_ratio = 2, probs = c(.3, .4, .3)))
+```
+
+| design | n_field_required | clusters_total | achieved_power |
+|---|---|---|---|
+| cluster_proportion | 760 | 38 | 0.808 |
+| two_proportions | 382 | | 0.800 |
+| ordinal | 223 | | 0.801 |
+
+![Power curve, cluster design](man/figures/ex10-power-curve.svg)
+
+The cluster design needs 325 analysable farms, but ICC 0.05 with 20
+farms per cluster (cluster DEFF 1.95) and 15% nonresponse inflate the
+field requirement to 760 farms in 38 clusters -- reported with the
+power-by-n curve and minimum detectable effect, never as a bare n. The
+effect must be declared (no silent Cohen "medium") and post hoc power
+is refused. The same planning honesty applies after data collection:
+on a simulated MAR dataset (n = 300, 33.7% missing in `y`),
+`form_mi_diagnostics()` on `form_impute_multiple(..., m = 20)` reports
+FMI = 0.122 for mean(y) with recommended m = 13, and flags the
+imputed-vs-observed plausibility gap (SMD 0.59) as *review* -- expected
+under MAR, declared as such, not silently passed.
+
+
 ## Main workflow
 
 ```r
@@ -308,7 +498,7 @@ east <- form_domain(cal, ~ region == "East")
 repdes <- form_replicate_design(des, type = "bootstrap", replicates = 30)
 ```
 
-The package delegates design-based estimation to `survey`. Diagnostics never trim or modify weights silently.
+The package delegates design-based estimation to `survey`. Diagnostics never trim or modify weights silently. Since 0.4.0, `form_design_audit()`, `form_design_deff()` and `form_domain_contrast()` add the audit/DEFF/contrast layer, and `form_survey_summary()` carries DEFF and effective n per row (Example 7).
 
 ## CA and MCA
 
@@ -352,7 +542,7 @@ form_report(analysis, "farmer_survey_report.html", format = "html")
 run_form_app(farmer_adoption)
 ```
 
-`form_report(extras = ...)` can append specialized ordinal, stratified, survey, and advanced MCA results to the same reproducible report. `interpret()` and `report_text()` are deterministic and never infer causality from statistical association.
+`form_report(extras = ...)` can append specialized ordinal, stratified, survey, and advanced MCA results to the same reproducible report, and `form_report(metadata = ...)` / `form_table(metadata = ...)` render the AAPOR-style disclosure block from `form_survey_metadata()` (absence declared when not supplied). `interpret()` and `report_text()` are deterministic and never infer causality from statistical association.
 
 ## Optional connectors
 
@@ -360,16 +550,16 @@ run_form_app(farmer_adoption)
 
 Use `form_capabilities()` to inspect which optional backends are available locally.
 
-## Validation status for 0.3.0
+## Validation status for 0.4.0
 
 The development validation for this release includes:
 
-- 145 exported functions and 122 S3 methods, all documented (152 Rd pages);
+- 157 exported functions and 136 S3 methods, all documented (162 Rd pages);
 - executed examples on every Rd page, with `requireNamespace` guards for optional backends;
 - vignette coverage for every exported function;
-- test suite passing with no failures in the Phase 2/3 environment (all 77 Suggests installed);
-- 15/15 long-form pedagogical vignettes rebuilt successfully; `eval=FALSE` chunks audited and declared in `validation/EVAL_FALSE_AUDIT.md`;
-- 54,557 words across the final vignette corpus, with thematic chapters >=3,000 words and integrative chapters >=6,000 words;
+- test suite FAIL 0 / PASS 1718 (WARN 6, SKIP 4) with all 77 Suggests installed; `R CMD check --as-cran --no-manual` Status: 3 NOTEs, the same declared NOTEs as 0.3.0 (CRAN incoming/ruODK, dependencies-in-R-code bus message, two examples over 5s);
+- 16/16 vignettes rebuilt successfully (new executed `v15-design-quality-nonresponse`); the 51 declared `eval=FALSE` chunks of 0.3.0 are unchanged (`validation/EVAL_FALSE_AUDIT.md`);
+- about 68,149 words across the vignette corpus (Rmd source count);
 - a shared 21-record bibliography with two-source metadata audit documented in `REFERENCE_METADATA_AUDIT.md`;
 - numerical cross-checks against established backends including `ca`, `GDAtools`, `survey`, `DescTools`, `vcdExtra`, `MRCV`, and `MCAvariants`.
 

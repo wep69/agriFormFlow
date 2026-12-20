@@ -1,14 +1,16 @@
 # Quick-reference materials / Guias de referência rápida
 
-API index re-verified against `NAMESPACE` in Phase 3 (145/145 exports). / Índice da API reverificado contra o `NAMESPACE` na Fase 3 (145/145 exports).
+API index updated against `NAMESPACE` in the 0.4.0 consolidation (157/157 exports; the 12 functions new in 0.4.0 have no guide page yet -- see below). / Índice da API atualizado contra o `NAMESPACE` na consolidação 0.4.0 (157/157 exports; as 12 funções novas da 0.4.0 ainda não têm página nos guias -- ver abaixo).
 
 ## Current / Atual
 
 - [English PDF](current/agriFormFlow_guide_en.pdf) and [English HTML](current/agriFormFlow_guide_en.html).
 - [Português brasileiro PDF](current/agriFormFlow_guia_pt-BR.pdf) e [HTML](current/agriFormFlow_guia_pt-BR.html).
-- [Bilingual API index / Índice bilíngue](current/api_index_11B.csv): 145 exports, 19 families and page references.
+- [Bilingual API index / Índice bilíngue](current/api_index_11B.csv): 157 exports (145 from 0.3.0 with page references, plus the 12 new in 0.4.0 with blank page pending guide regeneration).
 - `current/infographics/en/` and `current/infographics/pt/`: 20 vector SVG and 20 PNG at 300 dpi per language, corresponding to the guide pages. The selection page is also supplied separately at 600 dpi in both languages.
 - `current/guide_content_11B.json`: curated bilingual content, R examples, workflows and mathematical expressions. `../tools/generate_guides_11B.py`: reproducible generator (Python, ReportLab, Matplotlib, svglib, PyMuPDF and locally installed DejaVu fonts). Fonts are not distributed separately.
+
+**Declared gap (0.4.0):** the PDF/HTML guides and infographics below still cover the 145 exports of 0.3.0; they were not regenerated in the 0.4.0 consolidation to avoid unreviewed churn in curated bilingual content. The 12 new functions are documented in their Rd pages, vignette `v15-design-quality-nonresponse` and the API index above. / **Lacuna declarada (0.4.0):** os guias PDF/HTML e infográficos abaixo ainda cobrem os 145 exports da 0.3.0; não foram regenerados na consolidação 0.4.0 para evitar churn não revisado no conteúdo bilíngue curado. As 12 funções novas estão documentadas nas Rd, na vinheta `v15-design-quality-nonresponse` e no índice acima.
 
 All examples use existing package interfaces and synthetic examples. The documentation is not a substitute for the function help or full vignettes. Package examples and vignettes are executed in the Phase 2/3 validation environment (see `validation/`).
 

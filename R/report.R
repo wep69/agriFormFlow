@@ -17,6 +17,11 @@
 #' @param top_n Maximum rows per axis in contribution rankings.
 #' @param adjusted_inertia Include full ordinary MCA spectrum when eligible (requires an
 #'  additional SVD).
+#' @param metadata Optional `agri_survey_metadata` object from
+#'  [form_survey_metadata()], rendered as a survey-metadata (AAPOR-style
+#'  disclosure) section via [form_metadata_block()]. When `NULL` (default)
+#'  the section is still emitted and declares that survey metadata were not
+#'  reported; nothing is guessed.
 #' @return Invisibly returns the normalized report path.
 #' @export
 #' @examples
@@ -38,9 +43,10 @@ form_report <- function(x, output_file = NULL, format = c("md","html","docx","pd
                         outcome = NULL, variables = NULL, mca_method = "adjusted",
                         effect_B = 199, plots = TRUE, keep_md = TRUE, extras = list(),
                         language = c("en","pt-BR"), interpretation = TRUE,
-                        top_n = 5L, adjusted_inertia = TRUE) {
+                        top_n = 5L, adjusted_inertia = TRUE, metadata = NULL) {
   format<-match.arg(format); language<-.aff_language(language); top_n<-.aff_interp_top(top_n)
   for(flag in list(interpretation,adjusted_inertia)) if(!is.logical(flag)||length(flag)!=1L||is.na(flag)) .aff_abort("Interpretation and adjusted inertia controls must be logical scalars.")
+  if(!is.null(metadata)&&!inherits(metadata,"agri_survey_metadata")) .aff_abort("`metadata` must be created by form_survey_metadata() or be NULL.")
   if(missing(title)&&language=="pt-BR") title<-"An\u00e1lise de question\u00e1rios agriFormFlow"
   analysis<-if(inherits(x,"agri_form_analysis"))x else form_analysis(x,variables=variables,outcome=outcome,mca_method=mca_method,effect_B=effect_B)
   ext<-switch(format,md="md",html="html",docx="docx",pdf="pdf")
@@ -49,7 +55,7 @@ form_report <- function(x, output_file = NULL, format = c("md","html","docx","pd
   output_file<-normalizePath(output_file,winslash="/",mustWork=FALSE);dir.create(dirname(output_file),recursive=TRUE,showWarnings=FALSE)
   md_file<-if(format=="md")output_file else file.path(dirname(output_file),paste0(tools::file_path_sans_ext(basename(output_file)),".md"))
   figdir<-file.path(dirname(md_file),paste0(tools::file_path_sans_ext(basename(md_file)),"_files"));if(plots&&requireNamespace("ggplot2",quietly=TRUE))dir.create(figdir,recursive=TRUE,showWarnings=FALSE)
-  body<-.aff_analysis_markdown(analysis,title=title,plots=plots,figdir=figdir,md_dir=dirname(md_file),extras=extras,language=language,interpretation=interpretation,top_n=top_n,adjusted_inertia=adjusted_inertia)
+  body<-.aff_analysis_markdown(analysis,title=title,plots=plots,figdir=figdir,md_dir=dirname(md_file),extras=extras,language=language,interpretation=interpretation,top_n=top_n,adjusted_inertia=adjusted_inertia,metadata=metadata)
   writeLines(enc2utf8(body),md_file,useBytes=TRUE)
   if(format=="md")return(invisible(output_file))
   .aff_require("rmarkdown",paste0(format," report rendering"))
@@ -61,13 +67,14 @@ form_report <- function(x, output_file = NULL, format = c("md","html","docx","pd
   invisible(normalizePath(rendered,winslash="/",mustWork=FALSE))
 }
 
-.aff_analysis_markdown <- function(a,title,plots=TRUE,figdir=NULL,md_dir=getwd(),extras=list(),language="en",interpretation=TRUE,top_n=5L,adjusted_inertia=TRUE) {
+.aff_analysis_markdown <- function(a,title,plots=TRUE,figdir=NULL,md_dir=getwd(),extras=list(),language="en",interpretation=TRUE,top_n=5L,adjusted_inertia=TRUE,metadata=NULL) {
   tr<-function(en,pt) .aff_tr(language,en,pt)
   narrative<-function(z,...) if(interpretation) report_text(z,language=language,...) else character()
   diag_tables<-function(z) .aff_report_geometry(z,language,top_n,adjusted_inertia,interpretation)
   lines<-c(paste0("# ",title),"",paste0(tr("Generated: ","Gerado em: "),format(Sys.time(),"%Y-%m-%d %H:%M:%S")),"",
            tr("## Analysis scope","## Escopo da an\u00e1lise"),"",paste0(tr("Selected variables: ","Vari\u00e1veis selecionadas: "),paste(a$variables,collapse=", ")),if(!is.null(a$outcome))paste0(tr("Focal outcome: ","Desfecho focal: "),a$outcome)else tr("No single focal outcome was specified.","N\u00e3o foi especificado um desfecho focal."),"")
   if(language=="pt-BR") lines<-c(lines,"Os identificadores das vari\u00e1veis, as colunas t\u00e9cnicas das tabelas e as mensagens originais dos motores s\u00e3o preservados.","")
+  lines<-c(lines,if(is.null(metadata)) c(tr("## Survey metadata","## Metadados da pesquisa"),"",tr("Survey metadata not reported: no `form_survey_metadata()` object was supplied, so target population, frame, mode, field dates, response rate and weighting are not declared in this report.","Metadados da pesquisa n\u00e3o informados: nenhum objeto `form_survey_metadata()` foi fornecido, portanto popula\u00e7\u00e3o-alvo, cadastro/frame, modo, datas de campo, taxa de resposta e pondera\u00e7\u00e3o n\u00e3o s\u00e3o declarados neste relat\u00f3rio."),"") else c(form_metadata_block(metadata,language=language,heading_level=2L),""))
   lines<-c(lines,tr("## Data audit","## Auditoria dos dados"),"",paste0(tr("Rows: ","Linhas: "),a$audit$n,tr("; variables: ","; vari\u00e1veis: "),a$audit$p,tr("; duplicate rows: ","; linhas duplicadas: "),a$audit$duplicate_rows,"."),"",.aff_md_table(a$audit$variables),"")
   if(nrow(a$audit$rare_categories))lines<-c(lines,tr("### Rare categories","### Categorias raras"),"",.aff_md_table(a$audit$rare_categories),"")
   if(nrow(a$audit$semantic_missing))lines<-c(lines,tr("### Semantic nonresponse","### Aus\u00eancias sem\u00e2nticas"),"",.aff_md_table(a$audit$semantic_missing),"")

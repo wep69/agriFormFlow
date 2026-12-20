@@ -1,0 +1,300 @@
+---
+title: "Design Audit, Response Quality, Nonresponse and Categorical Power (0.4.0)"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Design, quality, nonresponse and power}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse=TRUE, comment="#>", warning=FALSE, message=FALSE)
+library(agriFormFlow)
+has_survey <- requireNamespace("survey", quietly=TRUE)
+has_mice <- requireNamespace("mice", quietly=TRUE)
+```
+
+# 1. What 0.4.0 closes
+
+Version 0.4.0 closes the loop **design -> response quality -> nonresponse
+-> reporting** without adding any new `Suggests` engine: design-based
+estimation still delegates to `survey` [@lumley2004; @lumley2010] and
+multiple imputation to `mice` [@vanbuuren2011]. Twelve functions are new,
+all additive; every object carries its estimand, assumptions, limitations
+and diagnostics, and flagged respondents are "flagged for review", never
+classified or excluded automatically.
+
+| Stage | New functions |
+|---|---|
+| Design audit and precision | `form_design_audit()`, `form_design_deff()`, `form_domain_contrast()` |
+| Response quality | `form_quality_indices()`, `form_quality_rules()`, `form_quality_sensitivity_design()` |
+| Nonresponse and disclosure | `form_nonresponse_audit()`, `form_r_indicator()`, `form_survey_metadata()`, `form_metadata_block()` |
+| Planning and MI checks | `form_power_categorical()`, `form_mi_diagnostics()` |
+
+Two existing functions consume the new layer additively:
+`form_survey_summary()` now carries a per-estimate design effect (DEFF),
+Kish DEFF, non-missing `n`, effective `n` and design degrees of freedom
+on every row, and `form_report()` / `form_table()` accept a
+`form_survey_metadata()` object and render it as a survey-metadata
+(AAPOR-style disclosure) section -- or declare its absence when none is
+supplied. Nothing is guessed to fill a missing field.
+
+# 2. Audit the declared design before estimating
+
+The audit only sees the design you declared. It names the assumption at
+risk for each finding (lonely PSU, extreme or non-positive weights, weight
+dispersion) and never repairs anything silently: collapsing strata or
+trimming weights remains an analyst decision.
+
+```{r design-audit, eval=has_survey}
+data(weighted_extension)
+des <- form_design(weighted_extension, weights="weight",
+                   strata="stratum", cluster="psu")
+form_design_audit(des)
+```
+
+# 3. DEFF and effective n are per-estimate quantities
+
+`form_design_deff()` reports, for each estimate, the ratio of the
+design-based variance to the simple-random-sampling variance of the same
+size, next to the Kish DEFF of the weights alone. The two can disagree
+sharply: clustering inflates the variance of a proportion, while
+stratification can make a mean *more* precise than SRS (DEFF below 1).
+Treat a single-sample DEFF as a noisy estimate, not a constant of the
+design: in the 0.4.0 validation simulation (finite population, two-stage
+PPS design, 1,000 replicates) the median estimated DEFF was within 5% of
+the true value, but the median absolute relative error per replicate was
+13.7%, above the 10% target set for the phase.
+
+```{r design-deff, eval=has_survey}
+form_design_deff(des, c("adoption", "area_ha"))$table
+form_survey_summary(des, c("adoption", "area_ha"))$summary
+```
+
+Domain contrasts keep the full design (never subset before variance
+estimation), report the difference in percentage points first and the
+odds ratio alongside, and require the analyst to declare any multiplicity
+adjustment.
+
+```{r domain-contrast, eval=has_survey}
+form_domain_contrast(des, "adoption", "soil_test")$table
+```
+
+This is a descriptive contrast between domains, not a causal effect of
+soil testing.
+
+# 4. Response quality: declared signals, combined rule, sensitivity
+
+`form_quality_indices()` adds even-odd consistency, declared
+synonym/antonym pairs, a robustified Mahalanobis distance (not MCD; the
+chi-square p-value is a rough ordering reference on ordinal codes),
+speeding relative to the sample median, near-duplicates by Hamming
+distance, and declared open-text signals to the longstring/IRV screening
+already in `form_response_quality()`. No threshold is built in:
+`form_quality_rules()` requires the analyst to declare every cut-off, and
+the default combined rule flags respondents accumulating at least two
+signals for review.
+
+The simulation below plants 10% careless respondents (straightliners,
+random responders, speeders) in an 800-respondent ordinal scale with
+known truth, so sensitivity and specificity can be read directly.
+
+```{r quality-sim}
+set.seed(20261220)
+n <- 800; theta <- rnorm(n)
+mk <- function(loc, sign=1) as.integer(cut(
+  sign*theta - loc + rlogis(n), c(-Inf,-1.5,-.5,.5,1.5,Inf)))
+d <- data.frame(q1=mk(-1), q2=mk(0), q3=mk(1), q4=mk(-.5),
+                q5=mk(-1), q6=mk(0), q7=mk(1), q8=mk(-.5),
+                q9=mk(0,-1), q10=mk(.5,-1), q11=mk(-.5,-1), q12=mk(1,-1),
+                seconds=round(rlnorm(n, log(360), .45)))
+planted <- rep("genuine", n)
+ip <- sample(n, 80)
+planted[ip] <- rep(c("straight","random","speeder"), length.out=80)
+for (i in ip) {
+  if (planted[i]=="straight") d[i, paste0("q",1:12)] <- sample(1:5, 1)
+  if (planted[i] %in% c("random","speeder"))
+    d[i, paste0("q",1:12)] <- sample(1:5, 12, replace=TRUE)
+  if (planted[i]=="speeder") d$seconds[i] <- round(rlnorm(1, log(45), .3))
+}
+idx <- form_quality_indices(
+  d, list(scale=paste0("q",1:12)), list(scale=1:5),
+  synonyms=list(c("q1","q5"), c("q2","q6"), c("q3","q7"), c("q4","q8")),
+  antonyms=list(c("q1","q9"), c("q2","q10"), c("q3","q11"), c("q4","q12")),
+  duration="seconds")
+rules <- form_quality_rules(idx, thresholds=list(
+  even_odd_mad_above=0.5, synonym_mad_above=0.625,
+  antonym_mad_above=0.625, mahalanobis_p_below=0.001,
+  speeding_ratio_below=0.4, near_duplicate=TRUE,
+  longstring_prop_at_least=0.9, irv_normalized_at_most=0.05),
+  min_signals=2)
+rules$summary
+flagged <- rules$review$flagged_for_review
+c(flagged=sum(flagged, na.rm=TRUE),
+  sensitivity=mean(flagged[planted!="genuine"], na.rm=TRUE),
+  specificity=mean(!flagged[planted=="genuine"], na.rm=TRUE))
+round(tapply(flagged, planted, mean, na.rm=TRUE), 3)
+```
+
+Straightliners are caught; random responders with normal duration are
+the structural weak point of any specific two-signal rule. In the phase
+validation (25 replicates, 5% and 15% contamination) the rule kept
+specificity at 0.989 while sensitivity stayed near 0.50. Raising
+sensitivity means less specific thresholds or `min_signals=1`, at a
+declared cost to specificity -- the analyst's trade-off, not a package
+default. The design-based sensitivity of an estimate to the reviewed set
+is reported, with an interval for the displacement, by
+`form_quality_sensitivity_design()`; the retained domain is a different
+estimand and weights are not recalibrated.
+
+# 5. Nonresponse: propensities, R-indicators, and their limits
+
+With frame auxiliaries for respondents and nonrespondents,
+`form_nonresponse_audit()` fits a response-propensity model and declares
+its predictive power; `form_r_indicator()` summarises representativeness
+as `R = 1 - 2*SD(propensities)` with unconditional and conditional
+partials that localise which auxiliary -- and which category -- is
+under-represented. The simulation plants a strong tenure effect
+(tenants respond less) so the partials have a known target.
+
+```{r nonresponse-sim}
+set.seed(20261220)
+N <- 4000
+frame <- data.frame(
+  region=factor(sample(c("Central","East","West"), N, TRUE, c(.4,.35,.25))),
+  tenure=factor(sample(c("owner","tenant"), N, TRUE, c(.7,.3))),
+  area=rlnorm(N, log(12), .8))
+eta <- 0.9 - 1.6*(frame$tenure=="tenant") +
+  0.4*(frame$region=="East") - 0.3*(frame$region=="West")
+responded <- runif(N) < plogis(eta)
+mean(responded)
+aud <- form_nonresponse_audit(frame, responded, c("region","tenure","area"))
+aud$summary[, c("response_rate","auc","mcfadden_r2")]
+ri <- form_r_indicator(aud, partial="both")
+ri$summary
+ri$partial_unconditional
+head(ri$partial_unconditional_categories, 3)
+```
+
+A high R does **not** guarantee absence of nonresponse bias: it only says
+estimated propensities are similar given the declared auxiliaries. In the
+phase validation, an MNAR mechanism driven by an unobserved variable
+produced R = 0.979 with a respondent-mean bias of about 0.47 outcome SD.
+That limitation is printed on every R-indicator object. The standardised
+bias bound `CV(propensity)` is an upper bound under the propensity model,
+not an estimate of the actual bias.
+
+# 6. Disclosure: survey metadata in reports and tables
+
+`form_survey_metadata()` records what a reader needs to judge the survey
+-- target population, frame, design type, mode, field dates, gross and
+respondent n, response rate *and its definition*, weighting and margin
+source, AI/coder use, DEFF and effective n. Unreported fields stay
+explicitly "Not reported"; the response rate is never computed from the
+counts behind the analyst's back, and arithmetic inconsistencies become
+flags, not silent corrections.
+
+```{r metadata}
+md <- form_survey_metadata(
+  target_population="Family farms in the study region",
+  frame="Extension registry", design_type="probability",
+  mode="face-to-face", n_invited=N, n_respondents=sum(responded),
+  response_rate=round(mean(responded), 3),
+  response_rate_definition="AAPOR RR2",
+  weighting="Base weights; nonresponse adjustment by tenure/region",
+  deff=1.38, n_eff=round(sum(responded)/1.38))
+cat(form_metadata_block(md), sep="\n")
+```
+
+The same object flows into `form_report(..., metadata=md)` as a
+survey-metadata section and into `form_table(x, metadata=md)` as a
+`survey_metadata` field/value table plus notes; without it, both declare
+the absence instead of omitting the topic.
+
+```{r metadata-table}
+f <- ca_fit(matrix(c(30,10,12,28), 2), backend="native")
+form_table(f, metadata=md)$raw$survey_metadata
+any(grepl("not reported", form_table(f)$notes))
+```
+
+# 7. Planning: categorical power with design inflation
+
+`form_power_categorical()` covers two proportions, chi-squared, logistic
+(binary and continuous predictor), ordinal (Whitehead) and
+cluster-proportion designs. The effect must be declared -- there is no
+silent Cohen "medium" -- post hoc ("observed") power is refused, and the
+answer is never a single n: the object returns analysable and field n,
+clusters per arm, achieved power, a power-by-n curve and the minimum
+detectable effect. Inflation order is declared: multiplicity-adjusted
+alpha, then cluster DEFF and design DEFF, then nonresponse, then whole
+clusters.
+
+```{r power}
+pw <- form_power_categorical("cluster_proportion",
+                             list(p1=0.30, p2=0.45),
+                             icc=0.05, cluster_size=20, nonresponse=0.15)
+pw$summary
+pw$curve
+form_power_categorical("two_proportions", list(p1=0.30, p2=0.45),
+                       nonresponse=0.15)$summary[, c("n_field_required",
+                                                      "achieved_power")]
+form_power_categorical("ordinal",
+                       list(odds_ratio=2, probs=c(.3,.4,.3)))$summary[
+                         , c("n_field_required","achieved_power")]
+```
+
+These are planning approximations (normal / noncentral chi-squared /
+Whitehead). Formula-versus-simulation validation found the chi-squared
+form conservative at small N and the cluster normal approximation
+optimistic with few clusters analysed by a Welch t-test; both deviations
+are declared in the object's limitations, and `simulate=TRUE` with a
+declared seed checks power by simulation.
+
+# 8. Multiple-imputation diagnostics
+
+`form_mi_diagnostics()` inspects an existing imputation -- trace
+behaviour across `mice` chains (a Gelman-Rubin-style R-hat), plausibility
+of imputed versus observed distributions, fraction of missing information
+(FMI) with a recommended `m`, and optional seeded overimputation. It does
+not replace the delta-MNAR sensitivity already in
+`form_missing_sensitivity()`; it tells you whether the imputation you ran
+behaved.
+
+```{r mi-diagnostics, eval=has_mice}
+set.seed(20261220)
+sim <- data.frame(x=rnorm(300))
+sim$y <- 2 + 1.5*sim$x + rnorm(300)
+sim$y[runif(300) < plogis(-0.6 + 0.9*sim$x)] <- NA
+mean(is.na(sim$y))
+mi <- form_impute_multiple(sim, c("x","y"), m=20, maxit=20, seed=20261220)
+dg <- form_mi_diagnostics(mi)
+dg$fmi
+dg$flags[dg$flags$status!="ok", ]
+```
+
+The plausibility flag here is expected under MAR: missingness depends on
+`x`, so imputed `y` values are legitimately larger than observed ones.
+Flags are review prompts with declared thresholds, not verdicts.
+
+# 9. Declared limitations of the 0.4.0 layer
+
+- Percentile-bootstrap intervals elsewhere in the package undercover for
+  MCA/CA eigenvalues and alpha/omega (0.89--0.92 against nominal 0.95 in
+  the 0.3.0 confirmatory simulation); where the new layer offers
+  intervals they are t intervals on design-based standard errors, and the
+  bootstrap caveat is redeclared on the objects.
+- A single-sample DEFF is noisy (median absolute relative error 13.7% in
+  validation, against a 10% target); report it as an estimate.
+- The two-signal quality rule is conservative (sensitivity near 0.50 in
+  validation mixtures, specificity 0.989); even-odd correlation and
+  Mahalanobis distance are weak signals on short ordinal scales.
+- R-indicators see only declared auxiliaries; R near 1 coexisted with
+  0.47 SD bias under planted MNAR. No confidence interval for R is
+  provided in this version.
+- Power formulas are planning approximations; few-cluster and
+  sparse-cell cases should be checked by simulation.
+- Windows 11 validation remains MANUAL, as for the rest of the package.
+  Bundled and simulated data in this vignette are teaching data with
+  known truth, not empirical evidence.

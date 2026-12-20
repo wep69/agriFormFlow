@@ -15,7 +15,11 @@ form_report(
   effect_B = 199,
   plots = TRUE,
   keep_md = TRUE,
-  extras = list()
+  extras = list(),
+  language = c("en", "pt-BR"),
+  interpretation = TRUE,
+  top_n = 5L,
+  adjusted_inertia = TRUE
 )
 }
 \arguments{
@@ -39,7 +43,20 @@ form_report(
 
 \item{keep_md}{Retain the intermediate Markdown source for rendered reports.}
 
-\item{extras}{Optional named list of advanced agriFormFlow result objects to append to the report.}
+\item{extras}{Optional named list of advanced agriFormFlow result objects to append to
+  the report.}
+
+\item{language}{Narrative language, English or Brazilian Portuguese. Technical column
+  identifiers, original labels and backend messages are preserved.}
+
+\item{interpretation}{Include deterministic narrative in addition to numerical tables.
+  Methodological cautions remain when false.}
+
+\item{top_n}{Maximum number of entries per axis in rankings computed for fitted objects.
+  Precomputed diagnostic objects retain their stored filters and rankings.}
+
+\item{adjusted_inertia}{Include full ordinary MCA spectrum when eligible (requires an
+  additional SVD).}
 }
 \value{
 Invisibly returns the normalized report path.
@@ -52,7 +69,8 @@ set.seed(21)
 d <- data.frame(region=factor(sample(c("N","S","C"),50,TRUE)),
   adopt=factor(sample(c("yes","no"),50,TRUE)),
   soil=factor(sample(c("tested","not"),50,TRUE)), area=rlnorm(50))
-f1<-tempfile(fileext=".md"); form_report(d,f1,format="md",outcome="adopt",effect_B=9,plots=FALSE)
+f1<-tempfile(fileext=".md"); form_report(d,f1,format="md",outcome="adopt",effect_B=9,
+  plots=FALSE)
 a <- form_analysis(d, outcome="adopt", mca_method="indicator", effect_B=0)
 f2 <- tempfile(fileext=".md")
 form_report(a, f2, format="md", plots=FALSE)

@@ -27,10 +27,16 @@ An `agri_mca_dimdesc` object.
 \description{
 Describe MCA dimensions with variables and categories
 }
+\details{
+Native summaries share the diagnostic definitions in \code{mca_diagnostics}.
+The legacy p_value column is NA because axes are selected on the same data.
+Explicit GDAtools output is preserved and its significance is exploratory.
+}
 \examples{
 set.seed(103)
 d<-data.frame(irrig=factor(sample(c("drip","sprinkler","rainfed"),100,TRUE)),
-  advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy","hard"),100,TRUE)))
+  advice=factor(sample(c("yes","no"),100,TRUE)),market=factor(sample(c("easy","hard"),
+    100,TRUE)))
 if(requireNamespace("ca",quietly=TRUE)){m<-mca_fit(d,method="indicator");mca_dimdesc(m)}
 if(requireNamespace("ca",quietly=TRUE)) {
   m <- mca_fit(d, method="indicator")

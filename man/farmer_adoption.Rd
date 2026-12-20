@@ -5,7 +5,7 @@
 \alias{farmer_adoption}
 \title{Farmer technology-adoption questionnaire}
 \format{
-A data frame with 180 rows.
+A data frame with 240 rows.
 }
 \usage{
 data(farmer_adoption)
@@ -16,3 +16,12 @@ technology adoption, extension access, irrigation, soil testing, ordinal farm
 size, and quantitative farm area/yield. It is not field evidence.
 }
 \keyword{datasets}
+\examples{
+# Example 1: structure of the synthetic teaching data
+data(farmer_adoption)
+str(farmer_adoption)
+# Example 2: adoption by extension access
+table(farmer_adoption$extension, farmer_adoption$adoption)
+# Example 3: association test on the same table
+assoc_test(farmer_adoption, "extension", "adoption")
+}

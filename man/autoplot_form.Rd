@@ -13,7 +13,8 @@ autoplot_form(object, type = NULL, axes = c(1, 2), ...)
 
 \item{axes}{Axes for CA/MCA maps.}
 
-\item{...}{Additional arguments.}
+\item{...}{Additional arguments, forwarded to \code{form_plot_ca()} or
+  \code{form_plot_mca()} for current correspondence objects.}
 }
 \value{
 A ggplot object.

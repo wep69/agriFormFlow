@@ -27,13 +27,21 @@ Three-dimensional Graphics: The ca Package. Journal of Statistical Software,
 20(3), 1-13. doi:10.18637/jss.v020.i03.
 }
 \author{
-\strong{Maintainer}: Walter Esfrain Pereira \email{walterufpb@yahoo.com.br} (\href{https://orcid.org/0000-0003-1085-0191}{ORCID}) [copyright holder]
+\strong{Maintainer}: Walter Esfrain Pereira \email{walterufpb@yahoo.com.br}
+  (\href{https://orcid.org/0000-0003-1085-0191}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Walter Esfrain Pereira \email{walterufpb@yahoo.com.br} (\href{https://orcid.org/0000-0003-1085-0191}{ORCID}) [copyright holder]
-  \item Magali Haidee Pereira Martinez (\href{https://orcid.org/0009-0009-5419-959X}{ORCID})
+  \item Walter Esfrain Pereira \email{walterufpb@yahoo.com.br}
+    (\href{https://orcid.org/0000-0003-1085-0191}{ORCID}) [copyright holder]
+  \item Magali Haidee Pereira Martinez
+    (\href{https://orcid.org/0009-0009-5419-959X}{ORCID})
 }
 
 }
 \keyword{internal}
+\examples{
+# Example 1: installed version and teaching datasets
+packageVersion("agriFormFlow")
+data(package = "agriFormFlow")$results[, "Item"]
+}

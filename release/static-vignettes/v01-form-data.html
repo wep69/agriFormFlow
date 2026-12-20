@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Form Data, Dictionaries, Recoding, Provenance, and Import</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Form Data, Dictionaries, Recoding, Provenance, and
+Import</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-data-preparation-deserves-its-own-vignette"
+id="toc-why-data-preparation-deserves-its-own-vignette">1. Why data
+preparation deserves its own vignette</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#the-raw-export-is-not-the-analysis-dataset"
+id="toc-the-raw-export-is-not-the-analysis-dataset">3. The raw export is
+not the analysis dataset</a></li>
+<li><a href="#start-with-a-metadata-aware-object"
+id="toc-start-with-a-metadata-aware-object">4. Start with a
+metadata-aware object</a></li>
+<li><a href="#build-a-richer-data-dictionary"
+id="toc-build-a-richer-data-dictionary">5. Build a richer data
+dictionary</a>
+<ul>
+<li><a href="#why-thematic-blocks-matter"
+id="toc-why-thematic-blocks-matter">5.1 Why thematic blocks
+matter</a></li>
+<li><a href="#why-units-matter" id="toc-why-units-matter">5.2 Why units
+matter</a></li>
+</ul></li>
+<li><a href="#storage-type-versus-scientific-type"
+id="toc-storage-type-versus-scientific-type">6. Storage type versus
+scientific type</a></li>
+<li><a href="#explicit-preparation-with-form_prepare"
+id="toc-explicit-preparation-with-form_prepare">7. Explicit preparation
+with <code>form_prepare()</code></a></li>
+<li><a href="#recoding-principles" id="toc-recoding-principles">8.
+Recoding principles</a>
+<ul>
+<li><a href="#never-let-numeric-codes-create-artificial-distances"
+id="toc-never-let-numeric-codes-create-artificial-distances">8.1 Never
+let numeric codes create artificial distances</a></li>
+<li><a href="#preserve-ordered-categories-only-when-the-order-is-real"
+id="toc-preserve-ordered-categories-only-when-the-order-is-real">8.2
+Preserve ordered categories only when the order is real</a></li>
+<li><a href="#recode-labels-not-meaning"
+id="toc-recode-labels-not-meaning">8.3 Recode labels, not
+meaning</a></li>
+<li><a href="#keep-a-mapping-table-for-consequential-recodes"
+id="toc-keep-a-mapping-table-for-consequential-recodes">8.4 Keep a
+mapping table for consequential recodes</a></li>
+</ul></li>
+<li><a
+href="#missing-value-codes-belong-to-preparation-not-post-hoc-cleanup"
+id="toc-missing-value-codes-belong-to-preparation-not-post-hoc-cleanup">9.
+Missing-value codes belong to preparation, not post hoc cleanup</a></li>
+<li><a href="#local-file-import" id="toc-local-file-import">10. Local
+file import</a>
+<ul>
+<li><a href="#csv" id="toc-csv">10.1 CSV</a></li>
+<li><a href="#rds" id="toc-rds">10.2 RDS</a></li>
+<li><a href="#excel-spss-and-stata" id="toc-excel-spss-and-stata">10.3
+Excel, SPSS, and Stata</a></li>
+</ul></li>
+<li><a
+href="#provenance-should-be-informative-enough-to-reconstruct-the-source"
+id="toc-provenance-should-be-informative-enough-to-reconstruct-the-source">11.
+Provenance should be informative enough to reconstruct the
+source</a></li>
+<li><a href="#online-connectors" id="toc-online-connectors">12. Online
+connectors</a>
+<ul>
+<li><a
+href="#why-connectors-are-wrappers-rather-than-new-statistical-engines"
+id="toc-why-connectors-are-wrappers-rather-than-new-statistical-engines">12.1
+Why connectors are wrappers rather than new statistical engines</a></li>
+</ul></li>
+<li><a href="#kobotoolbox-and-field-oriented-agronomic-surveys"
+id="toc-kobotoolbox-and-field-oriented-agronomic-surveys">13.
+KoboToolbox and field-oriented agronomic surveys</a></li>
+<li><a href="#harmonizing-multiple-collection-waves"
+id="toc-harmonizing-multiple-collection-waves">14. Harmonizing multiple
+collection waves</a></li>
+<li><a href="#a-complete-preparation-workflow"
+id="toc-a-complete-preparation-workflow">15. A complete preparation
+workflow</a></li>
+<li><a href="#interpretation-checkpoint-when-is-preparation-complete"
+id="toc-interpretation-checkpoint-when-is-preparation-complete">16.
+Interpretation checkpoint: when is preparation complete?</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">17. Common
+mistakes</a>
+<ul>
+<li><a href="#editing-the-raw-spreadsheet-by-hand"
+id="toc-editing-the-raw-spreadsheet-by-hand">17.1 Editing the raw
+spreadsheet by hand</a></li>
+<li><a
+href="#converting-every-character-variable-to-a-factor-automatically"
+id="toc-converting-every-character-variable-to-a-factor-automatically">17.2
+Converting every character variable to a factor automatically</a></li>
+<li><a href="#converting-every-numeric-field-to-quantitative-data"
+id="toc-converting-every-numeric-field-to-quantitative-data">17.3
+Converting every numeric field to quantitative data</a></li>
+<li><a
+href="#dropping-unused-categories-without-checking-the-instrument"
+id="toc-dropping-unused-categories-without-checking-the-instrument">17.4
+Dropping unused categories without checking the instrument</a></li>
+<li><a href="#trimming-whitespace-without-checking-meaningful-text"
+id="toc-trimming-whitespace-without-checking-meaningful-text">17.5
+Trimming whitespace without checking meaningful text</a></li>
+<li><a href="#embedding-api-credentials-in-a-vignette-or-script"
+id="toc-embedding-api-credentials-in-a-vignette-or-script">17.6
+Embedding API credentials in a vignette or script</a></li>
+</ul></li>
+<li><a href="#reporting-preparation-in-a-methods-section"
+id="toc-reporting-preparation-in-a-methods-section">18. Reporting
+preparation in a methods section</a></li>
+<li><a href="#what-this-vignette-does-not-cover"
+id="toc-what-this-vignette-does-not-cover">19. What this vignette does
+not cover</a></li>
+<li><a href="#starter-script-for-a-new-project"
+id="toc-starter-script-for-a-new-project">20. Starter script for a new
+project</a></li>
+<li><a href="#applied-exercise-reconstruct-a-defensible-coding-decision"
+id="toc-applied-exercise-reconstruct-a-defensible-coding-decision">21.
+Applied exercise: reconstruct a defensible coding decision</a></li>
+<li><a href="#data-dictionary-review-checklist"
+id="toc-data-dictionary-review-checklist">22. Data-dictionary review
+checklist</a></li>
+<li><a href="#reproducibility-exercise-separate-correction-from-source"
+id="toc-reproducibility-exercise-separate-correction-from-source">23.
+Reproducibility exercise: separate correction from source</a></li>
+<li><a href="#what-to-archive-with-a-published-dataset"
+id="toc-what-to-archive-with-a-published-dataset">24. What to archive
+with a published dataset</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">25. Final
+perspective</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-data-preparation-deserves-its-own-vignette">1. Why data
+preparation deserves its own vignette</h1>
+<p>Questionnaire analysis often fails before the first statistical test.
+The most damaging errors are frequently semantic rather than
+computational: a code is interpreted as a number, a skip pattern is
+converted to ordinary missingness, an ordered response loses its order,
+two survey waves use the same column name for different questions, or a
+data export is overwritten after recoding and the original instrument
+can no longer be reconstructed.</p>
+<p><code>agriFormFlow</code> treats data preparation as a scientific
+step. The aim is not to automate every possible cleaning rule. The aim
+is to make the rules explicit, auditable, and reproducible so that a
+later association test, CA/MCA map, or survey estimate refers to the
+intended variable rather than to an accidental spreadsheet
+representation.</p>
+<p>This principle is consistent with applied categorical-data analysis
+more generally: the response scale, sampling mechanism, and coding
+scheme are part of the definition of the statistical problem <span
+class="citation" data-cites="agresti2018">(<a href="#ref-agresti2018"
+role="doc-biblioref">Agresti 2018</a>)</span>. In a questionnaire
+workflow, metadata provide the bridge between the instrument and that
+statistical definition.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish variable storage class from scientific measurement
+scale;</li>
+<li>use <code>form_dictionary()</code> to document questions, blocks,
+and units;</li>
+<li>attach provenance and metadata using <code>form_data()</code>;</li>
+<li>perform explicit recoding with <code>form_prepare()</code> while
+preserving an audit trail;</li>
+<li>import local CSV, Excel, SPSS, Stata, and RDS data through one
+interface;</li>
+<li>understand how online connectors are integrated without embedding
+credentials in the package;</li>
+<li>recognize common preparation errors before they propagate to
+inference;</li>
+<li>prepare a clean handoff from instrument metadata to the audit and
+planning stages.</li>
+</ol>
+<h1 id="the-raw-export-is-not-the-analysis-dataset">3. The raw export is
+not the analysis dataset</h1>
+<p>A robust project should usually contain at least three layers:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Purpose</th>
+<th>Should it be edited manually?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw export</td>
+<td>Exact copy of the source system</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Prepared analytical data</td>
+<td>Explicit recodes and type declarations</td>
+<td>Only through reproducible code</td>
+</tr>
+<tr class="odd">
+<td>Metadata/dictionary</td>
+<td>Question text, units, blocks, codes, provenance</td>
+<td>Yes, but changes should be versioned</td>
+</tr>
+</tbody>
+</table>
+<p>The raw export is evidence. It should remain unchanged. If a
+correction is needed, create a preparation script that records what was
+changed and why.</p>
+<p>A variable named <code>Q17</code> may represent a nominal category,
+an ordered rating, a count, a physical measurement, a checkbox
+indicator, or a skip-dependent field. Spreadsheet software cannot infer
+that meaning reliably.</p>
+<h1 id="start-with-a-metadata-aware-object">4. Start with a
+metadata-aware object</h1>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> <span class="fu">list</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">source =</span> <span class="st">&quot;synthetic teaching data&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">study =</span> <span class="st">&quot;technology adoption&quot;</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">package =</span> <span class="st">&quot;agriFormFlow&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>f</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(f<span class="sc">$</span>dictionary)</span></code></pre></div>
+<p><code>form_data()</code> does not magically know the original
+questionnaire. When no explicit dictionary is supplied, it creates a
+structural starting point from the data. The next step is to replace
+generic information with questionnaire-specific metadata.</p>
+<h1 id="build-a-richer-data-dictionary">5. Build a richer data
+dictionary</h1>
+<p>A useful dictionary should answer at least four questions:</p>
+<ul>
+<li>What was asked?</li>
+<li>What does each response mean?</li>
+<li>Which thematic block does the item belong to?</li>
+<li>Is there a measurement unit or other contextual information?</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>questions <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;Agroecological region&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">farm_size =</span> <span class="st">&quot;Farm-size class&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">extension =</span> <span class="st">&quot;Main source or access to technical assistance&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="st">&quot;Adopted the target technology?&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="st">&quot;Uses soil testing as a management practice&quot;</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="st">&quot;Irrigation system or status&quot;</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">area_ha =</span> <span class="st">&quot;Cultivated area&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>blocks <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;farm profile&quot;</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">farm_size =</span> <span class="st">&quot;farm profile&quot;</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">extension =</span> <span class="st">&quot;information access&quot;</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="st">&quot;technology adoption&quot;</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="st">&quot;soil management&quot;</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="st">&quot;water management&quot;</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">area_ha =</span> <span class="st">&quot;farm profile&quot;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>units <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">area_ha =</span> <span class="st">&quot;ha&quot;</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>dict <span class="ot">&lt;-</span> <span class="fu">form_dictionary</span>(</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">questions =</span> questions,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">blocks =</span> blocks,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">units =</span> units</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(dict, <span class="dv">10</span>), <span class="at">caption =</span> <span class="st">&quot;Illustrative questionnaire dictionary&quot;</span>)</span></code></pre></div>
+<p>Attach it to the data:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">dictionary =</span> dict,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> <span class="fu">list</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">source =</span> <span class="st">&quot;agriFormFlow teaching data&quot;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">analyst_note =</span> <span class="st">&quot;dictionary created explicitly in v01&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>f2<span class="sc">$</span>dictionary</span></code></pre></div>
+<h2 id="why-thematic-blocks-matter">5.1 Why thematic blocks matter</h2>
+<p>Blocks are not merely labels. They help distinguish conceptual
+domains. For example, variables describing farm structure should not
+automatically be treated as items of the same scale as attitudes toward
+technical assistance. In MFA, blocks can define variable groups. In
+reporting, block labels help readers see which portions of a
+questionnaire feed each analysis.</p>
+<h2 id="why-units-matter">5.2 Why units matter</h2>
+<p>A numeric column without a unit is incomplete metadata.
+<code>area_ha = 5</code> and <code>area_m2 = 5</code> are not
+interchangeable. Units are especially important when forms combine
+agronomic measurements with questionnaire items, for example soil-test
+values, farm area, labor days, crop yield, or fertilizer dose.</p>
+<h1 id="storage-type-versus-scientific-type">6. Storage type versus
+scientific type</h1>
+<p>Consider the following deliberately messy data:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">size =</span> <span class="fu">c</span>(<span class="st">&quot;small&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;large&quot;</span>, <span class="st">&quot;small&quot;</span>, <span class="st">&quot;medium&quot;</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="fu">c</span>(<span class="st">&quot;Y&quot;</span>, <span class="st">&quot;N&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;N&quot;</span>, <span class="st">&quot;Y&quot;</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">area =</span> <span class="fu">c</span>(<span class="st">&quot;4.2&quot;</span>, <span class="st">&quot;10.1&quot;</span>, <span class="st">&quot;22.0&quot;</span>, <span class="st">&quot;7.5&quot;</span>, <span class="st">&quot;12.3&quot;</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">region_code =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(d)</span></code></pre></div>
+<p><code>area</code> is stored as character but is scientifically
+quantitative. <code>region_code</code> is stored as numeric but is
+scientifically nominal. <code>size</code> contains an intrinsic order.
+<code>soil_test</code> contains abbreviated category labels.</p>
+<p>An analytical script should make these choices explicit instead of
+hoping that a downstream function guesses correctly.</p>
+<h1 id="explicit-preparation-with-form_prepare">7. Explicit preparation
+with <code>form_prepare()</code></h1>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> <span class="fu">form_prepare</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors =</span> <span class="fu">c</span>(<span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;region_code&quot;</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">ordered =</span> <span class="fu">list</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">c</span>(<span class="st">&quot;small&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;large&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">numeric =</span> <span class="st">&quot;area&quot;</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">recode =</span> <span class="fu">list</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">soil_test =</span> <span class="fu">c</span>(<span class="at">Y =</span> <span class="st">&quot;yes&quot;</span>, <span class="at">N =</span> <span class="st">&quot;no&quot;</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">region_code =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;North&quot;</span>, <span class="st">`</span><span class="at">2</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Central&quot;</span>, <span class="st">`</span><span class="at">3</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Coastal&quot;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(prepared<span class="sc">$</span>data)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>prepared<span class="sc">$</span>dictionary</span></code></pre></div>
+<p>The important point is not that the package can change classes. Base
+R can do that. The value is that the preparation is centralized and
+visible.</p>
+<p>A reviewer can now read the script and see that:</p>
+<ul>
+<li>farm size was intentionally ordered;</li>
+<li>soil-testing labels were expanded;</li>
+<li>the apparent numeric region code was treated as a factor;</li>
+<li>farm area was converted to numeric.</li>
+</ul>
+<h1 id="recoding-principles">8. Recoding principles</h1>
+<h2 id="never-let-numeric-codes-create-artificial-distances">8.1 Never
+let numeric codes create artificial distances</h2>
+<p>If <code>1 = rainfed</code>, <code>2 = sprinkler</code>, and
+<code>3 = drip</code>, the arithmetic expression <code>3 - 1 = 2</code>
+has no scientific interpretation. A PCA or correlation computed on those
+codes would impose an artificial metric.</p>
+<h2 id="preserve-ordered-categories-only-when-the-order-is-real">8.2
+Preserve ordered categories only when the order is real</h2>
+<p>A scale such as
+<code>Never &lt; Rarely &lt; Sometimes &lt; Often &lt; Always</code> is
+ordinal. A list such as
+<code>cooperative &lt; retailer &lt; extension</code> is not ordered
+simply because the questionnaire printed the categories in that
+sequence.</p>
+<h2 id="recode-labels-not-meaning">8.3 Recode labels, not meaning</h2>
+<p>Changing <code>Y/N</code> to <code>Yes/No</code> improves readability
+without changing the measurement scale. Combining
+<code>Very dissatisfied</code> and <code>Dissatisfied</code> into one
+level changes the variable and should be scientifically justified.</p>
+<h2 id="keep-a-mapping-table-for-consequential-recodes">8.4 Keep a
+mapping table for consequential recodes</h2>
+<p>For major harmonization steps, maintain a table such as:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Original</th>
+<th>New</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Y</code></td>
+<td><code>Yes</code></td>
+<td>label expansion only</td>
+</tr>
+<tr class="even">
+<td><code>N</code></td>
+<td><code>No</code></td>
+<td>label expansion only</td>
+</tr>
+<tr class="odd">
+<td><code>1</code> in region code</td>
+<td><code>North</code></td>
+<td>restore nominal label</td>
+</tr>
+<tr class="even">
+<td><code>98</code></td>
+<td><code>Not applicable</code></td>
+<td>semantic questionnaire code</td>
+</tr>
+<tr class="odd">
+<td><code>99</code></td>
+<td><code>Don't know</code></td>
+<td>preserve nonresponse category</td>
+</tr>
+</tbody>
+</table>
+<p>This table is valuable during peer review because it demonstrates
+that data reduction was not arbitrary.</p>
+<h1
+id="missing-value-codes-belong-to-preparation-not-post-hoc-cleanup">9.
+Missing-value codes belong to preparation, not post hoc cleanup</h1>
+<p>Questionnaires frequently use codes such as <code>97</code>,
+<code>98</code>, and <code>99</code>. Their meanings vary by instrument.
+One survey may define <code>98 = not applicable</code>; another may
+define <code>98 = refused</code>.</p>
+<p>The preparation stage should therefore preserve those meanings rather
+than converting all unusual codes to <code>NA</code> immediately. The
+dedicated missingness vignette explains how <code>form_missing()</code>
+distinguishes metadata-aware missingness, passive categories, and
+ordinary missing values.</p>
+<p>A good preparation script records the original codebook meaning
+before any missing-value strategy is applied.</p>
+<h1 id="local-file-import">10. Local file import</h1>
+<p>The same analytical workflow can begin from several common file
+types.</p>
+<h2 id="csv">10.1 CSV</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>tmp_csv <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.csv&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">write.csv</span>(farmer_adoption[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, ], tmp_csv, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>f_csv <span class="ot">&lt;-</span> <span class="fu">form_import</span>(tmp_csv)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>f_csv<span class="sc">$</span>provenance</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(f_csv<span class="sc">$</span>data)</span></code></pre></div>
+<p>CSV files are portable but do not preserve labeled-value metadata
+well. Always keep the external codebook when CSV is used.</p>
+<h2 id="rds">10.2 RDS</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tmp_rds <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.rds&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(farmer_adoption[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, ], tmp_rds)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>f_rds <span class="ot">&lt;-</span> <span class="fu">form_import</span>(tmp_rds)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>f_rds<span class="sc">$</span>provenance</span></code></pre></div>
+<p>RDS preserves R classes more faithfully than CSV, which can be useful
+after an explicit preparation step.</p>
+<h2 id="excel-spss-and-stata">10.3 Excel, SPSS, and Stata</h2>
+<p>The package delegates optional readers to established packages:</p>
+<ul>
+<li>Excel: <code>readxl</code>;</li>
+<li>SPSS/Stata: <code>haven</code>.</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import</span>(<span class="st">&quot;survey.xlsx&quot;</span>, <span class="at">sheet =</span> <span class="dv">2</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import</span>(<span class="st">&quot;survey.sav&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import</span>(<span class="st">&quot;survey.dta&quot;</span>)</span></code></pre></div>
+<p>The analytical object returned by <code>form_import()</code> is
+standardized, but the source-specific semantics are not invented. For
+example, labeled SPSS values should still be reviewed against the
+questionnaire.</p>
+<h1
+id="provenance-should-be-informative-enough-to-reconstruct-the-source">11.
+Provenance should be informative enough to reconstruct the source</h1>
+<p>A useful provenance record may contain:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>example_provenance <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">project =</span> <span class="st">&quot;Extension adoption survey&quot;</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">collection_wave =</span> <span class="st">&quot;2026 dry season&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">source_system =</span> <span class="st">&quot;field form export&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">raw_file =</span> <span class="st">&quot;extension_wave1_raw.csv&quot;</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">received_date =</span> <span class="st">&quot;2026-08-15&quot;</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">preparation_script =</span> <span class="st">&quot;01_prepare_form.R&quot;</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">analyst =</span> <span class="st">&quot;research team&quot;</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">notes =</span> <span class="st">&quot;Raw file stored read-only&quot;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>f3 <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">dictionary =</span> dict,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> example_provenance</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>f3<span class="sc">$</span>provenance</span></code></pre></div>
+<p>Avoid putting passwords, API tokens, respondent names, or other
+sensitive credentials in provenance fields that may be printed or
+shared.</p>
+<h1 id="online-connectors">12. Online connectors</h1>
+<p><code>agriFormFlow</code> can receive rectangular data from several
+external systems through <code>form_import_connector()</code>.
+Authentication and API details remain the responsibility of the source
+package.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cap <span class="ot">&lt;-</span> <span class="fu">form_capabilities</span>()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  cap,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  backend <span class="sc">%in%</span> <span class="fu">c</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;googlesheets4&quot;</span>, <span class="st">&quot;qualtRics&quot;</span>, <span class="st">&quot;REDCapR&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;ruODK&quot;</span>, <span class="st">&quot;robotoolbox&quot;</span>, <span class="st">&quot;limonaid&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Typical calls are intentionally not executed in package vignettes
+because they require external services, credentials, and network
+access.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Google Sheets</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;sheets&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">ss =</span> <span class="st">&quot;https://docs.google.com/spreadsheets/d/...&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="dv">1</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Qualtrics</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;qualtrics&quot;</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">surveyID =</span> <span class="st">&quot;SV_xxxxx&quot;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># REDCap</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;redcap&quot;</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">redcap_uri =</span> <span class="st">&quot;https://example.org/redcap/api/&quot;</span>,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">token =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;REDCAP_TOKEN&quot;</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="co"># ODK Central</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;odk&quot;</span>,</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">svc =</span> <span class="st">&quot;https://central.example.org/v1/projects/1/forms/form.svc&quot;</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="co"># KoboToolbox</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;kobo&quot;</span>,</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">asset_uid =</span> <span class="st">&quot;aBCDef123&quot;</span>,</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">token =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;KOBO_TOKEN&quot;</span>)</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co"># LimeSurvey</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="fu">form_import_connector</span>(</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;limesurvey&quot;</span>,</span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">url =</span> <span class="st">&quot;https://survey.example.org/index.php/admin/remotecontrol&quot;</span>,</span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">username =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;LIMESURVEY_USER&quot;</span>),</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>  <span class="at">password =</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;LIMESURVEY_PASSWORD&quot;</span>)</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2
+id="why-connectors-are-wrappers-rather-than-new-statistical-engines">12.1
+Why connectors are wrappers rather than new statistical engines</h2>
+<p>The scientific analysis should not depend on whether a form was
+collected in KoboToolbox, ODK, Qualtrics, REDCap, LimeSurvey, Google
+Sheets, or a local spreadsheet. Source systems differ in authentication,
+export format, and metadata conventions, but once the data are imported
+and audited, the same categorical-analysis logic applies.</p>
+<h1 id="kobotoolbox-and-field-oriented-agronomic-surveys">13.
+KoboToolbox and field-oriented agronomic surveys</h1>
+<p>KoboToolbox and ODK-style systems are especially relevant when data
+are collected in farms with intermittent connectivity. A questionnaire
+may include GPS, repeated groups, skip logic, photographs, and coded
+choices. The flat analytical table should therefore be understood as a
+projection of a richer form structure.</p>
+<p>Before analysis:</p>
+<ol type="1">
+<li>archive the original form definition if available;</li>
+<li>archive the original export;</li>
+<li>preserve choice labels and codes;</li>
+<li>document any repeated-group flattening;</li>
+<li>verify whether missing cells result from skip logic;</li>
+<li>check whether respondent identifiers are unique and de-identified as
+required.</li>
+</ol>
+<p>The connector only solves acquisition. The dictionary and audit solve
+interpretation.</p>
+<h1 id="harmonizing-multiple-collection-waves">14. Harmonizing multiple
+collection waves</h1>
+<p>Suppose a 2025 questionnaire used:</p>
+<pre class="text"><code>soil_test: No / Yes</code></pre>
+<p>and the 2026 questionnaire used:</p>
+<pre class="text"><code>soil_test: Never / Occasionally / Every season</code></pre>
+<p>The column name is the same, but the measurement scale changed.
+Row-binding the two files without documentation would create a
+misleading variable.</p>
+<p><code>form_schema_diff()</code> in the next vignette is designed to
+detect such changes before pooling waves.</p>
+<h1 id="a-complete-preparation-workflow">15. A complete preparation
+workflow</h1>
+<p>The following sequence is recommended for a new project.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Import without overwriting the raw source.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">form_import</span>(<span class="st">&quot;raw/extension_survey_2026.xlsx&quot;</span>, <span class="at">sheet =</span> <span class="dv">1</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Build a questionnaire dictionary.</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>dict <span class="ot">&lt;-</span> <span class="fu">form_dictionary</span>(</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>data,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">questions =</span> question_text,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">blocks =</span> thematic_blocks,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">units =</span> measurement_units</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Attach provenance.</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>obj <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>data,</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">dictionary =</span> dict,</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> <span class="fu">list</span>(</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">raw_file =</span> <span class="st">&quot;raw/extension_survey_2026.xlsx&quot;</span>,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">preparation =</span> <span class="st">&quot;scripts/01_prepare.R&quot;</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Apply explicit type declarations and recodes.</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> <span class="fu">form_prepare</span>(</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>  obj<span class="sc">$</span>data,</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors =</span> nominal_variables,</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">ordered =</span> ordered_level_definitions,</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">numeric =</span> quantitative_variables,</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">recode =</span> declared_recodes</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Audit the prepared object before analysis.</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>aud <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(prepared<span class="sc">$</span>data)</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(aud)</span></code></pre></div>
+<h1 id="interpretation-checkpoint-when-is-preparation-complete">16.
+Interpretation checkpoint: when is preparation complete?</h1>
+<p>Preparation is complete enough for analysis when the following
+statements are true:</p>
+<ul>
+<li>every analytical variable has a scientific meaning that can be
+stated in one sentence;</li>
+<li>factor levels correspond to questionnaire categories rather than
+accidental spreadsheet formatting;</li>
+<li>ordered variables have an explicit level sequence;</li>
+<li>physical measurements have correct units;</li>
+<li>special missing/nonresponse codes are documented;</li>
+<li>derived variables have reproducible definitions;</li>
+<li>the original raw file remains unchanged;</li>
+<li>external connector credentials are not embedded in analysis
+files;</li>
+<li>data from multiple waves have compatible schemas or documented
+harmonization rules.</li>
+</ul>
+<p>If any of these statements is false, more preparation is usually more
+valuable than a more advanced statistical method.</p>
+<h1 id="common-mistakes">17. Common mistakes</h1>
+<h2 id="editing-the-raw-spreadsheet-by-hand">17.1 Editing the raw
+spreadsheet by hand</h2>
+<p>This destroys reproducibility because the correction is invisible.
+Keep the raw file read-only and express the correction in code.</p>
+<h2
+id="converting-every-character-variable-to-a-factor-automatically">17.2
+Converting every character variable to a factor automatically</h2>
+<p>Some text fields are identifiers or free-text responses. They should
+not automatically become analytical categories.</p>
+<h2 id="converting-every-numeric-field-to-quantitative-data">17.3
+Converting every numeric field to quantitative data</h2>
+<p>Questionnaire codes are often numeric labels rather than
+measurements.</p>
+<h2 id="dropping-unused-categories-without-checking-the-instrument">17.4
+Dropping unused categories without checking the instrument</h2>
+<p>An absent category can mean no respondent selected it, or it can
+indicate that an expected response option was lost during import.</p>
+<h2 id="trimming-whitespace-without-checking-meaningful-text">17.5
+Trimming whitespace without checking meaningful text</h2>
+<p>Trimming is generally useful for coded labels, but free-text
+responses may require a different cleaning strategy.</p>
+<h2 id="embedding-api-credentials-in-a-vignette-or-script">17.6
+Embedding API credentials in a vignette or script</h2>
+<p>Use environment variables or the authentication system of the source
+package. Shared code should never expose private tokens.</p>
+<h1 id="reporting-preparation-in-a-methods-section">18. Reporting
+preparation in a methods section</h1>
+<p>A concise methods description should state:</p>
+<ul>
+<li>the original data source and collection platform;</li>
+<li>the unit of observation;</li>
+<li>how questionnaire labels and units were preserved;</li>
+<li>which variables were treated as nominal, ordinal, or
+quantitative;</li>
+<li>how special missing codes and skip logic were handled;</li>
+<li>whether multiple waves were harmonized;</li>
+<li>whether any categories were collapsed or recoded;</li>
+<li>the software used for import and preparation.</li>
+</ul>
+<p>A defensible sentence is more informative than “data were cleaned in
+R.” For example:</p>
+<blockquote>
+<p>Questionnaire exports were archived unchanged. Variable labels,
+thematic blocks, response scales, and measurement units were encoded in
+an explicit data dictionary. Nominal and ordered fields were declared
+from the instrument rather than inferred from storage type, and all
+recodes were applied reproducibly before statistical analysis.</p>
+</blockquote>
+<h1 id="what-this-vignette-does-not-cover">19. What this vignette does
+not cover</h1>
+<p>This vignette does not decide whether missing values should be
+imputed, whether rare categories should be collapsed, or which
+inferential test should be used. Those decisions depend on the structure
+discovered after preparation.</p>
+<p>Continue with <code>v02-data-audit.Rmd</code> to diagnose the
+prepared dataset, semantic missingness, sparse categories, and schema
+changes. Then use <code>v03-contingency-tables.Rmd</code> for
+inferential categorical analysis.</p>
+<h1 id="starter-script-for-a-new-project">20. Starter script for a new
+project</h1>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep this path immutable.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>raw_file <span class="ot">&lt;-</span> <span class="st">&quot;raw/questionnaire_export.csv&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Import.</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">form_import</span>(raw_file)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Define metadata from the questionnaire.</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>dict <span class="ot">&lt;-</span> <span class="fu">form_dictionary</span>(</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>data,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">questions =</span> <span class="fu">c</span>(</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="st">&quot;Production region&quot;</span>,</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">adoption =</span> <span class="st">&quot;Adopted the recommended practice?&quot;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">blocks =</span> <span class="fu">c</span>(</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="st">&quot;farm profile&quot;</span>,</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">adoption =</span> <span class="st">&quot;technology adoption&quot;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Attach provenance.</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>obj <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>data,</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">dictionary =</span> dict,</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> <span class="fu">list</span>(</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">raw_file =</span> raw_file,</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">script =</span> <span class="st">&quot;01_prepare.R&quot;</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Declare analytical types explicitly.</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> <span class="fu">form_prepare</span>(</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>  obj<span class="sc">$</span>data,</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Hand off to the audit stage.</span></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="fu">form_audit</span>(prepared<span class="sc">$</span>data)</span></code></pre></div>
+<h1 id="applied-exercise-reconstruct-a-defensible-coding-decision">21.
+Applied exercise: reconstruct a defensible coding decision</h1>
+<p>Consider a new fertilizer-advice form exported with four fields:</p>
+<pre class="text"><code>farm_id       source_code       confidence       area
+A01           1                 3                4,5
+A02           3                 1                12,0
+A03           2                 2                7,3</code></pre>
+<p>The codebook states that <code>source_code</code> uses
+<code>1 = public extension</code>, <code>2 = cooperative</code>, and
+<code>3 = private consultant</code>; <code>confidence</code> uses
+<code>1 = low</code>, <code>2 = moderate</code>, and
+<code>3 = high</code>; and <code>area</code> is cultivated area in
+hectares, exported with a comma decimal separator.</p>
+<p>A weak preparation would coerce every field to numeric and
+immediately calculate correlations. That would create three errors.
+<code>farm_id</code> is an identifier, <code>source_code</code> is
+nominal despite its numeric storage, and <code>confidence</code> is
+ordinal. In addition, the area field requires a locale-aware numeric
+conversion rather than treating the comma as punctuation to delete
+indiscriminately.</p>
+<p>A defensible plan is:</p>
+<ol type="1">
+<li>retain <code>farm_id</code> for row traceability but exclude it from
+ordinary multivariate factor analysis;</li>
+<li>restore <code>source_code</code> to a factor with its original
+labels;</li>
+<li>restore <code>confidence</code> to an ordered factor using the
+instrument-defined progression;</li>
+<li>parse <code>area</code> as a quantitative variable measured in
+hectares;</li>
+<li>record all four decisions in the preparation script and
+dictionary.</li>
+</ol>
+<p>This exercise illustrates a general rule: <strong>a data type is not
+a measurement scale</strong>. The questionnaire defines the scale; R’s
+storage class merely determines how the value is currently
+represented.</p>
+<h1 id="data-dictionary-review-checklist">22. Data-dictionary review
+checklist</h1>
+<p>Before handing a prepared form to another analyst, verify that the
+dictionary answers the following questions for every analytical
+field:</p>
+<ul>
+<li>What exact question or measurement does this column represent?</li>
+<li>Is the field nominal, ordered, binary, count, or quantitative?</li>
+<li>If ordered, what is the declared sequence of levels?</li>
+<li>If quantitative, what is the unit and valid range?</li>
+<li>Which special codes indicate refusal, don’t know, or
+non-applicability?</li>
+<li>Does the variable belong to a thematic block?</li>
+<li>Was the variable directly collected or derived?</li>
+<li>If derived, where is the transformation documented?</li>
+<li>Was the variable definition unchanged across survey waves?</li>
+</ul>
+<p>A dictionary that only lists column names is a variable inventory,
+not full analytical metadata.</p>
+<h1 id="reproducibility-exercise-separate-correction-from-source">23.
+Reproducibility exercise: separate correction from source</h1>
+<p>Suppose a raw export contains <code>sprikler</code> instead of
+<code>sprinkler</code> in seven rows. Do not open the CSV and correct
+those cells manually. A reproducible correction is conceptually:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> <span class="fu">form_prepare</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>data,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors =</span> <span class="st">&quot;irrigation&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">recode =</span> <span class="fu">list</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">irrigation =</span> <span class="fu">c</span>(</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">sprikler =</span> <span class="st">&quot;sprinkler&quot;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The correction can now be reviewed, version-controlled, rerun after a
+new export, and removed if the data provider later fixes the source
+system. This distinction between <strong>source preservation</strong>
+and <strong>analytical correction</strong> is one of the most important
+habits in form-based research.</p>
+<h1 id="what-to-archive-with-a-published-dataset">24. What to archive
+with a published dataset</h1>
+<p>If a questionnaire dataset is eventually deposited in a repository,
+the analytical table alone is usually insufficient. Subject to privacy
+and governance rules, archive or describe:</p>
+<ul>
+<li>the questionnaire or instrument version;</li>
+<li>the codebook/dictionary;</li>
+<li>the preparation script;</li>
+<li>the mapping of original to harmonized categories;</li>
+<li>the survey-wave identifier;</li>
+<li>units and value labels;</li>
+<li>a README describing de-identification;</li>
+<li>the package/session information used for preparation.</li>
+</ul>
+<p>This information enables a future researcher to determine whether a
+field called <code>adoption</code> means a binary yes/no response, an
+ordered stage, or a derived classification. That distinction can
+materially change the analysis.</p>
+<h1 id="final-perspective">25. Final perspective</h1>
+<p>The best preparation workflow is intentionally boring: preserve the
+raw file, document the instrument, declare variable meaning explicitly,
+record recodes, and make every transformation reproducible. That
+discipline is what allows later statistical sophistication to be
+trusted.</p>
+<p><code>agriFormFlow</code> treats metadata and provenance as part of
+the analytical object because a categorical result is only as
+interpretable as the coding that produced the categories. The next
+vignette begins where preparation ends: checking whether the resulting
+analytical dataset is coherent enough to support the intended scientific
+questions.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-agresti2018" class="csl-entry" role="listitem">
+Agresti, Alan. 2018. <em>An Introduction to Categorical Data
+Analysis</em>. 3rd ed. Wiley Series in Probability and Statistics. John
+Wiley &amp; Sons.
+</div>
+</div>
+</body>
+</html>

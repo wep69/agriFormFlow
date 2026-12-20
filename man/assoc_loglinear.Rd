@@ -9,7 +9,8 @@ assoc_loglinear(data, formula, fit = TRUE)
 \arguments{
 \item{data}{Raw data, `agri_form_data`, or a contingency table.}
 
-\item{formula}{Hierarchical log-linear formula, for example `~ region * adoption + extension * adoption`.}
+\item{formula}{Hierarchical log-linear formula, for example `~ region * adoption +
+  extension * adoption`.}
 
 \item{fit}{Logical; if `FALSE`, return only the constructed multiway table.}
 }
@@ -26,5 +27,6 @@ d <- data.frame(region=factor(sample(c("N","S"),100,TRUE)),
   extension=factor(sample(c("yes","no"),100,TRUE)))
 if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt+extension*adopt)
 if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region+adopt+extension)
-if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,fit=FALSE)
+if(requireNamespace("MASS",quietly=TRUE)) assoc_loglinear(d,~region*adopt*extension,
+  fit=FALSE)
 }

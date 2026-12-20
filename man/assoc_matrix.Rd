@@ -13,10 +13,12 @@ assoc_matrix(data, variables = NULL, p_adjust = "BH", design = NULL)
 
 \item{p_adjust}{Multiplicity correction across pairs.}
 
-\item{design}{Optional complex survey design. Categorical pairs use weighted tables and Rao-Scott p-values.}
+\item{design}{Optional complex survey design. Categorical pairs use weighted tables and
+  Rao-Scott p-values.}
 }
 \value{
-An `agri_assoc_matrix` object containing effect, p-value, measure, and sample-size matrices.
+An `agri_assoc_matrix` object containing effect, p-value, measure, and sample-size
+  matrices.
 }
 \description{
 Pairwise association map for a whole form

@@ -4,7 +4,8 @@
 \alias{form_missing}
 \title{Treat semantic missing categories explicitly}
 \usage{
-form_missing(data, rules, strategy = c("metadata", "passive", "missing"))
+form_missing(data, rules = list(), strategy = c("metadata", "passive", "missing"),
+  structural = list())
 }
 \arguments{
 \item{data}{A data frame or `agri_form_data`.}
@@ -14,7 +15,11 @@ as `dont_know`, `not_applicable`, `refused`, or `not_recorded`.}
 
 \item{strategy}{`metadata` converts codes to `NA` and records reasons;
 `passive` keeps labelled categories for passive/specific MCA; `missing`
-converts to `NA` without retaining reason labels.}
+converts to \code{NA}, retaining a generic protection flag for nonstructural codes and
+  the original reason for recognized structural codes.}
+
+\item{structural}{Named list of logical masks (one per row) declaring structural skips
+  in already missing cells. Observed values are conflicts.}
 }
 \value{
 Updated `agri_form_data`.
@@ -22,6 +27,9 @@ Updated `agri_form_data`.
 \description{
 Treat semantic missing categories explicitly
 }
+\details{Reasons accumulate across calls. Recorded reasons and passive categories are
+  protected from MCA imputation. Unlabelled NA values are not assumed structural. Masks
+  must follow the original row order.}
 \examples{
 d <- data.frame(advice=c("yes","DK","no","NAp"))
 form_missing(d, list(advice=list(dont_know="DK", not_applicable="NAp")))

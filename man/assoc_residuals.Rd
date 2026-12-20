@@ -14,7 +14,8 @@ assoc_residuals(x, type = c("adjusted", "pearson"), p_adjust = "BH")
 \item{p_adjust}{Multiplicity correction for cell-wise two-sided normal tests.}
 }
 \value{
-Data frame of cells, observed/expected values, residuals, contributions, and adjusted p-values.
+Data frame of cells, observed/expected values, residuals, contributions, and adjusted
+  p-values.
 }
 \description{
 Post-hoc cell residuals after a contingency-table test

@@ -5,7 +5,7 @@
 \alias{soil_practices}
 \title{Soil-management questionnaire}
 \format{
-A data frame with 160 rows.
+A data frame with 220 rows.
 }
 \usage{
 data(soil_practices)
@@ -15,3 +15,14 @@ Synthetic teaching dataset for conservation practices, soil testing,
 fertilizer planning, liming, erosion perception, and region.
 }
 \keyword{datasets}
+\examples{
+# Example 1: soil-management questionnaire structure
+data(soil_practices)
+str(soil_practices)
+# Example 2: soil testing by region
+table(soil_practices$region, soil_practices$soil_testing)
+# Example 3: MCA of the practice items
+mca_fit(soil_practices,
+        active = c("soil_testing", "fertilizer_plan", "liming",
+                   "cover_crop", "no_till"))
+}

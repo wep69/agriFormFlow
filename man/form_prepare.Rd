@@ -32,6 +32,8 @@ Updated `agri_form_data`.
 \description{
 Prepare variable classes and explicit recodes
 }
+\details{Protected cells and passive categories cannot be changed. Rebuild a
+  materialized survey design after preparation.}
 \examples{
 d <- data.frame(size=c("small","large"), use=c("Y","N"))
 form_prepare(d, factors="use")

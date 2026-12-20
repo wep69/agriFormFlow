@@ -24,14 +24,17 @@ form_sparse_categories(
 
 \item{action}{`flag` or `collapse`. Collapsing is never automatic.}
 
-\item{mapping}{Named list of named vectors `old_level = new_level`, required for `collapse`.}
+\item{mapping}{Named list of named vectors `old_level = new_level`, required for
+  `collapse`.}
 }
 \value{
-An `agri_sparse_categories` object with diagnostics and an updated `agri_form_data` object.
+An `agri_sparse_categories` object with diagnostics and an updated `agri_form_data`
+  object.
 }
 \description{
 Flag or explicitly collapse sparse categorical levels
 }
+\details{Collapsing cannot change protected missingness or passive categories.}
 \examples{
 d <- data.frame(
   irrig=factor(c(rep("drip",10),rep("rainfed",8),"other")),

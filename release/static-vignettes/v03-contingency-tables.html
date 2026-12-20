@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Contingency Tables, Ordinal Association, Paired Responses, and Stratified Inference</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Contingency Tables, Ordinal Association, Paired
+Responses, and Stratified Inference</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#why-contingency-table-analysis-needs-more-than-a-chi-squared-test"
+id="toc-why-contingency-table-analysis-needs-more-than-a-chi-squared-test">1.
+Why contingency-table analysis needs more than a chi-squared
+test</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#a-scientific-workflow-for-a-two-way-table"
+id="toc-a-scientific-workflow-for-a-two-way-table">3. A scientific
+workflow for a two-way table</a></li>
+<li><a href="#case-study-soil-testing-and-fertilizer-planning"
+id="toc-case-study-soil-testing-and-fertilizer-planning">4. Case study:
+soil testing and fertilizer planning</a></li>
+<li><a href="#construct-the-table-before-testing"
+id="toc-construct-the-table-before-testing">5. Construct the table
+before testing</a>
+<ul>
+<li><a href="#which-percentage-should-be-reported"
+id="toc-which-percentage-should-be-reported">5.1 Which percentage should
+be reported?</a></li>
+</ul></li>
+<li><a href="#pearson-chi-squared-inference"
+id="toc-pearson-chi-squared-inference">6. Pearson chi-squared
+inference</a></li>
+<li><a href="#automatic-test-selection"
+id="toc-automatic-test-selection">7. Automatic test selection</a></li>
+<li><a href="#sparse-tables-exact-and-monte-carlo-alternatives"
+id="toc-sparse-tables-exact-and-monte-carlo-alternatives">8. Sparse
+tables: exact and Monte Carlo alternatives</a></li>
+<li><a href="#why-expected-counts-matter"
+id="toc-why-expected-counts-matter">9. Why expected counts
+matter</a></li>
+<li><a href="#the-global-test-is-only-one-layer"
+id="toc-the-global-test-is-only-one-layer">10. The global test is only
+one layer</a></li>
+<li><a href="#ordered-association-preserve-ranking-information"
+id="toc-ordered-association-preserve-ranking-information">11. Ordered
+association: preserve ranking information</a></li>
+<li><a href="#how-to-read-ordinal-coefficients"
+id="toc-how-to-read-ordinal-coefficients">12. How to read ordinal
+coefficients</a>
+<ul>
+<li><a href="#goodman-kruskal-gamma" id="toc-goodman-kruskal-gamma">12.1
+Goodman-Kruskal gamma</a></li>
+<li><a href="#somers-d" id="toc-somers-d">12.2 Somers’ D</a></li>
+<li><a href="#kendall-tau-b-and-stuart-tau-c"
+id="toc-kendall-tau-b-and-stuart-tau-c">12.3 Kendall tau-b and Stuart
+tau-c</a></li>
+</ul></li>
+<li><a href="#an-order-reversal-changes-the-sign"
+id="toc-an-order-reversal-changes-the-sign">13. An order reversal
+changes the sign</a></li>
+<li><a
+href="#extend-the-ordinary-effect-size-object-with-ordinal-information"
+id="toc-extend-the-ordinary-effect-size-object-with-ordinal-information">14.
+Extend the ordinary effect-size object with ordinal information</a></li>
+<li><a
+href="#paired-responses-before-and-after-are-not-independent-samples"
+id="toc-paired-responses-before-and-after-are-not-independent-samples">15.
+Paired responses: before and after are not independent samples</a></li>
+<li><a href="#exact-mcnemar-for-small-discordant-counts"
+id="toc-exact-mcnemar-for-small-discordant-counts">16. Exact McNemar for
+small discordant counts</a></li>
+<li><a href="#paired-multicategory-responses"
+id="toc-paired-multicategory-responses">17. Paired multicategory
+responses</a></li>
+<li><a href="#more-than-two-repeated-binary-occasions-cochrans-q"
+id="toc-more-than-two-repeated-binary-occasions-cochrans-q">18. More
+than two repeated binary occasions: Cochran’s Q</a></li>
+<li><a
+href="#stratified-association-control-a-predefined-categorical-context"
+id="toc-stratified-association-control-a-predefined-categorical-context">19.
+Stratified association: control a predefined categorical
+context</a></li>
+<li><a href="#why-homogeneity-matters"
+id="toc-why-homogeneity-matters">20. Why homogeneity matters</a></li>
+<li><a href="#multiple-strata" id="toc-multiple-strata">21. Multiple
+strata</a></li>
+<li><a
+href="#mosaic-displays-show-table-structure-rather-than-just-percentages"
+id="toc-mosaic-displays-show-table-structure-rather-than-just-percentages">22.
+Mosaic displays show table structure rather than just
+percentages</a></li>
+<li><a href="#multiway-dependence-with-log-linear-models"
+id="toc-multiway-dependence-with-log-linear-models">23. Multiway
+dependence with log-linear models</a></li>
+<li><a href="#how-to-interpret-a-log-linear-model"
+id="toc-how-to-interpret-a-log-linear-model">24. How to interpret a
+log-linear model</a></li>
+<li><a href="#a-complete-nominal-to-special-structure-workflow"
+id="toc-a-complete-nominal-to-special-structure-workflow">25. A complete
+nominal-to-special-structure workflow</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">26. Common
+mistakes</a>
+<ul>
+<li><a
+href="#using-chi-squared-because-the-table-is-large-enough-overall"
+id="toc-using-chi-squared-because-the-table-is-large-enough-overall">26.1
+Using chi-squared because the table is “large enough overall”</a></li>
+<li><a
+href="#treating-fisher-exact-as-a-universally-more-rigorous-replacement"
+id="toc-treating-fisher-exact-as-a-universally-more-rigorous-replacement">26.2
+Treating Fisher exact as a universally more rigorous
+replacement</a></li>
+<li><a
+href="#calling-a-directional-ordinal-relationship-from-alphabetically-sorted-labels"
+id="toc-calling-a-directional-ordinal-relationship-from-alphabetically-sorted-labels">26.3
+Calling a directional ordinal relationship from alphabetically sorted
+labels</a></li>
+<li><a
+href="#comparing-before-and-after-as-if-they-were-independent-groups"
+id="toc-comparing-before-and-after-as-if-they-were-independent-groups">26.4
+Comparing before and after as if they were independent groups</a></li>
+<li><a
+href="#reporting-a-common-odds-ratio-when-strata-are-heterogeneous"
+id="toc-reporting-a-common-odds-ratio-when-strata-are-heterogeneous">26.5
+Reporting a common odds ratio when strata are heterogeneous</a></li>
+<li><a href="#interpreting-a-mosaic-plot-without-residuals"
+id="toc-interpreting-a-mosaic-plot-without-residuals">26.6 Interpreting
+a mosaic plot without residuals</a></li>
+<li><a href="#claiming-causality-from-a-cross-sectional-association"
+id="toc-claiming-causality-from-a-cross-sectional-association">26.7
+Claiming causality from a cross-sectional association</a></li>
+</ul></li>
+<li><a href="#reporting-checklist" id="toc-reporting-checklist">27.
+Reporting checklist</a></li>
+<li><a href="#function-selection-guide"
+id="toc-function-selection-guide">28. Function-selection guide</a></li>
+<li><a
+href="#interpretation-exercise-same-p-value-different-scientific-story"
+id="toc-interpretation-exercise-same-p-value-different-scientific-story">29.
+Interpretation exercise: same p-value, different scientific
+story</a></li>
+<li><a href="#pre-analysis-choice-exercise"
+id="toc-pre-analysis-choice-exercise">30. Pre-analysis choice
+exercise</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">31. Final
+perspective</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>, <span class="at">fig.width=</span><span class="dv">7</span>, <span class="at">fig.height=</span><span class="dv">5</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1
+id="why-contingency-table-analysis-needs-more-than-a-chi-squared-test">1.
+Why contingency-table analysis needs more than a chi-squared test</h1>
+<p>Two-way tables are among the most common analytical objects in
+agricultural surveys. Researchers ask whether soil testing is associated
+with fertilizer planning, whether extension contact differs by adoption
+status, whether irrigation type varies among regions, or whether
+perceptions of erosion are related to management intensity.</p>
+<p>The mechanics are easy: count observations and compute a test. The
+scientific reasoning is harder. A complete analysis must distinguish the
+observed pattern, the null expectation, the strength of association, the
+cells driving the pattern, the measurement scale, dependence among
+repeated responses, and possible stratification. Methods for nominal,
+ordinal, paired, stratified, and complex-sample data are not
+interchangeable <span class="citation" data-cites="agresti2018">(<a
+href="#ref-agresti2018" role="doc-biblioref">Agresti
+2018</a>)</span>.</p>
+<p>This vignette develops the inferential core of
+<code>agriFormFlow</code>. Effect sizes and post-hoc residual
+interpretation are expanded further in
+<code>v04-effect-sizes.Rmd</code>; survey-adjusted categorical inference
+is developed in <code>v05-complex-surveys.Rmd</code>.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>construct an auditable contingency table with observed, expected,
+row, and column summaries;</li>
+<li>distinguish the null hypothesis tested by Pearson chi-squared,
+Fisher exact, and Monte Carlo procedures;</li>
+<li>understand the logic of automatic test selection without p-value
+shopping;</li>
+<li>recognize sparse expected counts and select a defensible
+alternative;</li>
+<li>analyze genuinely ordered categories using ordinal association
+measures;</li>
+<li>distinguish symmetric from directional ordinal coefficients;</li>
+<li>analyze paired binary, paired multicategory, and repeated binary
+responses;</li>
+<li>control a predefined categorical stratum with Mantel-Haenszel/CMH
+logic;</li>
+<li>detect heterogeneity that makes a single common odds ratio
+misleading;</li>
+<li>visualize a categorical table with a residual-shaded mosaic;</li>
+<li>understand what a log-linear model contributes to a multiway
+table;</li>
+<li>report categorical evidence without implying causality.</li>
+</ol>
+<h1 id="a-scientific-workflow-for-a-two-way-table">3. A scientific
+workflow for a two-way table</h1>
+<p>A useful two-way analysis can be organized as:</p>
+<p><strong>scientific question -&gt; observed table -&gt; expected table
+-&gt; test choice -&gt; effect magnitude -&gt; cell diagnostics -&gt;
+visualization -&gt; interpretation -&gt; sensitivity.</strong></p>
+<p>The order matters. Starting from the p-value makes it easy to lose
+the actual response pattern.</p>
+<h1 id="case-study-soil-testing-and-fertilizer-planning">4. Case study:
+soil testing and fertilizer planning</h1>
+<p>The synthetic <code>soil_practices</code> dataset represents 220
+farms and includes region, soil-testing frequency, fertilizer planning,
+liming, cover crops, no-till, and ordered erosion perception.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(soil_practices)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(soil_practices)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;soil_testing&quot;</span>, <span class="st">&quot;fertilizer_plan&quot;</span>, <span class="st">&quot;region&quot;</span>, <span class="st">&quot;erosion_perception&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The focal question is:</p>
+<blockquote>
+<p><strong>Is soil-testing frequency associated with whether fertilizer
+planning is soil-based rather than fixed or empirical?</strong></p>
+</blockquote>
+<p>This is an association question. The synthetic survey is not a
+randomized experiment, so the analysis cannot establish that soil
+testing causes a farmer to adopt a soil-based fertilizer plan.</p>
+<h1 id="construct-the-table-before-testing">5. Construct the table
+before testing</h1>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;soil_testing&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;fertilizer_plan&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<p>Inspect expected counts:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(tab<span class="sc">$</span>expected, <span class="dv">2</span>)</span></code></pre></div>
+<p>Inspect row percentages:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(tab<span class="sc">$</span>row_percent, <span class="dv">3</span>)</span></code></pre></div>
+<p>Inspect column percentages:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(tab<span class="sc">$</span>col_percent, <span class="dv">3</span>)</span></code></pre></div>
+<h2 id="which-percentage-should-be-reported">5.1 Which percentage should
+be reported?</h2>
+<p>The denominator should match the scientific question.</p>
+<p>If the question is “Among farms with frequent versus rare soil
+testing, how does fertilizer planning differ?”, row percentages are
+often natural because soil-testing category defines the conditioning
+groups.</p>
+<p>If the question is “Among farms using each fertilizer-planning
+strategy, how common is soil testing?”, column percentages answer a
+different descriptive question.</p>
+<p>Neither percentage is universally correct. State the denominator
+explicitly.</p>
+<h1 id="pearson-chi-squared-inference">6. Pearson chi-squared
+inference</h1>
+<p>The Pearson test evaluates whether the observed counts depart from
+expected counts under independence.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab, <span class="at">method =</span> <span class="st">&quot;chisq&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>chi</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(chi), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>The test statistic aggregates discrepancies across cells. A
+significant result therefore says that the table is inconsistent with
+independence under the reference model. It does not say which cells
+differ, how large the association is, or whether the difference is
+agronomically important.</p>
+<h1 id="automatic-test-selection">7. Automatic test selection</h1>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>auto <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab, <span class="at">method =</span> <span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>auto</span></code></pre></div>
+<p>The automatic route is a deterministic rule based on table structure
+and sparsity. It is designed to avoid a bad workflow such as:</p>
+<ol type="1">
+<li>run chi-squared;</li>
+<li>run Fisher;</li>
+<li>run Monte Carlo;</li>
+<li>report whichever p-value is smallest.</li>
+</ol>
+<p>That practice changes the method after seeing the result and makes
+the reported significance level difficult to interpret.</p>
+<p>Instead, decide the method from design and table properties.</p>
+<h1 id="sparse-tables-exact-and-monte-carlo-alternatives">8. Sparse
+tables: exact and Monte Carlo alternatives</h1>
+<p>Create a deliberately small 2 x 2 example:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>d_sparse <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">practice =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">&quot;yes&quot;</span>, <span class="dv">9</span>), <span class="st">&quot;no&quot;</span>)),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">&quot;yes&quot;</span>, <span class="dv">8</span>), <span class="st">&quot;no&quot;</span>, <span class="st">&quot;no&quot;</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>sparse_tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(d_sparse, <span class="st">&quot;practice&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>sparse_tab</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(sparse_tab<span class="sc">$</span>expected, <span class="dv">2</span>)</span></code></pre></div>
+<p>Automatic choice:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  d_sparse,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;practice&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;auto&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Explicit Fisher exact test:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  d_sparse,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;practice&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;fisher&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>For larger sparse tables, Monte Carlo simulation can approximate the
+null distribution:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;montecarlo&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">999</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>For final work, use a sufficiently large simulation count for the
+required Monte Carlo precision and set a reproducible seed at the
+project level when the backend uses random simulation.</p>
+<h1 id="why-expected-counts-matter">9. Why expected counts matter</h1>
+<p>The chi-squared approximation is asymptotic. Very sparse expected
+tables can make the reference approximation unreliable. This does not
+create a universal “expected count must exceed 5 in every cell” law;
+rather, it signals that the approximation should be assessed in context
+<span class="citation" data-cites="agresti2018">(<a
+href="#ref-agresti2018" role="doc-biblioref">Agresti
+2018</a>)</span>.</p>
+<p>A defensible response to sparsity might be:</p>
+<ul>
+<li>exact inference in a small 2 x 2 table;</li>
+<li>Monte Carlo inference in a larger table;</li>
+<li>a scientifically justified aggregation defined before testing;</li>
+<li>descriptive reporting without strong asymptotic claims;</li>
+<li>redesigning a future survey to improve support for rare
+combinations.</li>
+</ul>
+<p>Deleting rare farms merely to make expected counts larger changes the
+analytical population and is generally not a neutral operation.</p>
+<h1 id="the-global-test-is-only-one-layer">10. The global test is only
+one layer</h1>
+<p>Add effect size and residual diagnostics:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">499</span>, <span class="at">seed =</span> <span class="dv">303</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">assoc_residuals</span>(tab, <span class="at">p_adjust =</span> <span class="st">&quot;BH&quot;</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>eff</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>res</span></code></pre></div>
+<p>The interpretation now has three distinct levels:</p>
+<ol type="1">
+<li><strong>global evidence:</strong> is independence plausible?</li>
+<li><strong>magnitude:</strong> how strong is the observed
+association?</li>
+<li><strong>local pattern:</strong> which cell combinations depart most
+strongly from the null expectation?</li>
+</ol>
+<p><code>v04-effect-sizes.Rmd</code> develops these layers in
+detail.</p>
+<h1 id="ordered-association-preserve-ranking-information">11. Ordered
+association: preserve ranking information</h1>
+<p><code>erosion_perception</code> in <code>soil_practices</code> is
+ordered (<code>low &lt; moderate &lt; high</code>). If another response
+is also genuinely ordered, a nominal-only measure such as Cramer’s V
+ignores whether high values tend to occur with high or low values.</p>
+<p>Construct an agronomic teaching example in which management intensity
+and erosion concern are ordered.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">14</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>concern_levels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;moderate&quot;</span>, <span class="st">&quot;high&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>management_levels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;high&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>d_ord <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">concern =</span> <span class="fu">ordered</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(concern_levels, <span class="at">each =</span> <span class="dv">40</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> concern_levels</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">management_intensity =</span> <span class="fu">ordered</span>(</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sample</span>(management_levels, <span class="dv">40</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">65</span>, .<span class="dv">25</span>, .<span class="dv">10</span>)),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sample</span>(management_levels, <span class="dv">40</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">50</span>, .<span class="dv">25</span>)),</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sample</span>(management_levels, <span class="dv">40</span>, <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">10</span>, .<span class="dv">30</span>, .<span class="dv">60</span>))</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> management_levels</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d_ord)</span></code></pre></div>
+<p>Analyze the ordered relationship:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>ord <span class="ot">&lt;-</span> <span class="fu">assoc_ordinal</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  d_ord,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;concern&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;management_intensity&quot;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>ord</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>ord<span class="sc">$</span>measures</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(ord), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<h1 id="how-to-read-ordinal-coefficients">12. How to read ordinal
+coefficients</h1>
+<p><code>assoc_ordinal()</code> reports complementary measures because
+they answer related but not identical questions.</p>
+<h2 id="goodman-kruskal-gamma">12.1 Goodman-Kruskal gamma</h2>
+<p>Gamma is based on concordant and discordant pairs and ignores tied
+pairs. It is useful when the ordering is meaningful, but it can appear
+relatively large when ties are common because ties do not enter the
+denominator in the same way as some tau measures.</p>
+<h2 id="somers-d">12.2 Somers’ D</h2>
+<p>Somers’ D is directional. Predicting management category from concern
+is not mathematically identical to predicting concern from management.
+Direction matters when one variable has a conceptual outcome role.</p>
+<p>Use <code>somers_direction</code> deliberately:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_ordinal</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  d_ord,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;concern&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;management_intensity&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">somers_direction =</span> <span class="st">&quot;row&quot;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_ordinal</span>(</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  d_ord,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;concern&quot;</span>,</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;management_intensity&quot;</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">somers_direction =</span> <span class="st">&quot;column&quot;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2 id="kendall-tau-b-and-stuart-tau-c">12.3 Kendall tau-b and Stuart
+tau-c</h2>
+<p>Tau-b adjusts for ties and is particularly natural for square or
+nearly square ordinal tables. Tau-c is scaled differently and is often
+used for rectangular ordinal tables.</p>
+<p>No coefficient should be interpreted before confirming the declared
+level order.</p>
+<h1 id="an-order-reversal-changes-the-sign">13. An order reversal
+changes the sign</h1>
+<p>This sensitivity demonstration is intentionally simple.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>d_rev <span class="ot">&lt;-</span> d_ord</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>d_rev<span class="sc">$</span>management_intensity <span class="ot">&lt;-</span> <span class="fu">ordered</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  d_rev<span class="sc">$</span>management_intensity,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">rev</span>(management_levels)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_ordinal</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  d_rev,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;concern&quot;</span>,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;management_intensity&quot;</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>)<span class="sc">$</span>measures</span></code></pre></div>
+<p>If the category order is reversed, directional measures can reverse
+sign. That is not a software problem; it is the consequence of changing
+the measurement scale.</p>
+<h1
+id="extend-the-ordinary-effect-size-object-with-ordinal-information">14.
+Extend the ordinary effect-size object with ordinal information</h1>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>ord_tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  d_ord,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;concern&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;management_intensity&quot;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>ord_eff <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  ord_tab,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">0</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">include_ordinal =</span> <span class="st">&quot;yes&quot;</span>,</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">include_directional =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>ord_eff</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>ord_eff<span class="sc">$</span>ordinal_measures</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>ord_eff<span class="sc">$</span>directional_measures</span></code></pre></div>
+<p>This lets a report retain Cramer’s V for comparability across
+categorical pairs while adding order-aware measures where scientifically
+appropriate.</p>
+<h1
+id="paired-responses-before-and-after-are-not-independent-samples">15.
+Paired responses: before and after are not independent samples</h1>
+<p>Extension programs often assess the same farmer before and after
+training. The unit is the farmer, so the two responses are
+dependent.</p>
+<p>Consider a 2 x 2 paired table of whether a recommended soil-sampling
+practice was used before and after training.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">35</span>, <span class="dv">10</span>,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>, <span class="dv">31</span>),</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">before =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">after =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>paired</span></code></pre></div>
+<p>Automatic paired analysis:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(paired)</span></code></pre></div>
+<p>The McNemar statistic is driven by the discordant pairs. Respondents
+who say <code>yes</code> at both occasions or <code>no</code> at both
+occasions do not provide evidence about a change in marginal proportion
+in the same way that a <code>no -&gt; yes</code> or
+<code>yes -&gt; no</code> transition does.</p>
+<h1 id="exact-mcnemar-for-small-discordant-counts">16. Exact McNemar for
+small discordant counts</h1>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>small_paired <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">1</span>,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">6</span>, <span class="dv">15</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">before =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">after =</span> <span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  small_paired,</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;mcnemar_exact&quot;</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The exact procedure uses the conditional binomial distribution of
+discordant pairs rather than relying on the large-sample chi-squared
+approximation.</p>
+<h1 id="paired-multicategory-responses">17. Paired multicategory
+responses</h1>
+<p>Suppose farmers classify their main fertilizer-planning approach as
+<code>fixed</code>, <code>experience</code>, or <code>soil_based</code>
+before and after an advisory intervention.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">330</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>paired_multi <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">before =</span> <span class="fu">factor</span>(</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;experience&quot;</span>, <span class="st">&quot;soil_based&quot;</span>), <span class="dv">90</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">45</span>, .<span class="dv">35</span>, .<span class="dv">20</span>))</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>paired_multi<span class="sc">$</span>after <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;experience&quot;</span>, <span class="st">&quot;soil_based&quot;</span>), <span class="dv">90</span>, <span class="cn">TRUE</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">prob =</span> <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">30</span>, .<span class="dv">45</span>)),</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">levels</span>(paired_multi<span class="sc">$</span>before)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(paired_multi<span class="sc">$</span>before, paired_multi<span class="sc">$</span>after)</span></code></pre></div>
+<p>Stuart-Maxwell marginal homogeneity:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  paired_multi,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">before =</span> <span class="st">&quot;before&quot;</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">after =</span> <span class="st">&quot;after&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;stuart_maxwell&quot;</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Bowker symmetry:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  paired_multi,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">before =</span> <span class="st">&quot;before&quot;</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">after =</span> <span class="st">&quot;after&quot;</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;bowker&quot;</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>These tests are related but not identical. Marginal homogeneity asks
+whether the marginal distributions are the same across occasions.
+Symmetry asks whether off-diagonal transition frequencies are
+symmetric.</p>
+<h1 id="more-than-two-repeated-binary-occasions-cochrans-q">18. More
+than two repeated binary occasions: Cochran’s Q</h1>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>training <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">baseline =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">0</span>,<span class="dv">1</span>),</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">month3   =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">month6   =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  training,</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;baseline&quot;</span>, <span class="st">&quot;month3&quot;</span>, <span class="st">&quot;month6&quot;</span>),</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;cochran_q&quot;</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Cochran’s Q is an omnibus test. If the scientific goal includes
+pairwise time comparisons, those should be preplanned and
+multiplicity-controlled rather than inferred from the omnibus p-value
+alone.</p>
+<h1
+id="stratified-association-control-a-predefined-categorical-context">19.
+Stratified association: control a predefined categorical context</h1>
+<p>A pooled relationship between extension and adoption may differ
+across regions. <code>assoc_stratified()</code> retains the
+contingency-table framework while controlling a declared stratum.</p>
+<p>Use the package teaching data directly:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">assoc_stratified</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;region&quot;</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>st</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>stratum_odds_ratios</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(st), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>For a 2 x 2 x K structure, the result can include a common
+Mantel-Haenszel odds ratio and a homogeneity assessment.</p>
+<h1 id="why-homogeneity-matters">20. Why homogeneity matters</h1>
+<p>A common odds ratio is a summary across strata. It is most useful
+when stratum-specific odds ratios are sufficiently compatible with one
+another.</p>
+<p>If a Breslow-Day-type homogeneity test provides evidence of major
+heterogeneity, reporting only the pooled common odds ratio can conceal
+scientifically relevant effect modification.</p>
+<p>For example, soil testing might be strongly associated with adoption
+in the Coastal zone but weakly related in the Interior because extension
+infrastructure, cropping systems, or irrigation opportunities
+differ.</p>
+<p>The response to heterogeneity is not to force a common effect. Report
+the stratum-specific pattern and consider whether a model outside the
+core scope of <code>agriFormFlow</code> is required for a more elaborate
+adjusted analysis.</p>
+<h1 id="multiple-strata">21. Multiple strata</h1>
+<p>Several categorical stratifiers can be supplied and are combined into
+an explicit interaction of strata rather than treated as continuous
+regression covariates.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>multi_strata <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;Central&quot;</span>)),</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">farm_size =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;small&quot;</span>, <span class="st">&quot;large&quot;</span>)),</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>)),</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>)),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">replicate =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_stratified</span>(</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  multi_strata,</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="st">&quot;soil_test&quot;</span>,</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>)</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Adding strata can quickly create sparse cells. Audit support before
+escalating the number of conditioning variables.</p>
+<h1
+id="mosaic-displays-show-table-structure-rather-than-just-percentages">22.
+Mosaic displays show table structure rather than just percentages</h1>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_mosaic</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  tab,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">shade =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">&quot;Soil testing and fertilizer planning&quot;</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Residual shading links visualization to the independence model. A
+large positive residual corresponds to an observed cell count above its
+null expectation; a large negative residual corresponds to an observed
+count below expectation.</p>
+<p>The plot should be read together with numeric residuals and effect
+size. Visual area can overemphasize large marginal groups if interpreted
+without those diagnostics.</p>
+<h1 id="multiway-dependence-with-log-linear-models">23. Multiway
+dependence with log-linear models</h1>
+<p>A two-way table cannot represent all possible relationships among
+region, soil testing, and fertilizer planning. Log-linear models
+describe dependence structure in a multiway contingency table.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>ll <span class="ot">&lt;-</span> <span class="fu">assoc_loglinear</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> region <span class="sc">*</span> soil_testing <span class="sc">+</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    soil_testing <span class="sc">*</span> fertilizer_plan</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>ll</span></code></pre></div>
+<p>This model encodes associations between region and soil testing, and
+between soil testing and fertilizer planning, without necessarily
+including a direct region-by-fertilizer-planning interaction.</p>
+<h1 id="how-to-interpret-a-log-linear-model">24. How to interpret a
+log-linear model</h1>
+<p>Log-linear modeling treats the cell counts as the response and
+describes associations among categorical dimensions. It is particularly
+useful when no single variable has a privileged outcome role.</p>
+<p>It should not be casually translated into causal language. It also
+does not automatically account for survey weights, clustering, or
+stratification in a complex sample.</p>
+<p>For more elaborate prediction of a designated outcome, generalized
+linear modeling may be appropriate, but that belongs outside the
+intentionally focused scope of this package.</p>
+<h1 id="a-complete-nominal-to-special-structure-workflow">25. A complete
+nominal-to-special-structure workflow</h1>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(soil_practices)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Describe.</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;soil_testing&quot;</span>, <span class="st">&quot;fertilizer_plan&quot;</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Build table and inspect support.</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>  soil_practices,</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;soil_testing&quot;</span>,</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;fertilizer_plan&quot;</span></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tab)</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tab<span class="sc">$</span>expected)</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Choose inferential procedure from structure.</span></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab, <span class="at">method =</span> <span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Quantify magnitude.</span></span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">1999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Identify cells driving the association.</span></span>
+<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>residuals <span class="ot">&lt;-</span> <span class="fu">assoc_residuals</span>(tab, <span class="at">p_adjust =</span> <span class="st">&quot;BH&quot;</span>)</span>
+<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-28"><a href="#cb30-28" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Visualize.</span></span>
+<span id="cb30-29"><a href="#cb30-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;vcd&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">assoc_mosaic</span>(tab, <span class="at">shade =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Report separately.</span></span>
+<span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(test)</span>
+<span id="cb30-35"><a href="#cb30-35" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(effect)</span>
+<span id="cb30-36"><a href="#cb30-36" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(residuals)</span></code></pre></div>
+<h1 id="common-mistakes">26. Common mistakes</h1>
+<h2
+id="using-chi-squared-because-the-table-is-large-enough-overall">26.1
+Using chi-squared because the table is “large enough overall”</h2>
+<p>A large total N can coexist with sparse expected cells.</p>
+<h2
+id="treating-fisher-exact-as-a-universally-more-rigorous-replacement">26.2
+Treating Fisher exact as a universally more rigorous replacement</h2>
+<p>Exact procedures answer the same null question under different
+conditioning/reference logic and may be computationally impractical in
+large tables. Choose method from structure, not prestige.</p>
+<h2
+id="calling-a-directional-ordinal-relationship-from-alphabetically-sorted-labels">26.3
+Calling a directional ordinal relationship from alphabetically sorted
+labels</h2>
+<p>Order must come from the instrument. Alphabetical factor order is not
+evidence of scientific rank.</p>
+<h2
+id="comparing-before-and-after-as-if-they-were-independent-groups">26.4
+Comparing before and after as if they were independent groups</h2>
+<p>The same respondent creates dependence. Use paired procedures.</p>
+<h2
+id="reporting-a-common-odds-ratio-when-strata-are-heterogeneous">26.5
+Reporting a common odds ratio when strata are heterogeneous</h2>
+<p>Inspect stratum-specific estimates and homogeneity before
+summarizing.</p>
+<h2 id="interpreting-a-mosaic-plot-without-residuals">26.6 Interpreting
+a mosaic plot without residuals</h2>
+<p>Area and color reflect multiple aspects of the table. Numeric
+diagnostics anchor the visual interpretation.</p>
+<h2 id="claiming-causality-from-a-cross-sectional-association">26.7
+Claiming causality from a cross-sectional association</h2>
+<p>Association methods quantify co-occurrence patterns, not intervention
+effects.</p>
+<h1 id="reporting-checklist">27. Reporting checklist</h1>
+<p>For a categorical association analysis, report:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />unit of observation and study
+design;</label></li>
+<li><label><input type="checkbox" />variables and category order, when
+relevant;</label></li>
+<li><label><input type="checkbox" />observed table and meaningful row or
+column percentages;</label></li>
+<li><label><input type="checkbox" />expected-count
+diagnostics;</label></li>
+<li><label><input type="checkbox" />test selected and reason for
+selection;</label></li>
+<li><label><input type="checkbox" />exact or Monte Carlo settings when
+used;</label></li>
+<li><label><input type="checkbox" />effect size and confidence
+interval;</label></li>
+<li><label><input type="checkbox" />multiplicity-adjusted cell residuals
+if interpreted;</label></li>
+<li><label><input type="checkbox" />paired structure and paired test
+when responses repeat within subject;</label></li>
+<li><label><input type="checkbox" />stratum definition, common effect,
+stratum-specific effects, and homogeneity when stratified;</label></li>
+<li><label><input type="checkbox" />explicit statement that association
+is not causal evidence unless design supports that
+inference.</label></li>
+</ul>
+<h1 id="function-selection-guide">28. Function-selection guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data structure</th>
+<th>Primary function</th>
+<th>Main inferential target</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ordinary two-way nominal table</td>
+<td><code>assoc_test()</code></td>
+<td>independence</td>
+</tr>
+<tr class="even">
+<td>sparse 2 x 2</td>
+<td><code>assoc_test(method="fisher")</code></td>
+<td>exact independence association</td>
+</tr>
+<tr class="odd">
+<td>larger sparse table</td>
+<td><code>assoc_test(method="montecarlo")</code></td>
+<td>simulated null reference</td>
+</tr>
+<tr class="even">
+<td>two ordered variables</td>
+<td><code>assoc_ordinal()</code></td>
+<td>concordance/direction</td>
+</tr>
+<tr class="odd">
+<td>paired binary</td>
+<td><code>assoc_paired()</code></td>
+<td>marginal change via McNemar</td>
+</tr>
+<tr class="even">
+<td>small paired binary</td>
+<td><code>assoc_paired(method="mcnemar_exact")</code></td>
+<td>exact discordant-pair inference</td>
+</tr>
+<tr class="odd">
+<td>paired multicategory</td>
+<td><code>assoc_paired()</code></td>
+<td>marginal homogeneity or symmetry</td>
+</tr>
+<tr class="even">
+<td>&gt;=3 repeated binary measures</td>
+<td><code>assoc_paired(method="cochran_q")</code></td>
+<td>omnibus repeated response difference</td>
+</tr>
+<tr class="odd">
+<td>2 x 2 conditioned on strata</td>
+<td><code>assoc_stratified()</code></td>
+<td>CMH/common OR/homogeneity</td>
+</tr>
+<tr class="even">
+<td>multiway nominal dependence</td>
+<td><code>assoc_loglinear()</code></td>
+<td>contingency dependence structure</td>
+</tr>
+<tr class="odd">
+<td>complex probability sample</td>
+<td><code>assoc_test(..., method="rao_scott")</code></td>
+<td>design-adjusted independence</td>
+</tr>
+</tbody>
+</table>
+<h1
+id="interpretation-exercise-same-p-value-different-scientific-story">29.
+Interpretation exercise: same p-value, different scientific story</h1>
+<p>Consider two hypothetical 2 x 2 studies that both return
+approximately the same global p-value. In Study A, adoption differs from
+49% to 54% between groups in a very large sample. In Study B, adoption
+differs from 25% to 55% in a small sample with a wider interval.</p>
+<p>The p-values alone cannot communicate the difference between these
+studies. A complete result needs the observed proportions, effect-size
+estimate, and uncertainty. This is why <code>v03</code> and
+<code>v04</code> are intentionally separate: the test identifies
+evidence against independence, while effect-size reporting tells the
+reader what the difference looks like.</p>
+<h1 id="pre-analysis-choice-exercise">30. Pre-analysis choice
+exercise</h1>
+<p>Before running <code>assoc_test()</code>, classify each question
+below:</p>
+<ol type="1">
+<li><code>region x irrigation</code>: ordinary nominal association;</li>
+<li><code>erosion concern x adoption stage</code>, both ordered: ordinal
+association;</li>
+<li><code>practice before x practice after</code> on the same farmer:
+paired response;</li>
+<li><code>extension x adoption | region</code>: stratified
+association;</li>
+<li><code>region x soil test x fertilizer plan</code>: multiway
+dependence;</li>
+<li>weighted <code>extension x adoption</code> from a stratified cluster
+sample: survey-adjusted association.</li>
+</ol>
+<p>The correct function follows from these structural statements. If the
+method cannot be chosen without seeing the p-values, the analysis plan
+is not yet sufficiently defined.</p>
+<h1 id="final-perspective">31. Final perspective</h1>
+<p>Categorical inference is strongest when the test is a consequence of
+the data structure rather than a menu choice after looking at
+p-values.</p>
+<p>For ordinary nominal tables, begin with observed and expected counts.
+For ordered categories, use the ordering. For repeated responses,
+preserve pairing. For a scientifically relevant stratifier, condition on
+it and inspect heterogeneity. For multiway dependence, consider
+log-linear structure. For complex survey samples, move to design-based
+methods.</p>
+<p>The next vignette focuses on what should accompany the global test:
+effect magnitude, confidence intervals, directional coefficients,
+adjusted residuals, cell diagnostics, and questionnaire-wide association
+maps.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-agresti2018" class="csl-entry" role="listitem">
+Agresti, Alan. 2018. <em>An Introduction to Categorical Data
+Analysis</em>. 3rd ed. Wiley Series in Probability and Statistics. John
+Wiley &amp; Sons.
+</div>
+</div>
+</body>
+</html>

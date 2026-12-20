@@ -28,7 +28,8 @@ vector compatible with `survey::calibrate`.}
 \item{formula}{Calibration/post-stratification formula. For post-stratification
 it is inferred from population columns when omitted.}
 
-\item{sample_margins}{Formula list for raking; inferred from population margins when omitted.}
+\item{sample_margins}{Formula list for raking; inferred from population margins when
+  omitted.}
 
 \item{bounds}{Bounds passed to calibration methods.}
 

@@ -9,7 +9,8 @@ interpret(x, ...)
 \arguments{
 \item{x}{A supported agriFormFlow result object.}
 
-\item{...}{Additional arguments for class-specific methods.}
+\item{...}{Additional arguments for class-specific methods, including named
+  \code{language} (\code{"en"} or \code{"pt-BR"}).}
 }
 \value{
 Character vector containing a reproducible interpretation.
@@ -17,6 +18,10 @@ Character vector containing a reproducible interpretation.
 \description{
 Interpret an agriFormFlow result using deterministic rules
 }
+\details{CA and MCA narratives use contribution and representation-quality diagnostics.
+  Diagnostic results from \code{ca_diagnostics()}, \code{mca_diagnostics()},
+  \code{mca_inertia()}, \code{form_arch()} and \code{form_catpca()} are also supported.
+  Interpretations are exploratory, not tests of causal or confirmatory claims.}
 \examples{
 d<-data.frame(a=factor(c("x","x","y","y","x","y")),b=factor(c("m","m","n","n","m","n")))
 interpret(assoc_test(d,"a","b"))

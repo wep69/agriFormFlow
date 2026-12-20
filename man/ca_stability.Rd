@@ -9,25 +9,43 @@ ca_stability(
   B = 999,
   conf_level = 0.95,
   seed = 123,
-  backend = c("native", "cabootcrs")
+  backend = c("native", "cabootcrs"),
+  nd = NULL,
+  type = c("total", "partial"),
+  alignment = c("sign", "procrustes"),
+  resampling = NULL,
+  min_success = 0.8
 )
 }
 \arguments{
 \item{x}{An `agri_ca` object or a two-way table.}
 
-\item{B}{Bootstrap replicates.}
+\item{B}{Bootstrap replicates (at least two).}
 
 \item{conf_level}{Percentile interval level.}
 
-\item{seed}{Random seed.}
+\item{seed}{Nonnegative integer seed; NULL uses the current random stream.}
 
 \item{backend}{`native` or `cabootcrs`. The latter returns the trusted backend object.}
+\item{nd}{Number of dimensions; defaults to the fitted request or two for a table.}
+\item{type}{Total refits CA; partial projects resampled profiles on fixed reference axes.}
+\item{alignment}{Sign reflects ordered axes; Procrustes rotates or reflects the retained
+  map jointly.}
+\item{resampling}{NULL uses whole-table multinomial (native) or Poisson (cabootcrs).
+  Options: multinomial, poisson, rowsfixed, columnsfixed.}
+\item{min_success}{Minimum successful fraction required to publish native summaries.}
 }
 \value{
 An `agri_ca_stability` object.
 }
 \description{
 Bootstrap stability of CA coordinates
+}
+\details{
+Only ordinary CA of independent integer counts is supported. Partial bootstrap omits
+  axis estimation uncertainty. Procrustes coordinates are aligned map coordinates, not
+  replicate eigenaxes. Native ellipses approximate bootstrap dispersion and are not
+  calibrated population confidence regions. A fixed seed preserves the caller RNG state.
 }
 \examples{
 tab<-matrix(c(30,10,12,28),2,dimnames=list(c("A","B"),c("yes","no")))

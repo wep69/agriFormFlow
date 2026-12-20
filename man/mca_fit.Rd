@@ -27,13 +27,19 @@ mca_fit(
 
 \item{passive}{Category labels to exclude/passivate. Labels use `variable:level`.}
 
-\item{row_weights}{Optional row weights for specific MCA.}
+\item{row_weights}{Optional strictly positive finite row weights for specific MCA.}
 }
 \value{
 An `agri_mca` object preserving the backend fit.
 }
 \description{
 Multiple, adjusted, joint, and specific correspondence analysis
+}
+\details{
+Missing values, unused levels and unvalidated combinations are rejected explicitly.
+Weighted geometry is descriptive, not design-based inference.
+JCA reports a global fit fraction; ordinary per-axis contributions and cos2
+are unavailable in the standardized output. See \code{category_map} and \code{geometry}.
 }
 \examples{
 set.seed(70)
@@ -42,7 +48,8 @@ d<-data.frame(soil=factor(sample(c("tested","not","DK"),120,TRUE,c(.45,.45,.10))
               advice=factor(sample(c("yes","no"),120,TRUE)))
 if(requireNamespace("ca",quietly=TRUE)) mca_fit(d,method="adjusted",nd=2)
 if(requireNamespace("ca",quietly=TRUE)) mca_fit(d,method="indicator",nd=1)
-if(requireNamespace("GDAtools",quietly=TRUE)) mca_fit(d,method="specific",passive="soil:DK",nd=2)
+if(requireNamespace("GDAtools",quietly=TRUE)) mca_fit(d,method="specific",
+  passive="soil:DK",nd=2)
 }
 \references{
 Greenacre M (2017). Correspondence Analysis in Practice, 3rd ed. CRC Press.

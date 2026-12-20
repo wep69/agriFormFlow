@@ -4,7 +4,7 @@
 \alias{mfa_fit}
 \title{Multiple factor analysis for thematic questionnaire blocks}
 \usage{
-mfa_fit(data, groups, types = NULL, nd = 5)
+mfa_fit(data, groups, types = NULL, nd = 5, allow_mixed = FALSE)
 }
 \arguments{
 \item{data}{A data frame or `agri_form_data`.}
@@ -15,12 +15,14 @@ mfa_fit(data, groups, types = NULL, nd = 5)
 `s` for quantitative, `n` for nominal, or `m` for mixed.}
 
 \item{nd}{Number of dimensions.}
+\item{allow_mixed}{Explicitly enable mixed groups (type m) in FactoMineR.}
 }
 \value{
 An `agri_mfa` object.
 }
 \description{
-Multiple factor analysis for thematic questionnaire blocks
+Multiple factor analysis for thematic questionnaire blocks. Groups must be named,
+  disjoint and complete; missing, passive and survey-design data are rejected.
 }
 \examples{
 set.seed(2)

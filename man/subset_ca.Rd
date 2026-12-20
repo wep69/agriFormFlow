@@ -20,7 +20,8 @@ An `agri_ca` subset solution using the `ca` backend.
 Subset correspondence analysis
 }
 \examples{
-tab<-matrix(c(20,10,5,12,25,8,9,7,18),3,dimnames=list(c("A","B","Other"),c("yes","no","DK")))
+tab<-matrix(c(20,10,5,12,25,8,9,7,18),3,dimnames=list(c("A","B","Other"),c("yes","no",
+  "DK")))
 if(requireNamespace("ca",quietly=TRUE)) subset_ca(tab,rows=c("A","B"),cols=c("yes","no"))
 if(requireNamespace("ca",quietly=TRUE)) subset_ca(tab,rows=1:2,cols=1:2)
 if(requireNamespace("ca",quietly=TRUE)) subset_ca(ca_fit(tab),rows=1:2,cols=1:2,nd=1)

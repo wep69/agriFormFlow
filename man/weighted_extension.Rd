@@ -5,7 +5,7 @@
 \alias{weighted_extension}
 \title{Weighted agricultural-extension survey}
 \format{
-A data frame with 240 rows.
+A data frame with 360 rows.
 }
 \usage{
 data(weighted_extension)
@@ -15,3 +15,12 @@ Synthetic teaching dataset containing strata, PSU identifiers and sampling
 weights for design-aware examples. It is not a probability sample from a real population.
 }
 \keyword{datasets}
+\examples{
+# Example 1: complex-survey teaching data with weights
+data(weighted_extension)
+str(weighted_extension)
+# Example 2: unweighted adoption counts (descriptive only)
+table(weighted_extension$extension_contact, weighted_extension$adoption)
+# Example 3: weight distribution
+summary(weighted_extension$weight)
+}

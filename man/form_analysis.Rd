@@ -46,5 +46,6 @@ d <- data.frame(region=factor(sample(c("N","S","C"),60,TRUE)),
   soil=factor(sample(c("tested","not"),60,TRUE)), area=rlnorm(60))
 form_analysis(d,outcome="adopt",effect_B=19)
 form_analysis(d,variables=c("region","adopt","soil"),mca_method="indicator",effect_B=9)
-form_analysis(form_data(d),outcome="adopt",mca_variables=c("region","adopt","soil"),effect_B=0)
+form_analysis(form_data(d),outcome="adopt",mca_variables=c("region","adopt","soil"),
+  effect_B=0)
 }

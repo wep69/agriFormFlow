@@ -21,6 +21,9 @@ Fit ordered MCA using `MCAvariants`. The current stable adapter deliberately
 requires all active variables to be ordered factors; mixed ordered/nominal
 solutions are not silently substituted because backend support is version-sensitive.
 }
+\details{The output preserves the backend-specific adjusted inertia table, category map,
+  requested and retained dimension counts, and engine version. Ordinary indicator
+  corrections are not applied to this geometry.}
 \examples{
 set.seed(301); lev<-c("never","sometimes","often")
 d<-data.frame(irrig=ordered(sample(lev,90,TRUE),lev),

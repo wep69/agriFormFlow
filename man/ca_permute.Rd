@@ -11,15 +11,24 @@ ca_permute(x, B = 999, seed = 123, nd = 2)
 
 \item{B}{Number of fixed-margin random tables.}
 
-\item{seed}{Random seed.}
+\item{seed}{Nonnegative integer seed; NULL uses the current random stream.}
 
-\item{nd}{Number of dimensions tested.}
+\item{nd}{Number of dimensions tested; defaults to the fitted request for a fitted
+  object.}
 }
 \value{
 An `agri_ca_permutation` object with axis-wise and total-inertia p-values.
 }
 \description{
 Permutation inference for CA inertia
+}
+\details{
+Only ordinary CA of finite nonnegative integer count tables is supported. Subset,
+  supplementary, fractional and survey-weighted tables require different resampling
+  contracts. Axis tests compare ordered eigenvalues under global independence, not
+  sequential nulls. If any replicate fails, p-values are withheld. Holm-adjusted axis
+  p-values are provided separately from the total test. A fixed seed preserves the
+  caller RNG state.
 }
 \examples{
 tab<-matrix(c(30,10,12,28),2)

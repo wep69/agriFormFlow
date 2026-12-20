@@ -37,6 +37,8 @@ An `agri_multiselect_assoc` object.
 Perform inference for "select all that apply" items while retaining the
 within-respondent dependence that invalidates ordinary independent-cell tests.
 }
+\details{Explicit 0/1 or logical checkbox coding is required. Protected semantic cells
+  are masked before complete-case selection.}
 \examples{
 set.seed(102)
 d <- data.frame(region=factor(sample(c("North","South","Central"),80,TRUE)),
@@ -45,7 +47,8 @@ if(requireNamespace("MRCV",quietly=TRUE))
   form_multiselect_assoc(d,c("mulch","cover","compost"),group="region",B=19)
 d2 <- transform(d,credit=rbinom(80,1,.4),labor=rbinom(80,1,.5))
 if(requireNamespace("MRCV",quietly=TRUE))
-  form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit","labor"),B=19)
+  form_multiselect_assoc(d2,c("mulch","cover","compost"),responses2=c("credit","labor"),
+    B=19)
 if(requireNamespace("MRCV",quietly=TRUE))
   form_multiselect_assoc(d,c("mulch","cover","compost"),group="region",type="all",B=19)
 }

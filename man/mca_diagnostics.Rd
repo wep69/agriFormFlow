@@ -6,9 +6,14 @@
 \usage{
 mca_diagnostics(
   x,
-  axes = 1:min(2, ncol(x$categories$coord)),
+  axes = seq_len(min(2, ncol(x$categories$coord))),
   min_contribution = NULL,
-  min_cos2 = NULL
+  min_cos2 = NULL,
+  top_n = 10,
+  sparse_prop = 0.01,
+  sparse_n = 5,
+  exclude_sparse = FALSE,
+  outlier_prob = 0.975
 )
 }
 \arguments{
@@ -19,12 +24,26 @@ mca_diagnostics(
 \item{min_contribution}{Optional minimum contribution for highlighted categories.}
 
 \item{min_cos2}{Optional minimum cos-squared quality.}
+\item{top_n}{Maximum number of entries per axis and ranking.}
+\item{sparse_prop}{Flag categories below this weighted proportion.}
+\item{sparse_n}{Flag categories below this observed count.}
+\item{exclude_sparse}{Exclude flagged categories from contribution rankings only.}
+\item{outlier_prob}{Empirical selected-plane distance quantile for descriptive flags.}
 }
 \value{
-List containing inertia and category diagnostics.
+A list with class \code{agri_mca_diagnostics}, compatible with \code{interpret()}. List
+  containing inertia, category, variable and individual diagnostics, rankings and
+  method-specific metadata.
 }
 \description{
 Diagnose an MCA solution
+}
+\details{
+Legacy matrix filters use OR; detailed category rankings use AND. Detailed tables
+remain unfiltered. Contributions are fractions. Weighted eta2 is descriptive;
+unequal weights suppress v-tests. Adjusted category quality is backend-specific;
+JCA has no ordinary contributions. Individual shares in Burt/adjusted refer to
+projected scores, not corrected inertia. No flagged observation is removed.
 }
 \examples{
 set.seed(71)
@@ -32,7 +51,8 @@ d<-data.frame(a=factor(sample(letters[1:3],120,TRUE)),
               b=factor(sample(c("m","n"),120,TRUE)),
               c=factor(sample(c("u","v","w"),120,TRUE)),
               q=factor(sample(c("p","q"),120,TRUE)))
-if(requireNamespace("ca",quietly=TRUE)){z<-mca_fit(d,method="adjusted");mca_diagnostics(z)}
+if(requireNamespace("ca",quietly=TRUE)){z<-mca_fit(d,
+  method="adjusted");mca_diagnostics(z)}
 if (requireNamespace("ca", quietly=TRUE)) {
   z <- mca_fit(d, method="indicator")
   mca_diagnostics(z, axes=1)

@@ -5,7 +5,7 @@
 \alias{missing_questionnaire}
 \title{Questionnaire with semantic nonresponse}
 \format{
-A data frame with 120 rows.
+A data frame with 180 rows.
 }
 \usage{
 data(missing_questionnaire)
@@ -14,3 +14,12 @@ data(missing_questionnaire)
 Synthetic teaching dataset containing explicit `DK`, `NAP`, and `REF` codes.
 }
 \keyword{datasets}
+\examples{
+# Example 1: semantic nonresponse codes are kept as text
+data(missing_questionnaire)
+head(missing_questionnaire)
+# Example 2: frequency of each response code
+table(missing_questionnaire$soil_advice, useNA = "ifany")
+# Example 3: missingness diagnostics
+form_missing_diagnostics(missing_questionnaire)
+}

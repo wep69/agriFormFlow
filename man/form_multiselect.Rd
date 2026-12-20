@@ -22,6 +22,10 @@ An `agri_multiselect` object containing binary matrix, respondent
 \description{
 Parse multiple-response or checkbox questions
 }
+\details{NA and protected cells remain unknown, not unchecked. An explicit empty string
+  represents no selections. Checkbox columns must contain 0/1 or logical values.
+  Co-occurrence and Jaccard use pairwise observed rows; \code{pair_n} and
+  \code{n_observed} give the corresponding denominators.}
 \examples{
 d <- data.frame(src=c("extension;coop","coop","web;extension"))
 form_multiselect(d, variable="src")

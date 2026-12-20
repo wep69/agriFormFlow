@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Data Audit, Semantic Missingness, Sparse Categories, and Analysis Planning</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Data Audit, Semantic Missingness, Sparse Categories,
+and Analysis Planning</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-audit-before-inference"
+id="toc-why-audit-before-inference">1. Why audit before
+inference</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#the-audit-workflow-in-one-map"
+id="toc-the-audit-workflow-in-one-map">3. The audit workflow in one
+map</a></li>
+<li><a href="#audit-a-questionnaire-with-semantic-nonresponse"
+id="toc-audit-a-questionnaire-with-semantic-nonresponse">4. Audit a
+questionnaire with semantic nonresponse</a></li>
+<li><a
+href="#semantic-missingness-three-blanks-can-mean-three-different-things"
+id="toc-semantic-missingness-three-blanks-can-mean-three-different-things">5.
+Semantic missingness: three blanks can mean three different things</a>
+<ul>
+<li><a href="#interpretation" id="toc-interpretation">5.1
+Interpretation</a></li>
+</ul></li>
+<li><a href="#passive-categories-visible-but-not-geometry-defining"
+id="toc-passive-categories-visible-but-not-geometry-defining">6. Passive
+categories: visible but not geometry-defining</a>
+<ul>
+<li><a href="#when-passive-is-preferable-to-deletion"
+id="toc-when-passive-is-preferable-to-deletion">6.1 When passive is
+preferable to deletion</a></li>
+</ul></li>
+<li><a href="#planning-by-scientific-goal"
+id="toc-planning-by-scientific-goal">7. Planning by scientific
+goal</a></li>
+<li><a
+href="#mixed-qualitative-and-quantitative-variables-require-a-different-path"
+id="toc-mixed-qualitative-and-quantitative-variables-require-a-different-path">8.
+Mixed qualitative and quantitative variables require a different
+path</a></li>
+<li><a
+href="#sparse-table-diagnostics-distinguish-observed-rarity-from-expected-counts"
+id="toc-sparse-table-diagnostics-distinguish-observed-rarity-from-expected-counts">9.
+Sparse-table diagnostics: distinguish observed rarity from expected
+counts</a></li>
+<li><a href="#flag-rare-categories-explicitly"
+id="toc-flag-rare-categories-explicitly">10. Flag rare categories
+explicitly</a></li>
+<li><a href="#collapse-only-with-a-declared-mapping"
+id="toc-collapse-only-with-a-declared-mapping">11. Collapse only with a
+declared mapping</a></li>
+<li><a
+href="#high-cardinality-fields-need-interpretation-not-automatic-deletion"
+id="toc-high-cardinality-fields-need-interpretation-not-automatic-deletion">12.
+High-cardinality fields need interpretation, not automatic
+deletion</a></li>
+<li><a
+href="#complex-survey-planning-changes-the-reference-distribution"
+id="toc-complex-survey-planning-changes-the-reference-distribution">13.
+Complex survey planning changes the reference distribution</a></li>
+<li><a href="#weight-diagnostics-belong-to-the-audit-stage"
+id="toc-weight-diagnostics-belong-to-the-audit-stage">14. Weight
+diagnostics belong to the audit stage</a></li>
+<li><a href="#audit-repeated-survey-waves-before-pooling"
+id="toc-audit-repeated-survey-waves-before-pooling">15. Audit repeated
+survey waves before pooling</a></li>
+<li><a href="#metadata-aware-schema-comparison"
+id="toc-metadata-aware-schema-comparison">16. Metadata-aware schema
+comparison</a></li>
+<li><a href="#a-decision-tree-for-audit-findings"
+id="toc-a-decision-tree-for-audit-findings">17. A decision tree for
+audit findings</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">18. Common
+mistakes</a>
+<ul>
+<li><a href="#treating-every-audit-flag-as-an-error"
+id="toc-treating-every-audit-flag-as-an-error">18.1 Treating every audit
+flag as an error</a></li>
+<li><a
+href="#choosing-a-rare-category-threshold-after-seeing-the-desired-p-value"
+id="toc-choosing-a-rare-category-threshold-after-seeing-the-desired-p-value">18.2
+Choosing a rare-category threshold after seeing the desired
+p-value</a></li>
+<li><a href="#pooling-waves-first-and-auditing-later"
+id="toc-pooling-waves-first-and-auditing-later">18.3 Pooling waves first
+and auditing later</a></li>
+<li><a
+href="#converting-nap-to-an-ordinary-missing-value-without-checking-skip-logic"
+id="toc-converting-nap-to-an-ordinary-missing-value-without-checking-skip-logic">18.4
+Converting <code>NAP</code> to an ordinary missing value without
+checking skip logic</a></li>
+<li><a href="#ignoring-the-sampling-design-during-planning"
+id="toc-ignoring-the-sampling-design-during-planning">18.5 Ignoring the
+sampling design during planning</a></li>
+<li><a href="#using-imputation-to-make-warnings-disappear"
+id="toc-using-imputation-to-make-warnings-disappear">18.6 Using
+imputation to make warnings disappear</a></li>
+</ul></li>
+<li><a href="#reporting-an-audit" id="toc-reporting-an-audit">19.
+Reporting an audit</a></li>
+<li><a href="#reproducible-audit-checkpoint"
+id="toc-reproducible-audit-checkpoint">20. Reproducible audit
+checkpoint</a></li>
+<li><a href="#minimum-audit-checklist"
+id="toc-minimum-audit-checklist">21. Minimum audit checklist</a></li>
+<li><a href="#starter-audit-script" id="toc-starter-audit-script">22.
+Starter audit script</a></li>
+<li><a
+href="#worked-audit-exercise-when-a-warning-should-remain-unresolved"
+id="toc-worked-audit-exercise-when-a-warning-should-remain-unresolved">23.
+Worked audit exercise: when a warning should remain unresolved</a></li>
+<li><a href="#audit-exercise-for-longitudinal-questionnaires"
+id="toc-audit-exercise-for-longitudinal-questionnaires">24. Audit
+exercise for longitudinal questionnaires</a></li>
+<li><a href="#audit-output-as-a-peer-review-artifact"
+id="toc-audit-output-as-a-peer-review-artifact">25. Audit output as a
+peer-review artifact</a></li>
+<li><a href="#audit-decision-log" id="toc-audit-decision-log">26. Audit
+decision log</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">27. Final
+perspective</a></li>
+<li><a href="#response-quality-screening"
+id="toc-response-quality-screening">Response quality screening</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">collapse=</span><span class="cn">TRUE</span>, <span class="at">comment=</span><span class="st">&quot;#&gt;&quot;</span>, <span class="at">warning=</span><span class="cn">FALSE</span>, <span class="at">message=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-audit-before-inference">1. Why audit before inference</h1>
+<p>A questionnaire can be perfectly imported and still be analytically
+unsafe. Rare categories may create unstable expected counts, special
+nonresponse codes may be mixed with substantive answers, a field may
+contain dozens of accidental labels caused by inconsistent
+capitalization, a later survey wave may change a response scale, or the
+sampling design may make ordinary standard errors inappropriate.</p>
+<p>These are not cosmetic problems. They alter the population, estimand,
+geometry, or reference distribution used by the statistical procedure.
+In categorical analysis, the shape of the table and the scale of the
+variables determine what procedures are defensible <span
+class="citation" data-cites="agresti2018">(<a href="#ref-agresti2018"
+role="doc-biblioref">Agresti 2018</a>)</span>. In CA/MCA, rare
+categories and coding choices can materially influence inertia and
+coordinates <span class="citation"
+data-cites="greenacre2017 lerouxRouanet2010">(<a
+href="#ref-greenacre2017" role="doc-biblioref">Greenacre 2017</a>; <a
+href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux and Rouanet
+2010</a>)</span>. In probability surveys, the design rather than the raw
+row count defines inferential precision <span class="citation"
+data-cites="lumley2010">(<a href="#ref-lumley2010"
+role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<p><code>form_audit()</code> and <code>form_plan()</code> are therefore
+positioned before inference. They do not automatically “fix” the
+dataset. They make potential problems visible and help the analyst
+decide which scientific question can be addressed with the available
+information.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish a data-quality flag from an instruction to delete
+data;</li>
+<li>diagnose rare categories, high-cardinality variables, missingness,
+and structural irregularities;</li>
+<li>preserve the difference among “don’t know,” “refused,” “not
+applicable,” and ordinary missingness;</li>
+<li>use passive categories when nonresponse should remain visible but
+should not define MCA geometry;</li>
+<li>use <code>form_plan()</code> to connect a scientific goal with a
+plausible analysis path;</li>
+<li>understand why sparse expected counts concern the null table, not
+merely observed sample size;</li>
+<li>use <code>form_sparse_categories()</code> without automatic semantic
+loss;</li>
+<li>recognize when survey design changes the planned inferential
+method;</li>
+<li>compare questionnaire schemas across waves before pooling data;</li>
+<li>create a reproducible audit checkpoint for a report or project
+archive.</li>
+</ol>
+<h1 id="the-audit-workflow-in-one-map">3. The audit workflow in one
+map</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Audit question</th>
+<th>Function</th>
+<th>What it should trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Are there rare or unusual levels?</td>
+<td><code>form_audit()</code></td>
+<td>inspect coding and expected counts</td>
+</tr>
+<tr class="even">
+<td>Are categories too sparse for the intended method?</td>
+<td><code>form_sparse_categories()</code></td>
+<td>flag first; collapse only with a declared mapping</td>
+</tr>
+<tr class="odd">
+<td>Do special codes have different meanings?</td>
+<td><code>form_missing()</code></td>
+<td>preserve semantic reason or passive status</td>
+</tr>
+<tr class="even">
+<td>Which analysis route matches the goal?</td>
+<td><code>form_plan()</code></td>
+<td>association, dimension reduction, typology, or exploration</td>
+</tr>
+<tr class="odd">
+<td>Does sampling design matter?</td>
+<td><code>form_design()</code> + <code>form_plan()</code></td>
+<td>design-aware summaries/tests</td>
+</tr>
+<tr class="even">
+<td>Did the questionnaire change between waves?</td>
+<td><code>form_schema_diff()</code></td>
+<td>explicit harmonization decision</td>
+</tr>
+</tbody>
+</table>
+<p>A successful audit does not mean that every warning disappears. It
+means that every consequential irregularity has been understood and
+either retained, transformed, or excluded for a documented reason.</p>
+<h1 id="audit-a-questionnaire-with-semantic-nonresponse">4. Audit a
+questionnaire with semantic nonresponse</h1>
+<p>The <code>missing_questionnaire</code> dataset deliberately contains
+codes such as <code>DK</code>, <code>NAP</code>, and
+<code>REF</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(missing_questionnaire)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(missing_questionnaire)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(missing_questionnaire)</span></code></pre></div>
+<p>The five fields represent region and four questionnaire items. Their
+special codes mean different things conceptually:</p>
+<ul>
+<li><code>DK</code>: respondent does not know;</li>
+<li><code>NAP</code>: question is not applicable;</li>
+<li><code>REF</code>: respondent refused to answer.</li>
+</ul>
+<p>Run the audit before recoding them.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>raw_audit <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  missing_questionnaire,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">rare_threshold =</span> <span class="fl">0.08</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>raw_audit</span></code></pre></div>
+<p>Inspect the variable-level summary:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>raw_audit<span class="sc">$</span>variables</span></code></pre></div>
+<p>The output should be read diagnostically. A category appearing in
+fewer than 8% of records may be rare relative to the chosen threshold,
+but rarity is not evidence of error. In an agronomic survey, a rare
+irrigation technology, niche production system, or emerging conservation
+practice may be scientifically important precisely because it is
+uncommon.</p>
+<h1
+id="semantic-missingness-three-blanks-can-mean-three-different-things">5.
+Semantic missingness: three blanks can mean three different things</h1>
+<p>Suppose three farmers have no recorded value for “credit access”:</p>
+<ol type="1">
+<li>the first farmer refused to answer;</li>
+<li>the second was never asked because the questionnaire branch did not
+apply;</li>
+<li>the third response was accidentally left blank.</li>
+</ol>
+<p>Treating all three as a single undifferentiated <code>NA</code>
+discards information about the instrument and data-collection
+process.</p>
+<p>Define the known code semantics explicitly:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_advice =</span> <span class="fu">list</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation_need =</span> <span class="fu">list</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">credit_access =</span> <span class="fu">list</span>(</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">refused =</span> <span class="st">&quot;REF&quot;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">climate_concern =</span> <span class="fu">list</span>(</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use the metadata strategy when the analytical values should become
+missing but the reason should be retained in metadata.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>f_meta <span class="ot">&lt;-</span> <span class="fu">form_missing</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  missing_questionnaire,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  rules,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strategy =</span> <span class="st">&quot;metadata&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>f_meta</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">form_audit</span>(f_meta)<span class="sc">$</span>semantic_missing</span></code></pre></div>
+<h2 id="interpretation">5.1 Interpretation</h2>
+<p>The metadata strategy is appropriate when a statistical method should
+operate on observed substantive responses, while the project still needs
+to distinguish why values are absent.</p>
+<p>Structural skips already stored as NA can be declared using
+<code>form_missing(..., structural = list(question = mask))</code>, with
+a complete logical vector aligned to respondents. Repeated calls retain
+prior reasons. The audit reports <code>protected_n</code> and
+<code>unlabelled_na_n</code> separately.</p>
+<p>This does <strong>not</strong> imply that all missing mechanisms are
+ignorable. The package does not infer MCAR, MAR, or MNAR status from
+questionnaire codes. It preserves the recorded semantics so that the
+analyst can decide what missing-data assumptions are defensible.</p>
+<h1 id="passive-categories-visible-but-not-geometry-defining">6. Passive
+categories: visible but not geometry-defining</h1>
+<p>In MCA, a category such as “don’t know” may be worth displaying
+because it describes respondents, yet it may be undesirable for that
+category to define the active geometry.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>f_passive <span class="ot">&lt;-</span> <span class="fu">form_missing</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  missing_questionnaire,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">soil_advice =</span> <span class="fu">list</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">dont_know =</span> <span class="st">&quot;DK&quot;</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">not_applicable =</span> <span class="st">&quot;NAP&quot;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">strategy =</span> <span class="st">&quot;passive&quot;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>f_passive<span class="sc">$</span>passive_categories</span></code></pre></div>
+<p>This strategy is closely related to the principle of specific MCA:
+selected categories can be excluded from the active distance calculation
+without deleting the respondents themselves <span class="citation"
+data-cites="lerouxRouanet2010">(<a href="#ref-lerouxRouanet2010"
+role="doc-biblioref">Le Roux and Rouanet 2010</a>)</span>. The advanced
+MCA vignette develops the geometry in detail.</p>
+<h2 id="when-passive-is-preferable-to-deletion">6.1 When passive is
+preferable to deletion</h2>
+<p>Use a passive treatment when:</p>
+<ul>
+<li>the respondent should remain in the analysis;</li>
+<li>the category is meaningful context;</li>
+<li>the category should not determine inter-individual distance;</li>
+<li>deleting all records with that code would change the analyzed
+population unnecessarily.</li>
+</ul>
+<p>Do not use passive coding merely to remove inconvenient categories
+from a map.</p>
+<h1 id="planning-by-scientific-goal">7. Planning by scientific goal</h1>
+<p>Now move to the <code>farmer_adoption</code> dataset.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A focal association question:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p_assoc <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>p_assoc</span></code></pre></div>
+<p>A multivariate dimensional question:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>p_dim <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;dimension&quot;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>p_dim</span></code></pre></div>
+<p>A typology question:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>p_typ <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;typology&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>p_typ</span></code></pre></div>
+<p>These plans should not be treated as competing algorithms. They
+correspond to different scientific questions.</p>
+<h1
+id="mixed-qualitative-and-quantitative-variables-require-a-different-path">8.
+Mixed qualitative and quantitative variables require a different
+path</h1>
+<p>The same dataset contains <code>area_ha</code> and
+<code>yield_t_ha</code>, which are quantitative.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;area_ha&quot;</span>, <span class="st">&quot;yield_t_ha&quot;</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>If the research question genuinely concerns all these variables
+jointly, a mixed-data factorial method is more coherent than converting
+categories to numbers and forcing ordinary PCA. The mixed-data vignette
+discusses FAMD and PCAmix <span class="citation"
+data-cites="le2008 chavent2022">(<a href="#ref-le2008"
+role="doc-biblioref">Lê, Josse, and Husson 2008</a>; <a
+href="#ref-chavent2022" role="doc-biblioref">Chavent et al.
+2022</a>)</span>.</p>
+<h1
+id="sparse-table-diagnostics-distinguish-observed-rarity-from-expected-counts">9.
+Sparse-table diagnostics: distinguish observed rarity from expected
+counts</h1>
+<p>For a chi-squared independence test, the relevant asymptotic
+approximation depends on expected counts under the null model. A rare
+observed category often creates small expected counts, but the concepts
+are not identical.</p>
+<p>Inspect the sparse checks produced by the plan:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>p_assoc<span class="sc">$</span>sparse_checks</span></code></pre></div>
+<p>A small expected frequency does not automatically imply one of the
+following:</p>
+<ul>
+<li>delete the category;</li>
+<li>delete the respondent;</li>
+<li>combine unrelated categories;</li>
+<li>abandon the scientific question.</li>
+</ul>
+<p>Instead, possible responses include:</p>
+<ul>
+<li>Fisher’s exact test for small 2 x 2 tables;</li>
+<li>Monte Carlo inference for larger sparse tables;</li>
+<li>a scientifically justified category aggregation;</li>
+<li>reporting descriptive evidence without overclaiming asymptotic
+inference;</li>
+<li>collecting more observations in a future survey.</li>
+</ul>
+<p>The contingency-table vignette demonstrates automatic and explicit
+method selection.</p>
+<h1 id="flag-rare-categories-explicitly">10. Flag rare categories
+explicitly</h1>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sparse1 <span class="ot">&lt;-</span> <span class="fu">form_sparse_categories</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;irrigation&quot;</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">15</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.05</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>sparse1</span></code></pre></div>
+<p>The default safe workflow is <strong>flag -&gt; inspect -&gt;
+decide</strong>.</p>
+<h1 id="collapse-only-with-a-declared-mapping">11. Collapse only with a
+declared mapping</h1>
+<p>To demonstrate the mechanics without altering the package teaching
+data, create a small example with substantively related rare labels.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>practice_demo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">residue_strategy =</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(<span class="st">&quot;retain&quot;</span>, <span class="dv">35</span>),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(<span class="st">&quot;remove&quot;</span>, <span class="dv">28</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(<span class="st">&quot;burn_after_harvest&quot;</span>, <span class="dv">3</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rep</span>(<span class="st">&quot;burn_before_tillage&quot;</span>, <span class="dv">2</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  practice_demo,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="st">&quot;residue_strategy&quot;</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">5</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>If the questionnaire and scientific purpose justify a single “burn”
+category, make the mapping explicit:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>collapsed <span class="ot">&lt;-</span> <span class="fu">form_sparse_categories</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  practice_demo,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="st">&quot;residue_strategy&quot;</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">5</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;collapse&quot;</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">mapping =</span> <span class="fu">list</span>(</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">residue_strategy =</span> <span class="fu">c</span>(</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">burn_after_harvest =</span> <span class="st">&quot;burn&quot;</span>,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">burn_before_tillage =</span> <span class="st">&quot;burn&quot;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>collapsed</span></code></pre></div>
+<p>The important property is that the recode is visible. A reviewer can
+decide whether “burn after harvest” and “burn before tillage” are
+scientifically similar enough to combine.</p>
+<h1
+id="high-cardinality-fields-need-interpretation-not-automatic-deletion">12.
+High-cardinality fields need interpretation, not automatic deletion</h1>
+<p>A high-cardinality field in a form may be:</p>
+<ul>
+<li>a legitimate respondent or farm identifier;</li>
+<li>a municipality or cultivar field with many valid levels;</li>
+<li>a free-text response mistakenly included in a categorical
+workflow;</li>
+<li>a coding problem in which capitalization or whitespace created
+duplicate labels.</li>
+</ul>
+<p><code>form_audit()</code> flags the structure but does not infer
+which explanation is correct.</p>
+<p>A farm identifier should usually be excluded from CA/MCA because it
+defines one category per farm and contributes no useful shared
+structure. A cultivar field with many levels may be scientifically
+essential but may need a more focused analysis than a general
+questionnaire MCA.</p>
+<h1 id="complex-survey-planning-changes-the-reference-distribution">13.
+Complex survey planning changes the reference distribution</h1>
+<p>The <code>weighted_extension</code> dataset includes strata, PSUs,
+and unequal weights.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(weighted_extension)</span></code></pre></div>
+<p>Define the design:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>des</span></code></pre></div>
+<p>Ask for an association plan:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">design =</span> des,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The plan changes because a simple Pearson chi-squared reference
+distribution is not generally appropriate for a weighted, stratified,
+clustered sample. Rao-Scott procedures adjust categorical tests for
+complex design <span class="citation"
+data-cites="raoScott1981 raoScott1984">(<a href="#ref-raoScott1981"
+role="doc-biblioref">Rao and Scott 1981</a>, <a href="#ref-raoScott1984"
+role="doc-biblioref">1984</a>)</span>.</p>
+<p>This is a key audit principle: <strong>the same rectangular data can
+represent different inferential problems depending on how observations
+entered the sample.</strong></p>
+<h1 id="weight-diagnostics-belong-to-the-audit-stage">14. Weight
+diagnostics belong to the audit stage</h1>
+<p>Before interpreting precise weighted percentages, inspect how
+variable the weights are.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_weight_diagnostics</span>(des)</span></code></pre></div>
+<p>Extreme or highly dispersed weights can reduce effective sample size
+and increase variance. They can also reveal frame, nonresponse, or
+calibration issues that deserve investigation. Weight trimming is a
+sensitivity decision, not a default cleaning operation.</p>
+<h1 id="audit-repeated-survey-waves-before-pooling">15. Audit repeated
+survey waves before pooling</h1>
+<p>Repeated extension or adoption surveys frequently evolve. A response
+option may be added, a label may change, a numeric field may be exported
+as text, or an entirely new question may appear.</p>
+<p>Create two simplified waves:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>wave1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;drip&quot;</span>, <span class="st">&quot;rainfed&quot;</span>, <span class="st">&quot;drip&quot;</span>)),</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>)),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">area_ha =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">7</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>wave2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;drip&quot;</span>, <span class="st">&quot;sprinkler&quot;</span>, <span class="st">&quot;rainfed&quot;</span>)),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>)),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">area_ha =</span> <span class="fu">as.character</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">8</span>)),</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">digital_record =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>, <span class="st">&quot;yes&quot;</span>))</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Compare schemas:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>sd <span class="ot">&lt;-</span> <span class="fu">form_schema_diff</span>(wave1, wave2)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>sd</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sd<span class="sc">$</span>type_changes</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>sd<span class="sc">$</span>level_changes</span></code></pre></div>
+<p>The output identifies at least three analytically consequential
+changes:</p>
+<ul>
+<li><code>digital_record</code> was added;</li>
+<li><code>area_ha</code> changed type;</li>
+<li><code>sprinkler</code> appears as an irrigation category in the
+second wave.</li>
+</ul>
+<p>None of these should be silently harmonized.</p>
+<h1 id="metadata-aware-schema-comparison">16. Metadata-aware schema
+comparison</h1>
+<p>When <code>agri_form_data</code> objects contain questionnaire
+dictionaries, <code>form_schema_diff()</code> can also detect metadata
+changes such as question text, thematic block, or unit.</p>
+<p>This matters because two fields with identical R classes and category
+labels can still measure different constructs if the wording changed
+substantially.</p>
+<p>For repeated surveys, archive the schema comparison as part of the
+analysis record before row-binding waves.</p>
+<h1 id="a-decision-tree-for-audit-findings">17. A decision tree for
+audit findings</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Finding</th>
+<th>First question</th>
+<th>Typical safe action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rare level</td>
+<td>Is it real and scientifically meaningful?</td>
+<td>retain and assess method; collapse only if justified</td>
+</tr>
+<tr class="even">
+<td>Unexpected label</td>
+<td>Is it a coding variant?</td>
+<td>reconcile through explicit recode</td>
+</tr>
+<tr class="odd">
+<td>High cardinality</td>
+<td>Identifier, free text, or real factor?</td>
+<td>exclude from unsuitable methods or redesign question</td>
+</tr>
+<tr class="even">
+<td><code>DK</code>/<code>REF</code>/<code>NAP</code></td>
+<td>Do mechanisms differ?</td>
+<td>preserve semantic metadata or passive status</td>
+</tr>
+<tr class="odd">
+<td>Small expected counts</td>
+<td>Is asymptotic inference reliable?</td>
+<td>exact/Monte Carlo/alternative strategy</td>
+</tr>
+<tr class="even">
+<td>Extreme survey weight</td>
+<td>Why is the unit heavily weighted?</td>
+<td>inspect design; sensitivity, not automatic deletion</td>
+</tr>
+<tr class="odd">
+<td>New level in wave 2</td>
+<td>New reality or new coding?</td>
+<td>document harmonization decision</td>
+</tr>
+<tr class="even">
+<td>Type change</td>
+<td>Storage artifact or construct change?</td>
+<td>restore intended scale before pooling</td>
+</tr>
+<tr class="odd">
+<td>Missing block</td>
+<td>Skip logic or accidental loss?</td>
+<td>inspect instrument and collection process</td>
+</tr>
+</tbody>
+</table>
+<h1 id="common-mistakes">18. Common mistakes</h1>
+<h2 id="treating-every-audit-flag-as-an-error">18.1 Treating every audit
+flag as an error</h2>
+<p>A flag means “inspect this.” It does not mean “delete this.”</p>
+<h2
+id="choosing-a-rare-category-threshold-after-seeing-the-desired-p-value">18.2
+Choosing a rare-category threshold after seeing the desired p-value</h2>
+<p>Thresholds should be analytical safeguards, not outcome-driven tuning
+parameters.</p>
+<h2 id="pooling-waves-first-and-auditing-later">18.3 Pooling waves first
+and auditing later</h2>
+<p>Once incompatible categories are combined, it can become difficult to
+reconstruct which wave produced which coding.</p>
+<h2
+id="converting-nap-to-an-ordinary-missing-value-without-checking-skip-logic">18.4
+Converting <code>NAP</code> to an ordinary missing value without
+checking skip logic</h2>
+<p>Not applicable can carry structural information. In MCA it may be
+better represented passively; in descriptive reporting it may deserve
+its own denominator logic.</p>
+<h2 id="ignoring-the-sampling-design-during-planning">18.5 Ignoring the
+sampling design during planning</h2>
+<p>A design-based question is not repaired by adding weights only at the
+final table.</p>
+<h2 id="using-imputation-to-make-warnings-disappear">18.6 Using
+imputation to make warnings disappear</h2>
+<p>Imputation should represent a defensible missing-data model. It is
+not a generic method for completing a tidy-looking dataset <span
+class="citation" data-cites="josse2016">(<a href="#ref-josse2016"
+role="doc-biblioref">Josse and Husson 2016</a>)</span>.</p>
+<h1 id="reporting-an-audit">19. Reporting an audit</h1>
+<p>A concise scientific report should state enough information to
+reconstruct the analytical population and coding decisions. For
+example:</p>
+<blockquote>
+<p>Questionnaire data were audited before inference for missingness,
+rare categories, high-cardinality fields, and inconsistent response
+structures. Special codes for “don’t know,” refusal, and
+non-applicability were retained as distinct metadata categories rather
+than pooled mechanically. Sparse expected counts were evaluated before
+selecting contingency-table tests. For probability-sample analyses,
+survey weights, strata, and primary sampling units were incorporated
+before inferential planning. Repeated survey waves were compared for
+variable-type and category-level changes before harmonization.</p>
+</blockquote>
+<p>This paragraph communicates far more than “data were checked for
+quality.”</p>
+<h1 id="reproducible-audit-checkpoint">20. Reproducible audit
+checkpoint</h1>
+<p>A practical project can save an audit object and schema comparison
+alongside the prepared dataset.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>prepared <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;derived/prepared_form.rds&quot;</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>aud <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(prepared, <span class="at">rare_threshold =</span> <span class="fl">0.05</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(aud, <span class="st">&quot;derived/audit_before_analysis.rds&quot;</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  prepared,</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(plan, <span class="st">&quot;derived/analysis_plan.rds&quot;</span>)</span></code></pre></div>
+<p>The saved object is useful if the analysis is revised months later or
+if a reviewer asks how sparse categories were handled.</p>
+<h1 id="minimum-audit-checklist">21. Minimum audit checklist</h1>
+<p>Before proceeding to inference, confirm:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />raw export is preserved
+unchanged;</label></li>
+<li><label><input type="checkbox" />analytical variable types reflect
+the questionnaire, not only storage classes;</label></li>
+<li><label><input type="checkbox" />special missing/nonresponse codes
+are documented;</label></li>
+<li><label><input type="checkbox" />rare categories were inspected
+rather than automatically removed;</label></li>
+<li><label><input type="checkbox" />high-cardinality variables have an
+identified role;</label></li>
+<li><label><input type="checkbox" />repeated or paired responses are
+recognized;</label></li>
+<li><label><input type="checkbox" />multiple-response questions are
+identified;</label></li>
+<li><label><input type="checkbox" />expected-count concerns have been
+considered for focal tables;</label></li>
+<li><label><input type="checkbox" />survey design information has been
+attached before design-based analysis;</label></li>
+<li><label><input type="checkbox" />repeated waves have been compared
+with <code>form_schema_diff()</code>;</label></li>
+<li><label><input type="checkbox" />all consequential recodes and
+exclusions are reproducible;</label></li>
+<li><label><input type="checkbox" />the intended scientific goal is
+stated before method selection.</label></li>
+</ul>
+<h1 id="starter-audit-script">22. Starter audit script</h1>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepared data from v01 workflow.</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">&quot;derived/prepared_form.rds&quot;</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. General audit.</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>aud <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(d, <span class="at">rare_threshold =</span> <span class="fl">0.05</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(aud)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Flag sparse categories in analytical variables.</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>sparse <span class="ot">&lt;-</span> <span class="fu">form_sparse_categories</span>(</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">10</span>,</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.02</span>,</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(sparse)</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Declare the scientific goal.</span></span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb24-24"><a href="#cb24-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plan)</span>
+<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. If this is a new survey wave, compare before pooling.</span></span>
+<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="co"># form_schema_diff(previous_wave, d)</span></span></code></pre></div>
+<h1
+id="worked-audit-exercise-when-a-warning-should-remain-unresolved">23.
+Worked audit exercise: when a warning should remain unresolved</h1>
+<p>Imagine a 600-farm survey with an irrigation variable containing
+<code>rainfed</code>, <code>sprinkler</code>, <code>drip</code>, and
+<code>subsurface_drip</code>. Only seven farms use subsurface drip. The
+audit flags that level as rare.</p>
+<p>There are at least three possible scientific interpretations:</p>
+<ol type="1">
+<li><strong>Coding error:</strong> the seven records are actually
+ordinary drip systems entered under a different label. In this case the
+categories should be reconciled using source documentation.</li>
+<li><strong>Real but analytically peripheral technology:</strong> the
+systems are genuinely subsurface drip but the focal analysis concerns
+broad irrigated versus rainfed management. A prespecified aggregation
+may be defensible.</li>
+<li><strong>Real and scientifically important emerging
+technology:</strong> the study explicitly investigates adoption of
+advanced irrigation. The rare category should remain separate even if
+asymptotic table inference becomes difficult.</li>
+</ol>
+<p><code>form_audit()</code> cannot choose among these explanations. Its
+role is to force the question into the open. A high-quality audit report
+can therefore contain unresolved flags. The goal is not a warning-free
+dataset; the goal is a dataset whose remaining warnings are
+understood.</p>
+<h1 id="audit-exercise-for-longitudinal-questionnaires">24. Audit
+exercise for longitudinal questionnaires</h1>
+<p>For repeated surveys, create the schema comparison
+<strong>before</strong> harmonization and preserve it. A useful review
+table contains:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Change</th>
+<th>Potential consequence</th>
+<th>Required decision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>question wording changed</td>
+<td>construct may have shifted</td>
+<td>determine comparability</td>
+</tr>
+<tr class="even">
+<td>new response category</td>
+<td>distribution not directly comparable</td>
+<td>harmonize or analyze separately</td>
+</tr>
+<tr class="odd">
+<td>ordered level removed</td>
+<td>scale support changed</td>
+<td>redefine longitudinal estimand</td>
+</tr>
+<tr class="even">
+<td>numeric unit changed</td>
+<td>apparent trend can be artificial</td>
+<td>convert units explicitly</td>
+</tr>
+<tr class="odd">
+<td>skip logic changed</td>
+<td>missingness pattern changed</td>
+<td>compare denominators/eligibility</td>
+</tr>
+<tr class="even">
+<td>weight definition changed</td>
+<td>population estimator changed</td>
+<td>document survey methodology</td>
+</tr>
+</tbody>
+</table>
+<p>A longitudinal analysis is only as valid as its cross-wave
+measurement equivalence. <code>form_schema_diff()</code> detects
+structural clues; it cannot certify conceptual equivalence.</p>
+<h1 id="audit-output-as-a-peer-review-artifact">25. Audit output as a
+peer-review artifact</h1>
+<p>A useful supplement can include a compact audit table rather than
+every internal object. For each analytical variable, report its role,
+missing fraction, rare levels, and any recoding decision. For
+example:</p>
+<pre class="text"><code>Variable       Role       Issue                    Decision
+soil_test      nominal    none                     retained
+farm_size      ordered    2% missing               complete-case for focal table
+irrigation     nominal    rare subsurface_drip     retained; exact/MC if needed
+credit         nominal    REF/DK codes              metadata missing categories</code></pre>
+<p>This makes data preparation reviewable without requiring a reviewer
+to reverse-engineer the R script.</p>
+<h1 id="audit-decision-log">26. Audit decision log</h1>
+<p>For a real project, keep a short decision log in addition to the
+automated audit. Each entry should record the date, variable, issue,
+evidence consulted, decision, and analyst. For example, a rare
+<code>subsurface_drip</code> category may be retained after checking
+field photographs and the questionnaire codebook; an unexpected
+<code>central</code> level may be merged with <code>Central</code> after
+confirming that the difference is whitespace only.</p>
+<p>This log is especially useful when several analysts prepare the same
+survey or when a manuscript is revised months later. The audit object
+shows what the data looked like; the decision log explains
+<strong>why</strong> the team acted or deliberately did not act on each
+important flag.</p>
+<p>A reproducible workflow therefore separates three concepts: automated
+detection, scientific adjudication, and scripted transformation.</p>
+<h1 id="final-perspective">27. Final perspective</h1>
+<p>An audit is not a hurdle to clear before the “real statistics.” It is
+part of the statistical reasoning. The audit defines which records
+belong to the analytical population, which categories retain substantive
+meaning, whether the sampling design changes uncertainty, and whether
+two nominally similar survey waves are genuinely comparable.</p>
+<p>The safest progression is:</p>
+<p><strong>prepare -&gt; audit -&gt; preserve semantic missingness -&gt;
+inspect sparsity -&gt; declare the scientific goal -&gt; attach survey
+design if required -&gt; compare schemas across waves -&gt; only then
+fit inferential or geometric models.</strong></p>
+<p>Continue to <code>v03-contingency-tables.Rmd</code> for two-way,
+ordinal, paired, stratified, and multiway categorical inference. The
+effect-size and residual diagnostics that complement those tests are
+developed in <code>v04-effect-sizes.Rmd</code>.</p>
+<h1 id="response-quality-screening">Response quality screening</h1>
+<p>For a common-anchor questionnaire block, preserve the original
+presentation order and raw response direction. Declare all legitimate
+response levels, including unused levels. Longstring counts the longest
+consecutive identical observed run; missing cells interrupt runs.
+Intra-individual response variability is the sample standard deviation
+of equally spaced response codes, not a latent-trait estimate. No
+universal threshold identifies careless responding.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>qdata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">q1=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="cn">NA</span>), <span class="at">q2=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>,<span class="dv">2</span>,<span class="cn">NA</span>),</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">q3=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="cn">NA</span>), <span class="at">duration=</span><span class="fu">c</span>(<span class="dv">8</span>,<span class="dv">40</span>,<span class="dv">55</span>,<span class="cn">NA</span>))</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>quality <span class="ot">&lt;-</span> <span class="fu">form_response_quality</span>(qdata,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">blocks=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="fu">c</span>(<span class="st">&quot;q1&quot;</span>,<span class="st">&quot;q2&quot;</span>,<span class="st">&quot;q3&quot;</span>)), <span class="at">levels=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">agreement=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">duration=</span><span class="st">&quot;duration&quot;</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">thresholds=</span><span class="fu">list</span>(<span class="at">longstring_prop=</span><span class="dv">1</span>, <span class="at">min_seconds=</span><span class="dv">10</span>))</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>quality<span class="sc">$</span>summary</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>quality<span class="sc">$</span>items</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="fu">form_response_style</span>(qdata, <span class="at">blocks=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="fu">c</span>(<span class="st">&quot;q1&quot;</span>,<span class="st">&quot;q2&quot;</span>,<span class="st">&quot;q3&quot;</span>)),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">agreement=</span><span class="fu">list</span>(<span class="at">attitude=</span><span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>))<span class="sc">$</span>metrics</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="fu">report_text</span>(quality,<span class="at">language=</span><span class="st">&quot;pt-BR&quot;</span>)</span></code></pre></div>
+<p>The example thresholds are illustrative, not recommended defaults.
+Extreme response and raw agreement proportions may reflect genuine
+attitudes. Item floor and ceiling rates use observed denominators. No
+respondents are removed, and unassessed signals remain unavailable
+rather than passed. For logic checks, explicitly return <code>NA</code>
+when the rule cannot be evaluated.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>farm <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">total_area=</span><span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">1</span>,<span class="cn">NA</span>), <span class="at">irrigated_area=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">1</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_consistency</span>(farm,<span class="fu">list</span>(<span class="at">area=</span><span class="cf">function</span>(d) d<span class="sc">$</span>irrigated_area<span class="sc">&gt;</span>d<span class="sc">$</span>total_area))<span class="sc">$</span>summary</span></code></pre></div>
+<p>Only after documented adjudication may a separate sensitivity
+analysis be requested. The full analysis remains available, and the
+original input is unchanged. Survey-design subsetting requires its own
+estimand and variance procedure and is not supported here.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_quality_sensitivity</span>(farm,<span class="fu">c</span>(<span class="cn">FALSE</span>,<span class="cn">TRUE</span>,<span class="cn">FALSE</span>),</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">function</span>(d) <span class="fu">mean</span>(d<span class="sc">$</span>irrigated_area),<span class="st">&quot;Illustrative review of inconsistent area&quot;</span>)</span></code></pre></div>
+<p>For recommended practices on response quality, see <span
+class="citation" data-cites="ward2023">Ward and Meade (<a
+href="#ref-ward2023" role="doc-biblioref">2023</a>)</span>.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-agresti2018" class="csl-entry" role="listitem">
+Agresti, Alan. 2018. <em>An Introduction to Categorical Data
+Analysis</em>. 3rd ed. Wiley Series in Probability and Statistics. John
+Wiley &amp; Sons.
+</div>
+<div id="ref-chavent2022" class="csl-entry" role="listitem">
+Chavent, Marie, Vanessa Kuentz-Simonet, Amaury Labenne, and Jérôme
+Saracco. 2022. <span>“Multivariate Analysis of Mixed Data. The r Package
+PCAmixdata.”</span> <em>Electronic Journal of Applied Statistical
+Analysis</em> 15 (3): 606–45. <a
+href="https://doi.org/10.1285/i20705948v15n3p606">https://doi.org/10.1285/i20705948v15n3p606</a>.
+</div>
+<div id="ref-greenacre2017" class="csl-entry" role="listitem">
+Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
+3rd ed. Chapman &amp; Hall/CRC Interdisciplinary Statistics. CRC Press.
+</div>
+<div id="ref-josse2016" class="csl-entry" role="listitem">
+Josse, Julie, and François Husson. 2016. <span>“missMDA: A Package for
+Handling Missing Values in Multivariate Data Analysis.”</span>
+<em>Journal of Statistical Software</em> 70 (1): 1–31. <a
+href="https://doi.org/10.18637/jss.v070.i01">https://doi.org/10.18637/jss.v070.i01</a>.
+</div>
+<div id="ref-lerouxRouanet2010" class="csl-entry" role="listitem">
+Le Roux, Brigitte, and Henry Rouanet. 2010. <em>Multiple Correspondence
+Analysis</em>. Vol. 163. Quantitative Applications in the Social
+Sciences. SAGE Publications. <a
+href="https://doi.org/10.4135/9781412993906">https://doi.org/10.4135/9781412993906</a>.
+</div>
+<div id="ref-le2008" class="csl-entry" role="listitem">
+Lê, Sébastien, Julie Josse, and François Husson. 2008.
+<span>“FactoMineR: An r Package for Multivariate Analysis.”</span>
+<em>Journal of Statistical Software</em> 25 (1): 1–18. <a
+href="https://doi.org/10.18637/jss.v025.i01">https://doi.org/10.18637/jss.v025.i01</a>.
+</div>
+<div id="ref-lumley2010" class="csl-entry" role="listitem">
+Lumley, Thomas. 2010. <em>Complex Surveys: A Guide to Analysis Using
+r</em>. John Wiley &amp; Sons. <a
+href="https://doi.org/10.1002/9780470580066">https://doi.org/10.1002/9780470580066</a>.
+</div>
+<div id="ref-raoScott1981" class="csl-entry" role="listitem">
+Rao, J. N. K., and A. J. Scott. 1981. <span>“The Analysis of Categorical
+Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit
+and Independence in Two-Way Tables.”</span> <em>Journal of the American
+Statistical Association</em> 76 (374): 221–30. <a
+href="https://doi.org/10.1080/01621459.1981.10477633">https://doi.org/10.1080/01621459.1981.10477633</a>.
+</div>
+<div id="ref-raoScott1984" class="csl-entry" role="listitem">
+———. 1984. <span>“On Chi-Squared Tests for Multiway Contingency Tables
+with Cell Proportions Estimated from Survey Data.”</span> <em>The Annals
+of Statistics</em> 12 (1): 46–60. <a
+href="https://doi.org/10.1214/aos/1176346391">https://doi.org/10.1214/aos/1176346391</a>.
+</div>
+<div id="ref-ward2023" class="csl-entry" role="listitem">
+Ward, M. K., and Adam W. Meade. 2023. <span>“<span
+class="nocase">Dealing with Careless Responding in Survey Data:
+Prevention, Identification, and Recommended Best
+Practices</span>.”</span> <em>Annual Review of Psychology</em>. <a
+href="https://doi.org/10.1146/annurev-psych-040422-045007">https://doi.org/10.1146/annurev-psych-040422-045007</a>.
+</div>
+</div>
+</body>
+</html>

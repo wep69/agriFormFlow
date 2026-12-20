@@ -4,7 +4,8 @@
 \alias{report_text}
 \title{Produce publication-oriented text from a result}
 \usage{
-report_text(x, style = c("article", "plain"), collapse = TRUE)
+report_text(x, style = c("article", "plain"), collapse = TRUE,
+  language = c("en", "pt-BR"), ...)
 }
 \arguments{
 \item{x}{A supported agriFormFlow object.}
@@ -12,6 +13,10 @@ report_text(x, style = c("article", "plain"), collapse = TRUE)
 \item{style}{`article` or `plain`.}
 
 \item{collapse}{Collapse sentences into one paragraph.}
+
+\item{language}{Narrative language, English or Brazilian Portuguese.}
+
+\item{...}{Additional arguments forwarded to \code{interpret()}.}
 }
 \value{
 Character text derived only from stored results.

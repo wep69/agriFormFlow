@@ -21,6 +21,9 @@ A Shiny app object when `launch=FALSE`; otherwise launches the app.
 \description{
 Launch the interactive agriFormFlow application
 }
+\details{The Interactive / Bootstrap tab provides display filters, axis selection,
+  explicit bootstrap execution and HTML, PNG and table downloads. HTML export requires
+  optional plotly, htmlwidgets and local Pandoc. Static plots require ggplot2.}
 \examples{
 if (requireNamespace("shiny", quietly=TRUE)) {
   d <- data.frame(a=factor(c("x","y")), b=factor(c("m","n")))

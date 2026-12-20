@@ -5,7 +5,7 @@
 \alias{mixed_farm_survey}
 \title{Mixed qualitative and quantitative farm survey}
 \format{
-A data frame with 150 rows.
+A data frame with 200 rows.
 }
 \usage{
 data(mixed_farm_survey)
@@ -14,3 +14,12 @@ data(mixed_farm_survey)
 Synthetic teaching dataset designed for FAMD/PCAmix examples.
 }
 \keyword{datasets}
+\examples{
+# Example 1: mixed qualitative and quantitative variables
+data(mixed_farm_survey)
+str(mixed_farm_survey)
+# Example 2: production system by market access
+table(mixed_farm_survey$production_system, mixed_farm_survey$market)
+# Example 3: quantitative summary by production system
+aggregate(area_ha ~ production_system, data = mixed_farm_survey, mean)
+}

@@ -1,0 +1,16 @@
+item,status,acceptance
+R syntax and Rd parser,NOT_RUN,All files parsed without errors and warnings
+Dependency availability and engine exports,NOT_RUN,Review versions and every unavailable engine
+R CMD build and candidate installation,NOT_RUN,Real tarball and installed matching version
+R CMD check,NOT_RUN,No errors or warnings and review notes
+Unit and integration tests,NOT_RUN,Review failures warnings and skips
+13 Monte Carlo scenarios,NOT_RUN,Review full simulation performance and eligibility
+Agronomic case studies,NOT_RUN,Review stage statuses warnings and outputs
+Vignettes knitr and pkgdown,NOT_RUN,15 knitted vignettes and valid site navigation
+Browser and Shiny,MANUAL_PENDING,Inspect offline and application interactions
+Visual snapshot baselines,MANUAL_PENDING,Inspect static figures and approve baselines
+16 legacy bibliography records,REVIEW_PENDING,Independent metadata and DOI confirmation
+Full Portuguese vignette translation,INCOMPLETE,English source with Portuguese summaries retained
+Sibling package direct interoperability,INCOMPLETE,Review method-specific interfaces
+Outstanding method scope,REVIEW_PENDING,Review historical audit limitations and decide release scope
+Final release approval,NOT_APPROVED,User review of real local evidence

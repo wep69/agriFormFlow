@@ -39,6 +39,7 @@ if(requireNamespace("survey",quietly=TRUE)) {
   form_replicate_design(des, type="bootstrap", replicates=10)
 }
 if(requireNamespace("survey",quietly=TRUE)) {
-  d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w"); form_replicate_design(des,type="JK1")
+  d<-data.frame(y=1:8,w=1); des<-form_design(d,weights="w"); form_replicate_design(des,
+    type="JK1")
 }
 }

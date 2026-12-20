@@ -25,9 +25,11 @@ ca_fit(
 
 \item{backend}{`auto`, `ca`, or `native`.}
 
-\item{suprow, supcol}{Supplementary row/column indices.}
+\item{suprow, supcol}{Supplementary row/column indices or names. Supplementary points
+  are projected without contributing to the active geometry.}
 
-\item{subsetrow, subsetcol}{Active subset indices for subset CA.}
+\item{subsetrow, subsetcol}{Active subset indices or names for subset CA (ca backend
+  only; cannot be combined with supplementary points).}
 }
 \value{
 An `agri_ca` object containing profiles, masses, chi-square geometry,
@@ -35,6 +37,15 @@ coordinates, contributions, cos-squared values, inertia, and the backend fit.
 }
 \description{
 Correspondence analysis with explicit Greenacre-style diagnostics
+}
+\details{
+The reference table excludes supplementary and zero-mass margins. \code{n},
+  \code{expected} and \code{chisq} refer to that table; \code{table} preserves the input
+  with generated labels if needed.
+Subset CA retains reference masses without renormalization. The full spectrum includes
+  numerical zero eigenvalues, but coordinates are only available for retained positive
+  axes. Zero-distance cos2 is undefined. Fractional frequencies are permitted for
+  descriptive geometry, not count inference.
 }
 \examples{
 tab <- matrix(c(30,10,5,15,20,25), nrow=3, byrow=TRUE,

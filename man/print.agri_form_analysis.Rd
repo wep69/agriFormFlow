@@ -14,3 +14,13 @@
 \description{
 Print integrated form analysis
 }
+\examples{
+# Example 1: printing an integrated analysis (S3 method)
+data(farmer_adoption)
+fit <- form_analysis(farmer_adoption, outcome = "adoption",
+                     mca_variables = c("region", "farm_size",
+                                       "extension", "adoption",
+                                       "soil_test", "irrigation"),
+                     mca_method = "indicator", effect_B = 0)
+print(fit)
+}

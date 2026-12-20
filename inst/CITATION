@@ -1,0 +1,19 @@
+citHeader("To cite agriFormFlow in publications use:")
+
+year <- sub("-.*", "", meta$Date)
+if (!length(year) || is.na(year) || !nzchar(year)) {
+  year <- format(Sys.Date(), "%Y")
+}
+vers <- paste("R package version", meta$Version)
+
+bibentry(
+  bibtype = "Manual",
+  title = paste0("agriFormFlow: ", meta$Title),
+  author = c(
+    person("Walter Esfrain", "Pereira"),
+    person("Magali Haidee", "Pereira Martinez")
+  ),
+  year = year,
+  note = vers,
+  url = "https://github.com/wep69/agriFormFlow"
+)

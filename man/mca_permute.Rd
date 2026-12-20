@@ -17,7 +17,7 @@ mca_permute(x, active = NULL, method = "adjusted", B = 199, seed = 123, nd = 2)
 
 \item{seed}{Random seed.}
 
-\item{nd}{Number of tested dimensions.}
+\item{nd}{Number of tested dimensions; omitted uses fitted retained dimensions.}
 }
 \value{
 An `agri_mca_permutation` object.
@@ -25,6 +25,10 @@ An `agri_mca_permutation` object.
 \description{
 Permutation test for MCA association structure
 }
+\details{Permutes active variables independently under exchangeable independent
+  respondent rows, preserving margins. Ordered eigenvalue tests concern global
+  independence, not sequential nulls. Holm adjustment is supplied separately. Any failed
+  replicate withholds p-values. JCA, weighted and complex-design fits are blocked.}
 \examples{
 set.seed(72)
 d<-data.frame(a=factor(sample(letters[1:3],120,TRUE)),

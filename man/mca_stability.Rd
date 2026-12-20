@@ -11,7 +11,11 @@ mca_stability(
   B = 199,
   conf_level = 0.95,
   seed = 123,
-  backend = c("native", "GDAtools", "cabootcrs")
+  backend = c("native", "GDAtools", "cabootcrs"),
+  nd = NULL,
+  type = c("total", "partial"),
+  alignment = c("sign", "procrustes"),
+  min_success = 0.8
 )
 }
 \arguments{
@@ -27,7 +31,13 @@ mca_stability(
 
 \item{seed}{Random seed.}
 
-\item{backend}{`native`, `GDAtools`, or `cabootcrs`.}
+\item{backend}{\code{native}, \code{GDAtools}, or \code{cabootcrs}. External engines
+  retain their own contracts.}
+\item{nd}{Number of axes; NULL uses fitted dimensions or two for raw data.}
+\item{type}{Total refit or partial projection on fixed axes.}
+\item{alignment}{Sign or Procrustes for native total bootstrap; GDAtools defaults to
+  total3.}
+\item{min_success}{Minimum successful fraction for native summaries.}
 }
 \value{
 An `agri_mca_stability` object with aligned coordinate draws or trusted backend output.
@@ -35,6 +45,14 @@ An `agri_mca_stability` object with aligned coordinate draws or trusted backend 
 \description{
 Bootstrap MCA category-coordinate stability
 }
+\details{Independent respondent rows only. Weighted and complex-design fits are blocked.
+  Native partial bootstrap is limited to indicator MCA and checks the centroid identity.
+  GDAtools returns raw draws for two axes of specific MCA. cabootcrs requires Burt or
+  adjusted MCA without supplementary or passive categories. Failures and absent
+  categories are recorded in native draws. Percentile intervals condition on successful
+  draws; first-plane ellipses are not coverage-calibrated. Procrustes coordinates are
+  aligned maps rather than replicate eigenaxes. A fixed seed preserves caller RNG
+  state.}
 \examples{
 set.seed(73)
 d<-data.frame(a=factor(sample(letters[1:3],120,TRUE)),
@@ -46,7 +64,7 @@ if (requireNamespace("ca", quietly=TRUE)) {
   z <- mca_fit(d, method="indicator")
   mca_stability(z, B=9, conf_level=.90)
 }
-if (interactive() && requireNamespace("cabootcrs", quietly=TRUE)) {
-  mca_stability(d, B=1000, backend="cabootcrs")
+if (requireNamespace("cabootcrs", quietly=TRUE)) {
+  mca_stability(d, method="Burt", B=1000, backend="cabootcrs")
 }
 }

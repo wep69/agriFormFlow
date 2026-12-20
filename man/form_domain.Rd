@@ -22,12 +22,14 @@ Define a valid survey-analysis domain (subpopulation)
 }
 \examples{
 if(requireNamespace("survey",quietly=TRUE)) {
-  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=c(1,2,1,2))
+  d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,
+    w=c(1,2,1,2))
   des<-form_design(d,weights="w"); form_domain(des,~system=="irrigated")
 }
 if(requireNamespace("survey",quietly=TRUE)) {
   d<-data.frame(system=factor(c("irrigated","rainfed","irrigated","rainfed")),y=1:4,w=1)
-  des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",label="Rainfed farms")
+  des<-form_design(d,weights="w"); form_domain(des,d$system=="rainfed",
+    label="Rainfed farms")
 }
 if(requireNamespace("survey",quietly=TRUE)) {
   d<-data.frame(region=c("N","S","N","S"),y=1:4,w=1); des<-form_design(d,weights="w")

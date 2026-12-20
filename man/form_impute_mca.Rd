@@ -21,11 +21,16 @@ An `agri_form_data` object with imputed active columns and provenance.
 \description{
 Impute incomplete categorical questionnaire data by regularized MCA
 }
+\details{Only unlabelled missing cells in substantive categorical blocks are eligible.
+  Blocks containing protected reasons or passive categories, entirely missing rows, and
+  attached survey designs are rejected. This is single reconstruction, not multiple
+  imputation or design-aware inference.}
 \examples{
 d <- data.frame(a=factor(c("x",NA,"y","x")),
   b=factor(c("m","n",NA,"m")), c=factor(c("u","v","u","v")))
 if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,ncp=1)
-if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","b","c"),ncp=1)
+if(requireNamespace("missMDA",quietly=TRUE)) form_impute_mca(d,variables=c("a","b","c"),
+  ncp=1)
 if (requireNamespace("missMDA", quietly=TRUE))
   form_impute_mca(form_data(d), ncp=1, method="Regularized")
 }

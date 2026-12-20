@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>agriFormFlow, From Agricultural Questionnaire to Reproducible Categorical Analysis</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+      margin-bottom: 0em;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">agriFormFlow, From Agricultural Questionnaire to
+Reproducible Categorical Analysis</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#why-this-tutorial-exists"
+id="toc-why-this-tutorial-exists">1. Why this tutorial exists</a></li>
+<li><a href="#learning-objectives" id="toc-learning-objectives">2.
+Learning objectives</a></li>
+<li><a href="#the-package-in-one-map" id="toc-the-package-in-one-map">3.
+The package in one map</a></li>
+<li><a href="#teaching-datasets" id="toc-teaching-datasets">4. Teaching
+datasets</a></li>
+<li><a href="#start-with-capabilities-and-a-reproducible-data-object"
+id="toc-start-with-capabilities-and-a-reproducible-data-object">5. Start
+with capabilities and a reproducible data object</a></li>
+<li><a href="#audit-before-analysis" id="toc-audit-before-analysis">6.
+Audit before analysis</a></li>
+<li><a href="#let-the-scientific-question-determine-the-plan"
+id="toc-let-the-scientific-question-determine-the-plan">7. Let the
+scientific question determine the plan</a></li>
+<li><a href="#the-minimum-defensible-two-way-analysis"
+id="toc-the-minimum-defensible-two-way-analysis">8. The minimum
+defensible two-way analysis</a></li>
+<li><a href="#know-when-the-ordinary-table-is-not-enough"
+id="toc-know-when-the-ordinary-table-is-not-enough">9. Know when the
+ordinary table is not enough</a>
+<ul>
+<li><a href="#ordinal-association" id="toc-ordinal-association">9.1
+Ordinal association</a></li>
+<li><a href="#paired-responses" id="toc-paired-responses">9.2 Paired
+responses</a></li>
+<li><a href="#stratified-association"
+id="toc-stratified-association">9.3 Stratified association</a></li>
+<li><a href="#multiple-response-questions"
+id="toc-multiple-response-questions">9.4 Multiple-response
+questions</a></li>
+</ul></li>
+<li><a href="#complex-survey-design-changes-the-inferential-problem"
+id="toc-complex-survey-design-changes-the-inferential-problem">10.
+Complex survey design changes the inferential problem</a></li>
+<li><a href="#correspondence-analysis-geometry-for-a-two-way-table"
+id="toc-correspondence-analysis-geometry-for-a-two-way-table">11.
+Correspondence analysis: geometry for a two-way table</a></li>
+<li><a href="#mca-several-categorical-variables-in-one-geometric-space"
+id="toc-mca-several-categorical-variables-in-one-geometric-space">12.
+MCA: several categorical variables in one geometric space</a></li>
+<li><a href="#advanced-mca-solves-specific-scientific-problems"
+id="toc-advanced-mca-solves-specific-scientific-problems">13. Advanced
+MCA solves specific scientific problems</a></li>
+<li><a href="#mixed-qualitative-and-quantitative-farm-data"
+id="toc-mixed-qualitative-and-quantitative-farm-data">14. Mixed
+qualitative and quantitative farm data</a></li>
+<li><a href="#typologies-are-summaries-not-natural-laws"
+id="toc-typologies-are-summaries-not-natural-laws">15. Typologies are
+summaries, not natural laws</a></li>
+<li><a href="#missing-values-and-questionnaire-semantics"
+id="toc-missing-values-and-questionnaire-semantics">16. Missing values
+and questionnaire semantics</a></li>
+<li><a href="#likert-blocks-and-scale-scores"
+id="toc-likert-blocks-and-scale-scores">17. Likert blocks and scale
+scores</a></li>
+<li><a href="#integrated-analysis-object"
+id="toc-integrated-analysis-object">18. Integrated analysis
+object</a></li>
+<li><a href="#reproducible-reports-and-interactive-exploration"
+id="toc-reproducible-reports-and-interactive-exploration">19.
+Reproducible reports and interactive exploration</a></li>
+<li><a href="#a-practical-decision-guide"
+id="toc-a-practical-decision-guide">20. A practical decision
+guide</a></li>
+<li><a href="#common-mistakes" id="toc-common-mistakes">21. Common
+mistakes</a>
+<ul>
+<li><a href="#converting-all-categories-to-numbers"
+id="toc-converting-all-categories-to-numbers">21.1 Converting all
+categories to numbers</a></li>
+<li><a href="#reporting-only-the-p-value"
+id="toc-reporting-only-the-p-value">21.2 Reporting only the
+p-value</a></li>
+<li><a
+href="#treating-every-checkbox-as-an-independent-bernoulli-sample"
+id="toc-treating-every-checkbox-as-an-independent-bernoulli-sample">21.3
+Treating every checkbox as an independent Bernoulli sample</a></li>
+<li><a href="#ignoring-survey-design"
+id="toc-ignoring-survey-design">21.4 Ignoring survey design</a></li>
+<li><a href="#naming-mca-axes-from-visual-intuition-alone"
+id="toc-naming-mca-axes-from-visual-intuition-alone">21.5 Naming MCA
+axes from visual intuition alone</a></li>
+<li><a href="#treating-clusters-as-validated-classes"
+id="toc-treating-clusters-as-validated-classes">21.6 Treating clusters
+as validated classes</a></li>
+<li><a href="#collapsing-rare-categories-automatically"
+id="toc-collapsing-rare-categories-automatically">21.7 Collapsing rare
+categories automatically</a></li>
+<li><a href="#imputing-structural-nonresponse"
+id="toc-imputing-structural-nonresponse">21.8 Imputing structural
+nonresponse</a></li>
+</ul></li>
+<li><a href="#minimum-reporting-checklist"
+id="toc-minimum-reporting-checklist">22. Minimum reporting
+checklist</a></li>
+<li><a href="#recommended-reading-paths"
+id="toc-recommended-reading-paths">23. Recommended reading
+paths</a></li>
+<li><a href="#a-single-starter-script"
+id="toc-a-single-starter-script">24. A single starter script</a></li>
+<li><a href="#from-questionnaire-item-to-estimand"
+id="toc-from-questionnaire-item-to-estimand">25. From questionnaire item
+to estimand</a></li>
+<li><a
+href="#worked-interpretation-exercise-association-is-not-mechanism"
+id="toc-worked-interpretation-exercise-association-is-not-mechanism">26.
+Worked interpretation exercise: association is not mechanism</a></li>
+<li><a
+href="#worked-interpretation-exercise-a-significant-table-with-weak-practical-separation"
+id="toc-worked-interpretation-exercise-a-significant-table-with-weak-practical-separation">27.
+Worked interpretation exercise: a significant table with weak practical
+separation</a></li>
+<li><a href="#worked-interpretation-exercise-sparse-categories"
+id="toc-worked-interpretation-exercise-sparse-categories">28. Worked
+interpretation exercise: sparse categories</a></li>
+<li><a href="#integrated-survey-design-example"
+id="toc-integrated-survey-design-example">29. Integrated survey-design
+example</a></li>
+<li><a href="#integrated-mca-interpretation-exercise"
+id="toc-integrated-mca-interpretation-exercise">30. Integrated MCA
+interpretation exercise</a></li>
+<li><a href="#integrated-mixed-data-interpretation-exercise"
+id="toc-integrated-mixed-data-interpretation-exercise">31. Integrated
+mixed-data interpretation exercise</a></li>
+<li><a href="#integrated-typology-interpretation-exercise"
+id="toc-integrated-typology-interpretation-exercise">32. Integrated
+typology interpretation exercise</a></li>
+<li><a href="#questionnaire-structures-that-need-special-handling"
+id="toc-questionnaire-structures-that-need-special-handling">33.
+Questionnaire structures that need special handling</a></li>
+<li><a href="#a-reviewer-oriented-audit-of-an-agriformflow-analysis"
+id="toc-a-reviewer-oriented-audit-of-an-agriformflow-analysis">34. A
+reviewer-oriented audit of an agriFormFlow analysis</a></li>
+<li><a href="#what-the-package-intentionally-does-not-automate"
+id="toc-what-the-package-intentionally-does-not-automate">35. What the
+package intentionally does not automate</a></li>
+<li><a href="#analysis-to-manuscript-bridge"
+id="toc-analysis-to-manuscript-bridge">36. Analysis-to-manuscript
+bridge</a></li>
+<li><a href="#a-compact-quality-rubric-for-a-complete-analysis"
+id="toc-a-compact-quality-rubric-for-a-complete-analysis">37. A compact
+quality rubric for a complete analysis</a></li>
+<li><a href="#suggested-practical-exercise"
+id="toc-suggested-practical-exercise">38. Suggested practical
+exercise</a></li>
+<li><a href="#closing-exercise-for-the-overview"
+id="toc-closing-exercise-for-the-overview">39. Closing exercise for the
+overview</a></li>
+<li><a href="#final-perspective" id="toc-final-perspective">40. Final
+perspective</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>Static preview / Prévia estática.</strong> R code has not
+been executed. This is not a knitted vignette or a validation
+result.</p>
+</blockquote>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">collapse =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">comment =</span> <span class="st">&quot;#&gt;&quot;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">fig.width =</span> <span class="dv">7</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">fig.height =</span> <span class="dv">5</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">warning =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">message =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span></code></pre></div>
+<h1 id="why-this-tutorial-exists">1. Why this tutorial exists</h1>
+<p>Agricultural questionnaires are often deceptively simple. A
+spreadsheet may contain one row per farmer and one column per question,
+but the statistical meaning of those columns can differ substantially. A
+variable called <code>adoption</code> may be nominal, a five-point
+management-frequency item may be ordinal, a checkbox question may create
+several dependent binary indicators, a blank cell may mean either true
+nonresponse or a legitimate skip, and an apparently ordinary survey may
+have weights, strata, and clusters that alter both point estimates and
+uncertainty.</p>
+<p><code>agriFormFlow</code> is designed for this setting. It provides a
+guided workflow for questionnaires, farm surveys, extension studies,
+adoption assessments, structured field forms, and related categorical or
+mixed survey data in agricultural sciences. The package is deliberately
+not a general-purpose modeling framework. Its purpose is narrower:
+preserve questionnaire semantics, diagnose data structure, describe
+categorical evidence, perform defensible association analysis, use
+correspondence geometry when several categories must be studied jointly,
+respect complex sampling when it exists, and convert the result into
+auditable scientific output.</p>
+<p>That philosophy parallels the broader categorical-data principle that
+the sampling design and the scale of the variables determine what
+inferential procedures are defensible <span class="citation"
+data-cites="agresti2018">(<a href="#ref-agresti2018"
+role="doc-biblioref">Agresti 2018</a>)</span>. For geometric methods,
+interpretation must follow the geometry actually fitted rather than a
+visual story imposed after the map is drawn <span class="citation"
+data-cites="greenacre2017 lerouxRouanet2010">(<a
+href="#ref-greenacre2017" role="doc-biblioref">Greenacre 2017</a>; <a
+href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux and Rouanet
+2010</a>)</span>. For complex surveys, treating observations as if they
+arose from simple random sampling can invalidate standard errors and
+tests <span class="citation" data-cites="lumley2004 raoScott1981">(<a
+href="#ref-lumley2004" role="doc-biblioref">Lumley 2004</a>; <a
+href="#ref-raoScott1981" role="doc-biblioref">Rao and Scott
+1981</a>)</span>.</p>
+<p>The central rule of this tutorial is therefore:</p>
+<blockquote>
+<p><strong>Preserve the meaning of the questionnaire first. Describe the
+data second. Choose the inferential or geometric method third. Interpret
+only after checking the assumptions and the design.</strong></p>
+</blockquote>
+<p>The bundled datasets are synthetic teaching data. They are useful for
+demonstrating software behavior and analysis logic, but they are not
+empirical evidence about a real agricultural population.</p>
+<h1 id="learning-objectives">2. Learning objectives</h1>
+<p>After completing this vignette, the reader should be able to:</p>
+<ol type="1">
+<li>distinguish questionnaire semantics from spreadsheet storage
+type;</li>
+<li>build an explicit data dictionary and retain provenance
+information;</li>
+<li>recognize semantic missing values, multiple-response items, Likert
+blocks, survey weights, and mixed qualitative/quantitative
+structures;</li>
+<li>use <code>form_plan()</code> to organize an analysis without
+treating automation as a substitute for scientific judgment;</li>
+<li>perform a transparent two-way categorical analysis using tables,
+tests, residuals, effect sizes, and uncertainty;</li>
+<li>understand when ordinary chi-squared inference is inappropriate
+because of sparse counts, pairing, stratification, ordinality, multiple
+responses, or complex sampling;</li>
+<li>fit and diagnose CA and MCA while separating contribution from
+representation quality;</li>
+<li>recognize when ordered MCA, between-class MCA, FAMD/PCAmix, MFA, or
+exploratory typologies are natural extensions;</li>
+<li>create reproducible textual and graphical outputs; and</li>
+<li>identify which focused vignette should be read next for a specific
+research question.</li>
+</ol>
+<h1 id="the-package-in-one-map">3. The package in one map</h1>
+<p>The 55 exported functions are organized around a small number of
+scientific decisions rather than 55 unrelated commands.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Scientific question</th>
+<th>Representative functions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data semantics</td>
+<td>What does each field mean?</td>
+<td><code>form_data()</code>, <code>form_dictionary()</code>,
+<code>form_import()</code>, <code>form_prepare()</code>,
+<code>form_missing()</code></td>
+</tr>
+<tr class="even">
+<td>Audit and planning</td>
+<td>Is the form analysis-ready?</td>
+<td><code>form_audit()</code>, <code>form_plan()</code>,
+<code>form_schema_diff()</code>,
+<code>form_sparse_categories()</code></td>
+</tr>
+<tr class="odd">
+<td>Descriptive summaries</td>
+<td>What was observed before testing?</td>
+<td><code>form_summary()</code>, <code>form_multiselect()</code>,
+<code>form_likert()</code></td>
+</tr>
+<tr class="even">
+<td>Two-way categorical inference</td>
+<td>Are two variables associated, and how?</td>
+<td><code>assoc_table()</code>, <code>assoc_test()</code>,
+<code>assoc_effect()</code>, <code>assoc_residuals()</code></td>
+</tr>
+<tr class="odd">
+<td>Special categorical structures</td>
+<td>Is the table ordinal, paired, stratified, or multiple-response?</td>
+<td><code>assoc_ordinal()</code>, <code>assoc_paired()</code>,
+<code>assoc_stratified()</code>,
+<code>form_multiselect_assoc()</code></td>
+</tr>
+<tr class="even">
+<td>Multiway structure</td>
+<td>Is dependence more complex than a two-way table?</td>
+<td><code>assoc_loglinear()</code>, <code>assoc_matrix()</code>,
+<code>drill_down()</code></td>
+</tr>
+<tr class="odd">
+<td>Complex survey design</td>
+<td>Do weights, strata, PSUs, calibration, or domains matter?</td>
+<td><code>form_design()</code>, <code>form_survey_summary()</code>,
+<code>form_survey_calibrate()</code>,
+<code>form_weight_diagnostics()</code>, <code>form_domain()</code>,
+<code>form_replicate_design()</code></td>
+</tr>
+<tr class="even">
+<td>Correspondence analysis</td>
+<td>How are rows and columns geometrically related?</td>
+<td><code>ca_fit()</code>, <code>ca_diagnostics()</code>,
+<code>ca_permute()</code>, <code>ca_stability()</code>,
+<code>subset_ca()</code></td>
+</tr>
+<tr class="odd">
+<td>Multiple correspondence analysis</td>
+<td>How do several categorical variables structure respondents?</td>
+<td><code>mca_fit()</code>, <code>mca_diagnostics()</code>,
+<code>mca_dimdesc()</code>, <code>mca_permute()</code>,
+<code>mca_stability()</code></td>
+</tr>
+<tr class="even">
+<td>Advanced MCA</td>
+<td>Does order or a predefined group structure matter?</td>
+<td><code>mca_ordered()</code>, <code>mca_between()</code></td>
+</tr>
+<tr class="odd">
+<td>Mixed data</td>
+<td>Are qualitative and quantitative variables analyzed jointly?</td>
+<td><code>mixed_fit()</code>, <code>mfa_fit()</code></td>
+</tr>
+<tr class="even">
+<td>Typologies</td>
+<td>Is exploratory grouping scientifically useful?</td>
+<td><code>form_typology()</code></td>
+</tr>
+<tr class="odd">
+<td>Communication</td>
+<td>How do I make the analysis auditable?</td>
+<td><code>interpret()</code>, <code>report_text()</code>,
+<code>form_report()</code>, <code>autoplot_form()</code>,
+<code>run_form_app()</code></td>
+</tr>
+<tr class="even">
+<td>Integrated workflow</td>
+<td>Can the main steps be orchestrated reproducibly?</td>
+<td><code>form_analysis()</code></td>
+</tr>
+</tbody>
+</table>
+<p>This map is intentionally sequential. A user should not begin with
+MCA simply because the map is attractive, or with clustering simply
+because stakeholder segmentation is desirable. Dimensional methods and
+typologies become interpretable only after coding, nonresponse, rare
+categories, and the substantive question have been considered.</p>
+<h1 id="teaching-datasets">4. Teaching datasets</h1>
+<p>The package provides several frozen synthetic datasets that represent
+recurring agricultural-survey structures.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(soil_practices)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(missing_questionnaire)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">list</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">farmer_adoption =</span> <span class="fu">dim</span>(farmer_adoption),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_practices =</span> <span class="fu">dim</span>(soil_practices),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">mixed_farm_survey =</span> <span class="fu">dim</span>(mixed_farm_survey),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">weighted_extension =</span> <span class="fu">dim</span>(weighted_extension),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">missing_questionnaire =</span> <span class="fu">dim</span>(missing_questionnaire)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Teaching problem</th>
+<th>Typical methods</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>farmer_adoption</code></td>
+<td>Technology adoption, region, farm size, extension, soil testing and
+irrigation</td>
+<td>association, MCA, typology, integrated workflow</td>
+</tr>
+<tr class="even">
+<td><code>soil_practices</code></td>
+<td>Management practices and fertilizer planning</td>
+<td>contingency tables, effects, residuals</td>
+</tr>
+<tr class="odd">
+<td><code>mixed_farm_survey</code></td>
+<td>Qualitative and quantitative farm descriptors</td>
+<td>FAMD/PCAmix, MFA</td>
+</tr>
+<tr class="even">
+<td><code>weighted_extension</code></td>
+<td>Unequal weights, strata and PSUs</td>
+<td>survey-aware summaries, Rao-Scott inference, calibration,
+domains</td>
+</tr>
+<tr class="odd">
+<td><code>missing_questionnaire</code></td>
+<td>Semantic missingness and incomplete categorical blocks</td>
+<td>missing-value handling, passive categories, MCA imputation</td>
+</tr>
+</tbody>
+</table>
+<p>A useful teaching habit is to inspect both <code>str()</code> and a
+package summary before fitting anything.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(farmer_adoption)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The first output describes storage classes. The second describes the
+observed distributions in the form expected by
+<code>agriFormFlow</code>. Neither, by itself, proves that the coding is
+scientifically correct. A numeric column containing codes
+<code>1</code>, <code>2</code>, and <code>3</code> might actually be
+nominal; a character column containing <code>Never</code>,
+<code>Sometimes</code>, and <code>Always</code> may be ordinal. The
+questionnaire or dictionary remains the authoritative source.</p>
+<h1 id="start-with-capabilities-and-a-reproducible-data-object">5. Start
+with capabilities and a reproducible data object</h1>
+<p>Optional engines are deliberately kept optional so that the package
+can remain lightweight while integrating established
+implementations.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_capabilities</span>()</span></code></pre></div>
+<p>The output helps diagnose whether optional backends such as
+<code>survey</code>, <code>ca</code>, <code>FactoMineR</code>,
+<code>GDAtools</code>, <code>MRCV</code>, <code>MCAvariants</code>, or
+<code>missMDA</code> are available on the current computer.</p>
+<p>A metadata-aware object can be constructed explicitly:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>questions <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;Production region&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">farm_size =</span> <span class="st">&quot;Farm-size category&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">extension =</span> <span class="st">&quot;Received technical assistance&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption =</span> <span class="st">&quot;Technology-adoption category&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_test =</span> <span class="st">&quot;Uses soil testing&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">irrigation =</span> <span class="st">&quot;Irrigation system&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>fd <span class="ot">&lt;-</span> <span class="fu">form_data</span>(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">dictionary =</span> <span class="fu">form_dictionary</span>(farmer_adoption, <span class="at">questions =</span> questions),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">provenance =</span> <span class="fu">list</span>(</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">source =</span> <span class="st">&quot;agriFormFlow synthetic teaching data&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">purpose =</span> <span class="st">&quot;overview vignette&quot;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>fd</span></code></pre></div>
+<p>The value of this object is not mathematical sophistication. It is
+traceability. When labels, blocks, units, design information, or
+provenance are attached early, later output can be interpreted without
+reconstructing the questionnaire from memory.</p>
+<h1 id="audit-before-analysis">6. Audit before analysis</h1>
+<p>A formal audit is useful because errors that look small in a
+spreadsheet can have large inferential consequences.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>aud <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(farmer_adoption)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>aud</span></code></pre></div>
+<p>The audit should be read as a list of questions, not as an automatic
+cleaning prescription:</p>
+<ul>
+<li>Are categorical levels unexpectedly rare?</li>
+<li>Is a variable unusually high-cardinality for a form item?</li>
+<li>Are missing values concentrated in a particular field?</li>
+<li>Are some levels probably coding artifacts?</li>
+<li>Is a variable stored as text that should be declared ordered?</li>
+<li>Could a rare category be scientifically meaningful rather than an
+error?</li>
+</ul>
+<p>Rare categories deserve special caution. Collapsing them may improve
+expected counts or geometric stability, but it also changes the
+estimand. <code>form_sparse_categories()</code> therefore defaults to
+flagging rather than silently combining levels.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_sparse_categories</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_n =</span> <span class="dv">10</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">min_prop =</span> <span class="fl">0.02</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">action =</span> <span class="st">&quot;flag&quot;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A level should be collapsed only when a substantive mapping is
+defensible and documented.</p>
+<h1 id="let-the-scientific-question-determine-the-plan">7. Let the
+scientific question determine the plan</h1>
+<p><code>form_plan()</code> is a planning assistant. It does not decide
+what the research means.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>plan_assoc <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>plan_assoc</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(plan_assoc), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>For a dimensional question:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>vars_mca <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">form_plan</span>(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> vars_mca,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;dimension&quot;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The two plans should differ because the questions differ. A pairwise
+association question asks whether two variables depart from independence
+and how large that departure is. A dimensional question asks whether
+many categories can be represented by a lower-dimensional geometric
+structure. One is not a more advanced version of the other.</p>
+<h1 id="the-minimum-defensible-two-way-analysis">8. The minimum
+defensible two-way analysis</h1>
+<p>A frequent mistake is to reduce a categorical analysis to one
+p-value. A useful analysis instead separates at least four pieces of
+evidence:</p>
+<ol type="1">
+<li>the observed and expected table structure;</li>
+<li>the global test;</li>
+<li>the magnitude of association; and</li>
+<li>the cells that contribute most strongly to departure from
+independence.</li>
+</ol>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(farmer_adoption, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">199</span>, <span class="at">seed =</span> <span class="dv">101</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">assoc_residuals</span>(tab, <span class="at">p_adjust =</span> <span class="st">&quot;BH&quot;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>tab</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>test</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>eff</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(res)</span></code></pre></div>
+<p>The interpretation should proceed in that order. The global test asks
+whether independence is plausible under the selected test. The effect
+size asks whether the magnitude is trivial, moderate, or substantial on
+the chosen scale. Adjusted residuals identify cells that contribute to
+the pattern, with multiplicity control when many cells are
+inspected.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(test), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(eff), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(tab, <span class="at">type =</span> <span class="st">&quot;residual&quot;</span>)</span></code></pre></div>
+<p>A statistically detectable result should not be translated into a
+causal statement. If extension contact and adoption are associated in a
+cross-sectional observational survey, the result does not establish that
+extension caused adoption. Farmers who seek extension may already differ
+in resources, education, farm type, market orientation, or previous
+technology use.</p>
+<h1 id="know-when-the-ordinary-table-is-not-enough">9. Know when the
+ordinary table is not enough</h1>
+<p>The package deliberately exposes special structures that are often
+hidden by a generic chi-squared workflow.</p>
+<h2 id="ordinal-association">9.1 Ordinal association</h2>
+<p>If both variables have meaningful order, a nominal effect such as
+Cramer’s V may discard information about direction.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>ord <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">farm_size =</span> <span class="fu">ordered</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Small&quot;</span>, <span class="st">&quot;Medium&quot;</span>, <span class="st">&quot;Large&quot;</span>), <span class="dv">120</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Small&quot;</span>, <span class="st">&quot;Medium&quot;</span>, <span class="st">&quot;Large&quot;</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">adoption_frequency =</span> <span class="fu">ordered</span>(</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Never&quot;</span>, <span class="st">&quot;Sometimes&quot;</span>, <span class="st">&quot;Often&quot;</span>, <span class="st">&quot;Always&quot;</span>), <span class="dv">120</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Never&quot;</span>, <span class="st">&quot;Sometimes&quot;</span>, <span class="st">&quot;Often&quot;</span>, <span class="st">&quot;Always&quot;</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_ordinal</span>(ord, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;adoption_frequency&quot;</span>)</span></code></pre></div>
+<p>The ordinal vignette in <code>v03-contingency-tables.Rmd</code>
+explains gamma, Somers’ D, tau-type measures, directionality, ties, and
+the distinction between ordinal association and an ordinal regression
+model.</p>
+<h2 id="paired-responses">9.2 Paired responses</h2>
+<p>Before/after or repeated responses from the same farmer are not
+independent samples.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>paired <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">before =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;No&quot;</span>, <span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>)),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">after  =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>, <span class="st">&quot;Yes&quot;</span>))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_paired</span>(paired, <span class="at">before =</span> <span class="st">&quot;before&quot;</span>, <span class="at">after =</span> <span class="st">&quot;after&quot;</span>, <span class="at">method =</span> <span class="st">&quot;auto&quot;</span>)</span></code></pre></div>
+<p>The appropriate test depends on the number of categories and
+occasions. McNemar, exact McNemar, Stuart-Maxwell, Bowker, and Cochran Q
+answer different paired-data questions.</p>
+<h2 id="stratified-association">9.3 Stratified association</h2>
+<p>A region, production system, or farm-size class can act as a
+stratification variable. A pooled table may then obscure
+heterogeneity.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_stratified</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;region&quot;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>This is useful when the scientific question is explicitly conditional
+and a full regression model would be unnecessary for the intended
+descriptive/inferential scope.</p>
+<h2 id="multiple-response-questions">9.4 Multiple-response
+questions</h2>
+<p>A “select all that apply” item does not create independent binary
+observations. One respondent may select several options, generating
+within-person dependence. Classical Pearson inference on a table of
+marginal checkbox totals can therefore be invalid. The <code>MRCV</code>
+methods integrated by <code>form_multiselect_assoc()</code> were
+developed specifically for such structures <span class="citation"
+data-cites="bilderLoughin2004 koziolBilder2014">(<a
+href="#ref-bilderLoughin2004" role="doc-biblioref">Bilder and Loughin
+2004</a>; <a href="#ref-koziolBilder2014" role="doc-biblioref">Koziol
+and Bilder 2014</a>)</span>.</p>
+<h1 id="complex-survey-design-changes-the-inferential-problem">10.
+Complex survey design changes the inferential problem</h1>
+<p>If the sample is stratified, clustered, or unequally weighted,
+ordinary formulas based on simple random sampling can misrepresent
+precision. Rao-Scott corrections and the <code>survey</code> framework
+address this design-based problem <span class="citation"
+data-cites="raoScott1981 raoScott1984 lumley2010">(<a
+href="#ref-raoScott1981" role="doc-biblioref">Rao and Scott 1981</a>, <a
+href="#ref-raoScott1984" role="doc-biblioref">1984</a>; <a
+href="#ref-lumley2010" role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>des</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="fu">form_weight_diagnostics</span>(des)</span></code></pre></div>
+<p>Weighted summaries:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_survey_summary</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Design-adjusted association:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assoc_test</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  des,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="st">&quot;extension_contact&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;rao_scott&quot;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>A weighted percentage and its confidence interval are inferential
+quantities defined by the survey design. Simply repeating rows according
+to weight, or using weights only in the numerator of a percentage while
+applying an ordinary chi-squared test, is not an adequate
+substitute.</p>
+<p>The complex-survey vignette develops calibration, raking,
+post-stratification, domains, replicate weights, effective sample size,
+design effect, and weight diagnostics in detail.</p>
+<h1 id="correspondence-analysis-geometry-for-a-two-way-table">11.
+Correspondence analysis: geometry for a two-way table</h1>
+<p>Correspondence analysis (CA) represents row and column profiles in a
+common low-dimensional geometry based on chi-squared distance <span
+class="citation" data-cites="greenacre2017">(<a
+href="#ref-greenacre2017" role="doc-biblioref">Greenacre
+2017</a>)</span>. It is especially helpful when a contingency table has
+more than two levels per variable and the scientific question concerns
+the pattern of associations rather than one omnibus test.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>ca_tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(farmer_adoption, <span class="st">&quot;region&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>ca1 <span class="ot">&lt;-</span> <span class="fu">ca_fit</span>(ca_tab, <span class="at">nd =</span> <span class="dv">2</span>, <span class="at">backend =</span> <span class="st">&quot;native&quot;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>ca1</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_diagnostics</span>(ca1, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(ca1)</span></code></pre></div>
+<p>A CA map is not interpreted by Euclidean proximity alone. The analyst
+should inspect row and column masses, inertia, contributions, squared
+cosines, and the selected scaling. A visually extreme category with poor
+representation quality should not dominate the narrative.</p>
+<p>Permutation and bootstrap tools address two different questions:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_permute</span>(ca1, <span class="at">B =</span> <span class="dv">49</span>, <span class="at">seed =</span> <span class="dv">2026</span>, <span class="at">nd =</span> <span class="dv">2</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ca_stability</span>(ca1, <span class="at">B =</span> <span class="dv">49</span>, <span class="at">seed =</span> <span class="dv">2026</span>)</span></code></pre></div>
+<p>Permutation asks whether the observed structure exceeds what would be
+expected after destroying association under the chosen resampling
+scheme. Bootstrap stability asks how much the coordinates and geometric
+interpretation vary when the sample is perturbed.</p>
+<h1 id="mca-several-categorical-variables-in-one-geometric-space">12.
+MCA: several categorical variables in one geometric space</h1>
+<p>Multiple correspondence analysis (MCA) extends correspondence
+geometry to several categorical variables. The <code>ca</code>
+implementation and related geometric frameworks emphasize that raw
+inertia in MCA has properties different from PCA variance percentages
+<span class="citation" data-cites="nenadic2007 lerouxRouanet2010">(<a
+href="#ref-nenadic2007" role="doc-biblioref">Nenadić and Greenacre
+2007</a>; <a href="#ref-lerouxRouanet2010" role="doc-biblioref">Le Roux
+and Rouanet 2010</a>)</span>.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>mca <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars_mca,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>mca</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_diagnostics</span>(mca, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">mca_dimdesc</span>(mca, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">top =</span> <span class="dv">6</span>, <span class="at">engine =</span> <span class="st">&quot;native&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>desc<span class="sc">$</span>variables</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>desc<span class="sc">$</span>categories</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(desc), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot_form</span>(mca)</span></code></pre></div>
+<p><code>mca_dimdesc()</code> is particularly useful because it reduces
+a common source of subjectivity. Instead of naming Dimension 1 from one
+visually striking label, it ranks variables and categories according to
+how strongly they structure the stored axis.</p>
+<p>The next questions concern stability and inferential strength:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_permute</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars_mca,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">49</span>,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2026</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">2</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mca_stability</span>(</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars_mca,</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">29</span>,</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2026</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="advanced-mca-solves-specific-scientific-problems">13. Advanced
+MCA solves specific scientific problems</h1>
+<p>Advanced variants should be used because the scientific structure
+requires them, not because they are more sophisticated.</p>
+<ul>
+<li><strong>Ordered MCA</strong> is useful when the ranking of
+categories is itself substantive and the variables are genuinely
+ordered. <code>MCAvariants</code> implements ordered MCA through
+orthogonal-polynomial decompositions <span class="citation"
+data-cites="mcavariants2023 behLombardo2014">(<a
+href="#ref-mcavariants2023" role="doc-biblioref">Lombardo and Beh
+2023</a>; <a href="#ref-behLombardo2014" role="doc-biblioref">Beh and
+Lombardo 2014</a>)</span>.</li>
+<li><strong>Between-class MCA</strong> asks how much of a categorical
+space is associated with a predefined grouping variable such as region
+or production system. <code>GDAtools</code> provides geometric tools for
+this structured-data perspective <span class="citation"
+data-cites="gdatools2025 lerouxRouanet2005">(<a href="#ref-gdatools2025"
+role="doc-biblioref">Robette 2026</a>; <a href="#ref-lerouxRouanet2005"
+role="doc-biblioref">Le Roux and Rouanet 2005</a>)</span>.</li>
+<li><strong>Specific MCA</strong> can remove selected categories from
+the active geometry while retaining the respondents, which is useful for
+semantic nonresponse or categories that should not define distance.</li>
+<li><strong>Subset CA</strong> asks a focused geometric question about
+selected rows or columns without pretending that the subset is the
+original table.</li>
+</ul>
+<p>These methods are developed in <code>v08-advanced-mca.Rmd</code>.</p>
+<h1 id="mixed-qualitative-and-quantitative-farm-data">14. Mixed
+qualitative and quantitative farm data</h1>
+<p>Not every agricultural form is purely categorical. Farm area, labor
+units, yield indices, or gross-margin indices may appear beside
+production system, irrigation type, credit access, and market
+channel.</p>
+<p>For such data, arbitrarily coding categories as integers and running
+PCA changes the geometry. Factorial methods for mixed data are designed
+to balance quantitative and qualitative information.
+<code>FactoMineR</code> and <code>PCAmixdata</code> provide established
+implementations <span class="citation"
+data-cites="le2008 chavent2022">(<a href="#ref-le2008"
+role="doc-biblioref">Lê, Josse, and Husson 2008</a>; <a
+href="#ref-chavent2022" role="doc-biblioref">Chavent et al.
+2022</a>)</span>.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(mixed_farm_survey)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>mixed1 <span class="ot">&lt;-</span> <span class="fu">mixed_fit</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  mixed_farm_survey,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;production_system&quot;</span>, <span class="st">&quot;area_ha&quot;</span>, <span class="st">&quot;labor_units&quot;</span>, <span class="st">&quot;irrigation&quot;</span>,</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;market&quot;</span>, <span class="st">&quot;credit&quot;</span>, <span class="st">&quot;yield_index&quot;</span>, <span class="st">&quot;gross_margin_index&quot;</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">3</span>,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">backend =</span> <span class="st">&quot;FactoMineR&quot;</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>mixed1</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(mixed1), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>The mixed-data vignette compares FAMD/PCAmix logic, supplementary
+information, thematic blocks, and MFA.</p>
+<h1 id="typologies-are-summaries-not-natural-laws">15. Typologies are
+summaries, not natural laws</h1>
+<p>A common extension objective is to identify farmer typologies.
+<code>form_typology()</code> clusters respondents in a retained factor
+space rather than applying a distance algorithm directly to arbitrary
+raw codes.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>m_for_cluster <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">active =</span> vars_mca,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nd =</span> <span class="dv">4</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>typ <span class="ot">&lt;-</span> <span class="fu">form_typology</span>(</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  m_for_cluster,</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">3</span>,</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;ward&quot;</span>,</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2026</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>typ</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(typ<span class="sc">$</span>profiles, <span class="dv">12</span>)</span></code></pre></div>
+<p>Cluster solutions are algorithm- and tuning-dependent. They should be
+checked across plausible numbers of groups, retained dimensions, and
+clustering procedures. The classical cluster-analysis literature
+emphasizes that a clustering method creates a partition under a chosen
+dissimilarity and algorithm; it does not discover an unquestionable
+biological truth <span class="citation"
+data-cites="kaufmanRousseeuw1990">(<a href="#ref-kaufmanRousseeuw1990"
+role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
+<h1 id="missing-values-and-questionnaire-semantics">16. Missing values
+and questionnaire semantics</h1>
+<p>Missingness in forms is often semantic. Consider three superficially
+blank responses:</p>
+<ul>
+<li>a farmer was not asked irrigation-maintenance questions because the
+farm is rainfed;</li>
+<li>a respondent refused to answer a credit question;</li>
+<li>a data collector accidentally omitted a field.</li>
+</ul>
+<p>These mechanisms should not automatically become the same
+<code>NA</code>. <code>form_missing()</code> can use explicit rules to
+convert questionnaire codes into metadata-aware missing or passive
+categories. For incomplete multivariate categorical data,
+<code>form_impute_mca()</code> delegates to <code>missMDA</code>, whose
+methods use regularized iterative factorial reconstruction <span
+class="citation" data-cites="josse2016">(<a href="#ref-josse2016"
+role="doc-biblioref">Josse and Husson 2016</a>)</span>.</p>
+<p>Imputation is not always appropriate. If “not applicable” is
+substantively meaningful, treating it as a missing value to be predicted
+can invent information. The missing/multiselect/Likert vignette develops
+this distinction.</p>
+<h1 id="likert-blocks-and-scale-scores">17. Likert blocks and scale
+scores</h1>
+<p>Ordered response items can be summarized as distributions without
+assuming that adjacent categories are equally spaced.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>likert_demo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">soil_confidence =</span> <span class="fu">ordered</span>(</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Very low&quot;</span>, <span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Moderate&quot;</span>, <span class="st">&quot;High&quot;</span>, <span class="st">&quot;Very high&quot;</span>), <span class="dv">80</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Very low&quot;</span>, <span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Moderate&quot;</span>, <span class="st">&quot;High&quot;</span>, <span class="st">&quot;Very high&quot;</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">fertilizer_confidence =</span> <span class="fu">ordered</span>(</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Very low&quot;</span>, <span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Moderate&quot;</span>, <span class="st">&quot;High&quot;</span>, <span class="st">&quot;Very high&quot;</span>), <span class="dv">80</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Very low&quot;</span>, <span class="st">&quot;Low&quot;</span>, <span class="st">&quot;Moderate&quot;</span>, <span class="st">&quot;High&quot;</span>, <span class="st">&quot;Very high&quot;</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="fu">form_likert</span>(</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  likert_demo,</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">items =</span> <span class="fu">c</span>(<span class="st">&quot;soil_confidence&quot;</span>, <span class="st">&quot;fertilizer_confidence&quot;</span>)</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>form_scale()</code> can compute an internal-consistency summary
+when a set of items was designed to measure one construct. Coefficient
+alpha has a long methodological history <span class="citation"
+data-cites="cronbach1951">(<a href="#ref-cronbach1951"
+role="doc-biblioref">Cronbach 1951</a>)</span>, but a high alpha does
+not prove unidimensionality, validity, or biological relevance. Scale
+construction should be driven by instrument design and construct
+validation, not by maximizing alpha after inspecting the data.</p>
+<h1 id="integrated-analysis-object">18. Integrated analysis object</h1>
+<p>For a standard workflow, <code>form_analysis()</code> orchestrates
+the audit, plan, summaries, association results, effect sizes, and
+optional MCA into one object.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> <span class="fu">form_analysis</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  farmer_adoption,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_variables =</span> vars_mca,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_method =</span> <span class="st">&quot;indicator&quot;</span>,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_B =</span> <span class="dv">49</span>,</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2026</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>analysis</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste</span>(<span class="fu">interpret</span>(analysis), <span class="at">collapse =</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>))</span></code></pre></div>
+<p>Automation is useful here because it standardizes repetitive steps.
+It is not intended to hide assumptions. If the focal comparison is
+paired, stratified, ordinal, multiple-response, or design-weighted, call
+the corresponding lower-level function explicitly so that the
+statistical structure remains visible.</p>
+<h1 id="reproducible-reports-and-interactive-exploration">19.
+Reproducible reports and interactive exploration</h1>
+<p>Deterministic textual interpretation can be useful when teaching or
+preparing a methods appendix:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(test, <span class="at">style =</span> <span class="st">&quot;article&quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">report_text</span>(eff, <span class="at">style =</span> <span class="st">&quot;article&quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>A full report can be written from an existing analysis object or
+directly from data.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_overview_report.html&quot;</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Agricultural questionnaire analysis&quot;</span>,</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>The Shiny interface provides interactive access to the same analysis
+grammar:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>app <span class="ot">&lt;-</span> <span class="fu">run_form_app</span>(farmer_adoption, <span class="at">launch =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(app)</span></code></pre></div>
+<p>The application is a convenience layer, not a separate statistical
+implementation. Reproducible scripted analyses remain preferable for
+final scientific work because parameters, transformations, and seeds are
+easier to audit.</p>
+<h1 id="a-practical-decision-guide">20. A practical decision guide</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Research question</th>
+<th>Start with</th>
+<th>Escalate when needed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What is in my questionnaire dataset?</td>
+<td><code>form_summary()</code></td>
+<td><code>form_dictionary()</code>, <code>form_audit()</code></td>
+</tr>
+<tr class="even">
+<td>Are two nominal variables associated?</td>
+<td><code>assoc_table()</code> + <code>assoc_test()</code></td>
+<td><code>assoc_effect()</code>, <code>assoc_residuals()</code></td>
+</tr>
+<tr class="odd">
+<td>Are categories ordered?</td>
+<td><code>assoc_ordinal()</code></td>
+<td>ordered MCA for multivariate structure</td>
+</tr>
+<tr class="even">
+<td>Are responses measured on the same farmer twice?</td>
+<td><code>assoc_paired()</code></td>
+<td>choose exact/multicategory/repeated method</td>
+</tr>
+<tr class="odd">
+<td>Do I need to control for a stratum?</td>
+<td><code>assoc_stratified()</code></td>
+<td>regression belongs outside this package’s core scope</td>
+</tr>
+<tr class="even">
+<td>Is a question “select all that apply”?</td>
+<td><code>form_multiselect()</code></td>
+<td><code>form_multiselect_assoc()</code></td>
+</tr>
+<tr class="odd">
+<td>Does the survey have weights/strata/PSUs?</td>
+<td><code>form_design()</code></td>
+<td>calibration, domains, replicate designs</td>
+</tr>
+<tr class="even">
+<td>Do I need a map of a two-way table?</td>
+<td><code>ca_fit()</code></td>
+<td>permutation and stability</td>
+</tr>
+<tr class="odd">
+<td>Do I have several categorical variables?</td>
+<td><code>mca_fit()</code></td>
+<td><code>mca_dimdesc()</code>, advanced MCA</td>
+</tr>
+<tr class="even">
+<td>Do ordered categories define the geometry?</td>
+<td><code>mca_ordered()</code></td>
+<td>compare with nominal MCA as sensitivity analysis</td>
+</tr>
+<tr class="odd">
+<td>Do predefined groups structure the MCA space?</td>
+<td><code>mca_between()</code></td>
+<td>inspect group inertia and category interpretation</td>
+</tr>
+<tr class="even">
+<td>Do I have categorical and numeric variables?</td>
+<td><code>mixed_fit()</code></td>
+<td><code>mfa_fit()</code> for thematic groups</td>
+</tr>
+<tr class="odd">
+<td>Do I need exploratory farmer groups?</td>
+<td><code>form_typology()</code></td>
+<td>sensitivity to k, dimensions and algorithm</td>
+</tr>
+<tr class="even">
+<td>Do I need a reproducible deliverable?</td>
+<td><code>form_report()</code></td>
+<td>add advanced results through <code>extras</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="common-mistakes">21. Common mistakes</h1>
+<h2 id="converting-all-categories-to-numbers">21.1 Converting all
+categories to numbers</h2>
+<p>A code <code>1 = North</code>, <code>2 = South</code>,
+<code>3 = Coast</code> has no meaningful arithmetic distance. Numeric
+storage does not make a variable quantitative.</p>
+<h2 id="reporting-only-the-p-value">21.2 Reporting only the p-value</h2>
+<p>A p-value does not show which cells differ, how large the association
+is, or whether the result is practically important. Pair
+<code>assoc_test()</code> with <code>assoc_effect()</code> and, when
+appropriate, <code>assoc_residuals()</code>.</p>
+<h2 id="treating-every-checkbox-as-an-independent-bernoulli-sample">21.3
+Treating every checkbox as an independent Bernoulli sample</h2>
+<p>Responses from one respondent are dependent. Use multiple-response
+methods when inference concerns a select-all question <span
+class="citation" data-cites="bilderLoughin2004">(<a
+href="#ref-bilderLoughin2004" role="doc-biblioref">Bilder and Loughin
+2004</a>)</span>.</p>
+<h2 id="ignoring-survey-design">21.4 Ignoring survey design</h2>
+<p>Weights and clusters are not decorations. Use
+<code>form_design()</code> and design-aware methods when the sample
+design requires them <span class="citation" data-cites="lumley2010">(<a
+href="#ref-lumley2010" role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<h2 id="naming-mca-axes-from-visual-intuition-alone">21.5 Naming MCA
+axes from visual intuition alone</h2>
+<p>Use contribution, cos-squared quality, dimension description, and
+stability. A label should summarize the structure supported by several
+categories, not one attractive point.</p>
+<h2 id="treating-clusters-as-validated-classes">21.6 Treating clusters
+as validated classes</h2>
+<p>Typologies are exploratory unless external validation, stability, and
+scientific reproducibility support stronger claims.</p>
+<h2 id="collapsing-rare-categories-automatically">21.7 Collapsing rare
+categories automatically</h2>
+<p>A rare level may represent an important production system or emerging
+practice. <code>form_sparse_categories()</code> should flag first;
+collapsing requires a declared mapping and a scientific reason.</p>
+<h2 id="imputing-structural-nonresponse">21.8 Imputing structural
+nonresponse</h2>
+<p>“Not applicable” is often information, not missing data. Preserve
+questionnaire logic before invoking imputation.</p>
+<h1 id="minimum-reporting-checklist">22. Minimum reporting
+checklist</h1>
+<p>Before a categorical questionnaire analysis leaves the notebook,
+thesis, report, or manuscript, document:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />study population and sampling
+frame;</label></li>
+<li><label><input type="checkbox" />questionnaire source and coding
+rules;</label></li>
+<li><label><input type="checkbox" />unit of observation and whether
+repeated responses occur;</label></li>
+<li><label><input type="checkbox" />handling of missing, refused,
+unknown, and not-applicable responses;</label></li>
+<li><label><input type="checkbox" />survey weights, strata, clusters,
+FPCs, calibration or replicate weights when applicable;</label></li>
+<li><label><input type="checkbox" />variables treated as nominal versus
+ordered;</label></li>
+<li><label><input type="checkbox" />contingency-table test and why it
+was chosen;</label></li>
+<li><label><input type="checkbox" />expected-cell diagnostics or
+sparse-data strategy;</label></li>
+<li><label><input type="checkbox" />effect size and interval, not only
+significance;</label></li>
+<li><label><input type="checkbox" />multiplicity adjustment for post-hoc
+residuals when interpreted;</label></li>
+<li><label><input type="checkbox" />CA/MCA variant and retained
+dimensions;</label></li>
+<li><label><input type="checkbox" />contributions and representation
+quality used to interpret maps;</label></li>
+<li><label><input type="checkbox" />supplementary/passive categories and
+why they were not active;</label></li>
+<li><label><input type="checkbox" />bootstrap or permutation settings
+and seeds when used;</label></li>
+<li><label><input type="checkbox" />clustering dimensions, method, k,
+and sensitivity checks for typologies;</label></li>
+<li><label><input type="checkbox" />software/package versions and
+optional backends;</label></li>
+<li><label><input type="checkbox" />clear separation between
+association, prediction, and causality.</label></li>
+</ul>
+<h1 id="recommended-reading-paths">23. Recommended reading paths</h1>
+<p><strong>First applied analysis:</strong>
+<code>v01-form-data.Rmd</code> -&gt; <code>v02-data-audit.Rmd</code>
+-&gt; <code>v03-contingency-tables.Rmd</code> -&gt;
+<code>v04-effect-sizes.Rmd</code>.</p>
+<p><strong>Probability sample:</strong> continue to
+<code>v05-complex-surveys.Rmd</code>.</p>
+<p><strong>Geometric categorical analysis:</strong> continue to
+<code>v06-correspondence-analysis.Rmd</code>, <code>v07-mca.Rmd</code>,
+and <code>v08-advanced-mca.Rmd</code>.</p>
+<p><strong>Mixed qualitative/quantitative data and typologies:</strong>
+read <code>v09-mixed-data.Rmd</code> and
+<code>v10-farmer-typologies.Rmd</code>.</p>
+<p><strong>Questionnaire special structures:</strong> read
+<code>v11-missing-multiselect-likert.Rmd</code>.</p>
+<p><strong>Complete applied examples:</strong> read
+<code>v12-agronomic-case-studies.Rmd</code>.</p>
+<p><strong>Communication and software assurance:</strong> finish with
+<code>v13-reporting-interface.Rmd</code> and
+<code>v14-validation.Rmd</code>.</p>
+<h1 id="a-single-starter-script">24. A single starter script</h1>
+<p>The following script is intentionally compact. It is a suitable first
+file for a new analysis after the questionnaire coding has been
+reviewed.</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agriFormFlow)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Inspect optional capabilities.</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">form_capabilities</span>()</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Import or load data.</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(farmer_adoption)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> farmer_adoption</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Audit and plan.</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>aud <span class="ot">&lt;-</span> <span class="fu">form_audit</span>(d)</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">form_plan</span>(</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(<span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>),</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">goal =</span> <span class="st">&quot;association&quot;</span></span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(aud)</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plan)</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Describe before testing.</span></span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a><span class="fu">form_summary</span>(d, <span class="fu">c</span>(<span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>))</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Focal two-way analysis.</span></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(d, <span class="st">&quot;extension&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(tab)</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>effect <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(tab, <span class="at">B =</span> <span class="dv">999</span>, <span class="at">seed =</span> <span class="dv">260822</span>)</span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>residuals <span class="ot">&lt;-</span> <span class="fu">assoc_residuals</span>(tab, <span class="at">p_adjust =</span> <span class="st">&quot;BH&quot;</span>)</span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(tab)</span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(test)</span>
+<span id="cb34-32"><a href="#cb34-32" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(effect)</span>
+<span id="cb34-33"><a href="#cb34-33" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(residuals)</span>
+<span id="cb34-34"><a href="#cb34-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-35"><a href="#cb34-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. Optional multivariate categorical structure.</span></span>
+<span id="cb34-36"><a href="#cb34-36" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb34-37"><a href="#cb34-37" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;region&quot;</span>, <span class="st">&quot;farm_size&quot;</span>, <span class="st">&quot;extension&quot;</span>,</span>
+<span id="cb34-38"><a href="#cb34-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;soil_test&quot;</span>, <span class="st">&quot;irrigation&quot;</span></span>
+<span id="cb34-39"><a href="#cb34-39" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-40"><a href="#cb34-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-41"><a href="#cb34-41" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;ca&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb34-42"><a href="#cb34-42" aria-hidden="true" tabindex="-1"></a>  mca <span class="ot">&lt;-</span> <span class="fu">mca_fit</span>(d, <span class="at">active =</span> vars, <span class="at">method =</span> <span class="st">&quot;adjusted&quot;</span>, <span class="at">nd =</span> <span class="dv">3</span>)</span>
+<span id="cb34-43"><a href="#cb34-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">mca_diagnostics</span>(mca, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span>
+<span id="cb34-44"><a href="#cb34-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">mca_dimdesc</span>(mca, <span class="at">axes =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">top =</span> <span class="dv">8</span>))</span>
+<span id="cb34-45"><a href="#cb34-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">autoplot_form</span>(mca))</span>
+<span id="cb34-46"><a href="#cb34-46" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-47"><a href="#cb34-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-48"><a href="#cb34-48" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. Integrated object and report.</span></span>
+<span id="cb34-49"><a href="#cb34-49" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> <span class="fu">form_analysis</span>(</span>
+<span id="cb34-50"><a href="#cb34-50" aria-hidden="true" tabindex="-1"></a>  d,</span>
+<span id="cb34-51"><a href="#cb34-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;adoption&quot;</span>,</span>
+<span id="cb34-52"><a href="#cb34-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">mca_variables =</span> vars,</span>
+<span id="cb34-53"><a href="#cb34-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_B =</span> <span class="dv">199</span>,</span>
+<span id="cb34-54"><a href="#cb34-54" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">260822</span></span>
+<span id="cb34-55"><a href="#cb34-55" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-56"><a href="#cb34-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-57"><a href="#cb34-57" aria-hidden="true" tabindex="-1"></a><span class="fu">form_report</span>(</span>
+<span id="cb34-58"><a href="#cb34-58" aria-hidden="true" tabindex="-1"></a>  analysis,</span>
+<span id="cb34-59"><a href="#cb34-59" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;agriFormFlow_analysis.html&quot;</span>,</span>
+<span id="cb34-60"><a href="#cb34-60" aria-hidden="true" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;html&quot;</span>,</span>
+<span id="cb34-61"><a href="#cb34-61" aria-hidden="true" tabindex="-1"></a>  <span class="at">plots =</span> <span class="cn">TRUE</span></span>
+<span id="cb34-62"><a href="#cb34-62" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h1 id="from-questionnaire-item-to-estimand">25. From questionnaire item
+to estimand</h1>
+<p>A useful way to understand the package is to follow one scientific
+question from the instrument to the final statement. Suppose the
+questionnaire asks whether a farm receives technical assistance and
+whether it adopted a target practice. The raw columns are not yet the
+estimand. The analyst first defines what population is represented,
+whether the variables are binary or multicategory, how nonresponse is
+encoded, and whether the observations arise from a complex sampling
+design.</p>
+<p>For a simple random sample, the focal estimand might be a population
+association between assistance source and adoption status. For a
+stratified cluster sample with unequal probabilities of selection, the
+corresponding estimand becomes design-weighted. If adoption was recorded
+before and after an intervention on the same farms, the estimand changes
+again because responses are paired. If adoption is an ordered stage
+rather than yes/no, an ordinal association measure may carry information
+that a nominal coefficient discards.</p>
+<p>This is why <code>agriFormFlow</code> begins with
+<code>form_audit()</code> and <code>form_plan()</code> rather than a
+single “analyze questionnaire” button. The same labels can correspond to
+different statistical questions depending on design and measurement
+structure.</p>
+<p>A practical pre-analysis template is:</p>
+<pre class="text"><code>Target population: __________________________
+Sampling design: ____________________________
+Experimental/observational unit: ____________
+Focal question: _____________________________
+Outcome scale: ______________________________
+Predictor/group scale: ______________________
+Repeated/paired? ____________________________
+Ordered? ___________________________________
+Weights/strata/clusters? ____________________
+Missing/non-applicable codes: _______________
+Primary estimand: ___________________________
+Sensitivity analysis: _______________________</code></pre>
+<p>Completing this template before running a test prevents many
+downstream ambiguities.</p>
+<h1 id="worked-interpretation-exercise-association-is-not-mechanism">26.
+Worked interpretation exercise: association is not mechanism</h1>
+<p>Assume <code>extension=yes</code> farms show a higher adoption
+proportion than <code>extension=no</code> farms and the global test is
+statistically detectable. Three statements are possible:</p>
+<ol type="1">
+<li>“Extension contact was associated with adoption in the surveyed
+farms.”</li>
+<li>“Extension contact increased adoption.”</li>
+<li>“Farmers who adopt technologies are more likely to seek extension
+services.”</li>
+</ol>
+<p>Only the first follows directly from an ordinary cross-sectional
+association analysis. The second imposes a causal direction from
+extension to adoption. The third imposes the reverse direction. Either
+causal statement could be scientifically plausible, but neither is
+established by the contingency table alone.</p>
+<p>The package therefore treats interpretation as an auditable layer,
+not as a mechanism generator. <code>interpret()</code> and
+<code>report_text()</code> summarize the statistical object; they do not
+infer the causal design that produced it.</p>
+<h1
+id="worked-interpretation-exercise-a-significant-table-with-weak-practical-separation">27.
+Worked interpretation exercise: a significant table with weak practical
+separation</h1>
+<p>Large surveys can produce small p-values for modest departures from
+independence. Suppose two farm groups differ in adoption by only a few
+percentage points but the sample contains several thousand farms. A
+chi-squared test may strongly reject independence while Cramer’s V
+remains small.</p>
+<p>A defensible report should state both facts. The global test
+describes evidence against exact independence; the effect size describes
+the magnitude of the pattern. The policy importance of a few percentage
+points then depends on the number of farms affected, intervention cost,
+and scientific context, not on the p-value alone.</p>
+<p>This three-layer interpretation is useful throughout the package:</p>
+<ul>
+<li><strong>evidence:</strong> is the observed pattern inconsistent with
+a null structure?</li>
+<li><strong>magnitude:</strong> how large is the association or
+geometric contrast?</li>
+<li><strong>meaning:</strong> is that magnitude scientifically or
+operationally important?</li>
+</ul>
+<h1 id="worked-interpretation-exercise-sparse-categories">28. Worked
+interpretation exercise: sparse categories</h1>
+<p>Suppose only four farms select an uncommon irrigation technology. The
+category is real and scientifically important because it represents an
+emerging practice. The correct response is not automatically to collapse
+it into “other”. Instead:</p>
+<ol type="1">
+<li>confirm that the category is not a coding error;</li>
+<li>keep it if the scientific distinction matters;</li>
+<li>inspect expected counts for ordinary table inference;</li>
+<li>use exact or Monte Carlo alternatives when appropriate;</li>
+<li>consider whether the rare level should be passive in a geometric
+analysis;</li>
+<li>report its limited sample support explicitly.</li>
+</ol>
+<p><code>form_sparse_categories()</code> is deliberately conservative
+for this reason. It identifies sparse levels but does not silently
+redefine the questionnaire.</p>
+<h1 id="integrated-survey-design-example">29. Integrated survey-design
+example</h1>
+<p>The <code>weighted_extension</code> dataset illustrates how design
+information propagates through the workflow.</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(weighted_extension)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>des <span class="ot">&lt;-</span> <span class="fu">form_design</span>(</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  weighted_extension,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> <span class="st">&quot;weight&quot;</span>,</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">&quot;stratum&quot;</span>,</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="st">&quot;psu&quot;</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="fu">form_weight_diagnostics</span>(des)<span class="sc">$</span>summary</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="fu">form_survey_summary</span>(des, <span class="fu">c</span>(<span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>, <span class="st">&quot;area_ha&quot;</span>))</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>survey_tab <span class="ot">&lt;-</span> <span class="fu">assoc_table</span>(des, <span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>survey_test <span class="ot">&lt;-</span> <span class="fu">assoc_test</span>(des, <span class="st">&quot;extension_contact&quot;</span>, <span class="st">&quot;adoption&quot;</span>)</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>survey_eff <span class="ot">&lt;-</span> <span class="fu">assoc_effect</span>(survey_tab, <span class="at">B =</span> <span class="dv">49</span>, <span class="at">seed =</span> <span class="dv">260823</span>)</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>survey_test</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>survey_eff</span></code></pre></div>
+<p>The key lesson is not that weighted results are always dramatically
+different from naive results. Sometimes they are similar. The
+design-aware analysis is required because it corresponds to the way the
+sample was selected and therefore to the intended variance estimation
+and population representation <span class="citation"
+data-cites="raoScott1981 raoScott1984 lumley2010">(<a
+href="#ref-raoScott1981" role="doc-biblioref">Rao and Scott 1981</a>, <a
+href="#ref-raoScott1984" role="doc-biblioref">1984</a>; <a
+href="#ref-lumley2010" role="doc-biblioref">Lumley 2010</a>)</span>.</p>
+<h1 id="integrated-mca-interpretation-exercise">30. Integrated MCA
+interpretation exercise</h1>
+<p>An MCA result should be read in layers. First inspect the
+method-specific inertia. Next identify which categories contribute to
+each dimension. Then verify which of those categories are adequately
+represented by the displayed axes. Only after those checks should the
+dimension receive a substantive label.</p>
+<p>For example, if <code>extension=public</code>,
+<code>soil_test=yes</code>, and <code>adoption=yes</code> contribute
+strongly to one side of Dimension 1 while <code>extension=none</code>,
+<code>soil_test=no</code>, and <code>adoption=no</code> contribute to
+the other, the dimension may reasonably be described as a
+technical-support and management-adoption contrast. Calling it
+“progressiveness” would add an unmeasured value judgment; calling it
+“effect of extension” would add causality.</p>
+<p>Bootstrap stability adds a final layer: are those positions
+reasonably persistent under resampling? A high-contribution category
+with unstable coordinates can still define the observed sample while
+requiring caution about fine geometric claims.</p>
+<h1 id="integrated-mixed-data-interpretation-exercise">31. Integrated
+mixed-data interpretation exercise</h1>
+<p>Agronomic forms often contain both measured quantities and
+questionnaire categories. Consider <code>mixed_farm_survey</code>, where
+cultivated area, labor, yield index, and gross-margin index coexist with
+irrigation, credit, market channel, and production system.</p>
+<p>The important decision is not how to convert everything to numbers.
+It is whether the scientific goal is a single mixed factor space or a
+block-balanced analysis. <code>mixed_fit()</code> supports
+FAMD/PCAmix-style integration; <code>mfa_fit()</code> is appropriate
+when thematic groups themselves should receive balanced influence <span
+class="citation" data-cites="le2008 chavent2022">(<a href="#ref-le2008"
+role="doc-biblioref">Lê, Josse, and Husson 2008</a>; <a
+href="#ref-chavent2022" role="doc-biblioref">Chavent et al.
+2022</a>)</span>.</p>
+<p>If a factor dimension combines large cultivated area, high
+gross-margin index, irrigated production, and wholesale market access,
+report the joint configuration. Do not treat the factor axis as evidence
+that any one of those variables causes another.</p>
+<h1 id="integrated-typology-interpretation-exercise">32. Integrated
+typology interpretation exercise</h1>
+<p>A typology should be the end of an exploratory chain, not the
+beginning. First define the relevant questionnaire block. Then build a
+defensible factor space. Next compare candidate numbers of clusters and
+inspect profile stability. Finally, label groups from their observed
+variable profiles.</p>
+<p>A useful typology might identify a group characterized by regular
+soil testing, public extension contact, and adoption of several
+recommended practices. The label should reflect those observed features,
+for example, “high technical-support management profile”, rather than a
+value-laden term such as “advanced farmers”.</p>
+<p>The package encourages sensitivity checks because clustering
+solutions are conditional on retained dimensions and algorithm. Ward and
+k-means need not agree exactly; material disagreement is evidence that
+the segmentation is fragile <span class="citation"
+data-cites="kaufmanRousseeuw1990">(<a href="#ref-kaufmanRousseeuw1990"
+role="doc-biblioref">Kaufman and Rousseeuw 1990</a>)</span>.</p>
+<h1 id="questionnaire-structures-that-need-special-handling">33.
+Questionnaire structures that need special handling</h1>
+<p>Three form structures deserve particular attention:</p>
+<p><strong>Semantic missingness.</strong> <code>DK</code>,
+<code>NAP</code>, refusal, and accidental missingness may have different
+meanings. <code>form_missing()</code> keeps those distinctions explicit
+before imputation or specific MCA.</p>
+<p><strong>Select-all-that-apply.</strong> Respondents can contribute
+multiple selections, so item indicators are dependent within respondent.
+<code>form_multiselect_assoc()</code> uses an MRCV framework for joint
+inference rather than pretending checkbox items come from separate
+samples <span class="citation"
+data-cites="bilderLoughin2004 koziolBilder2014">(<a
+href="#ref-bilderLoughin2004" role="doc-biblioref">Bilder and Loughin
+2004</a>; <a href="#ref-koziolBilder2014" role="doc-biblioref">Koziol
+and Bilder 2014</a>)</span>.</p>
+<p><strong>Likert blocks.</strong> Ordered categories should be
+summarized as ordered distributions before a coded mean is treated as
+substantive. <code>form_scale()</code> is appropriate only when the
+items were designed as a common scale; internal consistency does not
+establish construct validity <span class="citation"
+data-cites="cronbach1951">(<a href="#ref-cronbach1951"
+role="doc-biblioref">Cronbach 1951</a>)</span>.</p>
+<h1 id="a-reviewer-oriented-audit-of-an-agriformflow-analysis">34. A
+reviewer-oriented audit of an agriFormFlow analysis</h1>
+<p>When reviewing an analysis produced with this package, ask:</p>
+<ol type="1">
+<li>Is the target population stated?</li>
+<li>Are sampling weights/strata/clusters used when the design requires
+them?</li>
+<li>Are ordered variables declared as ordered rather than numeric
+codes?</li>
+<li>Are <code>DK</code>, refusal, and <code>NAP</code> handled
+transparently?</li>
+<li>Are sparse categories justified rather than automatically
+collapsed?</li>
+<li>Are p-values accompanied by effect magnitude and observed
+percentages?</li>
+<li>Are CA/MCA interpretations supported by contribution and cos2?</li>
+<li>Are typologies described as exploratory?</li>
+<li>Are bootstrap/permutation procedures seeded and sufficiently
+replicated?</li>
+<li>Can the reported tables and figures be regenerated from the saved
+analytical object?</li>
+</ol>
+<p>This list is also useful for thesis supervision and methods review
+because it focuses on the link between questionnaire design and
+statistical claim.</p>
+<h1 id="what-the-package-intentionally-does-not-automate">35. What the
+package intentionally does not automate</h1>
+<p><code>agriFormFlow</code> does not decide whether a convenience
+sample represents a state or country. It does not infer a causal effect
+from a cross-sectional table. It does not decide that two rare
+categories mean the same thing. It does not validate a psychological or
+agronomic construct merely because alpha is high. It does not determine
+that an MCA axis is biologically meaningful because two labels are
+visually close. It does not convert an exploratory cluster into a
+natural farmer type.</p>
+<p>These are not missing features. They are scientific decisions that
+should remain visible to the researcher.</p>
+<h1 id="analysis-to-manuscript-bridge">36. Analysis-to-manuscript
+bridge</h1>
+<p>A compact manuscript-ready sequence for a focal association is:</p>
+<pre class="text"><code>Methods
+- questionnaire/sample design
+- variable definitions and missing-code handling
+- contingency method and sparse-table rule
+- effect size and uncertainty method
+- survey adjustment if applicable
+
+Results
+- observed conditional percentages
+- global test statistic and p-value
+- effect estimate with interval
+- key adjusted residuals only when useful
+
+Interpretation
+- substantive pattern
+- magnitude in agronomic context
+- explicit non-causal wording unless design supports causality</code></pre>
+<p>For MCA or typologies, replace the test/effect section with method
+variant, retained dimensions, contribution/cos2 diagnostics, stability
+procedure, and cluster sensitivity. This keeps the statistical object
+and manuscript claim aligned.</p>
+<h1 id="a-compact-quality-rubric-for-a-complete-analysis">37. A compact
+quality rubric for a complete analysis</h1>
+<p>A high-quality <code>agriFormFlow</code> analysis can be graded
+against five questions. <strong>Design:</strong> does the analysis
+represent the sampling and measurement structure?
+<strong>Transparency:</strong> can every recode, exclusion, and special
+missing code be reconstructed? <strong>Inference:</strong> does the
+statistical procedure match nominal, ordinal, paired, stratified,
+multiple-response, or survey structure? <strong>Interpretation:</strong>
+are magnitude, uncertainty, and limitations discussed rather than only
+p-values? <strong>Reproducibility:</strong> can another analyst
+regenerate tables, maps, and reports from the archived script and
+package version?</p>
+<p>These five questions are useful for teaching because they shift
+attention from memorizing function names to evaluating scientific
+workflow quality. A student may execute the correct R command yet still
+produce a weak analysis if the questionnaire scale was misclassified or
+the sampling design ignored.</p>
+<h1 id="suggested-practical-exercise">38. Suggested practical
+exercise</h1>
+<p>Choose one bundled dataset and prepare a two-page analytical note
+containing: the scientific question; variable definitions; one audit
+table; one primary analysis; one effect or geometric diagnostic; one
+figure; a five-sentence interpretation; two limitations; and the exact R
+commands required to reproduce the result. Then exchange the note with
+another analyst and ask whether the conclusion can be reconstructed
+without verbal explanation. The exercise tests whether the workflow is
+genuinely auditable.</p>
+<h1 id="closing-exercise-for-the-overview">39. Closing exercise for the
+overview</h1>
+<p>Before leaving this tutorial, select one workflow and explain it
+without referring to function names. Describe the population,
+measurement scales, design structure, estimand, uncertainty,
+interpretation limits, and reproducibility evidence. Then map those
+decisions back to package functions. If the scientific reasoning remains
+clear before the software syntax is introduced, the workflow is being
+used as intended. This is the central pedagogical objective of
+<code>agriFormFlow</code>: software should make defensible decisions
+easier to execute and audit, not replace those decisions.</p>
+<p>A defensible workflow remains scientifically interpretable after the
+software syntax is removed.</p>
+<h1 id="final-perspective">40. Final perspective</h1>
+<p>The package is most useful when it makes analytical decisions
+explicit rather than invisible. A questionnaire is not merely a matrix
+waiting for a statistical procedure. It is a measurement instrument with
+coding rules, skip logic, ordered and unordered responses, possible
+repeated answers, possible complex sampling, and scientific context.</p>
+<p>The recommended progression is therefore:</p>
+<p><strong>questionnaire semantics -&gt; metadata -&gt; audit -&gt;
+descriptive structure -&gt; appropriate categorical inference -&gt;
+geometric analysis when needed -&gt; uncertainty/stability -&gt;
+interpretation -&gt; reproducible reporting.</strong></p>
+<p>The advanced functions do not replace that sequence. They refine
+individual stages when the data structure demands it. Ordered MCA
+matters only when order is real. Calibration matters only when valid
+population information exists. Multiple-response inference matters only
+when respondents can select more than one option. Between-class MCA
+matters only when a predefined grouping is scientifically meaningful.
+Typologies matter only when exploratory segmentation helps answer the
+agricultural question.</p>
+<p>That is the analysis grammar of <code>agriFormFlow</code>: preserve
+the instrument, use the simplest method that respects the
+data-generating structure, and keep the path from raw form response to
+agronomic interpretation auditable.</p>
+<div id="refs" class="references csl-bib-body hanging-indent"
+data-entry-spacing="0" role="list">
+<div id="ref-agresti2018" class="csl-entry" role="listitem">
+Agresti, Alan. 2018. <em>An Introduction to Categorical Data
+Analysis</em>. 3rd ed. Wiley Series in Probability and Statistics. John
+Wiley &amp; Sons.
+</div>
+<div id="ref-behLombardo2014" class="csl-entry" role="listitem">
+Beh, Eric J., and Rosaria Lombardo, eds. 2014. <em>Correspondence
+Analysis: Theory, Practice and New Strategies</em>. John Wiley &amp;
+Sons. <a
+href="https://doi.org/10.1002/9781118762875">https://doi.org/10.1002/9781118762875</a>.
+</div>
+<div id="ref-bilderLoughin2004" class="csl-entry" role="listitem">
+Bilder, Christopher R., and Thomas M. Loughin. 2004. <span>“Testing for
+Marginal Independence Between Two Categorical Variables with Multiple
+Responses.”</span> <em>Biometrics</em> 60 (1): 241–48. <a
+href="https://doi.org/10.1111/j.0006-341X.2004.00147.x">https://doi.org/10.1111/j.0006-341X.2004.00147.x</a>.
+</div>
+<div id="ref-chavent2022" class="csl-entry" role="listitem">
+Chavent, Marie, Vanessa Kuentz-Simonet, Amaury Labenne, and Jérôme
+Saracco. 2022. <span>“Multivariate Analysis of Mixed Data. The r Package
+PCAmixdata.”</span> <em>Electronic Journal of Applied Statistical
+Analysis</em> 15 (3): 606–45. <a
+href="https://doi.org/10.1285/i20705948v15n3p606">https://doi.org/10.1285/i20705948v15n3p606</a>.
+</div>
+<div id="ref-cronbach1951" class="csl-entry" role="listitem">
+Cronbach, Lee J. 1951. <span>“Coefficient Alpha and the Internal
+Structure of Tests.”</span> <em>Psychometrika</em> 16 (3): 297–334. <a
+href="https://doi.org/10.1007/BF02310555">https://doi.org/10.1007/BF02310555</a>.
+</div>
+<div id="ref-greenacre2017" class="csl-entry" role="listitem">
+Greenacre, Michael. 2017. <em>Correspondence Analysis in Practice</em>.
+3rd ed. Chapman &amp; Hall/CRC Interdisciplinary Statistics. CRC Press.
+</div>
+<div id="ref-josse2016" class="csl-entry" role="listitem">
+Josse, Julie, and François Husson. 2016. <span>“missMDA: A Package for
+Handling Missing Values in Multivariate Data Analysis.”</span>
+<em>Journal of Statistical Software</em> 70 (1): 1–31. <a
+href="https://doi.org/10.18637/jss.v070.i01">https://doi.org/10.18637/jss.v070.i01</a>.
+</div>
+<div id="ref-kaufmanRousseeuw1990" class="csl-entry" role="listitem">
+Kaufman, Leonard, and Peter J. Rousseeuw. 1990. <em>Finding Groups in
+Data: An Introduction to Cluster Analysis</em>. John Wiley &amp; Sons.
+<a
+href="https://doi.org/10.1002/9780470316801">https://doi.org/10.1002/9780470316801</a>.
+</div>
+<div id="ref-koziolBilder2014" class="csl-entry" role="listitem">
+Koziol, Natalie A., and Christopher R. Bilder. 2014. <span>“MRCV: A
+Package for Analyzing Categorical Variables with Multiple Response
+Options.”</span> <em>The R Journal</em> 6 (1): 144–50. <a
+href="https://doi.org/10.32614/RJ-2014-014">https://doi.org/10.32614/RJ-2014-014</a>.
+</div>
+<div id="ref-lerouxRouanet2005" class="csl-entry" role="listitem">
+Le Roux, Brigitte, and Henry Rouanet. 2005. <em>Geometric Data Analysis:
+From Correspondence Analysis to Structured Data Analysis</em>.
+Dordrecht: Springer. <a
+href="https://doi.org/10.1007/1-4020-2236-0">https://doi.org/10.1007/1-4020-2236-0</a>.
+</div>
+<div id="ref-lerouxRouanet2010" class="csl-entry" role="listitem">
+———. 2010. <em>Multiple Correspondence Analysis</em>. Vol. 163.
+Quantitative Applications in the Social Sciences. SAGE Publications. <a
+href="https://doi.org/10.4135/9781412993906">https://doi.org/10.4135/9781412993906</a>.
+</div>
+<div id="ref-le2008" class="csl-entry" role="listitem">
+Lê, Sébastien, Julie Josse, and François Husson. 2008.
+<span>“FactoMineR: An r Package for Multivariate Analysis.”</span>
+<em>Journal of Statistical Software</em> 25 (1): 1–18. <a
+href="https://doi.org/10.18637/jss.v025.i01">https://doi.org/10.18637/jss.v025.i01</a>.
+</div>
+<div id="ref-mcavariants2023" class="csl-entry" role="listitem">
+Lombardo, Rosaria, and Eric J. Beh. 2023. <em>MCAvariants: Multiple
+Correspondence Analysis Variants</em>. <a
+href="https://doi.org/10.32614/CRAN.package.MCAvariants">https://doi.org/10.32614/CRAN.package.MCAvariants</a>.
+</div>
+<div id="ref-lumley2004" class="csl-entry" role="listitem">
+Lumley, Thomas. 2004. <span>“Analysis of Complex Survey Samples.”</span>
+<em>Journal of Statistical Software</em> 9 (8): 1–19. <a
+href="https://doi.org/10.18637/jss.v009.i08">https://doi.org/10.18637/jss.v009.i08</a>.
+</div>
+<div id="ref-lumley2010" class="csl-entry" role="listitem">
+———. 2010. <em>Complex Surveys: A Guide to Analysis Using r</em>. John
+Wiley &amp; Sons. <a
+href="https://doi.org/10.1002/9780470580066">https://doi.org/10.1002/9780470580066</a>.
+</div>
+<div id="ref-nenadic2007" class="csl-entry" role="listitem">
+Nenadić, Oleg, and Michael Greenacre. 2007. <span>“Correspondence
+Analysis in r, with Two- and Three-Dimensional Graphics: The Ca
+Package.”</span> <em>Journal of Statistical Software</em> 20 (3): 1–13.
+<a
+href="https://doi.org/10.18637/jss.v020.i03">https://doi.org/10.18637/jss.v020.i03</a>.
+</div>
+<div id="ref-raoScott1981" class="csl-entry" role="listitem">
+Rao, J. N. K., and A. J. Scott. 1981. <span>“The Analysis of Categorical
+Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit
+and Independence in Two-Way Tables.”</span> <em>Journal of the American
+Statistical Association</em> 76 (374): 221–30. <a
+href="https://doi.org/10.1080/01621459.1981.10477633">https://doi.org/10.1080/01621459.1981.10477633</a>.
+</div>
+<div id="ref-raoScott1984" class="csl-entry" role="listitem">
+———. 1984. <span>“On Chi-Squared Tests for Multiway Contingency Tables
+with Cell Proportions Estimated from Survey Data.”</span> <em>The Annals
+of Statistics</em> 12 (1): 46–60. <a
+href="https://doi.org/10.1214/aos/1176346391">https://doi.org/10.1214/aos/1176346391</a>.
+</div>
+<div id="ref-gdatools2025" class="csl-entry" role="listitem">
+Robette, Nicolas. 2026. <em>GDAtools: Geometric Data Analysis</em>. <a
+href="https://doi.org/10.32614/CRAN.package.GDAtools">https://doi.org/10.32614/CRAN.package.GDAtools</a>.
+</div>
+</div>
+</body>
+</html>
